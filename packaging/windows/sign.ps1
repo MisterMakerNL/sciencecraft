@@ -55,7 +55,7 @@ if (-not $haveCert -and -not $haveAzure) {
 }
 
 $script:SignTool = Find-SignTool
-$common = @('sign', '/v', '/fd', 'SHA256', '/td', 'SHA256', '/d', 'ScienceCraft', '/du', 'https://github.com/storytold/craft-launcher')
+$common = @('sign', '/v', '/fd', 'SHA256', '/td', 'SHA256', '/d', 'ScienceCraft', '/du', 'https://www.opensourcecad.nl')
 $tmp = Join-Path ([IO.Path]::GetTempPath()) "sciencecraft-launcher-sign-$([IO.Path]::GetRandomFileName())"
 New-Item -ItemType Directory -Path $tmp | Out-Null
 

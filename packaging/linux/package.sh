@@ -57,7 +57,7 @@ case "$ARCH" in
   aarch64 | arm64) ARCH=aarch64; DEB_ARCH=arm64 ;;
   *) echo "unsupported architecture $ARCH" >&2; exit 2 ;;
 esac
-export SCIENCECRAFT_LAUNCHER_MAINTAINER="${SCIENCECRAFT_LAUNCHER_MAINTAINER:-ScienceCraft maintainers <craft-launcher@storyteller.ai>}"
+export SCIENCECRAFT_LAUNCHER_MAINTAINER="${SCIENCECRAFT_LAUNCHER_MAINTAINER:-OpenSourceCAD}"
 BASENAME="$PKG-$VERSION-linux-$ARCH"
 
 echo "==> ScienceCraft $VERSION for Linux $ARCH ($FORMATS)"
@@ -187,14 +187,18 @@ if has appimage; then
   # Update information: AppImageUpdate, AppImageLauncher and the like read it from the
   # file and fetch only the blocks that changed in a newer release, through the .zsync published
   # next to each AppImage on GitHub Releases. `latest` is the newest published release that is
-  # not a pre-release. A fork's builds point at its own releases through GITHUB_REPOSITORY.
-  # The repo is craft-launcher while the files are sciencecraft-launcher-*.
-  REPO="${GITHUB_REPOSITORY:-storytold/craft-launcher}"
-  UPDATE_INFO="gh-releases-zsync|${REPO%%/*}|${REPO#*/}|latest|$PKG-*-linux-$ARCH.AppImage.zsync"
+  # not a pre-release. Builds point at their own repository's releases through GITHUB_REPOSITORY;
+  # without it the AppImage carries no update information, so no updater can fetch another
+  # project's launcher over it.
+  UPDATE_ARGS=()
+  if [ -n "${GITHUB_REPOSITORY:-}" ]; then
+    REPO="$GITHUB_REPOSITORY"
+    UPDATE_ARGS=(-u "gh-releases-zsync|${REPO%%/*}|${REPO#*/}|latest|$PKG-*-linux-$ARCH.AppImage.zsync")
+  fi
   # Extract-and-run: works without FUSE (containers, CI). The output embeds the static runtime,
   # so users don't need libfuse2 either. With zsyncmake on the host (CI installs the zsync
   # package) appimagetool also writes the .zsync, into its working directory, hence the cd.
-  (cd "$DIST" && ARCH="$ARCH" APPIMAGE_EXTRACT_AND_RUN=1 "$TOOL" --no-appstream --runtime-file "$RUNTIME" -u "$UPDATE_INFO" "$APPDIR" "$OUT")
+  (cd "$DIST" && ARCH="$ARCH" APPIMAGE_EXTRACT_AND_RUN=1 "$TOOL" --no-appstream --runtime-file "$RUNTIME" "${UPDATE_ARGS[@]}" "$APPDIR" "$OUT")
   echo "wrote $OUT"
   if [[ -s "$OUT.zsync" ]]; then
     echo "wrote $OUT.zsync"

@@ -129,8 +129,8 @@ pub(crate) fn appimage_version(name: &str, stems: &[&str]) -> Option<Option<Stri
     (parsed.kind == sciencecraft_launcher_core::PackageKind::AppImage && parsed.token.starts_with("linux-")).then_some(Some(parsed.version))
 }
 
-/// Who our Windows Installer packages name as their publisher. A community app's names its own
-/// ([`CraftApp::msi_publisher`]).
+/// Who the official Craft Apps' Windows Installer packages name as their publisher (ArtCraft's
+/// company). A community app's, and ScienceCraft's own, name their own ([`CraftApp::msi_publisher`]).
 #[cfg_attr(not(windows), allow(dead_code))]
 const PUBLISHER: &str = "Learning Machines LLC";
 
@@ -168,7 +168,7 @@ fn suite_folders(app: &CraftApp, roots: &[PathBuf]) -> Vec<PathBuf> {
 fn install_dir_keys(app: &CraftApp) -> Vec<String> {
     let mut keys = vec![format!(r"SOFTWARE\{}", app.name)];
     if app.id == sciencecraft_launcher_core::catalog::LAUNCHER_ID {
-        keys.push(format!(r"SOFTWARE\{PUBLISHER}\{}", app.name));
+        keys.push(format!(r"SOFTWARE\{}\{}", app.msi_publisher.unwrap_or(PUBLISHER), app.name));
     }
     keys
 }
@@ -1417,7 +1417,7 @@ mod tests {
     fn the_launcher_records_its_folder_under_the_publisher_key() {
         assert_eq!(
             install_dir_keys(&sciencecraft_launcher_core::catalog::LAUNCHER),
-            [r"SOFTWARE\ScienceCraft".to_string(), format!(r"SOFTWARE\{LEARNING_MACHINES}\ScienceCraft")]
+            [r"SOFTWARE\ScienceCraft".to_string(), r"SOFTWARE\OpenSourceCAD\ScienceCraft".to_string()]
         );
         let photo = CraftApp::by_id("photocraft").unwrap();
         assert_eq!(install_dir_keys(photo), [r"SOFTWARE\PhotoCraft".to_string()]);

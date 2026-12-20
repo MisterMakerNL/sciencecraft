@@ -23,13 +23,13 @@
   "registry": [
     [
       "1",
-      "Software\\Learning Machines LLC\\ScienceCraft",
+      "Software\\OpenSourceCAD\\ScienceCraft",
       "InstallDir",
       "[INSTALLFOLDER]"
     ],
     [
       "1",
-      "Software\\Learning Machines LLC\\ScienceCraft",
+      "Software\\OpenSourceCAD\\ScienceCraft",
       "DesktopShortcutChoice",
       "[DESKTOPSHORTCUTCHOICE]"
     ],
@@ -41,13 +41,13 @@
     ],
     [
       "1",
-      "Software\\Learning Machines LLC\\ScienceCraft",
+      "Software\\OpenSourceCAD\\ScienceCraft",
       "StartMenuShortcut",
       "#1"
     ],
     [
       "1",
-      "Software\\Learning Machines LLC\\ScienceCraft",
+      "Software\\OpenSourceCAD\\ScienceCraft",
       "DesktopShortcut",
       "#1"
     ]

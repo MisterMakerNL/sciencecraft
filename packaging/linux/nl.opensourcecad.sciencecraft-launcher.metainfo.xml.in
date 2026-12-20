@@ -6,18 +6,18 @@
   <metadata_license>CC0-1.0</metadata_license>
   <project_license>MIT OR Apache-2.0</project_license>
   <name>ScienceCraft</name>
-  <summary>Install, update and launch the Craft App Suite</summary>
-  <developer id="ai.storyteller">
-    <name>Learning Machines LLC</name>
+  <summary>Install, update and launch science and engineering apps</summary>
+  <developer id="nl.opensourcecad">
+    <name>OpenSourceCAD</name>
   </developer>
   <description>
     <p>
-      ScienceCraft lists every app in the Craft App Suite (PhotoCraft, LightCraft, FilmCraft,
-      DesignCraft, VectorCraft, PdfCraft, EffectCraft, WordCraft, DeckCraft, GridCraft, CADCraft,
-      SoundCraft and FigCraft), installs the right build for your computer, and keeps them up to date.
+      ScienceCraft lists open-source science and engineering apps (SolidCraft, FieldCraft, PCBCraft, CamCraft, Mitcad, InventCraft, IngeTrazo, OpenCADStudio, KoperCAD and cadrs),
+      installs each one's official build for your computer from its own GitHub releases, and keeps
+      them up to date.
     </p>
     <ul>
-      <li>One place to find, install and open every Craft app</li>
+      <li>One place to find, install and open reviewed science and engineering apps</li>
       <li>Checks GitHub releases for updates and installs them for you</li>
       <li>Lives in the system tray and tells you when updates are ready</li>
     </ul>
@@ -25,10 +25,8 @@
   <launchable type="desktop-id">nl.opensourcecad.sciencecraft-launcher.desktop</launchable>
   <icon type="stock">nl.opensourcecad.sciencecraft-launcher</icon>
   <!-- Only url types known to appstream 0.15 (Ubuntu 22.04, where CI validates): no vcs-browser. -->
-  <url type="homepage">https://getartcraft.com/apps</url>
-  <url type="bugtracker">https://github.com/storytold/craft-launcher/issues</url>
-  <url type="help">https://github.com/storytold/craft-launcher</url>
-  <url type="contact">https://discord.gg/artcraft</url>
+  <url type="homepage">https://www.opensourcecad.nl</url>
+  <url type="contact">https://discord.gg/38SwCMqPv</url>
   <categories>
     <category>Utility</category>
     <category>PackageManager</category>

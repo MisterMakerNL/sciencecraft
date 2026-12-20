@@ -2,7 +2,7 @@
 Type=Application
 Name=ScienceCraft
 GenericName=App Launcher
-Comment=Install, update and launch the Craft App Suite
+Comment=Install, update and launch science and engineering apps
 Exec=sciencecraft-launcher
 TryExec=sciencecraft-launcher
 Icon=nl.opensourcecad.sciencecraft-launcher

@@ -1,6 +1,6 @@
 [package]
 name = "sciencecraft-launcher"
-description = "ScienceCraft: install, update and open the Craft App Suite"
+description = "ScienceCraft: install, update and open science and engineering apps"
 version.workspace = true
 edition.workspace = true
 license.workspace = true

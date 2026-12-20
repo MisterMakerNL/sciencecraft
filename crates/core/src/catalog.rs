@@ -183,10 +183,10 @@ pub const GITHUB_URL: Option<&str> = if cfg!(feature = "sample-apps") { Some("ht
 /// ScienceCraft's social accounts: (service, URL). Shown as small icons; none yet.
 pub const SOCIAL: [(&str, &str); 0] = [];
 
-/// The ScienceCraft community on Discord, like [`WEBSITE_URL`].
-pub const DISCORD_URL: Option<&str> = if cfg!(feature = "sample-apps") { Some("https://discord.gg/sciencecraft-example") } else { None };
+/// The ScienceCraft community on Discord.
+pub const DISCORD_URL: Option<&str> = Some("https://discord.gg/38SwCMqPv");
 /// Deep link into the Discord application for the same invite; `Some` exactly when [`DISCORD_URL`] is.
-pub const DISCORD_APP_URL: Option<&str> = if cfg!(feature = "sample-apps") { Some("discord://-/invite/sciencecraft-example") } else { None };
+pub const DISCORD_APP_URL: Option<&str> = Some("discord://-/invite/38SwCMqPv");
 
 /// Whether the launcher looks for newer versions of itself. Off until ScienceCraft publishes its
 /// own releases: [`LAUNCHER`] still names ScienceCraft's repository, so an update from there
@@ -201,7 +201,8 @@ pub const SELF_UPDATE: bool = cfg!(feature = "sample-apps");
 /// Its repo and `mac_team` are still ArtCraft Launcher's, which is why [`SELF_UPDATE`] is off: set
 /// both to ScienceCraft's own before turning it on.
 pub const LAUNCHER: CraftApp = CraftApp {
-    publisher: "ScienceCraft",
+    publisher: LAUNCHER_PUBLISHER,
+    msi_publisher: Some(LAUNCHER_PUBLISHER),
     bundle: Some(LAUNCHER_APP_ID),
     ..app(
         "sciencecraft-launcher",
@@ -211,6 +212,10 @@ pub const LAUNCHER: CraftApp = CraftApp {
         "storytold/craft-launcher",
     )
 };
+
+/// Who publishes ScienceCraft: the installers' manufacturer and vendor, and the registry key its
+/// Windows installer keeps the install folder under (`Software\OpenSourceCAD\ScienceCraft`).
+pub const LAUNCHER_PUBLISHER: &str = "OpenSourceCAD";
 
 /// ScienceCraft's app ID: macOS bundle id, Flatpak id and Linux desktop-file id
 /// (www.opensourcecad.nl reversed). Packaging and the icon file names use it too.

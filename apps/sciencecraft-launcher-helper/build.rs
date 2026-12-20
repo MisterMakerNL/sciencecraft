@@ -24,7 +24,7 @@ fn main() {
     res.set_icon("../../assets/app-icon/sciencecraft-launcher.ico")
         .set("ProductName", "ScienceCraft")
         .set("FileDescription", "ScienceCraft installer helper")
-        .set("CompanyName", "Learning Machines LLC")
+        .set("CompanyName", "OpenSourceCAD")
         .set("LegalCopyright", "Copyright (c) the ScienceCraft authors. MIT OR Apache-2.0.")
         .set("OriginalFilename", "sciencecraft-launcher-helper.exe")
         .set("InternalName", "sciencecraft-launcher-helper");
