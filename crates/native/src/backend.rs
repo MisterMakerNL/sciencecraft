@@ -5,15 +5,15 @@ use std::sync::atomic::{AtomicBool, Ordering};
 use std::sync::{Arc, Mutex, OnceLock, PoisonError};
 use std::time::{Duration, Instant};
 
-use artcraft_launcher_core::catalog::{LAUNCHER, LAUNCHER_ID};
-use artcraft_launcher_core::feed::{Feed, FeedAnswer};
-use artcraft_launcher_core::platform::{Arch, Os, Platform, pick_asset};
-use artcraft_launcher_core::protocol::{
+use sciencecraft_launcher_core::catalog::{LAUNCHER, LAUNCHER_ID};
+use sciencecraft_launcher_core::feed::{Feed, FeedAnswer};
+use sciencecraft_launcher_core::platform::{Arch, Os, Platform, pick_asset};
+use sciencecraft_launcher_core::protocol::{
     Backend, BackendOptions, CANCELLED, Capabilities, Command, Event, INSTALL_CANCELLED, JobPhase, LatestRelease, NightlyOperation, Origin,
     PAUSED_BY_CONNECTION, PausedDownload, Source, VersionTrack, WayBack, is_paused,
 };
-use artcraft_launcher_core::release::{Asset, Priority, Release, ReleaseQuery};
-use artcraft_launcher_core::{CraftApp, Installed, PackageKind, version};
+use sciencecraft_launcher_core::release::{Asset, Priority, Release, ReleaseQuery};
+use sciencecraft_launcher_core::{CraftApp, Installed, PackageKind, version};
 
 use crate::feed_throttle::{self, FeedThrottle, Outcome};
 use crate::http::{self, FeedError, Http, Stop};
@@ -131,7 +131,7 @@ enum Admission {
 
 struct Shared {
     /// Immutable: Configure cannot turn the stable backend into a nightly installer.
-    channel: artcraft_launcher_core::nightly::InstallChannel,
+    channel: sciencecraft_launcher_core::nightly::InstallChannel,
     host: HostDetection,
     events: Mutex<Vec<Event>>,
     /// Held while an app's latest release or installed copy changes and its [`Event::Installable`]
@@ -272,7 +272,7 @@ const SYSTEM_KINDS_FOR: Duration = Duration::from_secs(60);
 
 impl Shared {
     fn job_key(&self, app: &str) -> String {
-        if self.channel == artcraft_launcher_core::nightly::InstallChannel::Nightly { format!("nightly:{app}") } else { app.to_owned() }
+        if self.channel == sciencecraft_launcher_core::nightly::InstallChannel::Nightly { format!("nightly:{app}") } else { app.to_owned() }
     }
     fn reserve_job(&self, app: &str, stop: Arc<Stop>) -> Admission {
         let _reporting = self.reporting.lock().unwrap_or_else(PoisonError::into_inner);
@@ -453,7 +453,7 @@ impl RefusedNightlyBackend {
         let reason = format!(
             "Developer build storage is unavailable: {reason} Existing copies and data were not opened or changed. Fix the folders and restart the launcher to try again."
         );
-        let apps = artcraft_launcher_core::hosted_catalog::apps()
+        let apps = sciencecraft_launcher_core::hosted_catalog::apps()
             .iter()
             .filter(|app| app.has_separate_nightly_channel() && platform.is_none_or(|p| app.runs_on(p.os)))
             .map(|app| app.id.to_string())
@@ -471,7 +471,7 @@ impl RefusedNightlyBackend {
             self.events.push(Event::Installable { app: app.clone(), installable: false });
             self.events.push(Event::NightlyStatus {
                 app: app.clone(),
-                status: artcraft_launcher_core::protocol::NightlyStatus {
+                status: sciencecraft_launcher_core::protocol::NightlyStatus {
                     attempted_at,
                     stale: true,
                     message: Some(self.reason.clone()),
@@ -524,29 +524,29 @@ impl NativeBackend {
     pub fn new(waker: impl Fn() + Send + Sync + 'static) -> Self {
         let paths = Paths::new().unwrap_or_else(|e| {
             log::error!("{e}; keeping files in the temporary folder");
-            Paths::under(&std::env::temp_dir().join("artcraft-launcher"))
+            Paths::under(&std::env::temp_dir().join("sciencecraft-launcher"))
         });
-        Self::with_paths(artcraft_launcher_core::nightly::InstallChannel::Stable, waker, paths)
+        Self::with_paths(sciencecraft_launcher_core::nightly::InstallChannel::Stable, waker, paths)
     }
 
-    fn with_paths(channel: artcraft_launcher_core::nightly::InstallChannel, waker: impl Fn() + Send + Sync + 'static, paths: Paths) -> Self {
+    fn with_paths(channel: sciencecraft_launcher_core::nightly::InstallChannel, waker: impl Fn() + Send + Sync + 'static, paths: Paths) -> Self {
         Self::with_lifecycle(channel, waker, paths, Arc::new(ProcessLifecycle::default()))
     }
     fn with_lifecycle(
-        channel: artcraft_launcher_core::nightly::InstallChannel,
+        channel: sciencecraft_launcher_core::nightly::InstallChannel,
         waker: impl Fn() + Send + Sync + 'static,
         paths: Paths,
         lifecycle: Arc<ProcessLifecycle>,
     ) -> Self {
         let waker: Waker = Arc::new(waker);
-        let limit = if channel == artcraft_launcher_core::nightly::InstallChannel::Nightly {
+        let limit = if channel == sciencecraft_launcher_core::nightly::InstallChannel::Nightly {
             crate::github_budget::DEVELOPER_BUILDS
         } else {
             crate::github_budget::STABLE
         };
         let budget = crate::github_budget::GitHubBudget::load(paths.github_budget(), limit);
         let http = match Http::new().map(|http| http.with_budget(budget)).and_then(|http| {
-            if channel == artcraft_launcher_core::nightly::InstallChannel::Nightly { http.with_nightly_test_transport() } else { Ok(http) }
+            if channel == sciencecraft_launcher_core::nightly::InstallChannel::Nightly { http.with_nightly_test_transport() } else { Ok(http) }
         }) {
             Ok(h) => Some(h),
             Err(e) => {
@@ -554,7 +554,7 @@ impl NativeBackend {
                 None
             }
         };
-        let source: Option<Arc<dyn ReleaseSource>> = if channel == artcraft_launcher_core::nightly::InstallChannel::Stable {
+        let source: Option<Arc<dyn ReleaseSource>> = if channel == sciencecraft_launcher_core::nightly::InstallChannel::Stable {
             http.clone().map(|h| Arc::new(GitHubSource::new(h, paths.release_cache())) as Arc<dyn ReleaseSource>)
         } else {
             None
@@ -575,7 +575,7 @@ impl NativeBackend {
             latest: Mutex::new(HashMap::new()),
             nightly_verified: Mutex::new(HashMap::new()),
             nightly_listings: Mutex::new(HashMap::new()),
-            nightly_state: Mutex::new(if channel == artcraft_launcher_core::nightly::InstallChannel::Nightly {
+            nightly_state: Mutex::new(if channel == sciencecraft_launcher_core::nightly::InstallChannel::Nightly {
                 crate::nightly_lookup::State::load(&paths)
             } else {
                 crate::nightly_lookup::State::default()
@@ -603,7 +603,7 @@ impl NativeBackend {
             last_forced: Mutex::new(None),
             reusing_forced: AtomicBool::new(false),
         });
-        let pins = if channel == artcraft_launcher_core::nightly::InstallChannel::Stable {
+        let pins = if channel == sciencecraft_launcher_core::nightly::InstallChannel::Stable {
             craft_update::pins::Pins::default_path()
         } else {
             None // Never prepare, rewrite or export the stable apps' global version-choice file.
@@ -616,7 +616,7 @@ impl NativeBackend {
         });
         let backend = Self { shared, paths, http, source, platform: native_platform(), pins, spawn };
         backend.replay_cache();
-        if channel == artcraft_launcher_core::nightly::InstallChannel::Nightly {
+        if channel == sciencecraft_launcher_core::nightly::InstallChannel::Nightly {
             backend.replay_nightly_status(crate::now);
         }
         backend.detect_all();
@@ -641,7 +641,7 @@ impl NativeBackend {
             // rather than an empty one.
             let adapters: Vec<_> = platform
                 .map(|platform| {
-                    artcraft_launcher_core::hosted_catalog::apps()
+                    sciencecraft_launcher_core::hosted_catalog::apps()
                         .iter()
                         .chain(std::iter::once(&LAUNCHER))
                         .filter(|app| app.has_separate_nightly_channel() && app.runs_on(platform.os))
@@ -693,7 +693,7 @@ impl NativeBackend {
             if valid && let Err(error) = crate::nightly_profile::clean_downloads(&paths) {
                 log::warn!("Nightly download-cache housekeeping was left unchanged: {error}");
             }
-            for app in artcraft_launcher_core::hosted_catalog::apps()
+            for app in sciencecraft_launcher_core::hosted_catalog::apps()
                 .iter()
                 .chain(std::iter::once(&LAUNCHER))
                 .filter(|app| app.has_separate_nightly_channel() && platform.is_none_or(|p| app.runs_on(p.os)))
@@ -720,7 +720,7 @@ impl NativeBackend {
     }
 
     fn replay_cache(&self) {
-        if self.shared.channel == artcraft_launcher_core::nightly::InstallChannel::Nightly {
+        if self.shared.channel == sciencecraft_launcher_core::nightly::InstallChannel::Nightly {
             if let Some(feed) = load_signed_nightly_feed(&self.paths) {
                 self.replay_nightly_feed(&feed);
             }
@@ -730,7 +730,7 @@ impl NativeBackend {
         let pre = options.prereleases;
         let feed = load_feed(&self.paths);
         let now = crate::now();
-        for app in artcraft_launcher_core::hosted_catalog::apps().iter().filter(|a| self.platform.is_none_or(|p| a.runs_on(p.os))) {
+        for app in sciencecraft_launcher_core::hosted_catalog::apps().iter().filter(|a| self.platform.is_none_or(|p| a.runs_on(p.os))) {
             let answer = match feed.as_ref().map(|f| if pre { f.answer_prerelease(app, now) } else { f.answer(app, now) }) {
                 Some(FeedAnswer::Fresh(Some(r))) => Some((LatestRelease::Found(r), Origin::ArtCraftApi)),
                 Some(FeedAnswer::Fresh(None)) => Some((LatestRelease::None, Origin::ArtCraftApi)),
@@ -794,7 +794,7 @@ impl NativeBackend {
         let paths = self.paths.clone();
         let platform = self.platform;
         std::thread::spawn(move || {
-            for app in artcraft_launcher_core::hosted_catalog::apps().iter().filter(|a| platform.is_none_or(|p| a.runs_on(p.os))) {
+            for app in sciencecraft_launcher_core::hosted_catalog::apps().iter().filter(|a| platform.is_none_or(|p| a.runs_on(p.os))) {
                 report_partial(app, &shared, &paths, platform);
             }
         });
@@ -806,7 +806,7 @@ impl NativeBackend {
 
     /// Scans for installed Craft Apps and paused downloads on a background thread.
     fn detect_all(&self) {
-        if self.shared.channel == artcraft_launcher_core::nightly::InstallChannel::Nightly {
+        if self.shared.channel == sciencecraft_launcher_core::nightly::InstallChannel::Nightly {
             self.detect_nightly_records();
             return;
         }
@@ -828,7 +828,7 @@ impl NativeBackend {
             }
             // Each app's revision is read before anything else is: the snapshot and the records
             // are then no older than it, so a job that changes an app after this is always seen.
-            let apps: Vec<_> = artcraft_launcher_core::hosted_catalog::apps()
+            let apps: Vec<_> = sciencecraft_launcher_core::hosted_catalog::apps()
                 .iter()
                 .filter(|a| platform.is_none_or(|p| a.runs_on(p.os)))
                 .map(|app| (app, shared.job_revision(app.id)))
@@ -842,7 +842,7 @@ impl NativeBackend {
                 publish_unless(app, found, &shared, platform, || overtaken(&shared, app.id, revision, manifest.apps.get(app.id)));
             }
             // Downloads paused (or cut off by quitting) in an earlier run.
-            for app in artcraft_launcher_core::hosted_catalog::apps().iter().filter(|a| platform.is_none_or(|p| a.runs_on(p.os))) {
+            for app in sciencecraft_launcher_core::hosted_catalog::apps().iter().filter(|a| platform.is_none_or(|p| a.runs_on(p.os))) {
                 report_partial(app, &shared, &paths, platform);
             }
             // Local MCP state: which installed apps can be exposed + the unified bridge.
@@ -859,7 +859,7 @@ impl NativeBackend {
     /// day old, or no answer at all), at most once an hour per app unless `force`.
     fn nightly_apps(&self) -> Vec<CraftApp> {
         let Some(platform) = self.platform else { return Vec::new() };
-        artcraft_launcher_core::hosted_catalog::apps()
+        sciencecraft_launcher_core::hosted_catalog::apps()
             .iter()
             .filter(|app| app.has_separate_nightly_channel() && app.runs_on(platform.os))
             .copied()
@@ -1123,16 +1123,16 @@ impl NativeBackend {
     }
 
     fn check(&self, force: bool) {
-        if self.shared.channel == artcraft_launcher_core::nightly::InstallChannel::Nightly {
+        if self.shared.channel == sciencecraft_launcher_core::nightly::InstallChannel::Nightly {
             self.check_nightly(force);
             return;
         }
         let (Some(source), Some(http)) = (self.source.clone(), self.http.clone()) else {
-            if self.shared.channel == artcraft_launcher_core::nightly::InstallChannel::Stable {
+            if self.shared.channel == sciencecraft_launcher_core::nightly::InstallChannel::Stable {
                 crate::hosted_catalog::load_once(None, &self.paths);
                 self.shared.emit(Event::CatalogUpdated);
             }
-            for app in artcraft_launcher_core::hosted_catalog::apps().iter().filter(|a| self.platform.is_none_or(|p| a.runs_on(p.os))) {
+            for app in sciencecraft_launcher_core::hosted_catalog::apps().iter().filter(|a| self.platform.is_none_or(|p| a.runs_on(p.os))) {
                 self.shared.emit(Event::Latest {
                     app: app.id.to_string(),
                     latest: LatestRelease::Failed("secure connections aren't available".into()),
@@ -1155,22 +1155,22 @@ impl NativeBackend {
         let platform = self.platform;
         let options = self.options();
         let pre = options.prereleases;
-        let mirror = if self.shared.channel == artcraft_launcher_core::nightly::InstallChannel::Stable { local_mirror() } else { None };
+        let mirror = if self.shared.channel == sciencecraft_launcher_core::nightly::InstallChannel::Stable { local_mirror() } else { None };
         std::thread::spawn(move || {
             let busy = busy;
             shared.emit(Event::CheckStarted);
-            if shared.channel == artcraft_launcher_core::nightly::InstallChannel::Stable {
+            if shared.channel == sciencecraft_launcher_core::nightly::InstallChannel::Stable {
                 crate::hosted_catalog::load_once(Some(&http), &paths);
                 shared.emit(Event::CatalogUpdated);
             }
-            let (feed, fallback) = if shared.channel == artcraft_launcher_core::nightly::InstallChannel::Nightly {
+            let (feed, fallback) = if shared.channel == sciencecraft_launcher_core::nightly::InstallChannel::Nightly {
                 (None, Fallback { trust_feed: false, github_every: EARLY_GITHUB_EVERY })
             } else {
                 check_plan(&http, mirror.as_ref(), pre, &paths, &shared)
             };
             // Notices on their own thread: a slow notices file must never hold up release checks.
             // Stable only: the Pre-Release context has its own storage and never loads notices.
-            if shared.channel == artcraft_launcher_core::nightly::InstallChannel::Stable {
+            if shared.channel == sciencecraft_launcher_core::nightly::InstallChannel::Stable {
                 let (notice_shared, notice_http, notice_paths) = (shared.clone(), http.clone(), paths.clone());
                 std::thread::spawn(move || {
                     if let Some(n) = crate::notices::load(Some(&notice_http), &notice_paths, crate::now()) {
@@ -1180,17 +1180,17 @@ impl NativeBackend {
             }
             let now = crate::now();
             let queue = Mutex::new(
-                artcraft_launcher_core::hosted_catalog::apps()
+                sciencecraft_launcher_core::hosted_catalog::apps()
                     .iter()
                     .filter(|a| platform.is_none_or(|p| a.runs_on(p.os)))
                     .filter(|a| {
-                        shared.channel == artcraft_launcher_core::nightly::InstallChannel::Stable
-                            || a.kind == artcraft_launcher_core::catalog::AppKind::Official
+                        shared.channel == sciencecraft_launcher_core::nightly::InstallChannel::Stable
+                            || a.kind == sciencecraft_launcher_core::catalog::AppKind::Official
                     })
                     // The launcher checks for its own updates only once it has releases of its own.
-                    .chain(artcraft_launcher_core::catalog::SELF_UPDATE.then_some(&LAUNCHER))
+                    .chain(sciencecraft_launcher_core::catalog::SELF_UPDATE.then_some(&LAUNCHER))
                     .filter(|app| {
-                        shared.channel == artcraft_launcher_core::nightly::InstallChannel::Stable
+                        shared.channel == sciencecraft_launcher_core::nightly::InstallChannel::Stable
                             || platform.is_some_and(|platform| crate::nightly_profile::for_app(app, platform).is_ok())
                     })
                     .collect::<Vec<&CraftApp>>(),
@@ -1199,7 +1199,7 @@ impl NativeBackend {
             source.save();
             {
                 let answered = shared.answered.lock().unwrap_or_else(PoisonError::into_inner);
-                if artcraft_launcher_core::hosted_catalog::apps()
+                if sciencecraft_launcher_core::hosted_catalog::apps()
                     .iter()
                     .filter(|a| platform.is_none_or(|p| a.runs_on(p.os)))
                     .all(|a| answered.contains(a.id))
@@ -1208,8 +1208,8 @@ impl NativeBackend {
                 }
             }
             // Nightly adapters are unavailable: do not probe stable/native package machinery.
-            if shared.channel == artcraft_launcher_core::nightly::InstallChannel::Stable {
-                for app in artcraft_launcher_core::hosted_catalog::apps().iter().filter(|a| platform.is_none_or(|p| a.runs_on(p.os))) {
+            if shared.channel == sciencecraft_launcher_core::nightly::InstallChannel::Stable {
+                for app in sciencecraft_launcher_core::hosted_catalog::apps().iter().filter(|a| platform.is_none_or(|p| a.runs_on(p.os))) {
                     report_partial(app, &shared, &paths, platform);
                 }
             }
@@ -1236,7 +1236,7 @@ impl NativeBackend {
 
     /// Admission precedes job, download and batch reservations; each worker rechecks it.
     fn refuse_unavailable_nightly_job(&self, app_id: &str, work: &Work) -> bool {
-        if self.shared.channel != artcraft_launcher_core::nightly::InstallChannel::Nightly {
+        if self.shared.channel != sciencecraft_launcher_core::nightly::InstallChannel::Nightly {
             return false;
         }
         let admitted = CraftApp::by_id(app_id).ok_or_else(|| "Unknown nightly app.".to_owned()).and_then(|app| {
@@ -1300,7 +1300,7 @@ impl NativeBackend {
             return None;
         }
         let nightly_candidate =
-            if self.shared.channel == artcraft_launcher_core::nightly::InstallChannel::Nightly && matches!(work, Work::Install(None)) {
+            if self.shared.channel == sciencecraft_launcher_core::nightly::InstallChannel::Nightly && matches!(work, Work::Install(None)) {
                 match selected_nightly(CraftApp::by_id(app_id)?, &self.shared, self.platform?) {
                     Ok(selected) if offer.is_some_and(|offer| *offer != selected.release) => {
                         let error = "The Developer Build changed after it was shown. Review the updated build, then install it.".into();
@@ -1348,7 +1348,7 @@ impl NativeBackend {
             match crate::cache_gate::enter(&self.paths) {
                 Ok(cache) => Some(cache),
                 Err(error) => {
-                    if self.shared.channel == artcraft_launcher_core::nightly::InstallChannel::Nightly {
+                    if self.shared.channel == sciencecraft_launcher_core::nightly::InstallChannel::Nightly {
                         self.shared.emit(Event::NightlyJobRefused { app: app.id.into(), operation: work.nightly_operation(), error });
                     } else {
                         self.shared.emit(Event::JobFinished { app: app.id.into(), result: Err(error) });
@@ -1364,7 +1364,7 @@ impl NativeBackend {
             Admission::AlreadyActive => return None,
             Admission::Restarting => {
                 let error = "ScienceCraft is restarting to finish its update. Try again once it's back.".into();
-                if self.shared.channel == artcraft_launcher_core::nightly::InstallChannel::Nightly {
+                if self.shared.channel == sciencecraft_launcher_core::nightly::InstallChannel::Nightly {
                     self.shared.emit(Event::NightlyJobRefused { app: app.id.into(), operation: work.nightly_operation(), error });
                 } else {
                     self.shared.emit(Event::JobFinished { app: app.id.into(), result: Err(error) });
@@ -1396,7 +1396,7 @@ impl NativeBackend {
                 let record = shared.manifest.lock().unwrap_or_else(PoisonError::into_inner).apps.get(app.id).cloned();
                 let result = if let Work::Launch(args) = &work {
                     run_nightly_launch(app, &shared, &paths, platform, &stop, args)
-                } else if uninstall && shared.channel == artcraft_launcher_core::nightly::InstallChannel::Nightly {
+                } else if uninstall && shared.channel == sciencecraft_launcher_core::nightly::InstallChannel::Nightly {
                     shared.emit(Event::Progress { app: app.id.to_owned(), phase: JobPhase::Removing });
                     run_nightly_remove(app, &shared, &paths, platform, &stop)
                 } else if uninstall {
@@ -1453,7 +1453,7 @@ impl NativeBackend {
                 };
                 // Look again: the result is whatever is on disk now.
                 let manifest = shared.manifest.lock().unwrap_or_else(PoisonError::into_inner).clone();
-                let found = if shared.channel == artcraft_launcher_core::nightly::InstallChannel::Nightly {
+                let found = if shared.channel == sciencecraft_launcher_core::nightly::InstallChannel::Nightly {
                     manifest.apps.get(app.id).and_then(|record| crate::nightly::owned_installation(app, record, &paths, platform?).ok())
                 } else {
                     shared.host.detect(app, &manifest, &shared.host.snapshot())
@@ -1462,7 +1462,7 @@ impl NativeBackend {
                 let latest = shared.latest.lock().unwrap_or_else(PoisonError::into_inner).get(app.id).cloned();
                 let result = match (result, latest) {
                     (Err(e), Some(release))
-                        if shared.channel == artcraft_launcher_core::nightly::InstallChannel::Stable
+                        if shared.channel == sciencecraft_launcher_core::nightly::InstallChannel::Stable
                             && !uninstall
                             && !moving
                             && release.version.as_ref().is_some_and(|v| landed_despite(&e, existing.as_ref(), found.as_ref(), v)) =>
@@ -1479,7 +1479,7 @@ impl NativeBackend {
                 shared.advance_revision(&shared.job_key(app.id));
                 publish_detected(app, found, &shared, platform);
                 report_partial(app, &shared, &paths, platform);
-                if shared.channel == artcraft_launcher_core::nightly::InstallChannel::Nightly {
+                if shared.channel == sciencecraft_launcher_core::nightly::InstallChannel::Nightly {
                     job.finish_nightly(work.nightly_operation(), result);
                 } else {
                     drop(job);
@@ -1494,7 +1494,7 @@ impl NativeBackend {
     /// downloads before the system installer is asked once. Apps unknown or already running a
     /// job are left out; a batch of one installs the same as a single [`Command::Install`].
     fn install_all(&self, apps: &[String]) {
-        if self.shared.channel == artcraft_launcher_core::nightly::InstallChannel::Nightly {
+        if self.shared.channel == sciencecraft_launcher_core::nightly::InstallChannel::Nightly {
             let mut seen = std::collections::HashSet::new();
             let prepared: Vec<_> = apps
                 .iter()
@@ -1602,7 +1602,7 @@ impl NativeBackend {
     }
 
     fn nightly_context_with_paths(&self, paths: Result<Paths, String>) -> Option<Box<dyn Backend>> {
-        if self.shared.channel != artcraft_launcher_core::nightly::InstallChannel::Stable {
+        if self.shared.channel != sciencecraft_launcher_core::nightly::InstallChannel::Stable {
             return None;
         }
         match paths.and_then(|paths| {
@@ -1616,7 +1616,7 @@ impl NativeBackend {
 
     fn nightly_with_paths(&self, paths: Paths) -> Self {
         let waker = self.shared.waker.clone();
-        Self::with_lifecycle(artcraft_launcher_core::nightly::InstallChannel::Nightly, move || waker(), paths, self.shared.lifecycle.clone())
+        Self::with_lifecycle(sciencecraft_launcher_core::nightly::InstallChannel::Nightly, move || waker(), paths, self.shared.lifecycle.clone())
     }
 
     fn installed(&self, app: &str) -> Option<Installed> {
@@ -1662,10 +1662,10 @@ struct Chosen {
 fn release_matches_track(_app: &CraftApp, release: &Release, track: &VersionTrack, prereleases: bool) -> bool {
     match track {
         VersionTrack::Stable => {
-            artcraft_launcher_core::release::ordinary_release_allowed(release)
+            sciencecraft_launcher_core::release::ordinary_release_allowed(release)
                 && (prereleases || (!release.prerelease && release.version.as_ref().is_some_and(version::is_stable)))
         }
-        VersionTrack::Nightly => artcraft_launcher_core::release::is_nightly(release),
+        VersionTrack::Nightly => sciencecraft_launcher_core::release::is_nightly(release),
         VersionTrack::Pinned(tag) => &release.tag == tag,
     }
 }
@@ -1688,7 +1688,7 @@ enum NoWayBack {
     /// Nothing changed, and nothing will until something else does.
     Refused(String),
     /// Only this release can be put back
-    /// ([`RestorePoint::SameNumbers`](artcraft_launcher_core::rollback::RestorePoint::SameNumbers)),
+    /// ([`RestorePoint::SameNumbers`](sciencecraft_launcher_core::rollback::RestorePoint::SameNumbers)),
     /// or, for a Windows Installer copy whose release isn't published any more, nothing: the
     /// person decides.
     Ask(Option<Box<Release>>),
@@ -1703,7 +1703,7 @@ enum Previous {
 }
 
 /// For a version chosen by name that is older than the installed copy: what to put back if the
-/// downgrade fails ([`artcraft_launcher_core::rollback::restore_point`]), the installed version's
+/// downgrade fails ([`sciencecraft_launcher_core::rollback::restore_point`]), the installed version's
 /// own release or, once the person agreed to it (`by_name`'s `fallback`), a pre-release with its
 /// numbers, or for a Windows Installer copy whose release was withdrawn, nothing.
 /// `recorded`: the launcher's own record says which release the copy is. `None` for anything
@@ -1717,7 +1717,7 @@ fn downgrade_previous(
     by_name: Option<&Chosen>,
     list: impl FnOnce() -> Result<Vec<Release>, String>,
 ) -> Result<Option<Previous>, NoWayBack> {
-    use artcraft_launcher_core::rollback::{RestorePoint, restore_point};
+    use sciencecraft_launcher_core::rollback::{RestorePoint, restore_point};
     let Some(installed) = existing.filter(|_| is_chosen_downgrade(track, chosen, existing, by_name)) else {
         return Ok(None);
     };
@@ -1735,10 +1735,10 @@ fn downgrade_previous(
         // Going back is most wanted right after a release is withdrawn: the person may go back
         // without a way back, once they agreed to it. Only Windows Installer copies remove the
         // installed copy first; the rest keep the old copy or can't go back at all.
-        RestorePoint::None if installed.source == artcraft_launcher_core::InstallSource::Msi && agreed == Some(&WayBack::Nothing) => {
+        RestorePoint::None if installed.source == sciencecraft_launcher_core::InstallSource::Msi && agreed == Some(&WayBack::Nothing) => {
             Ok(Some(Previous::Nothing))
         }
-        RestorePoint::None if installed.source == artcraft_launcher_core::InstallSource::Msi => Err(NoWayBack::Ask(None)),
+        RestorePoint::None if installed.source == sciencecraft_launcher_core::InstallSource::Msi => Err(NoWayBack::Ask(None)),
         RestorePoint::None => Err(NoWayBack::Refused(format!(
             "{} {installed_v} isn't published any more, so it couldn't be put back if going back fails. Nothing was changed.",
             app.name
@@ -1751,7 +1751,7 @@ fn downgrade_previous(
 /// one). `None` for any other copy, which [`install_plan`] decides; else the copy, or why the
 /// update can't run. [`run_install`] and the UI's [`Event::Installable`] both ask this.
 fn repository_update<'a>(app: &CraftApp, existing: Option<&'a Installed>, options: &BackendOptions) -> Option<Result<&'a Installed, String>> {
-    let inst = existing.filter(|i| i.source == artcraft_launcher_core::InstallSource::Flatpak && i.externally_managed)?;
+    let inst = existing.filter(|i| i.source == sciencecraft_launcher_core::InstallSource::Flatpak && i.externally_managed)?;
     Some(if !matches!(options.versions.get(app.id), None | Some(VersionTrack::Stable)) {
         Err(install::managed_elsewhere(app, inst, false).unwrap_or_else(|| "Update this app through its Flatpak repository".into()))
     } else if !cfg!(target_os = "linux") {
@@ -2157,7 +2157,7 @@ fn install_plan(
     let release = latest.ok_or("the selected release hasn't been found yet. Check for updates first.")?;
     let track = options.versions.get(app.id).unwrap_or(&VersionTrack::Stable);
     if app.has_separate_nightly_channel()
-        && (artcraft_launcher_core::release::separate_channel_nightly(&release) || artcraft_launcher_core::release::is_nightly_track(track))
+        && (sciencecraft_launcher_core::release::separate_channel_nightly(&release) || sciencecraft_launcher_core::release::is_nightly_track(track))
     {
         return Err("Nightly builds use the separate developer channel; the stable copy was left unchanged.".into());
     }
@@ -2169,7 +2169,7 @@ fn install_plan(
         Asking::Answer(system) => Some(system),
     };
     let (asset, kind) = planned_asset_on(app, &release, platform, options, (existing, record), system).ok_or_else(|| {
-        if platform.os == artcraft_launcher_core::Os::Linux
+        if platform.os == sciencecraft_launcher_core::Os::Linux
             && options.install_locations.folder(app.id).is_some()
             && existing.is_none()
             && record.is_none()
@@ -2202,7 +2202,7 @@ fn run_install(
     by_name: Option<&Chosen>,
     nightly_candidate: Option<NightlySelection>,
 ) -> Result<String, String> {
-    if shared.channel == artcraft_launcher_core::nightly::InstallChannel::Nightly {
+    if shared.channel == sciencecraft_launcher_core::nightly::InstallChannel::Nightly {
         if approved.is_some() || batch.is_some() || by_name.is_some() {
             return Err("Nightly cannot use Stable replacement or shared installer-batch permission.".into());
         }
@@ -2637,7 +2637,7 @@ fn run_move(
 /// `found` that is there now, when that copy has the release's numbers. `None` when the system
 /// shows no such copy, so nothing unverified is ever recorded.
 fn installed_release(release: &Release, found: Option<&Installed>) -> Option<crate::manifest::InstalledRelease> {
-    let found = found.filter(|f| f.source == artcraft_launcher_core::InstallSource::Msi)?;
+    let found = found.filter(|f| f.source == sciencecraft_launcher_core::InstallSource::Msi)?;
     let (seen, full) = (found.version.as_ref()?, release.version.as_ref()?);
     let package = found.package.clone().filter(|code| !code.is_empty())?;
     ((seen.major, seen.minor, seen.patch) == (full.major, full.minor, full.patch) && (seen.pre.is_empty() || seen == full))
@@ -2813,7 +2813,7 @@ fn planned_asset_on(
     system: Option<&install::SystemKinds>,
 ) -> Option<(Asset, PackageKind)> {
     let stems: Vec<&str> = app.stems().collect();
-    let custom_linux = platform.os == artcraft_launcher_core::Os::Linux
+    let custom_linux = platform.os == sciencecraft_launcher_core::Os::Linux
         && !process::in_sandbox()
         && existing.is_none()
         && record.is_none()
@@ -2821,7 +2821,7 @@ fn planned_asset_on(
     let kinds = if existing.is_none() && record.is_some_and(|r| r.kind == PackageKind::PortableZip) {
         vec![PackageKind::PortableZip]
     } else if custom_linux {
-        vec![artcraft_launcher_core::PackageKind::AppImage]
+        vec![sciencecraft_launcher_core::PackageKind::AppImage]
     } else {
         match system {
             Some(system) => install::choose_kinds_on(app, existing, record, &options.kinds, system),
@@ -2835,7 +2835,8 @@ fn planned_asset_on(
 /// [`install_plan`] an install makes, for the copy that is installed. Nothing is said until its
 /// release is known, or while nothing is installed (the UI only uses it for an installed copy).
 fn report_installable(app: &CraftApp, shared: &Shared, platform: Option<Platform>) {
-    let system = (shared.channel == artcraft_launcher_core::nightly::InstallChannel::Nightly || shared.has_copy(app)).then(|| shared.system_kinds());
+    let system =
+        (shared.channel == sciencecraft_launcher_core::nightly::InstallChannel::Nightly || shared.has_copy(app)).then(|| shared.system_kinds());
     let _reporting = shared.reporting.lock().unwrap_or_else(PoisonError::into_inner);
     shared.emit_all(installable_event(app, shared, platform, system));
 }
@@ -2845,7 +2846,7 @@ fn report_installable(app: &CraftApp, shared: &Shared, platform: Option<Platform
 /// install, asked before `reporting` was taken; when a copy appeared since, the view its detection
 /// asked for is used, so nothing is probed here. The caller holds `reporting`.
 fn installable_event(app: &CraftApp, shared: &Shared, platform: Option<Platform>, system: Option<install::SystemKinds>) -> Option<Event> {
-    if shared.channel == artcraft_launcher_core::nightly::InstallChannel::Nightly {
+    if shared.channel == sciencecraft_launcher_core::nightly::InstallChannel::Nightly {
         // UI eligibility uses signed catalog listings and the owned-detection cache. Admission and
         // workers validate the filesystem separately, before any reservation or mutation.
         let options = shared.options.lock().unwrap_or_else(PoisonError::into_inner).clone();
@@ -2927,7 +2928,7 @@ fn nightly_status_with_state(
     state: &crate::nightly_lookup::State,
     enabled: bool,
     now: i64,
-) -> artcraft_launcher_core::protocol::NightlyStatus {
+) -> sciencecraft_launcher_core::protocol::NightlyStatus {
     let key = crate::nightly_lookup::key(app, platform);
     let record = state.record(&key);
     let listing = shared.nightly_listings.lock().unwrap_or_else(PoisonError::into_inner).get(app.id).map(|listing| {
@@ -2989,11 +2990,12 @@ fn nightly_installable(
 /// Records `app`'s latest release and tells the UI, with whether an install would go ahead with
 /// it, in one batch: the UI never sees the release without its answer.
 fn publish_latest(app: &CraftApp, latest: LatestRelease, from: Origin, shared: &Shared, platform: Option<Platform>) {
-    let system = (shared.channel == artcraft_launcher_core::nightly::InstallChannel::Stable && shared.has_copy(app)).then(|| shared.system_kinds());
+    let system =
+        (shared.channel == sciencecraft_launcher_core::nightly::InstallChannel::Stable && shared.has_copy(app)).then(|| shared.system_kinds());
     let _reporting = shared.reporting.lock().unwrap_or_else(PoisonError::into_inner);
     if let LatestRelease::Found(r) = &latest {
         shared.store_latest(app.id, r);
-    } else if shared.channel == artcraft_launcher_core::nightly::InstallChannel::Nightly {
+    } else if shared.channel == sciencecraft_launcher_core::nightly::InstallChannel::Nightly {
         shared.nightly_verified.lock().unwrap_or_else(PoisonError::into_inner).remove(app.id);
         shared.latest.lock().unwrap_or_else(PoisonError::into_inner).remove(app.id);
     }
@@ -3011,7 +3013,7 @@ fn publish_detected(app: &CraftApp, found: Option<Installed>, shared: &Shared, p
 /// `reporting`, the lock every report of an app takes, so the question and the report are one
 /// step: a job that changes the app after the question reports after this.
 fn publish_unless(app: &CraftApp, found: Option<Installed>, shared: &Shared, platform: Option<Platform>, stale: impl FnOnce() -> bool) {
-    let system = (shared.channel == artcraft_launcher_core::nightly::InstallChannel::Stable && found.is_some()).then(|| shared.system_kinds());
+    let system = (shared.channel == sciencecraft_launcher_core::nightly::InstallChannel::Stable && found.is_some()).then(|| shared.system_kinds());
     let _reporting = shared.reporting.lock().unwrap_or_else(PoisonError::into_inner);
     if stale() {
         return;
@@ -3057,7 +3059,7 @@ fn planned_download(
     platform: Option<Platform>,
     options: &BackendOptions,
 ) -> Option<(std::path::PathBuf, PackageKind, u64)> {
-    if shared.channel == artcraft_launcher_core::nightly::InstallChannel::Nightly {
+    if shared.channel == sciencecraft_launcher_core::nightly::InstallChannel::Nightly {
         let platform = platform?;
         let options = shared.options.lock().unwrap_or_else(PoisonError::into_inner);
         let state = shared.nightly_state.lock().unwrap_or_else(PoisonError::into_inner);
@@ -3069,7 +3071,7 @@ fn planned_download(
     let existing = shared.installed.lock().unwrap_or_else(PoisonError::into_inner).get(app.id).cloned();
     let record = shared.manifest.lock().unwrap_or_else(PoisonError::into_inner).apps.get(app.id).cloned();
     let (asset, kind) = planned_asset(app, &release, platform?, options, existing.as_ref(), record.as_ref())?;
-    artcraft_launcher_core::release::valid_file_name(&asset.name).then(|| (install::download_path(paths, &asset), kind, asset.size))
+    sciencecraft_launcher_core::release::valid_file_name(&asset.name).then(|| (install::download_path(paths, &asset), kind, asset.size))
 }
 
 /// What one check asks: which feed to poll (a local mirror trumps everything), and how much to
@@ -3118,7 +3120,7 @@ fn sweep(
                     let Some(app) = queue.lock().unwrap_or_else(PoisonError::into_inner).pop() else {
                         break;
                     };
-                    let track = if shared.channel == artcraft_launcher_core::nightly::InstallChannel::Nightly {
+                    let track = if shared.channel == sciencecraft_launcher_core::nightly::InstallChannel::Nightly {
                         &VersionTrack::Nightly
                     } else if app.id == LAUNCHER_ID {
                         &options.launcher_version
@@ -3130,7 +3132,7 @@ fn sweep(
                         None if *track != VersionTrack::Stable => track_answer(app, track, feed, source.as_ref(), shared, force, now),
                         None => latest_for(app, feed, fallback, source.as_ref(), shared, options.prereleases, force, now),
                     };
-                    let latest = if shared.channel == artcraft_launcher_core::nightly::InstallChannel::Nightly {
+                    let latest = if shared.channel == sciencecraft_launcher_core::nightly::InstallChannel::Nightly {
                         latest.map(|answer| match (answer, http, platform) {
                             (LatestRelease::Found(release), Some(http), Some(platform)) => match crate::nightly::verify(app, release, http, platform)
                             {
@@ -3170,7 +3172,7 @@ fn check_app(
     paths: &Paths,
     platform: Option<Platform>,
 ) {
-    if app.id == LAUNCHER_ID && shared.channel == artcraft_launcher_core::nightly::InstallChannel::Stable {
+    if app.id == LAUNCHER_ID && shared.channel == sciencecraft_launcher_core::nightly::InstallChannel::Stable {
         launcher_update(paths, latest, repo, shared);
         return;
     }
@@ -3469,9 +3471,9 @@ struct SignedFeedCache {
 /// Fetch and verify both parts of a signed feed using the caller's catalog transport.
 fn signed_feed(url: &str, get: impl Fn(&str, usize) -> Result<Option<Vec<u8>>, FeedError>) -> Result<(Feed, SignedFeedCache), FeedError> {
     let sig_url = format!("{url}.sig");
-    let catalog =
-        get(url, artcraft_launcher_core::hosted_catalog::MAX_CATALOG_BYTES)?.ok_or_else(|| FeedError::failed("hosted catalog is not published"))?;
-    let signature = get(&sig_url, artcraft_launcher_core::hosted_catalog::MAX_SIGNATURE_BYTES)?
+    let catalog = get(url, sciencecraft_launcher_core::hosted_catalog::MAX_CATALOG_BYTES)?
+        .ok_or_else(|| FeedError::failed("hosted catalog is not published"))?;
+    let signature = get(&sig_url, sciencecraft_launcher_core::hosted_catalog::MAX_SIGNATURE_BYTES)?
         .ok_or_else(|| FeedError::failed("catalog signature is not published"))?;
     let feed = Feed::parse_signed_catalog(&catalog, &signature).map_err(FeedError::failed)?;
     let saved = SignedFeedCache {
@@ -3610,7 +3612,7 @@ fn nightly_catalog_fetch(
     if !enabled() || crate::nightly_profile::validate_paths(paths).is_err() || crate::nightly_profile::validate_file(&paths.feed_cache()).is_err() {
         return (None, false, None);
     }
-    match fetch_feed_with_catalog(http, paths, artcraft_launcher_core::feed::FEED_URL, throttle, 1, |url, max| {
+    match fetch_feed_with_catalog(http, paths, sciencecraft_launcher_core::feed::FEED_URL, throttle, 1, |url, max| {
         if !enabled() {
             return Err(FeedError::failed("Developer build discovery was turned off."));
         }
@@ -3630,7 +3632,7 @@ fn load_signed_nightly_feed(paths: &Paths) -> Option<Feed> {
     crate::nightly_profile::validate_file(&paths.feed_cache()).ok()?;
     use std::io::Read as _;
     const MAX: usize =
-        artcraft_launcher_core::hosted_catalog::MAX_CATALOG_BYTES * 6 + artcraft_launcher_core::hosted_catalog::MAX_SIGNATURE_BYTES + 128;
+        sciencecraft_launcher_core::hosted_catalog::MAX_CATALOG_BYTES * 6 + sciencecraft_launcher_core::hosted_catalog::MAX_SIGNATURE_BYTES + 128;
     let mut file = std::fs::File::open(paths.feed_cache()).ok()?;
     let mut body = Vec::new();
     file.by_ref().take(MAX as u64 + 1).read_to_end(&mut body).ok()?;
@@ -3641,13 +3643,13 @@ fn load_signed_nightly_feed(paths: &Paths) -> Option<Feed> {
     Feed::parse_signed_catalog(saved.catalog.as_bytes(), saved.signature.as_bytes()).ok()
 }
 
-/// The feed's address. `ARTCRAFT_LAUNCHER_FEED_URL` points at a staging server or a local copy
+/// The feed's address. `SCIENCECRAFT_LAUNCHER_FEED_URL` points at a staging server or a local copy
 /// (only `https://`, or plain `http://` on localhost).
 fn feed_url() -> String {
-    std::env::var("ARTCRAFT_LAUNCHER_FEED_URL")
+    std::env::var("SCIENCECRAFT_LAUNCHER_FEED_URL")
         .ok()
         .filter(|u| feed_url_override_allowed(u, cfg!(feature = "local-mirror")))
-        .unwrap_or_else(|| artcraft_launcher_core::feed::FEED_URL.to_string())
+        .unwrap_or_else(|| sciencecraft_launcher_core::feed::FEED_URL.to_string())
 }
 
 fn feed_url_override_allowed(url: &str, local_mirror: bool) -> bool {
@@ -3658,7 +3660,7 @@ fn feed_url_override_allowed(url: &str, local_mirror: bool) -> bool {
 
 use crate::http::is_loopback;
 
-/// `ARTCRAFT_LAUNCHER_DOWNLOAD_BASE`: a mirror on this machine (`cargo xtask local serve`) that
+/// `SCIENCECRAFT_LAUNCHER_DOWNLOAD_BASE`: a mirror on this machine (`cargo xtask local serve`) that
 /// serves `release_info.json` and the builds it lists. While it's set, releases come only from
 /// there (never GitHub or ArtCraft's API), and its download links are trusted. Loopback only, so
 /// nothing but the developer's own builds can be installed this way, and only in builds with the
@@ -3667,21 +3669,21 @@ fn local_mirror() -> Option<String> {
     if !cfg!(feature = "local-mirror") {
         return None;
     }
-    let base = std::env::var("ARTCRAFT_LAUNCHER_DOWNLOAD_BASE").ok()?;
+    let base = std::env::var("SCIENCECRAFT_LAUNCHER_DOWNLOAD_BASE").ok()?;
     let base = base.trim();
     if !is_loopback(base) || base.contains(['?', '#', '\\']) {
         log::warn!(
-            "ignoring ARTCRAFT_LAUNCHER_DOWNLOAD_BASE={base}: only http://127.0.0.1:<port>/, http://localhost:<port>/ or http://[::1]:<port>/"
+            "ignoring SCIENCECRAFT_LAUNCHER_DOWNLOAD_BASE={base}: only http://127.0.0.1:<port>/, http://localhost:<port>/ or http://[::1]:<port>/"
         );
         return None;
     }
     Some(if base.ends_with('/') { base.to_string() } else { format!("{base}/") })
 }
 
-/// The local mirror's feed: `ARTCRAFT_LAUNCHER_FEED_URL` if set, else `release_info.json` beside
+/// The local mirror's feed: `SCIENCECRAFT_LAUNCHER_FEED_URL` if set, else `release_info.json` beside
 /// the builds. Asked every check (it's on this machine), and never saved over ArtCraft's.
 fn local_feed(http: &Http, base: &str) -> Option<Feed> {
-    let url = std::env::var("ARTCRAFT_LAUNCHER_FEED_URL").ok().filter(|u| is_loopback(u)).unwrap_or_else(|| format!("{base}release_info.json"));
+    let url = std::env::var("SCIENCECRAFT_LAUNCHER_FEED_URL").ok().filter(|u| is_loopback(u)).unwrap_or_else(|| format!("{base}release_info.json"));
     match http.get_feed(&url) {
         Ok(body) => {
             let feed = Feed::parse(&body).map(|f| f.with_mirror(base));
@@ -3712,7 +3714,9 @@ fn mirror_chosen(app: &CraftApp, feed: Option<&Feed>, now: i64, track: &VersionT
     let (answer, origin, source) = mirror_latest(app, feed, now);
     let chosen = match (track, answer) {
         (VersionTrack::Stable, answer) => answer,
-        (VersionTrack::Nightly, Some(LatestRelease::Found(r))) if artcraft_launcher_core::release::is_nightly(&r) => Some(LatestRelease::Found(r)),
+        (VersionTrack::Nightly, Some(LatestRelease::Found(r))) if sciencecraft_launcher_core::release::is_nightly(&r) => {
+            Some(LatestRelease::Found(r))
+        }
         (VersionTrack::Pinned(tag), Some(LatestRelease::Found(r))) if &r.tag == tag => Some(LatestRelease::Found(r)),
         (_, Some(LatestRelease::Failed(why))) => Some(LatestRelease::Failed(why)),
         _ => Some(LatestRelease::None),
@@ -3761,11 +3765,11 @@ fn count_downloads(shared: &Arc<Shared>, http: &Http, paths: &Paths, feed: Optio
     }
     // A local mirror answers for everything and GitHub is never asked (see `check_plan`); that
     // holds for the pass after a check and for the explicit command alike.
-    if shared.channel != artcraft_launcher_core::nightly::InstallChannel::Stable || local_mirror().is_some() {
+    if shared.channel != sciencecraft_launcher_core::nightly::InstallChannel::Stable || local_mirror().is_some() {
         return;
     }
     let Some(_pass) = crate::download_counts::Pass::start(&shared.counting) else { return };
-    let apps: Vec<crate::download_counts::Counted> = artcraft_launcher_core::hosted_catalog::apps()
+    let apps: Vec<crate::download_counts::Counted> = sciencecraft_launcher_core::hosted_catalog::apps()
         .iter()
         .filter(|a| platform.is_none_or(|p| a.runs_on(p.os)))
         .map(|a| crate::download_counts::Counted::of(a, feed_repo(feed, a)))
@@ -3774,7 +3778,7 @@ fn count_downloads(shared: &Arc<Shared>, http: &Http, paths: &Paths, feed: Optio
         &paths.download_counts(),
         &apps,
         crate::now(),
-        |url| http.get_api_as(url, None, artcraft_launcher_core::release::Priority::Stats),
+        |url| http.get_api_as(url, None, sciencecraft_launcher_core::release::Priority::Stats),
         |app, total| shared.emit(Event::DownloadCount { app: app.to_string(), total }),
     );
 }
@@ -3795,7 +3799,7 @@ impl NativeBackend {
     /// Starts fetching the pictures of an app's details page, unless they are already on their way.
     /// An app without a page, or a name that isn't an app, is ignored.
     fn fetch_screenshots(&self, app: &str) {
-        let Some(details) = artcraft_launcher_core::details::AppDetails::by_id(app) else {
+        let Some(details) = sciencecraft_launcher_core::details::AppDetails::by_id(app) else {
             return;
         };
         if !self.shared.pictures_busy.lock().unwrap_or_else(PoisonError::into_inner).insert(details.id) {
@@ -3832,7 +3836,7 @@ fn reveal_installed_with(
     open_folder: impl FnOnce(&std::path::Path) -> Result<(), String>,
     reveal_path: impl FnOnce(&std::path::Path) -> Result<(), String>,
 ) -> Result<(), String> {
-    if inst.source == artcraft_launcher_core::InstallSource::Flatpak {
+    if inst.source == sciencecraft_launcher_core::InstallSource::Flatpak {
         let location = flatpak_location(&inst.location, inst.installation.as_deref())
             .ok_or_else(|| "the Flatpak deployment folder is unavailable".to_owned())?;
         return open_folder(&location);
@@ -3842,7 +3846,7 @@ fn reveal_installed_with(
 }
 
 impl Backend for NativeBackend {
-    fn extension_catalog(&self, offset: u32) -> Result<artcraft_launcher_core::extensions::CatalogReply, String> {
+    fn extension_catalog(&self, offset: u32) -> Result<sciencecraft_launcher_core::extensions::CatalogReply, String> {
         let http = self.http.clone().ok_or("Secure connections are unavailable.")?;
         let (tx, rx) = std::sync::mpsc::sync_channel(1);
         std::thread::Builder::new()
@@ -3854,14 +3858,14 @@ impl Backend for NativeBackend {
         Ok(rx)
     }
 
-    fn extension_featured(&self) -> Option<artcraft_launcher_core::extensions::FeaturedReply> {
+    fn extension_featured(&self) -> Option<sciencecraft_launcher_core::extensions::FeaturedReply> {
         let http = self.http.clone()?;
         let (tx, rx) = std::sync::mpsc::sync_channel(1);
         let fetch = move || {
             // The covers are an extra: a list that cannot be had or read sends nothing, and the
             // page shows its listings without them.
             if let Ok(Some(bytes)) = http.extension_featured()
-                && let Some(featured) = artcraft_launcher_core::extensions::Featured::parse(&bytes)
+                && let Some(featured) = sciencecraft_launcher_core::extensions::Featured::parse(&bytes)
             {
                 let _ = tx.send(featured);
             }
@@ -3870,11 +3874,11 @@ impl Backend for NativeBackend {
         Some(rx)
     }
 
-    fn saved_extension_catalog(&self) -> Option<artcraft_launcher_core::extensions::CatalogPage> {
+    fn saved_extension_catalog(&self) -> Option<sciencecraft_launcher_core::extensions::CatalogPage> {
         crate::extension_cache::load(&crate::extension_cache::path(&self.paths))
     }
 
-    fn save_extension_catalog(&self, catalog: &artcraft_launcher_core::extensions::CatalogPage) {
+    fn save_extension_catalog(&self, catalog: &sciencecraft_launcher_core::extensions::CatalogPage) {
         let Some(bytes) = crate::extension_cache::encode(catalog) else { return };
         let saves = &crate::extension_cache::SAVES;
         // One writer at a time, newest copy last: two threads could finish in either order.
@@ -3886,7 +3890,7 @@ impl Backend for NativeBackend {
         }
     }
 
-    fn extension_thumbnails(&self, urls: Vec<String>) -> Option<artcraft_launcher_core::extensions::ThumbnailReply> {
+    fn extension_thumbnails(&self, urls: Vec<String>) -> Option<sciencecraft_launcher_core::extensions::ThumbnailReply> {
         // A few at a time, so one large cover does not hold the small icons back.
         const WORKERS: usize = 4;
         let (tx, rx) = std::sync::mpsc::channel();
@@ -3908,14 +3912,14 @@ impl Backend for NativeBackend {
     }
 
     fn nightly_available(&self) -> bool {
-        self.shared.channel == artcraft_launcher_core::nightly::InstallChannel::Nightly
+        self.shared.channel == sciencecraft_launcher_core::nightly::InstallChannel::Nightly
             && self.platform.is_some_and(crate::nightly_profile::new_installs_available)
     }
 
     fn nightly_context(&self) -> Option<Box<dyn Backend>> {
         // An unavailable home or aliased namespace is not an ephemeral Nightly profile and
         // must never silently select the stable context or temporary storage.
-        let channel = artcraft_launcher_core::nightly::InstallChannel::Nightly;
+        let channel = sciencecraft_launcher_core::nightly::InstallChannel::Nightly;
         self.nightly_context_with_paths(Paths::new_resolved().map(|paths| paths.for_channel(channel)))
     }
 
@@ -3926,7 +3930,7 @@ impl Backend for NativeBackend {
         if self.platform.is_none() {
             self.platform = native_platform();
         }
-        if self.shared.channel == artcraft_launcher_core::nightly::InstallChannel::Nightly {
+        if self.shared.channel == sciencecraft_launcher_core::nightly::InstallChannel::Nightly {
             match &command {
                 Command::UpdateLauncher
                 | Command::CreateDesktopShortcut { .. }
@@ -3966,7 +3970,7 @@ impl Backend for NativeBackend {
             Command::Detect => self.detect_all(),
             Command::ListVersions { app } => {
                 let Some(def) =
-                    (if app == LAUNCHER_ID { artcraft_launcher_core::catalog::SELF_UPDATE.then_some(&LAUNCHER) } else { CraftApp::by_id(&app) })
+                    (if app == LAUNCHER_ID { sciencecraft_launcher_core::catalog::SELF_UPDATE.then_some(&LAUNCHER) } else { CraftApp::by_id(&app) })
                 else {
                     return;
                 };
@@ -3986,7 +3990,7 @@ impl Backend for NativeBackend {
                 self.start_job(&app, Work::Install(None));
             }
             Command::InstallOffer { app, offer } => {
-                if self.shared.channel == artcraft_launcher_core::nightly::InstallChannel::Nightly {
+                if self.shared.channel == sciencecraft_launcher_core::nightly::InstallChannel::Nightly {
                     if let Some(spawn) = self.prepare_job_expecting(&app, Work::Install(None), Some(&offer)) {
                         spawn();
                     }
@@ -4042,7 +4046,7 @@ impl Backend for NativeBackend {
                     }
                 };
                 match self.shared.channel {
-                    artcraft_launcher_core::nightly::InstallChannel::Nightly => {
+                    sciencecraft_launcher_core::nightly::InstallChannel::Nightly => {
                         let shared = self.shared.clone();
                         let target =
                             shared.download_sizes.lock().unwrap_or_else(PoisonError::into_inner).get(&app).and_then(|cached| cached.target.clone());
@@ -4117,25 +4121,25 @@ impl Backend for NativeBackend {
             Command::FetchScreenshots { app } => self.fetch_screenshots(&app),
             Command::FetchDownloadCounts => self.fetch_download_counts(),
             Command::DownloadOrder(order) => {
-                if self.shared.channel == artcraft_launcher_core::nightly::InstallChannel::Stable {
+                if self.shared.channel == sciencecraft_launcher_core::nightly::InstallChannel::Stable {
                     install::DOWNLOADS.set_order(order);
                 }
             }
             Command::Configure(mut options) => {
-                if self.shared.channel == artcraft_launcher_core::nightly::InstallChannel::Stable {
+                if self.shared.channel == sciencecraft_launcher_core::nightly::InstallChannel::Stable {
                     // Old settings must not make an app's own updater move its stable copy to nightly.
                     options.versions.retain(|id, track| {
-                        CraftApp::by_id(id).is_none_or(|app| artcraft_launcher_core::release::ordinary_track_allowed(app, track))
+                        CraftApp::by_id(id).is_none_or(|app| sciencecraft_launcher_core::release::ordinary_track_allowed(app, track))
                     });
-                    if !artcraft_launcher_core::release::ordinary_track_allowed(&LAUNCHER, &options.launcher_version) {
+                    if !sciencecraft_launcher_core::release::ordinary_track_allowed(&LAUNCHER, &options.launcher_version) {
                         options.launcher_version = VersionTrack::Stable;
                     }
                 } else {
                     options.prereleases = true;
                     options.launcher_version = VersionTrack::Nightly;
-                    options.versions = artcraft_launcher_core::hosted_catalog::apps()
+                    options.versions = sciencecraft_launcher_core::hosted_catalog::apps()
                         .iter()
-                        .filter(|a| a.kind == artcraft_launcher_core::catalog::AppKind::Official)
+                        .filter(|a| a.kind == sciencecraft_launcher_core::catalog::AppKind::Official)
                         .map(|a| (a.id.into(), VersionTrack::Nightly))
                         .collect();
                     options.install_locations = Default::default(); // No stable/custom destination may leak into this context.
@@ -4146,10 +4150,11 @@ impl Backend for NativeBackend {
                         || o.versions != options.versions
                         || o.launcher_version != options.launcher_version
                         || o.nightly_enabled != options.nightly_enabled;
-                    if self.shared.channel == artcraft_launcher_core::nightly::InstallChannel::Stable {
+                    if self.shared.channel == sciencecraft_launcher_core::nightly::InstallChannel::Stable {
                         install::DOWNLOADS.set_limit(options.simultaneous_downloads.into());
                     }
-                    if self.shared.channel == artcraft_launcher_core::nightly::InstallChannel::Nightly && o.nightly_enabled != options.nightly_enabled
+                    if self.shared.channel == sciencecraft_launcher_core::nightly::InstallChannel::Nightly
+                        && o.nightly_enabled != options.nightly_enabled
                     {
                         self.shared.nightly_state.lock().unwrap_or_else(PoisonError::into_inner).invalidate();
                     }
@@ -4172,7 +4177,7 @@ impl Backend for NativeBackend {
                 // Another package format means another file to download.
                 self.replan();
                 if changed_pre {
-                    self.check(self.shared.channel == artcraft_launcher_core::nightly::InstallChannel::Stable);
+                    self.check(self.shared.channel == sciencecraft_launcher_core::nightly::InstallChannel::Stable);
                 }
             }
             cmd @ (Command::McpState
@@ -4206,13 +4211,13 @@ impl Backend for NativeBackend {
         Capabilities {
             manage_apps: true,
             reveal_label,
-            self_update: self.shared.channel == artcraft_launcher_core::nightly::InstallChannel::Stable && self.launcher_update_job().is_some(),
-            desktop_shortcuts: self.shared.channel == artcraft_launcher_core::nightly::InstallChannel::Stable
+            self_update: self.shared.channel == sciencecraft_launcher_core::nightly::InstallChannel::Stable && self.launcher_update_job().is_some(),
+            desktop_shortcuts: self.shared.channel == sciencecraft_launcher_core::nightly::InstallChannel::Stable
                 && matches!(self.platform.map(|p| p.os), Some(Os::Windows)),
         }
     }
 
-    fn feature_flags(&self) -> artcraft_launcher_core::protocol::FeatureFlags {
+    fn feature_flags(&self) -> sciencecraft_launcher_core::protocol::FeatureFlags {
         crate::flags::load()
     }
 
@@ -4292,9 +4297,9 @@ mod tests {
     use std::sync::atomic::AtomicUsize;
     use std::sync::mpsc;
 
-    use artcraft_launcher_core::InstallSource;
+    use sciencecraft_launcher_core::InstallSource;
 
-    use artcraft_launcher_core::protocol::LatestRelease;
+    use sciencecraft_launcher_core::protocol::LatestRelease;
 
     use super::*;
 
@@ -4372,7 +4377,7 @@ mod tests {
             None,
             None,
         );
-        assert_eq!(result, Err(artcraft_launcher_core::protocol::CANCELLED.into()));
+        assert_eq!(result, Err(sciencecraft_launcher_core::protocol::CANCELLED.into()));
         let seen = seen.lock().unwrap();
         assert!(!seen.is_empty(), "the Flatpak update reports its progress");
         assert!(seen.iter().all(|&open| open), "the batch was already free when the Flatpak update began");
@@ -4408,7 +4413,7 @@ mod tests {
         let paths = Paths::under(dir.path());
         let result =
             run_install(app, &shared, &paths, None, None, &options, Some(&installed), None, &stop, None, None, None, None, Some(&picked), None);
-        assert!(result.as_ref().is_err_and(|e| e.as_str() != artcraft_launcher_core::protocol::CANCELLED), "{result:?}");
+        assert!(result.as_ref().is_err_and(|e| e.as_str() != sciencecraft_launcher_core::protocol::CANCELLED), "{result:?}");
         assert_eq!(*seen.lock().unwrap(), 0, "nothing started: no progress was reported");
     }
 
@@ -4764,7 +4769,7 @@ mod tests {
 
     pub(super) fn shared() -> Shared {
         Shared {
-            channel: artcraft_launcher_core::nightly::InstallChannel::Stable,
+            channel: sciencecraft_launcher_core::nightly::InstallChannel::Stable,
             host: HostDetection::Stub(Arc::new(|_| None)),
             nightly_detection_observer: Mutex::new(None),
             #[cfg(test)]
@@ -4826,7 +4831,7 @@ mod tests {
 
     #[test]
     fn signed_feed_round_trips_through_offline_cache_and_rejects_tampering() {
-        use artcraft_launcher_core::hosted_catalog::{BUILD_CATALOG_SIG, BUILD_CATALOG_TOML, CATALOG_URL, SIGNATURE_URL};
+        use sciencecraft_launcher_core::hosted_catalog::{BUILD_CATALOG_SIG, BUILD_CATALOG_TOML, CATALOG_URL, SIGNATURE_URL};
         let (feed, mut saved) = signed_feed(CATALOG_URL, |url, _| match url {
             CATALOG_URL => Ok(Some(BUILD_CATALOG_TOML.to_vec())),
             SIGNATURE_URL => Ok(Some(BUILD_CATALOG_SIG.to_vec())),
@@ -4852,7 +4857,7 @@ mod tests {
         let photo = CraftApp::by_id("photocraft").unwrap();
         let tag = "v0.24.0-nightly.20261009.1.1";
         let mut feed = feed();
-        feed.apps.get_mut(photo.id).unwrap().nightly = Some(artcraft_launcher_core::feed::FeedRelease {
+        feed.apps.get_mut(photo.id).unwrap().nightly = Some(sciencecraft_launcher_core::feed::FeedRelease {
             tag: tag.into(),
             prerelease: true,
             assets: vec![(
@@ -4872,7 +4877,7 @@ mod tests {
 
     #[test]
     fn signed_catalog_429_stops_retries_and_preserves_backoff_after_restart() {
-        use artcraft_launcher_core::hosted_catalog::{BUILD_CATALOG_TOML, CATALOG_URL};
+        use sciencecraft_launcher_core::hosted_catalog::{BUILD_CATALOG_TOML, CATALOG_URL};
         for throttle_signature in [false, true] {
             let dir = tempfile::tempdir().unwrap();
             let paths = Paths::under(dir.path());
@@ -5459,7 +5464,7 @@ prerelease = true
     /// user pressed Refresh and GitHub names something newer (#91).
     #[test]
     fn a_forced_sweep_looks_past_the_saved_signed_catalog() {
-        use artcraft_launcher_core::hosted_catalog::{BUILD_CATALOG_SIG, BUILD_CATALOG_TOML};
+        use sciencecraft_launcher_core::hosted_catalog::{BUILD_CATALOG_SIG, BUILD_CATALOG_TOML};
         struct Ahead(AtomicUsize);
         impl ReleaseSource for Ahead {
             fn latest(&self, _query: &ReleaseQuery, _pre: bool) -> Answer {
@@ -5671,7 +5676,7 @@ prerelease = true
         assert_eq!(planned_asset(app, &release, platform, &portable_options, None, None).unwrap().1, PackageKind::PortableZip);
         let msi = Installed {
             version: None,
-            source: artcraft_launcher_core::InstallSource::Msi,
+            source: sciencecraft_launcher_core::InstallSource::Msi,
             location: r"C:\Apps\PhotoCraft\photocraft.exe".into(),
             package: None,
             externally_managed: false,
@@ -5681,7 +5686,7 @@ prerelease = true
         assert_eq!(planned_asset(app, &release, platform, &portable_options, Some(&msi), None).unwrap().1, PackageKind::Msi);
         let launcher = Installed {
             version: None,
-            source: artcraft_launcher_core::InstallSource::Launcher,
+            source: sciencecraft_launcher_core::InstallSource::Launcher,
             location: r"D:\Craft Apps\PhotoCraft\photocraft.exe".into(),
             package: None,
             externally_managed: false,
@@ -5711,7 +5716,7 @@ prerelease = true
         let platform = Platform { os: Os::Linux, arch: Arch::X64 };
         let options = BackendOptions {
             kinds: vec![PackageKind::Deb],
-            install_locations: artcraft_launcher_core::protocol::InstallLocations { root: Some("/custom/apps".into()), ..Default::default() },
+            install_locations: sciencecraft_launcher_core::protocol::InstallLocations { root: Some("/custom/apps".into()), ..Default::default() },
             ..Default::default()
         };
         let mut release = release("0.5.0");
@@ -5720,7 +5725,7 @@ prerelease = true
         assert!(planned_asset(app, &release, platform, &options, None, None).is_none());
         let existing = Installed {
             version: None,
-            source: artcraft_launcher_core::InstallSource::Deb,
+            source: sciencecraft_launcher_core::InstallSource::Deb,
             location: "/usr/bin/photocraft".into(),
             package: None,
             externally_managed: false,
@@ -5740,7 +5745,7 @@ prerelease = true
         let backend = backend(root.path(), Platform { os: Os::Windows, arch: Arch::X64 }, None);
         // Not an app `update_all_takes_every_place_before_any_worker_starts` puts in the download
         // line, which every test in this process shares.
-        let app = artcraft_launcher_core::SUITE.iter().rev().find(|app| app.runs_on(Os::Windows)).unwrap().id;
+        let app = sciencecraft_launcher_core::SUITE.iter().rev().find(|app| app.runs_on(Os::Windows)).unwrap().id;
         let finished =
             || backend.shared.events.lock().unwrap().iter().filter(|event| matches!(event, Event::JobFinished { result: Err(_), .. })).count();
 
@@ -5761,9 +5766,9 @@ prerelease = true
     #[test]
     fn a_nightly_context_cannot_start_a_stable_install_or_write_version_pins() {
         let root = tempfile::tempdir().unwrap();
-        let platform = Platform { os: Os::Windows, arch: artcraft_launcher_core::Arch::X64 };
+        let platform = Platform { os: Os::Windows, arch: sciencecraft_launcher_core::Arch::X64 };
         let mut backend = backend(root.path(), platform, None);
-        Arc::get_mut(&mut backend.shared).unwrap().channel = artcraft_launcher_core::nightly::InstallChannel::Nightly;
+        Arc::get_mut(&mut backend.shared).unwrap().channel = sciencecraft_launcher_core::nightly::InstallChannel::Nightly;
         backend.pins = None;
         let stable_record = root.path().join("versions.json");
         std::fs::write(&stable_record, "stable choices stay here").unwrap();
@@ -5782,7 +5787,7 @@ prerelease = true
             versions: std::collections::BTreeMap::from([(APP.into(), VersionTrack::Pinned(release.tag.clone()))]),
             ..Default::default()
         };
-        let platform = Platform { os: Os::Windows, arch: artcraft_launcher_core::Arch::X64 };
+        let platform = Platform { os: Os::Windows, arch: sciencecraft_launcher_core::Arch::X64 };
         let result = install_plan(app, Some(release), Some(platform), &options, (None, None), Asking::Install);
         assert!(result.is_err());
     }
@@ -5796,9 +5801,9 @@ prerelease = true
             std::fs::write(&stable_record, b"stable record stays byte exact").unwrap();
             std::fs::write(&stable_data, b"stable user data stays byte exact").unwrap();
             let mut backend = backend(root.path(), Platform { os: Os::Windows, arch: Arch::X64 }, None);
-            Arc::get_mut(&mut backend.shared).unwrap().channel = artcraft_launcher_core::nightly::InstallChannel::Nightly;
+            Arc::get_mut(&mut backend.shared).unwrap().channel = sciencecraft_launcher_core::nightly::InstallChannel::Nightly;
             backend.pins = None;
-            backend.paths = backend.paths.for_channel(artcraft_launcher_core::nightly::InstallChannel::Nightly);
+            backend.paths = backend.paths.for_channel(sciencecraft_launcher_core::nightly::InstallChannel::Nightly);
             backend.shared.options.lock().unwrap().nightly_enabled = enabled;
             backend.spawn = Arc::new(|_| panic!("nightly InstallAll must not spawn, install or detect OS applications"));
             let before = backend.shared.manifest.lock().unwrap().clone();
@@ -5828,7 +5833,7 @@ prerelease = true
         for enabled in [false, true] {
             let root = tempfile::tempdir().unwrap();
             let mut backend = backend(root.path(), Platform { os: Os::Windows, arch: Arch::X64 }, None);
-            Arc::get_mut(&mut backend.shared).unwrap().channel = artcraft_launcher_core::nightly::InstallChannel::Nightly;
+            Arc::get_mut(&mut backend.shared).unwrap().channel = sciencecraft_launcher_core::nightly::InstallChannel::Nightly;
             backend.pins = None;
             backend.shared.options.lock().unwrap().nightly_enabled = enabled;
             JOB_PREPARATION_EFFECTS.with(|effects| *effects.borrow_mut() = Some(Vec::new()));
@@ -5901,7 +5906,7 @@ prerelease = true
     /// A copy of [`APP`] at `version`, installed the way `source` says.
     fn copy_of(version: &str, source: InstallSource, location: &str) -> Installed {
         Installed {
-            version: artcraft_launcher_core::version::parse(version),
+            version: sciencecraft_launcher_core::version::parse(version),
             source,
             location: location.into(),
             package: None,
@@ -5913,7 +5918,7 @@ prerelease = true
 
     /// `release(v)` with its version known, so it is on the stable track.
     fn stable(v: &str) -> Release {
-        Release { version: artcraft_launcher_core::version::parse(v), ..release(v) }
+        Release { version: sciencecraft_launcher_core::version::parse(v), ..release(v) }
     }
 
     /// Makes the backend's view of what this system can install `available` (as if just asked),
@@ -6026,7 +6031,7 @@ prerelease = true
         let offered = |updating: bool, release: Release| {
             let dir = tempfile::tempdir().unwrap();
             let mut backend = backend(dir.path(), platform, None);
-            let install = crate::self_update::Install::Portable(dir.path().join("artcraft-launcher.exe"));
+            let install = crate::self_update::Install::Portable(dir.path().join("sciencecraft-launcher.exe"));
             assert!(backend.shared.self_install.set(Some(install)).is_ok());
             assert!(backend.shared.self_updating.set(updating).is_ok());
             *backend.shared.launcher_release.lock().unwrap() = Some((release, String::new()));
@@ -6042,6 +6047,7 @@ prerelease = true
             }
             (offered, backend.launcher_kind())
         };
+        // Self-update picks files through craft-libs, whose launcher is still `artcraft-launcher` (self_update.rs).
         let portable = release("artcraft-launcher-0.9.0-windows-x64-portable.zip");
         let msi_only = release("artcraft-launcher-0.9.0-windows-x64.msi");
         assert_eq!(offered(true, portable.clone()), (true, Some(PackageKind::PortableZip)));
@@ -6293,7 +6299,7 @@ prerelease = true
         };
         let dir = tempfile::tempdir().unwrap();
         let mut backend = backend(dir.path(), platform, None);
-        let ids: Vec<&str> = artcraft_launcher_core::SUITE.iter().filter(|app| app.runs_on(platform.os)).map(|app| app.id).take(3).collect();
+        let ids: Vec<&str> = sciencecraft_launcher_core::SUITE.iter().filter(|app| app.runs_on(platform.os)).map(|app| app.id).take(3).collect();
         assert_eq!(ids.len(), 3);
         type Held = Vec<Box<dyn FnOnce() + Send>>;
         let held: Arc<Mutex<Held>> = Arc::default();
@@ -6623,7 +6629,7 @@ prerelease = true
     fn nightly_cancel_does_not_delete_a_later_jobs_kept_download() {
         let dir = tempfile::tempdir().unwrap();
         let mut state = shared();
-        state.channel = artcraft_launcher_core::nightly::InstallChannel::Nightly;
+        state.channel = sciencecraft_launcher_core::nightly::InstallChannel::Nightly;
         let shared = Arc::new(state);
         let target = (dir.path().join("kept"), 3);
         std::fs::write(&target.0, b"old").unwrap();
@@ -6839,7 +6845,7 @@ prerelease = true
         let landed_after = |error: &str| landed_despite(error, before.as_ref(), after.as_ref(), &latest);
         // An app's own failure stands, even if its new version shows up (an MSI or AppImage that
         // reported an error, a cancelled or dismissed prompt, a pause).
-        let paused = artcraft_launcher_core::protocol::PAUSED;
+        let paused = sciencecraft_launcher_core::protocol::PAUSED;
         for error in [
             "the Windows Installer stopped with error 1603",
             "couldn't copy the AppImage",
@@ -6918,7 +6924,7 @@ prerelease = true
     #[test]
     fn a_launcher_release_without_a_file_for_this_copy_is_offered_as_a_download() {
         use crate::self_update::Install;
-        // ScienceCraft v0.17.0's macOS file: the disk image only.
+        // A launcher v0.17.0 macOS file: the disk image only, named as craft-libs' self-update expects (self_update.rs).
         let name = "artcraft-launcher-0.17.0-macos-universal.dmg";
         let release = Release {
             assets: vec![Asset { name: name.into(), size: 1, url: format!("https://example.invalid/{name}"), sha256: None }],
@@ -6926,7 +6932,7 @@ prerelease = true
         };
         let mac = Platform { os: Os::MacOs, arch: Arch::Arm64 };
         for (install, updates) in
-            [(Install::MacApp("/Applications/ScienceCraft.app".into()), true), (Install::Standalone("/tmp/artcraft-launcher".into()), false)]
+            [(Install::MacApp("/Applications/ArtCraft Launcher.app".into()), true), (Install::Standalone("/tmp/artcraft-launcher".into()), false)]
         {
             let dir = tempfile::tempdir().unwrap();
             let mut backend = backend(dir.path(), mac, None);

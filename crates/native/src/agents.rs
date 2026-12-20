@@ -12,16 +12,16 @@
 use std::path::{Path, PathBuf};
 use std::sync::{Mutex, MutexGuard, PoisonError};
 
-use artcraft_launcher_core::protocol::{McpAccess, McpAgents, McpAppAccess, McpClient, McpClientState};
+use sciencecraft_launcher_core::protocol::{McpAccess, McpAgents, McpAppAccess, McpClient, McpClientState};
 use serde_json::{Map, Value, json};
 
-use artcraft_launcher_core::CraftApp;
+use sciencecraft_launcher_core::CraftApp;
 
-/// The key our entry has in a client's `mcpServers`.
-pub use artcraft_launcher_core::mcp_config::SERVER_KEY;
 /// The app list and its folder override, from `craft-ai-agents` (the one place that reads and
 /// writes them, for the launcher, the gateway and every app).
 pub use craft_ai_agents::{APPS_FILE, AppEntry, DIR_ENV};
+/// The key our entry has in a client's `mcpServers`.
+pub use sciencecraft_launcher_core::mcp_config::SERVER_KEY;
 /// Largest client configuration read; anything bigger is not a configuration file.
 const MAX_CONFIG_BYTES: u64 = 64 << 20;
 
@@ -223,15 +223,15 @@ pub fn unregister(config: &Path, gateway: &Path) -> Result<(), String> {
 
 /// Every installed Craft app with a usable MCP command, in suite order.
 /// The backend supplies detection so tests can substitute their own installed copies.
-pub fn installed_apps(detect: impl Fn(&CraftApp) -> Option<artcraft_launcher_core::Installed>) -> Vec<AppEntry> {
+pub fn installed_apps(detect: impl Fn(&CraftApp) -> Option<sciencecraft_launcher_core::Installed>) -> Vec<AppEntry> {
     #[cfg(target_os = "linux")]
     let previous = mcp_dir().map(|dir| found_before(&dir)).unwrap_or_default();
-    artcraft_launcher_core::SUITE
+    sciencecraft_launcher_core::SUITE
         .iter()
         .filter_map(|app| {
             let installed = detect(app)?;
             #[cfg(target_os = "linux")]
-            if installed.source == artcraft_launcher_core::InstallSource::Flatpak {
+            if installed.source == sciencecraft_launcher_core::InstallSource::Flatpak {
                 // The MCP gateway starts on the host and needs an absolute host path.
                 if crate::process::in_sandbox() {
                     return None;
@@ -246,7 +246,7 @@ pub fn installed_apps(detect: impl Fn(&CraftApp) -> Option<artcraft_launcher_cor
         .collect()
 }
 
-fn native_entry(app: &CraftApp, installed: &artcraft_launcher_core::Installed) -> Option<AppEntry> {
+fn native_entry(app: &CraftApp, installed: &sciencecraft_launcher_core::Installed) -> Option<AppEntry> {
     let command = cli_path_for(installed, app).filter(|path| path.is_absolute())?;
     Some(AppEntry { id: app.id.into(), name: app.name.into(), command, args: vec!["mcp".into()] })
 }
@@ -254,7 +254,7 @@ fn native_entry(app: &CraftApp, installed: &artcraft_launcher_core::Installed) -
 #[cfg(target_os = "linux")]
 fn flatpak_entry(
     app: &CraftApp,
-    installed: &artcraft_launcher_core::Installed,
+    installed: &sciencecraft_launcher_core::Installed,
     flatpak: PathBuf,
     agent_args: Vec<String>,
     previous: &[&AppEntry],
@@ -352,9 +352,9 @@ fn flatpak_consent_args(config: &Path, dir: &Path, inherited_flags: Option<&str>
 /// The `-cli` binary of a detected copy, under any name the app has shipped as (current first),
 /// with or without `.exe`. A macOS app bundle's CLI is inside it, in `Contents/MacOS`, and must be
 /// one this user can run; any other copy's is beside its main executable.
-fn cli_path_for(installed: &artcraft_launcher_core::Installed, app: &CraftApp) -> Option<PathBuf> {
+fn cli_path_for(installed: &sciencecraft_launcher_core::Installed, app: &CraftApp) -> Option<PathBuf> {
     let location = Path::new(&installed.location);
-    let bundle = installed.source == artcraft_launcher_core::InstallSource::MacApp;
+    let bundle = installed.source == sciencecraft_launcher_core::InstallSource::MacApp;
     let dir = if bundle { location.join("Contents").join("MacOS") } else { location.parent()?.to_path_buf() };
     for stem in app.stems() {
         for ext in ["", ".exe"] {
@@ -381,7 +381,7 @@ fn is_executable(path: &Path) -> bool {
 }
 
 /// Names another `craft-ai-mcp` than the one beside the launcher (development, tests).
-pub const GATEWAY_PATH_ENV: &str = "ARTCRAFT_LAUNCHER_GATEWAY_PATH";
+pub const GATEWAY_PATH_ENV: &str = "SCIENCECRAFT_LAUNCHER_GATEWAY_PATH";
 
 /// The `craft-ai-mcp` gateway the launcher ships beside itself, or [`GATEWAY_PATH_ENV`].
 pub fn locate_gateway() -> Option<PathBuf> {

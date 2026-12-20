@@ -1,6 +1,6 @@
-# ArtCraft Launcher
+# ScienceCraft
 
-How ArtCraft Launcher installs, updates and launches the Craft App Suite on each platform.
+How ScienceCraft installs, updates and launches the Craft App Suite on each platform.
 
 ## Announcements
 

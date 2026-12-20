@@ -1,10 +1,10 @@
 //! Published-release selector. A choice changes the release used by future checks, not a running install.
-use artcraft_launcher_core::catalog::{CraftApp, LAUNCHER, LAUNCHER_ID};
-use artcraft_launcher_core::platform::pick_asset;
-use artcraft_launcher_core::protocol::VersionTrack;
-use artcraft_launcher_core::release::{Asset, Release, choose_version, is_nightly};
-use artcraft_launcher_core::{Os, version};
 use egui::{RichText, Ui};
+use sciencecraft_launcher_core::catalog::{CraftApp, LAUNCHER, LAUNCHER_ID};
+use sciencecraft_launcher_core::platform::pick_asset;
+use sciencecraft_launcher_core::protocol::VersionTrack;
+use sciencecraft_launcher_core::release::{Asset, Release, choose_version, is_nightly};
+use sciencecraft_launcher_core::{Os, version};
 
 use crate::app::LauncherUi;
 use crate::theme::Tokens;
@@ -234,10 +234,10 @@ impl LauncherUi {
     /// Why going back to `tag` won't start. A system package (Debian, RPM, pacman) never goes
     /// back: the backend has no way to put the installed version back if it fails. A Windows
     /// Installer copy whose release isn't published any more asks first instead
-    /// ([`Event::GoBackFallback`](artcraft_launcher_core::protocol::Event::GoBackFallback)).
+    /// ([`Event::GoBackFallback`](sciencecraft_launcher_core::protocol::Event::GoBackFallback)).
     /// `None` when going back would start or ask first.
     pub(crate) fn no_way_back(&self, entry: &crate::model::AppEntry, tag: &str) -> Option<String> {
-        use artcraft_launcher_core::InstallSource::{Deb, Pacman, Rpm};
+        use sciencecraft_launcher_core::InstallSource::{Deb, Pacman, Rpm};
         let installed = entry.installed.as_ref()?;
         let have = installed.version.as_ref()?;
         (matches!(installed.source, Deb | Rpm | Pacman) && version::parse(tag).is_some_and(|chosen| version::is_newer(have, &chosen))).then(|| {
@@ -324,7 +324,7 @@ impl LauncherUi {
                         ui.label(tl!("No release published yet"));
                     }
                     for r in releases {
-                        if (app.has_separate_nightly_channel() && artcraft_launcher_core::release::separate_channel_nightly(r))
+                        if (app.has_separate_nightly_channel() && sciencecraft_launcher_core::release::separate_channel_nightly(r))
                             || !self.has_version_download(app, r)
                         {
                             continue;
@@ -555,19 +555,24 @@ mod tests {
         assert_eq!(behind(&VersionTrack::Nightly, &installed("0.16.0"), &releases), None);
     }
     #[derive(Clone)]
-    struct PickerRecorder(std::rc::Rc<std::cell::RefCell<Vec<artcraft_launcher_core::protocol::Command>>>);
-    impl artcraft_launcher_core::protocol::Backend for PickerRecorder {
-        fn send(&mut self, command: artcraft_launcher_core::protocol::Command) {
+    struct PickerRecorder(std::rc::Rc<std::cell::RefCell<Vec<sciencecraft_launcher_core::protocol::Command>>>);
+    impl sciencecraft_launcher_core::protocol::Backend for PickerRecorder {
+        fn send(&mut self, command: sciencecraft_launcher_core::protocol::Command) {
             self.0.borrow_mut().push(command);
         }
-        fn poll(&mut self) -> Vec<artcraft_launcher_core::protocol::Event> {
+        fn poll(&mut self) -> Vec<sciencecraft_launcher_core::protocol::Event> {
             Vec::new()
         }
-        fn capabilities(&self) -> artcraft_launcher_core::protocol::Capabilities {
-            artcraft_launcher_core::protocol::Capabilities { manage_apps: true, reveal_label: "Show", self_update: false, desktop_shortcuts: false }
+        fn capabilities(&self) -> sciencecraft_launcher_core::protocol::Capabilities {
+            sciencecraft_launcher_core::protocol::Capabilities {
+                manage_apps: true,
+                reveal_label: "Show",
+                self_update: false,
+                desktop_shortcuts: false,
+            }
         }
-        fn platform(&self) -> Option<artcraft_launcher_core::Platform> {
-            Some(artcraft_launcher_core::Platform { os: artcraft_launcher_core::Os::Windows, arch: artcraft_launcher_core::Arch::X64 })
+        fn platform(&self) -> Option<sciencecraft_launcher_core::Platform> {
+            Some(sciencecraft_launcher_core::Platform { os: sciencecraft_launcher_core::Os::Windows, arch: sciencecraft_launcher_core::Arch::X64 })
         }
         fn now(&self) -> i64 {
             1000
@@ -577,7 +582,7 @@ mod tests {
         let parsed = version::parse(tag).unwrap();
         let name = format!("{}-{parsed}-windows-x64-portable.zip", app.id);
         let prefix = format!("https://github.com/{}/releases/download/{tag}/", app.repo);
-        artcraft_launcher_core::release::parse_github_release(
+        sciencecraft_launcher_core::release::parse_github_release(
             &serde_json::json!({"tag_name":tag,"prerelease":nightly,"assets":[
                 {"name":name,"size":123,"browser_download_url":format!("{prefix}{name}")},
                 {"name":"SHA256SUMS.txt","size":100,"browser_download_url":format!("{prefix}SHA256SUMS.txt")}
@@ -625,7 +630,7 @@ mod tests {
             harness.get_by_label("Nightly").click();
             harness.run_steps(3);
             assert_eq!(harness.state().as_ref().unwrap().settings.versions.get(id), Some(&VersionTrack::Nightly));
-            assert!(sent.0.borrow().iter().any(|c|matches!(c,artcraft_launcher_core::protocol::Command::Configure(options) if options.versions.get(id)==Some(&VersionTrack::Nightly))));
+            assert!(sent.0.borrow().iter().any(|c|matches!(c,sciencecraft_launcher_core::protocol::Command::Configure(options) if options.versions.get(id)==Some(&VersionTrack::Nightly))));
             harness.get_by_value("Nightly").click();
             harness.run_steps(3);
             harness.get_by_label("v1.0.0-dev.nightly.1").click();
@@ -636,7 +641,7 @@ mod tests {
                 sent.0
                     .borrow()
                     .iter()
-                    .any(|c| matches!(c,artcraft_launcher_core::protocol::Command::Configure(options) if options.versions.get(id)==Some(&pin)))
+                    .any(|c| matches!(c,sciencecraft_launcher_core::protocol::Command::Configure(options) if options.versions.get(id)==Some(&pin)))
             );
         }
     }

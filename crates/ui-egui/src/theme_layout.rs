@@ -10,7 +10,7 @@
 //! its own settings, by theme ([`Settings::theme_layouts`]). Nothing here reads or writes a theme
 //! file or the suite folder, so ThemeCraft and the other Craft apps see no difference.
 // shortcut: kept in the launcher's settings, by picker choice. Once theme files carry these keys
-// (proposed for craft-libs), read them from the theme's `apps.artcraft-launcher` block first and
+// (proposed for craft-libs), read them from the theme's `apps.sciencecraft-launcher` block first and
 // keep this map for what the person changed. Until then Match suite has one layout, whichever
 // suite theme ThemeCraft shows.
 //!

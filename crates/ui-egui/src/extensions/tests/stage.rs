@@ -118,7 +118,7 @@ fn a_featured_project_past_the_loaded_listings_takes_the_stage_and_opens_its_det
     let mut catalog = CatalogPage { items: vec![listing("Plain", "plain")], next_offset: Some(1), total: Some(2), apart: Vec::new() };
     let far = br#"{"items":[{"thumbnail_url":null,"project":{"name":"Far","summary":"","path_slug":"far","public_id":"far",
         "namespace":{"handle":"studio","display_name":"Studio"}}}]}"#;
-    catalog.apply_featured(&artcraft_launcher_core::extensions::Featured::parse(far).unwrap());
+    catalog.apply_featured(&sciencecraft_launcher_core::extensions::Featured::parse(far).unwrap());
     let mut extensions = Extensions::default();
     extensions.fixture(catalog, Vec::new());
     let mut harness = egui_kittest::Harness::builder()

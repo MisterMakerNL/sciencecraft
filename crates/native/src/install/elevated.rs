@@ -34,7 +34,7 @@ use std::ffi::OsString;
 use std::io::{Read, Seek, Write};
 use std::path::{Path, PathBuf};
 
-use artcraft_launcher_core::catalog::{AppKind, CraftApp};
+use sciencecraft_launcher_core::catalog::{AppKind, CraftApp};
 use sha2::{Digest, Sha256};
 
 use super::msi_downgrade::Failed;
@@ -42,12 +42,12 @@ use super::msi_downgrade::Failed;
 /// The first argument of the helper, followed by the job ([`parameters`]).
 pub const FLAG: &str = "--elevated-windows-installer";
 /// The installer helper's file name, in the launcher's own folder.
-pub const HELPER: &str = "artcraft-launcher-helper.exe";
+pub const HELPER: &str = "sciencecraft-launcher-helper.exe";
 
 /// The folder in `Program Files\ArtCraft` that holds each run's folder.
 const RUNS: &str = "Launcher installer runs";
 /// Each run's folder is this followed by the run id.
-const RUN_PREFIX: &str = "artcraft-launcher-elevated-";
+const RUN_PREFIX: &str = "sciencecraft-launcher-elevated-";
 /// Held without sharing while the helper works.
 const LOCK: &str = "running";
 /// The serialized downgrade result, written before the lock is released.
@@ -56,7 +56,7 @@ const RESULT: &str = "result";
 const CHOSEN: &str = "chosen.msi";
 const PREVIOUS: &str = "previous.msi";
 /// The helper's own log, so a run stopped part way (by antivirus, say) still says how far it got.
-pub const LOG: &str = "artcraft-launcher.log";
+pub const LOG: &str = "sciencecraft-launcher.log";
 /// Every name a run folder can hold, so an old one is cleared file by file, never recursively.
 const RUN_FILES: [&str; 7] = [LOCK, RESULT, CHOSEN, PREVIOUS, "chosen.log", "previous.log", LOG];
 
@@ -450,10 +450,10 @@ fn wait(lock: &Path, start: std::time::Duration) -> Result<(), String> {
 
 /// Runs `job` for `app` (its name, for messages) in the installer helper, elevated behind one
 /// permission prompt, and waits for it. A refused prompt is
-/// [`CANCELLED`](artcraft_launcher_core::protocol::CANCELLED) and changes nothing.
+/// [`CANCELLED`](sciencecraft_launcher_core::protocol::CANCELLED) and changes nothing.
 #[cfg(windows)]
 pub(super) fn run(job: &Job, app: &str) -> Result<(), Failed> {
-    use artcraft_launcher_core::protocol::CANCELLED;
+    use sciencecraft_launcher_core::protocol::CANCELLED;
     use winsafe::{SHELLEXECUTEINFO, ShellExecuteEx, co};
 
     let run = new_run()?;
@@ -538,7 +538,7 @@ pub fn finish(args: &[OsString], facts: &dyn super::identity::PackageFacts, log_
 fn downgrade(dir: &Path, job: &Job, facts: &dyn super::identity::PackageFacts) -> Result<(), Failed> {
     use super::{MsiScope, identity, msi_downgrade, windows};
 
-    let app = artcraft_launcher_core::catalog::CraftApp::by_id(&job.app).ok_or_else(|| format!("{} isn't a Craft app", job.app))?;
+    let app = sciencecraft_launcher_core::catalog::CraftApp::by_id(&job.app).ok_or_else(|| format!("{} isn't a Craft app", job.app))?;
     let installs: Vec<_> = crate::detect::windows::msi_installs(app).into_iter().filter(|m| m.scope == MsiScope::PerMachine).collect();
     // The products the removal step takes away: both packages must belong to every one of them.
     let removed: Vec<String> = installs.iter().map(|m| m.product_code.clone()).collect();

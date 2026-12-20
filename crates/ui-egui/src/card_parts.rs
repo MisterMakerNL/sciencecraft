@@ -7,8 +7,8 @@
 //! nothing is drawn that has no content; dates come from `views::date_text`; colours come only
 //! from the theme tokens.
 
-use artcraft_launcher_core::status::AppStatus;
 use egui::{Color32, FontId, Ui};
+use sciencecraft_launcher_core::status::AppStatus;
 
 use crate::i18n::fmt;
 use crate::model::AppEntry;
@@ -119,10 +119,10 @@ pub(crate) fn blurb(ui: &mut Ui, text: &str, color: Color32, rows: usize) {
 /// details page. Two texts and no more: the details page's headline stays on that page, because
 /// three stacked texts read as a jumble (Jeremy, 18/12/2026). An app without a details page gives
 /// its tagline all the lines.
-pub(crate) fn description(ui: &mut Ui, app: &artcraft_launcher_core::CraftApp, color: Color32, rows: usize) {
+pub(crate) fn description(ui: &mut Ui, app: &sciencecraft_launcher_core::CraftApp, color: Color32, rows: usize) {
     let lang = crate::i18n::current();
     let tagline = crate::i18n::tr_ctx(lang, app.id, app.tagline);
-    let Some(details) = artcraft_launcher_core::details::AppDetails::by_id(app.id).filter(|_| rows > 1) else {
+    let Some(details) = sciencecraft_launcher_core::details::AppDetails::by_id(app.id).filter(|_| rows > 1) else {
         blurb(ui, tagline, color, rows);
         return;
     };
@@ -145,8 +145,8 @@ mod count_tests {
 
 #[cfg(test)]
 mod tests {
-    use artcraft_launcher_core::protocol::LatestRelease;
-    use artcraft_launcher_core::{CraftApp, InstallSource, Installed, Release, version};
+    use sciencecraft_launcher_core::protocol::LatestRelease;
+    use sciencecraft_launcher_core::{CraftApp, InstallSource, Installed, Release, version};
 
     use super::*;
 
@@ -256,7 +256,7 @@ const CLASSIC_LINES_GAP: f32 = 4.0;
 /// rectangle they take, up to `right`, and the height of the tagline's line.
 pub(crate) fn classic_identity(
     ui: &mut Ui,
-    app: &artcraft_launcher_core::CraftApp,
+    app: &sciencecraft_launcher_core::CraftApp,
     icon_rect: egui::Rect,
     right: f32,
     badge: &str,

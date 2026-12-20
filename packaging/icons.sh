@@ -16,10 +16,10 @@ python3 -I "$ROOT/docs/brand/make_placeholder_brand.py" "$TMP"
 
 ICO_PNGS=()
 for s in 16 20 24 32 40 48 64 128 256; do ICO_PNGS+=("$TMP/ico-$s.png"); done
-(cd "$ROOT" && cargo run -q -p xtask -- ico "$DIR/artcraft-launcher.ico" "${ICO_PNGS[@]}")
+(cd "$ROOT" && cargo run -q -p xtask -- ico "$DIR/sciencecraft-launcher.ico" "${ICO_PNGS[@]}")
 
 ICNS_PNGS=()
 for s in 16 32 64 128 256 512 1024; do ICNS_PNGS+=("$TMP/icns-$s.png"); done
-(cd "$ROOT" && cargo run -q -p xtask -- icns "$DIR/artcraft-launcher.icns" "${ICNS_PNGS[@]}")
+(cd "$ROOT" && cargo run -q -p xtask -- icns "$DIR/sciencecraft-launcher.icns" "${ICNS_PNGS[@]}")
 
 echo "icons written to $DIR"

@@ -353,7 +353,7 @@ fn staged_copies_go_however_the_run_ends() {
 #[test]
 fn the_helper_is_only_ever_the_one_beside_the_launcher() {
     let dir = tempfile::tempdir().unwrap();
-    let launcher = dir.path().join("artcraft-launcher.exe");
+    let launcher = dir.path().join("sciencecraft-launcher.exe");
     let error = helper_beside(&launcher).unwrap_err();
     assert!(error.contains("nothing was changed"), "{error}");
     std::fs::create_dir(dir.path().join(HELPER)).unwrap();

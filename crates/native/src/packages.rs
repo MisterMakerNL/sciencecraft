@@ -3,7 +3,7 @@
 //! Pure functions over the tools' text output, so they're tested on every platform; only Linux
 //! runs the tools (`detect::linux`).
 
-use artcraft_launcher_core::{CraftApp, InstallSource, version};
+use sciencecraft_launcher_core::{CraftApp, InstallSource, version};
 
 /// One installed package that belongs to a Craft App.
 #[derive(Clone, Debug, PartialEq, Eq)]
@@ -349,7 +349,7 @@ pub fn is_artcraft_remote(origin: &str, remotes: &str) -> bool {
 
 /// Where Flatpak finds the ArtCraft OCI images' signatures (artcraft-oci.flatpakrepo's
 /// `SignatureLookaside`), redirected to each release's `.oci.sig` asset.
-pub const ARTCRAFT_SIGNATURE_LOOKASIDE: &str = "https://getartcraft.com/signatures";
+pub const SCIENCECRAFT_SIGNATURE_LOOKASIDE: &str = "https://getartcraft.com/signatures";
 
 /// Did an update fail only because `origin`, an ArtCraft OCI remote, has no signature lookaside
 /// (a signed bundle's origin, which `flatpak build-bundle` can't give one)?

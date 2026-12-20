@@ -5,10 +5,10 @@ use std::collections::{BTreeMap, BTreeSet};
 use std::io::Read;
 use std::time::Duration;
 
-use artcraft_launcher_core::protocol::NightlyStatus;
+use sciencecraft_launcher_core::protocol::NightlyStatus;
 #[cfg(test)]
-use artcraft_launcher_core::protocol::Origin;
-use artcraft_launcher_core::{CraftApp, Platform, Release, version};
+use sciencecraft_launcher_core::protocol::Origin;
+use sciencecraft_launcher_core::{CraftApp, Platform, Release, version};
 use serde::{Deserialize, Serialize};
 
 use crate::http::NightlyHttpError;
@@ -145,28 +145,28 @@ impl Budget<'_> {
         fetch_sums: bool,
     ) -> Result<Option<VerifiedRelease>, NightlyHttpError> {
         if fetch_sums && let Some(sums) = release.sums_asset() {
-            if !artcraft_launcher_core::release::valid_file_name(&sums.name)
+            if !sciencecraft_launcher_core::release::valid_file_name(&sums.name)
                 || sums.url != format!("https://github.com/{}/releases/download/{}/{}", app.repo, release.tag, sums.name)
             {
                 return Err(failure("The Nightly checksums are outside the exact app release."));
             }
             let body = self.get(&sums.url, 1024 * 1024)?;
             let text = std::str::from_utf8(&body).map_err(|_| failure("The Nightly checksum file is not UTF-8."))?;
-            release.apply_sums(&artcraft_launcher_core::release::parse_sha256sums(text));
+            release.apply_sums(&sciencecraft_launcher_core::release::parse_sha256sums(text));
         }
         let descriptor = release
             .assets
             .iter()
-            .find(|asset| asset.name == artcraft_launcher_core::nightly::MANIFEST_NAME)
+            .find(|asset| asset.name == sciencecraft_launcher_core::nightly::MANIFEST_NAME)
             .ok_or_else(|| failure("A Nightly candidate is missing its isolation descriptor."))?;
         if descriptor.size == 0
-            || descriptor.size > artcraft_launcher_core::nightly::MAX_MANIFEST_BYTES as u64
+            || descriptor.size > sciencecraft_launcher_core::nightly::MAX_MANIFEST_BYTES as u64
             || descriptor.sha256.is_none()
             || descriptor.url != format!("https://github.com/{}/releases/download/{}/NIGHTLY.json", app.repo, release.tag)
         {
             return Err(failure("A Nightly candidate has no bounded, exact-release checksum-verifiable descriptor."));
         }
-        let body = self.get(&descriptor.url, artcraft_launcher_core::nightly::MAX_MANIFEST_BYTES)?;
+        let body = self.get(&descriptor.url, sciencecraft_launcher_core::nightly::MAX_MANIFEST_BYTES)?;
         crate::nightly::verified_descriptor(app, release, &body, platform).map_err(failure)
     }
 }
@@ -189,7 +189,7 @@ impl Listing {
 }
 
 /// Validate even stale cached metadata for display, without refreshing its reconciliation time.
-pub(crate) fn catalog_listing(feed: &artcraft_launcher_core::feed::Feed, app: &CraftApp, previous: Option<&str>) -> Option<Listing> {
+pub(crate) fn catalog_listing(feed: &sciencecraft_launcher_core::feed::Feed, app: &CraftApp, previous: Option<&str>) -> Option<Listing> {
     let reconciled_at = feed.apps.get(app.id)?.nightly.as_ref()?.reconciled_at?;
     let release = catalog_candidate(feed, app, reconciled_at, previous)?;
     Some(Listing { release, reconciled_at })
@@ -197,13 +197,13 @@ pub(crate) fn catalog_listing(feed: &artcraft_launcher_core::feed::Feed, app: &C
 
 /// Only an explicitly omitted channel in a fresh signed publication removes a catalog offer.
 /// A missing app, malformed channel, old publication or failure is still unknown, never absence.
-pub(crate) fn catalog_not_listed(feed: &artcraft_launcher_core::feed::Feed, app: &CraftApp, now: i64) -> bool {
+pub(crate) fn catalog_not_listed(feed: &sciencecraft_launcher_core::feed::Feed, app: &CraftApp, now: i64) -> bool {
     catalog_omission_time(feed, app, now).is_some()
 }
 
 /// The omission's window is the no-build record's: the sweep, cache replay, the recorded result
 /// and its status all stop accepting it at the same second.
-pub(crate) fn catalog_omission_time(feed: &artcraft_launcher_core::feed::Feed, app: &CraftApp, now: i64) -> Option<i64> {
+pub(crate) fn catalog_omission_time(feed: &sciencecraft_launcher_core::feed::Feed, app: &CraftApp, now: i64) -> Option<i64> {
     let published_at = feed.last_fetched?;
     (feed.channel_aware
         && feed.nightly_absences.get(app.id).is_some_and(|repo| repo.eq_ignore_ascii_case(app.repo))
@@ -213,8 +213,13 @@ pub(crate) fn catalog_omission_time(feed: &artcraft_launcher_core::feed::Feed, a
 
 /// The catalog is one signed publication snapshot, not a proof that every older target is absent.
 /// Missing, stale or incomplete entries cannot authorize an install. They never trigger GitHub fallback.
-pub(crate) fn catalog_candidate(feed: &artcraft_launcher_core::feed::Feed, app: &CraftApp, now: i64, previous_tag: Option<&str>) -> Option<Release> {
-    use artcraft_launcher_core::feed::FeedAnswer;
+pub(crate) fn catalog_candidate(
+    feed: &sciencecraft_launcher_core::feed::Feed,
+    app: &CraftApp,
+    now: i64,
+    previous_tag: Option<&str>,
+) -> Option<Release> {
+    use sciencecraft_launcher_core::feed::FeedAnswer;
     // Re-signing an unchanged website must not refresh the release reconciliation timestamp.
     let generated = feed.last_fetched?;
     let reconciled = feed.apps.get(app.id)?.nightly.as_ref()?.reconciled_at?;
@@ -222,10 +227,12 @@ pub(crate) fn catalog_candidate(feed: &artcraft_launcher_core::feed::Feed, app: 
         return None;
     }
     let FeedAnswer::Fresh(Some(release)) = feed.answer_nightly(app, now) else { return None };
-    let version = artcraft_launcher_core::release::canonical_nightly_version(&release)?;
-    if previous_tag.and_then(artcraft_launcher_core::version::parse).is_some_and(|old| artcraft_launcher_core::version::is_newer(&old, &version))
+    let version = sciencecraft_launcher_core::release::canonical_nightly_version(&release)?;
+    if previous_tag
+        .and_then(sciencecraft_launcher_core::version::parse)
+        .is_some_and(|old| sciencecraft_launcher_core::version::is_newer(&old, &version))
         || release.published_at.is_none_or(|at| at <= 0 || at > reconciled)
-        || !release.assets.iter().any(|a| a.name == artcraft_launcher_core::nightly::MANIFEST_NAME && a.size > 0 && a.sha256.is_some())
+        || !release.assets.iter().any(|a| a.name == sciencecraft_launcher_core::nightly::MANIFEST_NAME && a.size > 0 && a.sha256.is_some())
     {
         return None;
     }
@@ -422,7 +429,7 @@ impl State {
                     || record.message.as_ref().is_some_and(|text| text.len() > 512)
                     || record.tag.as_ref().is_some_and(|tag| {
                         tag.len() > 64
-                            || artcraft_launcher_core::release::canonical_nightly_version(&Release {
+                            || sciencecraft_launcher_core::release::canonical_nightly_version(&Release {
                                 tag: tag.clone(),
                                 version: version::parse(tag),
                                 prerelease: true,

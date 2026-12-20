@@ -527,15 +527,16 @@ mod tests {
 
         // Launcher's own per-arch DMGs.
         let launcher_bridge = release(&[
-            "artcraft-launcher-0.21.0-macos-universal.dmg",
-            "artcraft-launcher-0.21.0-macos-aarch64.dmg",
-            "artcraft-launcher-0.21.0-macos-x86_64.dmg",
+            "sciencecraft-launcher-0.21.0-macos-universal.dmg",
+            "sciencecraft-launcher-0.21.0-macos-aarch64.dmg",
+            "sciencecraft-launcher-0.21.0-macos-x86_64.dmg",
             "SHA256SUMS.txt",
         ]);
         for (arch, expected) in
-            [(Arch::Arm64, "artcraft-launcher-0.21.0-macos-aarch64.dmg"), (Arch::X64, "artcraft-launcher-0.21.0-macos-x86_64.dmg")]
+            [(Arch::Arm64, "sciencecraft-launcher-0.21.0-macos-aarch64.dmg"), (Arch::X64, "sciencecraft-launcher-0.21.0-macos-x86_64.dmg")]
         {
-            let (asset, kind) = pick_asset(&launcher_bridge, &["artcraft-launcher"], Platform { os: Os::MacOs, arch }, &[PackageKind::Dmg]).unwrap();
+            let (asset, kind) =
+                pick_asset(&launcher_bridge, &["sciencecraft-launcher"], Platform { os: Os::MacOs, arch }, &[PackageKind::Dmg]).unwrap();
             assert_eq!(asset.name, expected);
             assert_eq!(kind, PackageKind::Dmg);
         }

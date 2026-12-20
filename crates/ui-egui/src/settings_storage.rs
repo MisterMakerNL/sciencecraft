@@ -5,8 +5,8 @@
 //! thread; a number that is not known yet is not drawn, never guessed. The page shows nothing it
 //! cannot do: there is no row for a feature the launcher does not have.
 
-use artcraft_launcher_core::protocol::{Command, JobPhase};
 use egui::{RichText, Ui, vec2};
+use sciencecraft_launcher_core::protocol::{Command, JobPhase};
 
 use crate::app::{Host, LauncherUi};
 use crate::i18n::fmt;
@@ -31,7 +31,7 @@ const LOCATION_GAP: f32 = 5.0;
 pub struct StorageApp {
     pub id: String,
     pub location: String,
-    pub source: artcraft_launcher_core::InstallSource,
+    pub source: sciencecraft_launcher_core::InstallSource,
     pub installation: Option<String>,
 }
 
@@ -233,7 +233,7 @@ impl LauncherUi {
         rows_card(ui, |ui| {
             if self.custom_install_folders() {
                 let path = apps_folder.clone().unwrap_or_else(|| tl!("System default").to_owned());
-                let help = if self.platform.is_some_and(|p| p.os == artcraft_launcher_core::Os::Linux) {
+                let help = if self.platform.is_some_and(|p| p.os == sciencecraft_launcher_core::Os::Linux) {
                     tl!("On Linux, custom folders use AppImage format.")
                 } else {
                     tl!("New installs use this folder. Updates stay in their current location.")
@@ -300,8 +300,8 @@ impl LauncherUi {
         });
         // How new apps are packaged, as before: only where this system offers a choice.
         match self.platform.map(|p| p.os) {
-            Some(artcraft_launcher_core::Os::Windows) => self.windows_kinds(ui),
-            Some(artcraft_launcher_core::Os::Linux) => self.linux_kinds(ui),
+            Some(sciencecraft_launcher_core::Os::Windows) => self.windows_kinds(ui),
+            Some(sciencecraft_launcher_core::Os::Linux) => self.linux_kinds(ui),
             _ => {}
         }
         // Last, so the list can take the rest of the page.
@@ -322,7 +322,7 @@ impl LauncherUi {
     fn app_sizes(&mut self, ui: &mut Ui, storage: &Storage, host: &mut dyn Host) {
         let t = Tokens::get(ui.ctx());
         section_heading(ui, tl!("Space used by apps"), "");
-        let mut sizes: Vec<(&'static artcraft_launcher_core::CraftApp, u64)> =
+        let mut sizes: Vec<(&'static sciencecraft_launcher_core::CraftApp, u64)> =
             storage.app_bytes.iter().filter_map(|(id, bytes)| Some((self.entry(id)?.app, *bytes))).collect();
         sizes.sort_by(|a, b| b.1.cmp(&a.1).then(a.0.name.cmp(b.0.name)));
         let mut moves = Vec::new();

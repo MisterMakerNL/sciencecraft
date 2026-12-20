@@ -4,7 +4,7 @@
 
 use std::path::{Path, PathBuf};
 
-use artcraft_launcher_core::CraftApp;
+use sciencecraft_launcher_core::CraftApp;
 
 use super::old_copy::{Stamp, retire, stamp};
 use super::{Moved, OldCopy, STOPPED};

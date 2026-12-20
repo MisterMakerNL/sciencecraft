@@ -166,7 +166,7 @@ fn complete_catalogs_cover_every_ui_literal() {
         include_str!("../views.rs"),
         include_str!("../widgets.rs"),
         // The desktop shell's tray menu and tooltip.
-        include_str!("../../../../apps/artcraft-launcher/src/tray.rs"),
+        include_str!("../../../../apps/sciencecraft-launcher/src/tray.rs"),
     ];
     let mut keys = BTreeSet::new();
     for source in sources {
@@ -213,7 +213,7 @@ fn complete_catalogs_cover_every_ui_literal() {
 #[test]
 fn complete_catalogs_translate_every_tagline() {
     for lang in Lang::all().filter(|l| l.complete_menus()) {
-        for app in &artcraft_launcher_core::SUITE {
+        for app in &sciencecraft_launcher_core::SUITE {
             assert_ne!(super::tr_ctx(lang, app.id, app.tagline), app.tagline, "{}: {}", lang.code(), app.id);
         }
     }
@@ -710,7 +710,7 @@ fn message_templates_match_real_messages() {
 
 #[test]
 fn complete_catalogs_translate_package_formats() {
-    use artcraft_launcher_core::PackageKind;
+    use sciencecraft_launcher_core::PackageKind;
     let kinds = [
         PackageKind::Msi,
         PackageKind::PortableZip,

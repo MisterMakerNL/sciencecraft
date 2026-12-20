@@ -154,7 +154,7 @@ const fn app(
         bundle: None,
         former_bundles: &[],
         site: None,
-        mac_team: Some(ARTCRAFT_TEAM_ID),
+        mac_team: Some(SCIENCECRAFT_TEAM_ID),
     }
 }
 
@@ -163,7 +163,7 @@ include!(concat!(env!("OUT_DIR"), "/catalog.rs"));
 
 /// The Apple Developer team that signs every official Craft App and ScienceCraft (Learning
 /// Machines LLC): the macOS side of the Windows publisher check.
-pub const ARTCRAFT_TEAM_ID: &str = "DJ6XS33FX8";
+pub const SCIENCECRAFT_TEAM_ID: &str = "DJ6XS33FX8";
 
 /// ScienceCraft's own links: website, GitHub and Discord. `None` hides that link everywhere (the
 /// catalog footer, Settings and the tray menu): ScienceCraft has none of them yet. The tests' build
@@ -189,26 +189,37 @@ pub const DISCORD_URL: Option<&str> = if cfg!(feature = "sample-apps") { Some("h
 pub const DISCORD_APP_URL: Option<&str> = if cfg!(feature = "sample-apps") { Some("discord://-/invite/sciencecraft-example") } else { None };
 
 /// Whether the launcher looks for newer versions of itself. Off until ScienceCraft publishes its
-/// own releases: [`LAUNCHER`] still names ArtCraft Launcher's repository, so an update from there
-/// would replace ScienceCraft with ArtCraft Launcher. The tests' build turns it on, so the update
+/// own releases: [`LAUNCHER`] still names ScienceCraft's repository, so an update from there
+/// would replace ScienceCraft with ScienceCraft. The tests' build turns it on, so the update
 /// machinery stays tested.
 pub const SELF_UPDATE: bool = cfg!(feature = "sample-apps");
 
 /// ScienceCraft itself, described like a Craft App so it can update itself with the same
-/// machinery (asset names `artcraft-launcher-<ver>-…`, bundle id `ai.storyteller.artcraft-launcher`,
+/// machinery (asset names `sciencecraft-launcher-<ver>-…`, bundle id `nl.opensourcecad.sciencecraft-launcher`,
 /// `ScienceCraft.app`). Not part of [`SUITE`].
-pub const LAUNCHER: CraftApp = app(
-    "artcraft-launcher",
-    "ScienceCraft",
-    "Installs and updates the Craft App Suite",
-    [[0x0b, 0x0b, 0x0c], [0x0b, 0x0b, 0x0c], [0xf2, 0xf1, 0xee]],
-    "storytold/craft-launcher",
-);
+///
+/// Its repo and `mac_team` are still ArtCraft Launcher's, which is why [`SELF_UPDATE`] is off: set
+/// both to ScienceCraft's own before turning it on.
+pub const LAUNCHER: CraftApp = CraftApp {
+    publisher: "ScienceCraft",
+    bundle: Some(LAUNCHER_APP_ID),
+    ..app(
+        "sciencecraft-launcher",
+        "ScienceCraft",
+        "Installs and updates science and engineering apps",
+        [[0x0b, 0x0b, 0x0c], [0x0b, 0x0b, 0x0c], [0xf2, 0xf1, 0xee]],
+        "storytold/craft-launcher",
+    )
+};
+
+/// ScienceCraft's app ID: macOS bundle id, Flatpak id and Linux desktop-file id
+/// (www.opensourcecad.nl reversed). Packaging and the icon file names use it too.
+pub const LAUNCHER_APP_ID: &str = "nl.opensourcecad.sciencecraft-launcher";
 
 /// The launcher's own repo, checked so it can say when a newer launcher is out.
 pub const LAUNCHER_REPO: &str = "storytold/craft-launcher";
 /// The launcher's own asset stem.
-pub const LAUNCHER_ID: &str = "artcraft-launcher";
+pub const LAUNCHER_ID: &str = "sciencecraft-launcher";
 
 include!(concat!(env!("OUT_DIR"), "/app_icons.rs"));
 

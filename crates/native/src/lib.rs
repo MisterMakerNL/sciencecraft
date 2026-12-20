@@ -1,7 +1,7 @@
 //! ScienceCraft's desktop backend.
 //!
 //! [`NativeBackend`] runs every slow thing (HTTP, scanning disks, installers) on worker threads
-//! and reports back through [`Event`](artcraft_launcher_core::protocol::Event)s, so the UI never
+//! and reports back through [`Event`](sciencecraft_launcher_core::protocol::Event)s, so the UI never
 //! waits on it. Release information comes from a [`source::ReleaseSource`]: GitHub today, the
 //! ArtCraft catalog API later.
 

@@ -47,8 +47,8 @@ impl Paths {
     }
 
     /// A versioned namespace. Stable storage and records remain byte-for-byte compatible.
-    pub fn for_channel(mut self, channel: artcraft_launcher_core::nightly::InstallChannel) -> Self {
-        if channel == artcraft_launcher_core::nightly::InstallChannel::Nightly {
+    pub fn for_channel(mut self, channel: sciencecraft_launcher_core::nightly::InstallChannel) -> Self {
+        if channel == sciencecraft_launcher_core::nightly::InstallChannel::Nightly {
             self.data = self.data.join("pre-release").join("v1");
             self.cache = self.cache.join("pre-release").join("v1");
         }
@@ -111,7 +111,7 @@ impl Paths {
     /// A picture of an app's details page, saved after its first download: under the revision of the
     /// pictures repository it was fetched from, so a new revision never reads an old picture.
     pub fn screenshot(&self, app: &str, key: &str) -> PathBuf {
-        self.cache.join("screenshots").join(artcraft_launcher_core::details::SCREENSHOTS_REV).join(app).join(format!("{key}.jpg"))
+        self.cache.join("screenshots").join(sciencecraft_launcher_core::details::SCREENSHOTS_REV).join(app).join(format!("{key}.jpg"))
     }
 
     /// Where the Extensions thumbnail fetched from `url` is kept. The name is the address's
@@ -130,7 +130,7 @@ impl Paths {
         self.data.join("installed.json")
     }
 
-    /// The launcher's own log files (`artcraft-launcher.log` and the previous runs').
+    /// The launcher's own log files (`sciencecraft-launcher.log` and the previous runs').
     pub fn logs(&self) -> PathBuf {
         self.data.join("logs")
     }
@@ -309,7 +309,7 @@ mod tests {
         let chosen = paths.choose_downloads(Some(&picked)).unwrap();
         assert_eq!(chosen.parent(), Some(picked.as_path()), "never the picked folder itself");
         assert_eq!(paths.downloads(), chosen);
-        let nightly = paths.clone().for_channel(artcraft_launcher_core::nightly::InstallChannel::Nightly);
+        let nightly = paths.clone().for_channel(sciencecraft_launcher_core::nightly::InstallChannel::Nightly);
         assert_eq!(nightly.downloads(), nightly.default_downloads(), "Nightly keeps its own folder");
 
         std::fs::remove_dir_all(&chosen).unwrap();
@@ -371,7 +371,7 @@ mod tests {
 
     #[test]
     fn nightly_paths_do_not_alias_stable_records_downloads_or_apps() {
-        use artcraft_launcher_core::nightly::InstallChannel;
+        use sciencecraft_launcher_core::nightly::InstallChannel;
         let root = tempfile::tempdir().unwrap();
         let stable = Paths::under(root.path());
         let nightly = stable.clone().for_channel(InstallChannel::Nightly);
@@ -389,7 +389,7 @@ mod tests {
     #[cfg(unix)]
     #[test]
     fn an_os_alias_above_the_launcher_folder_is_resolved_but_one_inside_it_is_kept() {
-        use artcraft_launcher_core::nightly::InstallChannel;
+        use sciencecraft_launcher_core::nightly::InstallChannel;
         let temp = tempfile::tempdir().unwrap();
         let root = temp.path().canonicalize().unwrap();
         std::fs::create_dir_all(root.join("var/home/user/.local/share")).unwrap();

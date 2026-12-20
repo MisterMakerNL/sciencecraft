@@ -2,8 +2,8 @@
 //! craft.ing's catalog gives them, under the header every large dialog shares. It only reads the
 //! listing; its actions open the project page on craft.ing or one of the publisher's own links
 //! in the browser (`Listing::links`).
-use artcraft_launcher_core::extensions::{CatalogPage, Link, Listing};
 use egui::Ui;
+use sciencecraft_launcher_core::extensions::{CatalogPage, Link, Listing};
 
 use super::thumbs::Thumbs;
 use super::{Extensions, parts};

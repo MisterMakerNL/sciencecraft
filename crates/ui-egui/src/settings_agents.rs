@@ -8,9 +8,9 @@
 //! the launcher does not know: no address or transport. App access is in
 //! `settings_agents_access.rs`.
 
-use artcraft_launcher_core::mcp_config::{McpConfigFormat, mcp_config};
-use artcraft_launcher_core::protocol::{Command, McpClientState};
 use egui::{RichText, Ui, vec2};
+use sciencecraft_launcher_core::mcp_config::{McpConfigFormat, mcp_config};
+use sciencecraft_launcher_core::protocol::{Command, McpClientState};
 
 use crate::app::LauncherUi;
 use crate::i18n::fmt;

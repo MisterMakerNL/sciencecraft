@@ -153,13 +153,14 @@ mod tests {
     use super::*;
 
     fn adapter(app: &str) -> Adapter {
-        let app = artcraft_launcher_core::CraftApp::by_id(app).unwrap();
-        let platform = artcraft_launcher_core::Platform { os: artcraft_launcher_core::Os::Windows, arch: artcraft_launcher_core::Arch::X64 };
+        let app = sciencecraft_launcher_core::CraftApp::by_id(app).unwrap();
+        let platform =
+            sciencecraft_launcher_core::Platform { os: sciencecraft_launcher_core::Os::Windows, arch: sciencecraft_launcher_core::Arch::X64 };
         crate::nightly_profile::for_app(app, platform).unwrap()
     }
 
     fn nightly_paths(root: &Path) -> Paths {
-        Paths::under(root).for_channel(artcraft_launcher_core::nightly::InstallChannel::Nightly)
+        Paths::under(root).for_channel(sciencecraft_launcher_core::nightly::InstallChannel::Nightly)
     }
 
     /// The stable folders by both names, in both roots, and the portable default under local data.
@@ -249,7 +250,7 @@ mod tests {
             "photocraft".into(),
             crate::manifest::Record {
                 version: "0.5.0".into(),
-                kind: artcraft_launcher_core::PackageKind::PortableZip,
+                kind: sciencecraft_launcher_core::PackageKind::PortableZip,
                 path: install.join("photocraft.exe"),
                 installed_at: 1,
                 files: vec![install.join("photocraft.exe")],

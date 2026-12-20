@@ -29,10 +29,10 @@ use serde::{Deserialize, Serialize};
 use crate::theme::{Palette, Tokens};
 
 /// The launcher's id in theme files' `apps` blocks.
-pub const APP_ID: &str = "artcraft-launcher";
+pub const APP_ID: &str = "sciencecraft-launcher";
 
-const ARTCRAFT_FILE: &[u8] = include_bytes!("../themes/artcraft-launcher.artcraft.json");
-const LEGACY_FILE: &[u8] = include_bytes!("../themes/artcraft-launcher.legacy.json");
+const SCIENCECRAFT_FILE: &[u8] = include_bytes!("../themes/sciencecraft-launcher.artcraft.json");
+const LEGACY_FILE: &[u8] = include_bytes!("../themes/sciencecraft-launcher.legacy.json");
 
 /// Where the launcher takes its colours from. Settings > Appearance > Theme.
 #[derive(Clone, Copy, Debug, Default, PartialEq, Eq, Serialize, Deserialize)]
@@ -84,7 +84,7 @@ fn parse(file: &[u8]) -> Option<ThemeDef> {
     format::parse(file).map(|parsed| parsed.theme).map_err(|error| log::error!("a built-in launcher theme does not parse: {error}")).ok()
 }
 
-static OWN: LazyLock<[Option<ThemeDef>; 2]> = LazyLock::new(|| [parse(ARTCRAFT_FILE), parse(LEGACY_FILE)]);
+static OWN: LazyLock<[Option<ThemeDef>; 2]> = LazyLock::new(|| [parse(SCIENCECRAFT_FILE), parse(LEGACY_FILE)]);
 
 /// The launcher's own theme drawn in `palette`'s colours, as ThemeCraft reads it.
 pub fn own_theme(palette: Palette) -> Option<&'static ThemeDef> {
@@ -98,7 +98,7 @@ pub fn own_theme(palette: Palette) -> Option<&'static ThemeDef> {
 /// The theme file of `palette`, byte for byte, to import into ThemeCraft.
 pub fn own_theme_file(palette: Palette) -> &'static [u8] {
     match palette {
-        Palette::ArtCraft => ARTCRAFT_FILE,
+        Palette::ArtCraft => SCIENCECRAFT_FILE,
         Palette::Legacy => LEGACY_FILE,
     }
 }
@@ -125,7 +125,7 @@ fn app_id() -> Option<AppId> {
 /// The suite default `craft.artcraft` with the launcher's ArtCraft colours as its launcher block, so
 /// the suite default draws the launcher as it always has.
 // shortcut: the block is added here, not in craft-libs' artcraft.json; drop this once that file
-// carries `apps.artcraft-launcher` (proposed with the type and button keys).
+// carries `apps.sciencecraft-launcher` (proposed with the type and button keys).
 fn with_launcher_block(mut theme: ThemeDef) -> ThemeDef {
     if let (Some(app), Some(own)) = (app_id(), own_theme(Palette::ArtCraft)) {
         theme.apps.entry(app).or_insert_with(|| AppOverrides {
@@ -357,7 +357,7 @@ impl SuiteTheme {
     #[cfg(not(target_arch = "wasm32"))]
     pub fn open(&mut self, wake: impl Fn() + Send + Sync + 'static) {
         use craft_theme_store::{StoreOptions, SuiteDir};
-        let options = StoreOptions::new(concat!("artcraft-launcher ", env!("CARGO_PKG_VERSION")));
+        let options = StoreOptions::new(concat!("sciencecraft-launcher ", env!("CARGO_PKG_VERSION")));
         self.client = SuiteClient::new(craft_theme_store::SuiteWatch::open(&SuiteDir::resolve(false), options, wake));
         self.resolved = None;
         self.saving = None;

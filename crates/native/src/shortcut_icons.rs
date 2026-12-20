@@ -18,7 +18,7 @@
 
 use std::path::{Path, PathBuf};
 
-use artcraft_launcher_core::CraftApp;
+use sciencecraft_launcher_core::CraftApp;
 #[cfg(any(windows, target_os = "linux"))]
 use sha2::{Digest, Sha256};
 

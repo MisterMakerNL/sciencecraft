@@ -3,10 +3,10 @@
 //! footer bar pinned under the page with the app's website, source code and support links.
 //! Narrower cards keep the stacked layout in `details.rs`.
 
-use artcraft_launcher_core::CraftApp;
-use artcraft_launcher_core::details::AppDetails;
-use artcraft_launcher_core::release::{Release, is_nightly};
 use egui::{Margin, RichText, Ui};
+use sciencecraft_launcher_core::CraftApp;
+use sciencecraft_launcher_core::details::AppDetails;
+use sciencecraft_launcher_core::release::{Release, is_nightly};
 
 use crate::app::LauncherUi;
 use crate::details::DetailTab;

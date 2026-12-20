@@ -1,7 +1,7 @@
 //! Tests for the builder across the suite's answer to a save or a delete, which arrives with a
 //! later frame: what the person changes in between is never saved or dropped unasked.
 
-use artcraft_launcher_core::protocol::{Backend, Capabilities, Command, Event, FeatureFlags};
+use sciencecraft_launcher_core::protocol::{Backend, Capabilities, Command, Event, FeatureFlags};
 
 use super::*;
 use crate::brand::LogoStyle;
@@ -16,7 +16,7 @@ impl Backend for NoBackend {
     fn capabilities(&self) -> Capabilities {
         Capabilities { manage_apps: false, reveal_label: "Show", self_update: false, desktop_shortcuts: false }
     }
-    fn platform(&self) -> Option<artcraft_launcher_core::Platform> {
+    fn platform(&self) -> Option<sciencecraft_launcher_core::Platform> {
         None
     }
     fn now(&self) -> i64 {

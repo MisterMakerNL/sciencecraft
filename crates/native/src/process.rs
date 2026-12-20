@@ -530,7 +530,7 @@ pub fn is_discord_installed() -> bool {
 /// else the web invite; `None` when there is no Discord to join. Non-blocking (detection runs in
 /// the background).
 pub fn discord_url() -> Option<&'static str> {
-    use artcraft_launcher_core::catalog::{DISCORD_APP_URL, DISCORD_URL};
+    use sciencecraft_launcher_core::catalog::{DISCORD_APP_URL, DISCORD_URL};
     if is_discord_installed() { DISCORD_APP_URL.or(DISCORD_URL) } else { DISCORD_URL }
 }
 
@@ -1204,9 +1204,12 @@ mod env_tests {
 
     #[test]
     fn each_variable_becomes_one_env_argument_with_its_value_intact() {
-        let path = std::ffi::OsStr::new("/home/ana/.local/share/artcraft-launcher/versions with space.json");
+        let path = std::ffi::OsStr::new("/home/ana/.local/share/sciencecraft-launcher/versions with space.json");
         let args = env_args(&[("CRAFT_VERSIONS_FILE", path)]);
-        assert_eq!(args, [std::ffi::OsString::from("--env=CRAFT_VERSIONS_FILE=/home/ana/.local/share/artcraft-launcher/versions with space.json")]);
+        assert_eq!(
+            args,
+            [std::ffi::OsString::from("--env=CRAFT_VERSIONS_FILE=/home/ana/.local/share/sciencecraft-launcher/versions with space.json")]
+        );
         assert!(env_args(&[]).is_empty());
     }
 }
@@ -1265,7 +1268,7 @@ mod tests {
 
     #[test]
     fn running_paths_are_matched_literally() {
-        let root = format!("/tmp/artcraft-launcher-process-{}", std::process::id());
+        let root = format!("/tmp/sciencecraft-launcher-process-{}", std::process::id());
         for (actual, requested, expected) in [
             ("plain/PhotoCraft.app", "plain/PhotoCraft.app", true),
             ("Apps (work)/PhotoCraft.app", "Apps (work)/PhotoCraft.app", true),
@@ -1285,7 +1288,7 @@ mod tests {
     /// the host's pgrep runs, so a process carrying the pattern must not count as the app.
     #[test]
     fn a_process_carrying_the_pattern_is_not_the_app() {
-        let root = format!("/tmp/artcraft-launcher-process-self-match-{}", std::process::id());
+        let root = format!("/tmp/sciencecraft-launcher-process-self-match-{}", std::process::id());
         for path in ["dotless/WordCraft", "dotted/WordCraft.AppImage"] {
             let path = format!("{root}/{path}");
             let _spawner = RunningProbe::start(&pgrep_pattern(&path));
@@ -1432,7 +1435,7 @@ mod discord_tests {
 
     #[test]
     fn discord_url_gives_app_or_web_url() {
-        use artcraft_launcher_core::catalog::{DISCORD_APP_URL, DISCORD_URL};
+        use sciencecraft_launcher_core::catalog::{DISCORD_APP_URL, DISCORD_URL};
         let url = discord_url();
         assert!(url == DISCORD_URL || url == DISCORD_APP_URL);
     }

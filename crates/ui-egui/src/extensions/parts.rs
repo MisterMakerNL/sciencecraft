@@ -1,7 +1,7 @@
 //! The drawn pieces of the Extensions page: the Filters popover's rows, the list view's table and
 //! the listing card. They only read a listing; the one action they offer is opening its project page.
-use artcraft_launcher_core::extensions::Listing;
 use egui::Ui;
+use sciencecraft_launcher_core::extensions::Listing;
 
 use super::Extensions;
 use super::thumbs::Thumbs;
@@ -75,7 +75,7 @@ pub(super) fn eyebrow(item: &Listing) -> String {
 
 /// Who stands behind a listing, in words: "Official", "Partner" or "Community".
 pub(super) fn trust_name(item: &Listing) -> &'static str {
-    use artcraft_launcher_core::extensions::Trust;
+    use sciencecraft_launcher_core::extensions::Trust;
     match item.trust() {
         Trust::Official => tl!("Official"),
         Trust::Partner => tl!("Partner"),
@@ -87,7 +87,7 @@ pub(super) fn trust_name(item: &Listing) -> &'static str {
 /// for a publisher it checked. A community listing has none. The words carry the meaning; the
 /// colour only sets the two apart.
 pub(super) fn trust_badge(ui: &mut Ui, item: &Listing, t: &Tokens) {
-    use artcraft_launcher_core::extensions::Trust;
+    use sciencecraft_launcher_core::extensions::Trust;
     let color = match item.trust() {
         Trust::Official => t.accent_ink,
         Trust::Partner => t.good,
@@ -141,7 +141,7 @@ pub(super) fn star(ui: &mut Ui, t: &Tokens) {
 /// assistive technology, and any other host as text.
 pub(super) fn hosts(ui: &mut Ui, item: &Listing, size: f32) {
     for host in &item.compatibility {
-        if let Some(app) = artcraft_launcher_core::SUITE.iter().find(|app| app.name.eq_ignore_ascii_case(&host.host))
+        if let Some(app) = sciencecraft_launcher_core::SUITE.iter().find(|app| app.name.eq_ignore_ascii_case(&host.host))
             && let Some(icon) = crate::icons::app_image(ui.ctx(), app.id, true)
         {
             ui.add(icon.fit_to_exact_size(egui::Vec2::splat(size)).alt_text(&host.host)).on_hover_text(&host.host);
@@ -367,7 +367,7 @@ impl Extensions {
             });
         });
     }
-    pub(super) fn project_link(ui: &mut Ui, item: &artcraft_launcher_core::extensions::Listing) {
+    pub(super) fn project_link(ui: &mut Ui, item: &sciencecraft_launcher_core::extensions::Listing) {
         if let Some(url) = item.project_page()
             && ui.link("craft.ing ↗").accessible_name(format!("craft.ing ↗ · {}", item.name)).clicked()
         {

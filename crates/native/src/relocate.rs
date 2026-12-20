@@ -30,7 +30,7 @@
 
 use std::path::{Path, PathBuf};
 
-use artcraft_launcher_core::{CraftApp, PackageKind};
+use sciencecraft_launcher_core::{CraftApp, PackageKind};
 
 use crate::http::Stop;
 use crate::manifest::{Manifest, Record};

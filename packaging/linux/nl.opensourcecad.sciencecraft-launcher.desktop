@@ -1,0 +1,13 @@
+[Desktop Entry]
+Type=Application
+Name=ScienceCraft
+GenericName=App Launcher
+Comment=Install, update and launch the Craft App Suite
+Exec=sciencecraft-launcher
+TryExec=sciencecraft-launcher
+Icon=nl.opensourcecad.sciencecraft-launcher
+Terminal=false
+StartupNotify=true
+StartupWMClass=nl.opensourcecad.sciencecraft-launcher
+Categories=Utility;PackageManager;
+Keywords=artcraft;craft;launcher;installer;updater;photocraft;filmcraft;apps;

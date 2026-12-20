@@ -305,7 +305,7 @@ mod tests {
     fn registration(version: &str, scope: crate::install::MsiScope, exe: Option<&str>) -> Registration {
         Registration {
             product_code: "{11111111-2222-3333-4444-555555555555}".into(),
-            version: artcraft_launcher_core::version::parse(version),
+            version: sciencecraft_launcher_core::version::parse(version),
             exe: exe.map(std::path::PathBuf::from),
             scope,
             confirmed: true,

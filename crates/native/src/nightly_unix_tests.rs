@@ -1,7 +1,7 @@
 //! Synthetic fixtures generated here, not copied from an app or an external archive.
 use super::*;
-use artcraft_launcher_core::nightly::InstallChannel;
-use artcraft_launcher_core::{Arch, CraftApp, Platform};
+use sciencecraft_launcher_core::nightly::InstallChannel;
+use sciencecraft_launcher_core::{Arch, CraftApp, Platform};
 
 fn adapter(app: &str, os: Os, arch: Arch) -> Adapter {
     crate::nightly_profile::for_app(CraftApp::by_id(app).unwrap(), Platform { os, arch }).unwrap()
@@ -477,7 +477,7 @@ fn app_specific_stable_roots_refuse_ancestors_descendants_and_aliases_but_allow_
     for candidate in [&stable, &stable.join("nested"), &shared] {
         assert!(disjoint(std::slice::from_ref(candidate), std::slice::from_ref(&stable)).is_err());
     }
-    assert!(disjoint(&[shared.join("artcraft-launcher/pre-release/v1")], std::slice::from_ref(&stable)).is_ok());
+    assert!(disjoint(&[shared.join("sciencecraft-launcher/pre-release/v1")], std::slice::from_ref(&stable)).is_ok());
     let alias = root.join("alias");
     std::os::unix::fs::symlink(&stable, &alias).unwrap();
     assert!(disjoint(&[alias.join("nightly")], std::slice::from_ref(&stable)).is_err());
@@ -515,7 +515,7 @@ fn a_custom_stable_install_record_is_a_read_only_fence_before_nightly_extraction
         "photocraft".into(),
         Record {
             version: "1.0.0".into(),
-            kind: artcraft_launcher_core::PackageKind::AppImage,
+            kind: sciencecraft_launcher_core::PackageKind::AppImage,
             path: paths.data.join("custom-stable.AppImage"),
             installed_at: 1,
             files: vec![],
@@ -757,7 +757,7 @@ fn linux_stable_fence_uses_the_rows_app_and_refuses_overlapping_nightly_data() {
     let inside = config.join("cadcraft/nightly");
     std::fs::create_dir_all(&inside).unwrap();
     assert!(disjoint(std::slice::from_ref(&inside), &protected).is_err());
-    let elsewhere = home.join(".local/share/artcraft-launcher/pre-release/v1/data");
+    let elsewhere = home.join(".local/share/sciencecraft-launcher/pre-release/v1/data");
     std::fs::create_dir_all(&elsewhere).unwrap();
     assert!(disjoint(&[elsewhere], &protected).is_ok());
 }
@@ -823,7 +823,7 @@ fn xdg_roots_use_the_home_default_for_unset_empty_and_relative_values() {
 fn nightly_appimage_install_update_validate_approve_and_remove_transact_cleanly() {
     let temp = tempfile::tempdir().unwrap();
     let root = temp.path().canonicalize().unwrap();
-    let paths = Paths::under(&root).for_channel(artcraft_launcher_core::nightly::InstallChannel::Nightly);
+    let paths = Paths::under(&root).for_channel(sciencecraft_launcher_core::nightly::InstallChannel::Nightly);
     let adapter = Adapter::PhotoCraftLinuxV1;
     let v1 = "1.0.0-nightly.20261120.10.1.gabcdefabcdef";
     let v2 = "1.0.0-nightly.20261121.20.1.gabcdefabcdef";
@@ -848,16 +848,16 @@ fn nightly_appimage_install_update_validate_approve_and_remove_transact_cleanly(
         &mut |rec| lease.publish(None, Some(rec)).map(|_| ()),
     )
     .unwrap();
-    assert_eq!(rec_v1.kind, artcraft_launcher_core::PackageKind::AppImage);
+    assert_eq!(rec_v1.kind, sciencecraft_launcher_core::PackageKind::AppImage);
     assert_eq!(rec_v1.path, paths.apps().join("photocraft/photocraft-nightly.AppImage"));
     assert_eq!(rec_v1.files, vec![rec_v1.path.clone()]);
     assert_eq!(std::fs::read(&rec_v1.path).unwrap(), elf_v1);
     assert!(validate_record(adapter, &paths, &rec_v1).is_ok());
     assert!(approve(adapter, &paths, &rec_v1).is_ok());
     assert!(
-        validate_layout_for_kind(adapter, artcraft_launcher_core::PackageKind::AppImage, &[PathBuf::from("photocraft-nightly.AppImage")]).is_ok()
+        validate_layout_for_kind(adapter, sciencecraft_launcher_core::PackageKind::AppImage, &[PathBuf::from("photocraft-nightly.AppImage")]).is_ok()
     );
-    assert!(validate_layout_for_kind(adapter, artcraft_launcher_core::PackageKind::AppImage, &[PathBuf::from("other.AppImage")]).is_err());
+    assert!(validate_layout_for_kind(adapter, sciencecraft_launcher_core::PackageKind::AppImage, &[PathBuf::from("other.AppImage")]).is_err());
 
     // Update replaces the AppImage in place using the existing record.
     let rec_v2 = install_appimage(

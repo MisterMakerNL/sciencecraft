@@ -1,19 +1,19 @@
 use serde_json::{Value, json};
 
-use artcraft_launcher_core::InstallSource;
+use sciencecraft_launcher_core::InstallSource;
 
 use super::*;
 
 fn app(id: &str) -> &'static CraftApp {
-    artcraft_launcher_core::SUITE.iter().find(|app| app.id == id).unwrap()
+    sciencecraft_launcher_core::SUITE.iter().find(|app| app.id == id).unwrap()
 }
 
 fn read(p: &Path) -> Value {
     serde_json::from_slice(&std::fs::read(p).unwrap()).unwrap()
 }
 
-fn detected_copy(location: &Path, source: InstallSource) -> artcraft_launcher_core::Installed {
-    artcraft_launcher_core::Installed {
+fn detected_copy(location: &Path, source: InstallSource) -> sciencecraft_launcher_core::Installed {
+    sciencecraft_launcher_core::Installed {
         version: None,
         source,
         location: location.to_str().unwrap().into(),
@@ -92,7 +92,7 @@ fn an_app_left_out_of_the_list_is_still_remembered_as_found() {
 #[cfg(target_os = "linux")]
 #[test]
 fn flatpak_apps_use_the_bundled_cli_in_the_detected_installation() {
-    use artcraft_launcher_core::{InstallSource, Installed};
+    use sciencecraft_launcher_core::{InstallSource, Installed};
     use std::os::unix::fs::PermissionsExt;
 
     let dir = tempfile::tempdir().unwrap();

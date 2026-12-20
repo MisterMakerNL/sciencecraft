@@ -104,10 +104,10 @@ fn sample_apps() -> bool {
     env::var_os("CARGO_FEATURE_SAMPLE_APPS").is_some()
 }
 
-/// The catalog folder: `ARTCRAFT_CATALOG_DIR` when set, otherwise the repository's `catalog/`
+/// The catalog folder: `SCIENCECRAFT_CATALOG_DIR` when set, otherwise the repository's `catalog/`
 /// (`catalog/sample/` for the tests' build).
 fn catalog_dir() -> Result<PathBuf, Box<dyn Error>> {
-    if let Ok(override_dir) = env::var("ARTCRAFT_CATALOG_DIR")
+    if let Ok(override_dir) = env::var("SCIENCECRAFT_CATALOG_DIR")
         && !override_dir.trim().is_empty()
     {
         return Ok(PathBuf::from(override_dir));
@@ -145,7 +145,7 @@ fn load_verified_icon(dir: &Path, app: &App) -> Result<Vec<u8>, Box<dyn Error>> 
 
 fn main() -> Result<(), Box<dyn Error>> {
     println!("cargo:rerun-if-changed=assets/launcher-catalog-public-key.pem");
-    println!("cargo:rerun-if-env-changed=ARTCRAFT_CATALOG_DIR");
+    println!("cargo:rerun-if-env-changed=SCIENCECRAFT_CATALOG_DIR");
     // The catalog, its signature and icons can change under an unchanged folder name.
     let dir = catalog_dir()?;
     println!("cargo:rerun-if-changed={}", dir.display());

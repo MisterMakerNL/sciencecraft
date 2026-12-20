@@ -12,7 +12,7 @@ use ed25519_dalek::{Signature, VerifyingKey, pkcs8::DecodePublicKey};
 use serde::Deserialize;
 use sha2::{Digest, Sha256};
 
-use crate::catalog::{ARTCRAFT_TEAM_ID, AppKind, CraftApp, SUITE};
+use crate::catalog::{AppKind, CraftApp, SCIENCECRAFT_TEAM_ID, SUITE};
 use crate::details::{AppDetails, Feature, Shot};
 
 /// Where a newer signed catalog will be published. ScienceCraft has no website yet: `.invalid`
@@ -308,7 +308,7 @@ pub(crate) fn check_signature(bytes: &[u8], signature: &[u8], max_bytes: usize, 
 fn valid_record(r: &Record) -> bool {
     if !identifier(&r.id)
         || r.id.as_bytes().first().is_none_or(|c| !c.is_ascii_lowercase())
-        || r.id == "artcraft-launcher"
+        || r.id == "sciencecraft-launcher"
         || r.name.is_empty()
         || r.name.len() > 128
         || r.name.chars().any(char::is_control)
@@ -345,7 +345,7 @@ fn valid_record(r: &Record) -> bool {
         || r.publisher != "ArtCraft"
         || r.msi_publisher.is_some()
         || r.bundle.is_some()
-        || r.mac_team.as_deref() != Some(ARTCRAFT_TEAM_ID)
+        || r.mac_team.as_deref() != Some(SCIENCECRAFT_TEAM_ID)
         || !r.former_ids.is_empty()
         || !r.former_names.is_empty()
         || !r.former_bundles.is_empty()

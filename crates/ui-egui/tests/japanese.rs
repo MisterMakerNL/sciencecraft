@@ -1,19 +1,19 @@
 //! The Japanese UI, in its own test binary: the UI language is process-wide, so it can't share one
 //! with the English UI tests. Japanese is drawn with the system's Japanese font; where there is
 //! none (CI, minimal Linux installs), the UI stays in English and says why.
-//! `ARTCRAFT_LAUNCHER_SNAPSHOTS=<dir>` also saves screenshots (run with `-- --test-threads=1`).
+//! `SCIENCECRAFT_LAUNCHER_SNAPSHOTS=<dir>` also saves screenshots (run with `-- --test-threads=1`).
 
 use std::cell::{Cell, RefCell};
 use std::rc::Rc;
 
-use artcraft_launcher_core::protocol::{Backend, Capabilities, Command, Event, JobPhase, LatestRelease, Origin, PausedDownload, Source};
-use artcraft_launcher_core::release::{Asset, Release};
-use artcraft_launcher_core::status::InstallSource;
-use artcraft_launcher_core::{Arch, Installed, Os, Platform, SUITE, version};
-use artcraft_launcher_ui_egui::settings::ViewMode;
-use artcraft_launcher_ui_egui::{Host, LauncherUi, Settings};
 use egui_kittest::Harness;
 use egui_kittest::kittest::Queryable;
+use sciencecraft_launcher_core::protocol::{Backend, Capabilities, Command, Event, JobPhase, LatestRelease, Origin, PausedDownload, Source};
+use sciencecraft_launcher_core::release::{Asset, Release};
+use sciencecraft_launcher_core::status::InstallSource;
+use sciencecraft_launcher_core::{Arch, Installed, Os, Platform, SUITE, version};
+use sciencecraft_launcher_ui_egui::settings::ViewMode;
+use sciencecraft_launcher_ui_egui::{Host, LauncherUi, Settings};
 
 const NOW: i64 = 1_791_500_000;
 
@@ -114,13 +114,13 @@ fn harness_language(
     manage: bool,
     language: &str,
 ) -> (Harness<'static, Option<LauncherUi>>, Rc<RefCell<Vec<Command>>>) {
-    artcraft_launcher_ui_egui::i18n::set_test_lang(artcraft_launcher_ui_egui::i18n::Lang::EN);
+    sciencecraft_launcher_ui_egui::i18n::set_test_lang(sciencecraft_launcher_ui_egui::i18n::Lang::EN);
     let sent = Rc::new(RefCell::new(Vec::new()));
     let sent2 = sent.clone();
     let mut backend = Some(Fake { events: events(), sent: sent2, manage, clock: Rc::new(Cell::new(NOW)) });
     let settings = Settings { view, notify: false, language: language.into(), ..Settings::default() };
     let harness = Harness::builder()
-        .with_context_setup(artcraft_launcher_ui_egui::framework::install_headless)
+        .with_context_setup(sciencecraft_launcher_ui_egui::framework::install_headless)
         .with_size(egui::vec2(1180.0, 900.0))
         .with_theme(theme)
         .build_ui_state(
@@ -130,9 +130,9 @@ fn harness_language(
                 {
                     let mut s = settings.clone();
                     s.theme = if theme == egui::Theme::Dark {
-                        artcraft_launcher_ui_egui::theme::ThemeChoice::Dark
+                        sciencecraft_launcher_ui_egui::theme::ThemeChoice::Dark
                     } else {
-                        artcraft_launcher_ui_egui::theme::ThemeChoice::Light
+                        sciencecraft_launcher_ui_egui::theme::ThemeChoice::Light
                     };
                     *state = Some(LauncherUi::new(ui.ctx(), Box::new(b), s));
                 }
@@ -147,7 +147,7 @@ fn harness_language(
 }
 
 fn snapshot(h: &mut Harness<'_, Option<LauncherUi>>, name: &str) {
-    let Some(dir) = std::env::var_os("ARTCRAFT_LAUNCHER_SNAPSHOTS") else { return };
+    let Some(dir) = std::env::var_os("SCIENCECRAFT_LAUNCHER_SNAPSHOTS") else { return };
     let img = h.render().unwrap();
     img.save(std::path::Path::new(&dir).join(format!("{name}.png"))).unwrap();
 }
@@ -155,7 +155,7 @@ fn snapshot(h: &mut Harness<'_, Option<LauncherUi>>, name: &str) {
 // One test: the UI language is process-wide.
 #[test]
 fn japanese_switches_persists_and_keeps_install_actions() {
-    use artcraft_launcher_ui_egui::i18n::Lang;
+    use sciencecraft_launcher_ui_egui::i18n::Lang;
     let (mut h, sent) = harness_language(ViewMode::Grid, egui::Theme::Dark, true, "en");
     h.run_steps(6);
     h.get_by_label("Settings").click();
@@ -163,12 +163,12 @@ fn japanese_switches_persists_and_keeps_install_actions() {
     h.get_by_value("English").click();
     h.run_steps(2);
     // Opening Settings doesn't load the (large) Japanese font: the picker names it in English.
-    assert!(!artcraft_launcher_ui_egui::theme::cjk_font_loaded(Lang::JA));
+    assert!(!sciencecraft_launcher_ui_egui::theme::cjk_font_loaded(Lang::JA));
     // The list is long enough to scroll, so the last option may be out of view: click it through
     // accesskit, which reaches widgets that aren't visible.
     h.get_by_label("Japanese").click_accesskit();
     h.run_steps(3);
-    if !artcraft_launcher_ui_egui::theme::cjk_font_available(Lang::JA) {
+    if !sciencecraft_launcher_ui_egui::theme::cjk_font_available(Lang::JA) {
         // No font for Japanese: choosing it keeps the UI in English, and Settings says why.
         assert_eq!(h.state().as_ref().unwrap().settings.language, "ja");
         h.get_by_label_contains("No font for this language was found");

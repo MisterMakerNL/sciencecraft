@@ -4,7 +4,7 @@ use super::*;
 
 const GRIDCRAFT_UPGRADE: &str = "{5511327B-F305-41BE-92D0-EB84944E7C4D}";
 const GRIDCRAFT_PRODUCT: &str = "{FCC27CE8-9613-4A6D-9FCE-282D055B404A}";
-const LAUNCHER_UPGRADE: &str = "{1AC08DBF-D4CF-4BA4-A81E-CAA5C1004974}";
+const LAUNCHER_UPGRADE: &str = "{47208516-FE9B-4509-A935-74876AFB09C0}";
 
 /// Facts a test chooses: the root a signature chains to, and the package's UpgradeCode.
 struct Facts {

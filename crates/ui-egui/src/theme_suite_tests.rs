@@ -56,7 +56,7 @@ fn a_suite_theme_restyles_the_launcher_unless_pinned() {
 /// Chosen in the suite, the Legacy theme brings all of its colours, those without a suite token too.
 #[test]
 fn the_legacy_theme_chosen_in_the_suite_brings_its_colours() {
-    let look = resolve(&wanted(ThemeSource::Suite), &chosen("artcraft-launcher.legacy"), None, &builtin);
+    let look = resolve(&wanted(ThemeSource::Suite), &chosen("sciencecraft-launcher.legacy"), None, &builtin);
     assert_eq!(look.palette, Palette::Legacy);
     assert_eq!(look.light, Tokens::of(Palette::Legacy, false));
 }

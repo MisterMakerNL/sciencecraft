@@ -13,8 +13,8 @@
 //! a rail's View all sets a filter, and a card or a chart row opens the listing's details.
 use std::collections::{BTreeMap, BTreeSet};
 
-use artcraft_launcher_core::extensions::{CatalogPage, Listing};
 use egui::Ui;
+use sciencecraft_launcher_core::extensions::{CatalogPage, Listing};
 
 use super::thumbs::Thumbs;
 use super::{Extensions, parts};

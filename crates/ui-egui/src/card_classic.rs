@@ -14,8 +14,8 @@
 //! strip, the icon, the name and the actions, and drops the other texts.
 //! The Nightly grid's Classic card is `nightly_classic`, arranged the same way.
 
-use artcraft_launcher_core::details::AppDetails;
 use egui::{Rect, RichText, Ui, pos2, vec2};
+use sciencecraft_launcher_core::details::AppDetails;
 
 use super::{Place, out_of_reach_tip};
 use crate::app::LauncherUi;

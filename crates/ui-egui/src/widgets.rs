@@ -451,12 +451,12 @@ pub fn window_edges(ctx: &egui::Context) {
 /// Whether `url` may be handed to the system/browser opener.
 ///
 /// Release assets, release pages and feed links all come from the network, so every external
-/// opener goes through the same check as [`release::safe_web_link`](artcraft_launcher_core::release::safe_web_link).
+/// opener goes through the same check as [`release::safe_web_link`](sciencecraft_launcher_core::release::safe_web_link).
 /// The one intentional non-https target is the exact Discord app deep link, which the desktop
 /// shell intercepts and opens through the system opener with a web fallback; arbitrary custom
 /// schemes stay refused.
 pub(crate) fn external_link_allowed(url: &str) -> bool {
-    artcraft_launcher_core::release::safe_web_link(url) || artcraft_launcher_core::catalog::DISCORD_APP_URL == Some(url)
+    sciencecraft_launcher_core::release::safe_web_link(url) || sciencecraft_launcher_core::catalog::DISCORD_APP_URL == Some(url)
 }
 
 /// Opens a UI link only after [`external_link_allowed`]; anything else is logged and dropped.
@@ -1340,16 +1340,16 @@ fn icon_link(ui: &mut Ui, size: f32, link: &IconLink<'_>) {
 }
 
 /// An app name with its Craft suffix in the app colour.
-pub fn wordmark(ui: &mut Ui, app: &artcraft_launcher_core::CraftApp, size: f32) -> Response {
+pub fn wordmark(ui: &mut Ui, app: &sciencecraft_launcher_core::CraftApp, size: f32) -> Response {
     wordmark_in(ui, app, size, true)
 }
 
 /// [`wordmark`], with "Craft" in the app's colour or, when `in_colour` is false, in grey.
-pub fn wordmark_in(ui: &mut Ui, app: &artcraft_launcher_core::CraftApp, size: f32, in_colour: bool) -> Response {
+pub fn wordmark_in(ui: &mut Ui, app: &sciencecraft_launcher_core::CraftApp, size: f32, in_colour: bool) -> Response {
     ui.add(egui::Label::new(wordmark_text(ui, app, size, in_colour)).selectable(false))
 }
 
-pub(crate) fn wordmark_text(ui: &Ui, app: &artcraft_launcher_core::CraftApp, size: f32, in_colour: bool) -> egui::text::LayoutJob {
+pub(crate) fn wordmark_text(ui: &Ui, app: &sciencecraft_launcher_core::CraftApp, size: f32, in_colour: bool) -> egui::text::LayoutJob {
     let t = Tokens::get(ui.ctx());
     let (prefix, craft) = app.name.strip_suffix("Craft").map_or((app.name, ""), |p| (p, "Craft"));
     let mut job = egui::text::LayoutJob::default();
@@ -1780,7 +1780,7 @@ mod tests {
         assert!(opened_urls(&ctx).is_empty(), "hostile URLs reached the opener: {:?}", opened_urls(&ctx));
 
         // The tests' build has a sample Discord invite (catalog::DISCORD_APP_URL).
-        let discord = artcraft_launcher_core::catalog::DISCORD_APP_URL.expect("the tests' build has a Discord link");
+        let discord = sciencecraft_launcher_core::catalog::DISCORD_APP_URL.expect("the tests' build has a Discord link");
         open_external_link(&ctx, discord);
         assert_eq!(opened_urls(&ctx), vec![discord.to_string()]);
     }

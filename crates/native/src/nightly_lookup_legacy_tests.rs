@@ -107,12 +107,12 @@ fn scan(app: &CraftApp, platform: Platform, budget: &mut Budget<'_>) -> Result<O
             if item["prerelease"].as_bool().is_none() {
                 return Err(failure("The Nightly page has indeterminate channel state."));
             }
-            let release = artcraft_launcher_core::release::parse_github_release(&item.to_string(), app.repo).map_err(failure)?;
+            let release = sciencecraft_launcher_core::release::parse_github_release(&item.to_string(), app.repo).map_err(failure)?;
             let declared_nightly = release.prerelease && release.tag.split(['.', '-']).any(|part| part.eq_ignore_ascii_case("nightly"));
-            if !declared_nightly && !artcraft_launcher_core::release::is_nightly(&release) {
+            if !declared_nightly && !sciencecraft_launcher_core::release::is_nightly(&release) {
                 continue;
             }
-            artcraft_launcher_core::release::canonical_nightly_version(&release)
+            sciencecraft_launcher_core::release::canonical_nightly_version(&release)
                 .ok_or_else(|| failure("A Nightly candidate has a noncanonical or mismatched SemVer identity."))?;
             if !seen.insert(release.tag.clone()) {
                 return Err(failure("The Nightly pages repeated a release; coverage is indeterminate."));
@@ -131,7 +131,7 @@ fn scan(app: &CraftApp, platform: Platform, budget: &mut Budget<'_>) -> Result<O
     // Candidate identity errors above stay indeterminate; unlike ordinary selection, missing
     // checksum/descriptor evidence must reach verification instead of silently disappearing.
     for release in
-        artcraft_launcher_core::release::ranked_nightly_candidates(&candidates, artcraft_launcher_core::release::NightlySelection::Canonical)
+        sciencecraft_launcher_core::release::ranked_nightly_candidates(&candidates, sciencecraft_launcher_core::release::NightlySelection::Canonical)
     {
         if let Some(verified) = budget.verify(app, release.clone(), platform, true)? {
             budget.coverage_complete()?;
