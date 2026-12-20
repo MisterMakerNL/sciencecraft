@@ -171,7 +171,7 @@ struct Shared {
     /// Set while a check the user pressed reuses the last forced check's answers: it still looks
     /// past a feed that is behind GitHub, so it can't swap GitHub's newer answer for the feed's.
     reusing_forced: AtomicBool,
-    /// The newer ArtCraft Launcher release, once a check has found one, with the repo that check
+    /// The newer ScienceCraft release, once a check has found one, with the repo that check
     /// read it from (the feed's rename, if any): its download links must be that repo's.
     launcher_release: Mutex<Option<(Release, String)>>,
     /// How this launcher is installed, when it can replace itself. Worked out on the check thread
@@ -1187,7 +1187,8 @@ impl NativeBackend {
                         shared.channel == artcraft_launcher_core::nightly::InstallChannel::Stable
                             || a.kind == artcraft_launcher_core::catalog::AppKind::Official
                     })
-                    .chain(std::iter::once(&LAUNCHER))
+                    // The launcher checks for its own updates only once it has releases of its own.
+                    .chain(artcraft_launcher_core::catalog::SELF_UPDATE.then_some(&LAUNCHER))
                     .filter(|app| {
                         shared.channel == artcraft_launcher_core::nightly::InstallChannel::Stable
                             || platform.is_some_and(|platform| crate::nightly_profile::for_app(app, platform).is_ok())
@@ -1362,7 +1363,7 @@ impl NativeBackend {
         match self.shared.reserve_job(app.id, stop.clone()) {
             Admission::AlreadyActive => return None,
             Admission::Restarting => {
-                let error = "ArtCraft Launcher is restarting to finish its update. Try again once it's back.".into();
+                let error = "ScienceCraft is restarting to finish its update. Try again once it's back.".into();
                 if self.shared.channel == artcraft_launcher_core::nightly::InstallChannel::Nightly {
                     self.shared.emit(Event::NightlyJobRefused { app: app.id.into(), operation: work.nightly_operation(), error });
                 } else {
@@ -1559,7 +1560,7 @@ impl NativeBackend {
         let refuse = || {
             self.shared.emit(Event::JobFinished {
                 app: id.clone(),
-                result: Err("this copy of ArtCraft Launcher can't update itself; download the new version instead".into()),
+                result: Err("this copy of ScienceCraft can't update itself; download the new version instead".into()),
             });
         };
         if self.shared.self_install.get().cloned().flatten().is_none() || self.platform.is_none() {
@@ -2784,7 +2785,7 @@ fn restart_blocked(mut busy: Vec<&str>) -> String {
         _ => (busy.join(", "), "were", "them"),
     };
     format!(
-        "ArtCraft Launcher didn't restart to update: {names} {were} still installing. Answer or close any password prompt, \
+        "ScienceCraft didn't restart to update: {names} {were} still installing. Answer or close any password prompt, \
          let {them} finish or cancel {them}, then press Update and restart again."
     )
 }
@@ -3964,7 +3965,9 @@ impl Backend for NativeBackend {
             Command::CheckForUpdates { force } => self.check(force),
             Command::Detect => self.detect_all(),
             Command::ListVersions { app } => {
-                let Some(def) = (if app == LAUNCHER_ID { Some(&LAUNCHER) } else { CraftApp::by_id(&app) }) else {
+                let Some(def) =
+                    (if app == LAUNCHER_ID { artcraft_launcher_core::catalog::SELF_UPDATE.then_some(&LAUNCHER) } else { CraftApp::by_id(&app) })
+                else {
                     return;
                 };
                 let source = self.source.clone();
@@ -6915,7 +6918,7 @@ prerelease = true
     #[test]
     fn a_launcher_release_without_a_file_for_this_copy_is_offered_as_a_download() {
         use crate::self_update::Install;
-        // ArtCraft Launcher v0.17.0's macOS file: the disk image only.
+        // ScienceCraft v0.17.0's macOS file: the disk image only.
         let name = "artcraft-launcher-0.17.0-macos-universal.dmg";
         let release = Release {
             assets: vec![Asset { name: name.into(), size: 1, url: format!("https://example.invalid/{name}"), sha256: None }],
@@ -6923,7 +6926,7 @@ prerelease = true
         };
         let mac = Platform { os: Os::MacOs, arch: Arch::Arm64 };
         for (install, updates) in
-            [(Install::MacApp("/Applications/ArtCraft Launcher.app".into()), true), (Install::Standalone("/tmp/artcraft-launcher".into()), false)]
+            [(Install::MacApp("/Applications/ScienceCraft.app".into()), true), (Install::Standalone("/tmp/artcraft-launcher".into()), false)]
         {
             let dir = tempfile::tempdir().unwrap();
             let mut backend = backend(dir.path(), mac, None);

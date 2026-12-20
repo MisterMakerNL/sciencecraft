@@ -1289,7 +1289,10 @@ mod tests {
             let publisher = a.msi_publisher.unwrap_or(LEARNING_MACHINES);
             assert!(is_installer_entry(a, a.name, publisher), "{}", a.name);
             assert!(!is_installer_entry(a, a.name, "Some Other Publisher"), "{}", a.name);
-            assert!(!is_installer_entry(a, &a.name.to_lowercase(), publisher), "{}", a.name);
+            // The display name matches case-sensitively; an all-lowercase name (cadrs) has no other case to try.
+            if a.name != a.name.to_lowercase() {
+                assert!(!is_installer_entry(a, &a.name.to_lowercase(), publisher), "{}", a.name);
+            }
             let exe = format!("{}.exe", a.id);
             let in_program_files: Vec<PathBuf> = roots.iter().map(|r| r.join(a.name).join(&exe)).collect();
             assert_eq!(exe_candidates(a, None, &roots), in_program_files);
@@ -1414,7 +1417,7 @@ mod tests {
     fn the_launcher_records_its_folder_under_the_publisher_key() {
         assert_eq!(
             install_dir_keys(&artcraft_launcher_core::catalog::LAUNCHER),
-            [r"SOFTWARE\ArtCraft Launcher".to_string(), format!(r"SOFTWARE\{LEARNING_MACHINES}\ArtCraft Launcher")]
+            [r"SOFTWARE\ScienceCraft".to_string(), format!(r"SOFTWARE\{LEARNING_MACHINES}\ScienceCraft")]
         );
         let photo = CraftApp::by_id("photocraft").unwrap();
         assert_eq!(install_dir_keys(photo), [r"SOFTWARE\PhotoCraft".to_string()]);

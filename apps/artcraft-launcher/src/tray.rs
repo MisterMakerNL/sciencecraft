@@ -27,13 +27,12 @@ pub struct Tray {
 }
 
 fn load_icon() -> Result<tray_icon::Icon, String> {
-    // The ArtCraft "A" mark (an ArtCraft trademark, not MIT/Apache: docs/brand/LICENSE-brand.txt).
-    // macOS tints the black mark to the menu bar's colours as a template image; elsewhere the
-    // blue mark is shown as supplied.
+    // ScienceCraft's placeholder "S" mark (docs/brand/README.md). macOS tints the black mark to
+    // the menu bar's colours as a template image; elsewhere the teal tile is shown as drawn.
     let bytes: &[u8] = if cfg!(target_os = "macos") {
-        include_bytes!("../../../docs/brand/artcraft-mark-black-44.png")
+        include_bytes!("../../../docs/brand/sciencecraft-mark-black-44.png")
     } else {
-        include_bytes!("../../../docs/brand/artcraft-mark-64.png")
+        include_bytes!("../../../docs/brand/sciencecraft-mark-64.png")
     };
     let img = image::load_from_memory_with_format(bytes, image::ImageFormat::Png).map_err(|e| e.to_string())?.into_rgba8();
     let (w, h) = img.dimensions();
@@ -46,25 +45,40 @@ fn load_icon() -> Result<tray_icon::Icon, String> {
 /// Windows and macOS keep tray-icon's defaults: there the title is drawn next to the icon (macOS)
 /// or unsupported (Windows), and the id never reaches the user.
 fn identity(builder: TrayIconBuilder) -> TrayIconBuilder {
-    if cfg!(any(target_os = "macos", target_os = "windows")) { builder } else { builder.with_id("artcraft-launcher").with_title("ArtCraft Launcher") }
+    if cfg!(any(target_os = "macos", target_os = "windows")) { builder } else { builder.with_id("artcraft-launcher").with_title("ScienceCraft") }
 }
 
 impl Tray {
     /// Creates the tray icon. `wake` repaints the UI so it sees the action, even when hidden.
     /// `on_quit` runs when Quit is picked, before the UI can see it: the UI may never get to.
     pub fn new(wake: impl Fn() + Send + Sync + Clone + 'static, on_quit: impl Fn() + Send + Sync + 'static) -> Result<Self, String> {
-        let show = MenuItem::new(i18n::t("Show ArtCraft Launcher"), true, None);
+        let show = MenuItem::new(i18n::t("Show ScienceCraft"), true, None);
         let check = MenuItem::new(i18n::t("Check for Updates"), true, None);
-        use artcraft_launcher_core::catalog::{GITHUB_URL, WEBSITE_URL};
-        let website = MenuItem::new(i18n::t("Visit getartcraft.com"), true, None);
-        let github = MenuItem::new(i18n::t("ArtCraft on GitHub"), true, None);
-        let discord = MenuItem::new(i18n::t("Join the ArtCraft Discord"), true, None);
-        let quit = MenuItem::new(i18n::t("Quit ArtCraft Launcher"), true, None);
+        use artcraft_launcher_core::catalog::{DISCORD_URL, GITHUB_URL, WEBSITE_URL};
+        // A link without an address (ScienceCraft has no website, repository or Discord yet) gets no item.
+        // TODO: "Visit getartcraft.com" needs a ScienceCraft label before WEBSITE_URL is set.
+        let website = WEBSITE_URL.map(|url| (MenuItem::new(i18n::t("Visit getartcraft.com"), true, None), url));
+        let github = GITHUB_URL.map(|url| (MenuItem::new(i18n::t("ScienceCraft on GitHub"), true, None), url));
+        let discord = DISCORD_URL.map(|_| MenuItem::new(i18n::t("Join the ScienceCraft Discord"), true, None));
+        let quit = MenuItem::new(i18n::t("Quit ScienceCraft"), true, None);
         let menu = Menu::new();
-        menu.append_items(&[&show, &check, &PredefinedMenuItem::separator(), &website, &github, &discord, &PredefinedMenuItem::separator(), &quit])
-            .map_err(|e| e.to_string())?;
-        let links = [(website.id().clone(), WEBSITE_URL), (github.id().clone(), GITHUB_URL)];
-        let discord_id = discord.id().clone();
+        let separator = PredefinedMenuItem::separator();
+        let separator2 = PredefinedMenuItem::separator();
+        let mut items: Vec<&dyn tray_icon::menu::IsMenuItem> = vec![&show, &check];
+        let community: Vec<&dyn tray_icon::menu::IsMenuItem> =
+            [website.as_ref().map(|(item, _)| item), github.as_ref().map(|(item, _)| item), discord.as_ref()]
+                .into_iter()
+                .flatten()
+                .map(|item| item as &dyn tray_icon::menu::IsMenuItem)
+                .collect();
+        if !community.is_empty() {
+            items.push(&separator);
+            items.extend(community);
+        }
+        items.extend([&separator2 as &dyn tray_icon::menu::IsMenuItem, &quit]);
+        menu.append_items(&items).map_err(|e| e.to_string())?;
+        let links: Vec<(MenuId, &'static str)> = [&website, &github].into_iter().flatten().map(|(item, url)| (item.id().clone(), *url)).collect();
+        let discord_id = discord.as_ref().map(|item| item.id().clone());
         let image = load_icon()?;
         let builder = identity(TrayIconBuilder::new()).with_menu(Box::new(menu));
         // macOS draws the icon as a template image (recoloured for light and dark menu bars).
@@ -72,7 +86,7 @@ impl Tray {
         let builder = builder.with_icon_templated(image);
         #[cfg(not(target_os = "macos"))]
         let builder = builder.with_icon(image);
-        let icon = builder.with_menu_on_left_click(cfg!(target_os = "macos")).with_tooltip("ArtCraft Launcher").build().map_err(|e| e.to_string())?;
+        let icon = builder.with_menu_on_left_click(cfg!(target_os = "macos")).with_tooltip("ScienceCraft").build().map_err(|e| e.to_string())?;
         let (tx, rx): (Sender<TrayAction>, Receiver<TrayAction>) = channel();
         let (show_id, check_id, quit_id) = (show.id().clone(), check.id().clone(), quit.id().clone());
         {
@@ -86,8 +100,10 @@ impl Tray {
                     TrayAction::Check
                 } else if e.id == ids.2 {
                     TrayAction::Quit
-                } else if e.id == ids.3 {
-                    TrayAction::Open(artcraft_launcher_native::process::discord_url())
+                } else if ids.3.as_ref() == Some(&e.id)
+                    && let Some(url) = artcraft_launcher_native::process::discord_url()
+                {
+                    TrayAction::Open(url)
                 } else if let Some((_, url)) = links.iter().find(|(id, _)| *id == e.id) {
                     TrayAction::Open(url)
                 } else {
@@ -106,14 +122,11 @@ impl Tray {
                 wake();
             }
         }));
-        let labels = vec![
-            (show, "Show ArtCraft Launcher"),
-            (check, "Check for Updates"),
-            (website, "Visit getartcraft.com"),
-            (github, "ArtCraft on GitHub"),
-            (discord, "Join the ArtCraft Discord"),
-            (quit, "Quit ArtCraft Launcher"),
-        ];
+        let mut labels = vec![(show, "Show ScienceCraft"), (check, "Check for Updates")];
+        labels.extend(website.map(|(item, _)| (item, "Visit getartcraft.com")));
+        labels.extend(github.map(|(item, _)| (item, "ScienceCraft on GitHub")));
+        labels.extend(discord.map(|item| (item, "Join the ScienceCraft Discord")));
+        labels.push((quit, "Quit ScienceCraft"));
         Ok(Self { icon, show: show_id, check: check_id, quit: quit_id, rx, tooltip: String::new(), language: String::new(), labels })
     }
 
@@ -136,9 +149,9 @@ impl Tray {
             self.language = lang.code().to_string();
         }
         let tip = if count == 0 {
-            "ArtCraft Launcher".to_string()
+            "ScienceCraft".to_string()
         } else {
-            i18n::trn(lang, count as u64, "ArtCraft Launcher · {n} update available", "ArtCraft Launcher · {n} updates available")
+            i18n::trn(lang, count as u64, "ScienceCraft · {n} update available", "ScienceCraft · {n} updates available")
         };
         if tip != self.tooltip {
             let _ = self.icon.set_tooltip(Some(&tip));

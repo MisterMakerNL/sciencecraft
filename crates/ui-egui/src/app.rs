@@ -93,8 +93,8 @@ pub trait Host {
     fn default_install_folder(&mut self, _kind: PackageKind, _arch: Option<Arch>) -> Option<String> {
         None
     }
-    /// The URL to open when Discord is clicked. Defaults to the web link.
-    fn discord_url(&self) -> &'static str {
+    /// The URL to open when Discord is clicked, `None` when there is no Discord. Defaults to the web link.
+    fn discord_url(&self) -> Option<&'static str> {
         artcraft_launcher_core::catalog::DISCORD_URL
     }
     /// Where the launcher runs from and keeps its files, for Settings › General. `None` where
@@ -388,7 +388,7 @@ pub struct LauncherUi {
     /// preventing repeated install loops if an update fails or is in progress.
     pub(crate) auto_update_attempted: std::collections::BTreeSet<(String, String)>,
     /// The URL or deep link to open when Discord is clicked.
-    pub(crate) discord_url: &'static str,
+    pub(crate) discord_url: Option<&'static str>,
     pub(crate) page: Page,
     /// What the last pass drew ([`Self::drawn`]).
     drawn: Drawn,
@@ -1285,7 +1285,7 @@ impl LauncherUi {
         if self.settings.notify {
             let (title, body) = match fresh.as_slice() {
                 [(_, name, v)] => {
-                    let body: String = tl!("Open ArtCraft Launcher to update.").to_string();
+                    let body: String = tl!("Open ScienceCraft to update.").to_string();
                     (crate::i18n::fmt(tl!("{name} {v} is available"), &[("name", name), ("v", v)]), body)
                 }
                 many => {
@@ -1309,7 +1309,7 @@ impl LauncherUi {
         }
         self.settings.tray_hint_shown = true;
         host.notify(
-            tl!("ArtCraft Launcher is still running"),
+            tl!("ScienceCraft is still running"),
             tl!("It's in the tray: open it or quit it from the tray icon, or turn this off in the settings."),
         );
     }
@@ -1806,9 +1806,28 @@ impl LauncherUi {
     /// Whether search and the details drawer's catalog-wide navigation may offer `entry`: it runs
     /// here, it is not a Nightly-only app outside the Hidden list, and it is not a community app
     /// while community apps are hidden. The page's status and publisher filters do not apply.
+    /// Whether the catalog lists both official and community apps. Only then do the origin tabs
+    /// and "Hide community apps" mean anything: ScienceCraft lists community apps only, where hiding
+    /// them would empty the list, so both are hidden and ignored.
+    pub(crate) fn catalog_mixes_origins() -> bool {
+        use artcraft_launcher_core::catalog::AppKind;
+        let apps = artcraft_launcher_core::hosted_catalog::apps();
+        apps.iter().any(|a| a.kind == AppKind::Official) && apps.iter().any(|a| a.kind == AppKind::Community)
+    }
+
+    /// Community apps are hidden: the setting is on and the catalog has others to show.
+    pub(crate) fn hides_community_apps(&self) -> bool {
+        self.settings.hide_community_apps && Self::catalog_mixes_origins()
+    }
+
+    /// The origin tab's filter, when the tabs are shown.
+    pub(crate) fn origin(&self) -> Option<artcraft_launcher_core::catalog::AppKind> {
+        self.origin_filter.filter(|_| Self::catalog_mixes_origins())
+    }
+
     pub(crate) fn searchable(&self, entry: &AppEntry) -> bool {
         (self.in_filter(entry, Filter::All) || (self.settings.filter == Filter::Hidden && self.in_filter(entry, Filter::Hidden)))
-            && !(self.settings.hide_community_apps && entry.app.kind == artcraft_launcher_core::catalog::AppKind::Community)
+            && !(self.hides_community_apps() && entry.app.kind == artcraft_launcher_core::catalog::AppKind::Community)
             && self.platform.is_none_or(|p| entry.app.runs_on(p.os))
     }
 
@@ -1862,8 +1881,8 @@ impl LauncherUi {
             .enumerate()
             .filter(|(_, e)| {
                 self.in_filter(e, self.settings.filter)
-                    && !(self.settings.hide_community_apps && e.app.kind == artcraft_launcher_core::catalog::AppKind::Community)
-                    && (self.settings.hide_community_apps || self.origin_filter.is_none_or(|kind| kind == e.app.kind))
+                    && !(self.hides_community_apps() && e.app.kind == artcraft_launcher_core::catalog::AppKind::Community)
+                    && (self.hides_community_apps() || self.origin().is_none_or(|kind| kind == e.app.kind))
                     && self.platform.is_none_or(|p| e.app.runs_on(p.os))
                     && (needle.is_empty()
                         || crate::views::search_rank(e.app.name, &needle).is_some()
@@ -1960,7 +1979,7 @@ impl LauncherUi {
         self.entry(id).is_some_and(|e| e.status(self.platform, self.caps.manage_apps).is_installed())
     }
 
-    /// "ArtCraft API", "GitHub" or "ArtCraft API and GitHub": the services behind the releases on
+    /// "ScienceCraft API", "GitHub" or "ScienceCraft API and GitHub": the services behind the releases on
     /// screen right now. `None` until something has loaded.
     pub(crate) fn sources_label(&self) -> Option<String> {
         use artcraft_launcher_core::protocol::Origin;

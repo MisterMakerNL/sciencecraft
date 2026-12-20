@@ -1,14 +1,17 @@
-ArtCraft Launcher
+ScienceCraft
+Based on ArtCraft Launcher by the ArtCraft team.
 Copyright (c) 2026 ArtCraft Team and the ArtCraft Launcher contributors.
+Modifications copyright (c) 2026 the ScienceCraft contributors.
 Licensed under the MIT License or the Apache License, Version 2.0, at your option
 (LICENSE-MIT, LICENSE-APACHE).
 
-The ArtCraft name, wordmark, logo and "A" mark (docs/brand/) are trademarks of the ArtCraft Team.
-They are NOT open source and are NOT covered by the MIT or Apache-2.0 license above. This includes
-everywhere ArtCraft Launcher shows them: the app icon (assets/app-icon/, the blue "A" mark), the
-ArtCraft logo in the window header and the "A" mark used as the tray / menu-bar icon
-(docs/brand/artcraft-mark-64.png, artcraft-mark-black-44.png).
-Their terms are in docs/brand/LICENSE-brand.txt; forks and modified versions must remove them.
+ScienceCraft is not made, sponsored or endorsed by the ArtCraft team. The ArtCraft name, wordmark
+and "A" mark are trademarks of the ArtCraft Team; they were removed from this fork as their terms
+require. ScienceCraft's logo, app icon and tray icon are placeholders of our own (docs/brand/),
+covered by the license above.
+
+The apps ScienceCraft installs are made by their own publishers and come from their own GitHub
+releases, under their own licenses; ScienceCraft does not include them.
 
 Third-party material
 
@@ -24,9 +27,8 @@ Figtree font (assets/fonts/Figtree-Variable.ttf) — SIL Open Font License 1.1. 
 Inter font (assets/fonts/Inter-Variable.ttf) — SIL Open Font License 1.1. See assets/fonts/OFL-Inter.txt.
 Archivo font (assets/fonts/Archivo-Variable.ttf) — SIL Open Font License 1.1. See assets/fonts/OFL-Archivo.txt.
 Geist Mono font (assets/fonts/GeistMono-Variable.ttf) — SIL Open Font License 1.1. See assets/fonts/OFL-GeistMono.txt.
-Craft App Suite app icons (assets/app-icons/*.png) — from each app's repository
-(github.com/storytold/<app>), MIT OR Apache-2.0, Copyright (c) 2026 ArtCraft Team and the <App>
-contributors.
+App icons in the catalog (catalog/icons/*.png) are placeholders of our own, drawn by
+catalog/tools/build_catalog.py.
 
 
 egui icon font subset (dependency asset)

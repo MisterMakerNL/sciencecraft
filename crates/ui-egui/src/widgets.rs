@@ -456,7 +456,7 @@ pub fn window_edges(ctx: &egui::Context) {
 /// shell intercepts and opens through the system opener with a web fallback; arbitrary custom
 /// schemes stay refused.
 pub(crate) fn external_link_allowed(url: &str) -> bool {
-    artcraft_launcher_core::release::safe_web_link(url) || url == artcraft_launcher_core::catalog::DISCORD_APP_URL
+    artcraft_launcher_core::release::safe_web_link(url) || artcraft_launcher_core::catalog::DISCORD_APP_URL == Some(url)
 }
 
 /// Opens a UI link only after [`external_link_allowed`]; anything else is logged and dropped.
@@ -1779,8 +1779,10 @@ mod tests {
         }
         assert!(opened_urls(&ctx).is_empty(), "hostile URLs reached the opener: {:?}", opened_urls(&ctx));
 
-        open_external_link(&ctx, artcraft_launcher_core::catalog::DISCORD_APP_URL);
-        assert_eq!(opened_urls(&ctx), vec![artcraft_launcher_core::catalog::DISCORD_APP_URL.to_string()]);
+        // The tests' build has a sample Discord invite (catalog::DISCORD_APP_URL).
+        let discord = artcraft_launcher_core::catalog::DISCORD_APP_URL.expect("the tests' build has a Discord link");
+        open_external_link(&ctx, discord);
+        assert_eq!(opened_urls(&ctx), vec![discord.to_string()]);
     }
 
     /// Each glyph must be distinct geometry, not the same fallback shape for every variant.

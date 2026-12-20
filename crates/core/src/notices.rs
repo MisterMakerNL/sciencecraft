@@ -13,8 +13,8 @@ use crate::hosted_catalog::{check_signature, pinned_key};
 use crate::release::{safe_web_link, truncate};
 use crate::time::parse_rfc3339;
 
-pub const NOTICES_URL: &str = "https://getartcraft.com/launcher-announcements.toml";
-pub const NOTICES_SIGNATURE_URL: &str = "https://getartcraft.com/launcher-announcements.toml.sig";
+pub const NOTICES_URL: &str = "https://sciencecraft.invalid/launcher-announcements.toml";
+pub const NOTICES_SIGNATURE_URL: &str = "https://sciencecraft.invalid/launcher-announcements.toml.sig";
 pub const MAX_NOTICES_BYTES: usize = 64 << 10;
 /// Of each kind; further rows are ignored.
 const MAX_NOTICES: usize = 20;

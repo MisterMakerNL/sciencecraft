@@ -1,4 +1,4 @@
-//! ArtCraft Launcher updating itself.
+//! ScienceCraft updating itself.
 //!
 //! Delegated to [`craft_update::self_update`].
 
@@ -251,7 +251,7 @@ mod tests {
 
         use artcraft_launcher_core::release::Asset;
         use artcraft_launcher_core::{Arch, Os};
-        // ArtCraft Launcher v0.19.0's files, without the signatures: macOS has only the disk
+        // ScienceCraft v0.19.0's files, without the signatures: macOS has only the disk
         // image, and Windows has no x86 build.
         let names = [
             "artcraft-launcher-0.19.0-freebsd-aarch64.tar.gz",

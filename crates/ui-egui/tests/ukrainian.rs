@@ -128,7 +128,7 @@ fn ukrainian_ui_translates_labels_dates_and_messages() {
     snapshot(&mut h, "grid-uk-dark");
     // Product names stay in English.
     assert!(h.query_by_label("Launcher").is_none());
-    assert!(h.query_all_by_label("ArtCraft").count() >= 1);
+    assert!(h.query_all_by_label("ScienceCraft").count() >= 1);
     h.get_by_label("Редагування зображень");
     h.get_by_label("Оновити до 0.5.0");
     h.get_by_label_contains("Перевірка контрольної суми…");

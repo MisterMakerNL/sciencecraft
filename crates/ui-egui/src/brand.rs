@@ -1,18 +1,17 @@
-//! The header's ArtCraft logo, in the style chosen in Settings > Appearance.
+//! The header's ScienceCraft logo, in the style chosen in Settings > Appearance.
 //!
-//! Invariants: the Wordmark style paints the supplied brand files untinted. Every other style is
-//! painted from the white part files in `assets/logo-parts/`, which hold the supplied path data
-//! unchanged; nothing is redrawn, clipped or measured here. The logo keeps the brand's own colours
-//! whatever the theme: the blue of the "A" mark, and the black or the white of the wordmark,
-//! whichever stands out on the header. A theme recolours the header behind it, never the logo.
-//! The marks are ArtCraft trademarks (`docs/brand/LICENSE-brand.txt`).
+//! Invariants: the Wordmark style paints the brand files untinted. Every other style is painted
+//! from the white part files in `assets/logo-parts/`; nothing is redrawn, clipped or measured
+//! here. The logo keeps the brand's own colours whatever the theme: the teal of the "S" mark, and
+//! the black or the white of the wordmark, whichever stands out on the header. A theme recolours
+//! the header behind it, never the logo. The brand is a placeholder (`docs/brand/README.md`).
 
 use egui::{Color32, Rect, Ui, Vec2, vec2};
 use serde::{Deserialize, Serialize};
 
 use crate::theme::Tokens;
 
-/// How the ArtCraft logo is drawn in the header.
+/// How the ScienceCraft logo is drawn in the header.
 #[derive(Clone, Copy, Debug, Default, PartialEq, Eq, Serialize, Deserialize)]
 pub enum LogoStyle {
     /// The wordmark as supplied: black or white for the "A" and the letters.
@@ -50,10 +49,9 @@ impl LogoStyle {
     }
 }
 
-/// The brand's colours, as the supplied files in `docs/brand/` draw them: the "A" mark's blue
-/// (`artcraft-mark.svg`), and the black and the white of the wordmark (`artcraft-logo.svg`,
-/// `artcraft-logo-white.svg`).
-const BRAND_BLUE: Color32 = Color32::from_rgb(0x4e, 0x7b, 0xfb);
+/// The brand's colours, as `docs/brand/make_placeholder_brand.py` draws them: the "S" mark's
+/// teal, and the black and the white of the wordmark.
+const BRAND_BLUE: Color32 = Color32::from_rgb(0x1f, 0x8a, 0x70);
 const BRAND_BLACK: Color32 = Color32::from_rgb(0x0b, 0x0b, 0x0c);
 const BRAND_WHITE: Color32 = Color32::from_rgb(0xf2, 0xf1, 0xee);
 

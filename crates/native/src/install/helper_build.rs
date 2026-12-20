@@ -2,7 +2,7 @@
 //!
 //! The helper sits beside the launcher in the person's own folder, which their programs can write.
 //! The publisher check (`elevated::signed_like`) admits any program we ever signed under that
-//! name: a genuine older ArtCraft Launcher renamed `artcraft-launcher-helper.exe` passes it, and
+//! name: a genuine older ScienceCraft renamed `artcraft-launcher-helper.exe` passes it, and
 //! elevated, that launcher loads DLLs planted beside it (v0.11.1 failed to start with a planted
 //! `glu32.dll`), which is the hole the separate helper exists to close. So the helper's
 //! VERSIONINFO must name the helper and this launcher's own version. Both sit inside the signed
@@ -31,7 +31,7 @@ pub(super) fn is_this_helper(original_name: Option<&str>, version: Option<&str>,
     }
     match version.map(str::trim) {
         Some(v) if v == ours => Ok(()),
-        Some(v) => Err(format!("the installer helper is version {v}, not {ours} like ArtCraft Launcher")),
+        Some(v) => Err(format!("the installer helper is version {v}, not {ours} like ScienceCraft")),
         None => Err("the installer helper doesn't say which version it is".into()),
     }
 }

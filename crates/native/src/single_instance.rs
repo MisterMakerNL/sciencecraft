@@ -76,8 +76,7 @@ const MAX_GREETING: usize = 256;
 /// (CWE-522, CWE-287).
 fn token() -> Option<String> {
     use std::io::Read;
-    let dir =
-        dirs::data_local_dir()?.join(if cfg!(any(target_os = "macos", target_os = "windows")) { "ArtCraft Launcher" } else { "artcraft-launcher" });
+    let dir = dirs::data_local_dir()?.join(if cfg!(any(target_os = "macos", target_os = "windows")) { "ScienceCraft" } else { "sciencecraft" });
     let path = dir.join(".instance-token");
     if let Ok(mut f) = std::fs::File::open(&path) {
         let mut s = String::new();
@@ -212,16 +211,16 @@ pub fn claim(wake: Wake) -> Instance {
                 // again because the proven launcher may have quit and something else taken the port.
                 Instance::Secondary
             } else {
-                log::warn!("whatever holds the launcher's port didn't prove it is ArtCraft Launcher and kept the port; starting anyway");
+                log::warn!("whatever holds the launcher's port didn't prove it is ScienceCraft and kept the port; starting anyway");
                 Instance::Primary(channel().1)
             }
         }
         Ok(Answer::Unrelated) => {
-            log::warn!("something on the launcher's port didn't prove it is this account's ArtCraft Launcher; starting anyway");
+            log::warn!("something on the launcher's port didn't prove it is this account's ScienceCraft; starting anyway");
             Instance::Primary(channel().1)
         }
         Ok(Answer::Legacy) => {
-            log::warn!("an older ArtCraft Launcher is running and can't be asked to quit; starting anyway");
+            log::warn!("an older ScienceCraft is running and can't be asked to quit; starting anyway");
             Instance::Primary(channel().1)
         }
         // The port is taken by something else: run anyway rather than refuse to start.

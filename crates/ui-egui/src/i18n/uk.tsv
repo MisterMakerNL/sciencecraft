@@ -1,4 +1,4 @@
-# Ukrainian (uk) catalog for ArtCraft Launcher.
+# Ukrainian (uk) catalog for ScienceCraft.
 # Format: context<TAB>source<TAB>translation
 # Empty context = plain UI string (tl!, t).
 # @id = command-id keyed (tr_id).
@@ -6,11 +6,11 @@
 # @msg = status/error message template (message, msg).
 # Other context = disambiguation for tr_ctx.
 #
-# Clean-room: written from the meaning of ArtCraft Launcher's English labels in clear,
+# Clean-room: written from the meaning of ScienceCraft's English labels in clear,
 # idiomatic Ukrainian for users of creative software.
 #
 # Coverage: the whole interface — every menu string and tl! literal (complete_menus = true).
-# Left in English on purpose: product name "ArtCraft Launcher" (and its "Launcher" tag), suite
+# Left in English on purpose: product name "ScienceCraft" (and its "Launcher" tag), suite
 # name "Craft App Suite",
 # app names (PhotoCraft, LightCraft, FilmCraft, DesignCraft, VectorCraft, PdfCraft, EffectCraft,
 # WordCraft, DeckCraft, GridCraft, CADCraft, SoundCraft, FigCraft, Craft Anything, TextureCraft,
@@ -51,8 +51,8 @@
 	Open	Відкрити
 	Open {version}	Відкрити {version}
 	Open {installed} without updating. {latest} stays available.	Відкрити {installed} без оновлення. Версія {latest} залишиться доступною.
-	{latest} is out, but ArtCraft Launcher can't install it over this copy.	Версія {latest} уже вийшла, але ArtCraft Launcher не може встановити її поверх цієї копії.
-	ArtCraft Launcher can't install version {version} over this copy.	ArtCraft Launcher не може встановити версію {version} поверх цієї копії.
+	{latest} is out, but ScienceCraft can't install it over this copy.	Версія {latest} уже вийшла, але ScienceCraft не може встановити її поверх цієї копії.
+	ScienceCraft can't install version {version} over this copy.	ScienceCraft не може встановити версію {version} поверх цієї копії.
 	Download for {os}	Завантажити для {os}
 	Download	Завантажити
 	Coming soon	Незабаром
@@ -85,7 +85,7 @@
 	{name} wasn't opened: a quote in its launch options isn't closed.	{name} не відкрито: у параметрах запуску не закрито лапку.
 	Save	Зберегти
 	All releases	Усі випуски
-	ArtCraft Launcher {version} is available.	Доступний ArtCraft Launcher {version}.
+	ScienceCraft {version} is available.	Доступний ScienceCraft {version}.
 	Dismiss	Закрити
 	Update and restart	Оновити й перезапустити
 	A new version is available. Would you like to relaunch with the updated version?	Доступна нова версія. Перезапустити з оновленою версією?
@@ -96,7 +96,7 @@
 	Released {date}	Випущено {date}
 	Open on GitHub	Відкрити на GitHub
 	Close	Закрити
-	ArtCraft Launcher {version}	ArtCraft Launcher {version}
+	ScienceCraft {version}	ScienceCraft {version}
 	Only when I ask	Лише за моїм запитом
 	Automatically download and install updates	Автоматично завантажувати й встановлювати оновлення
 	Ask for permission once when updating all apps	Запитувати дозвіл один раз під час оновлення всіх застосунків
@@ -109,15 +109,15 @@
 	Updates always use the format an app was installed with.	Оновлення завжди використовують формат, у якому застосунок було встановлено.
 	Running in the background	Робота у фоновому режимі
 	Keep running in the tray when the window is closed	Продовжувати роботу в треї після закриття вікна
-	Hide ArtCraft Launcher from the Dock while in the background	Приховувати ArtCraft Launcher з Dock під час роботи у фоновому режимі
-	ArtCraft Launcher is still running	ArtCraft Launcher усе ще працює
+	Hide ScienceCraft from the Dock while in the background	Приховувати ScienceCraft з Dock під час роботи у фоновому режимі
+	ScienceCraft is still running	ScienceCraft усе ще працює
 	It's in the tray: open it or quit it from the tray icon, or turn this off in the settings.	Він у треї: відкрийте або закрийте його через значок у треї або вимкніть це в налаштуваннях.
 	Show the window on the current desktop	Показувати вікно на поточному робочому столі
-	Start ArtCraft Launcher when I log in	Запускати ArtCraft Launcher під час входу в систему
+	Start ScienceCraft when I log in	Запускати ScienceCraft під час входу в систему
 	Community	Спільнота
-	Questions, ideas and news from the ArtCraft team	Запитання, ідеї та новини від команди ArtCraft
+	Questions, ideas and news from the ScienceCraft team	Запитання, ідеї та новини від команди ScienceCraft
 	Appearance	Зовнішній вигляд
-	Quit ArtCraft Launcher	Вийти з ArtCraft Launcher
+	Quit ScienceCraft	Вийти з ScienceCraft
 	Done	Готово
 	Uninstall {name}?	Видалити {name}?
 	The app will be moved to the Trash. Your documents and settings stay.	Застосунок буде переміщено в Кошик. Ваші документи та налаштування залишаться.
@@ -160,7 +160,7 @@
 	Open link	Відкрити посилання
 	Update	Оновити
 	{name} icon	Значок {name}
-	Loading ArtCraft Launcher…	Завантаження ArtCraft Launcher…
+	Loading ScienceCraft…	Завантаження ScienceCraft…
 	Cancel update	Скасувати оновлення
 	Stop waiting; the update can be started again later	Припинити чекати; оновлення можна буде запустити знову пізніше
 	Download again	Завантажити ще раз
@@ -199,6 +199,15 @@ deckcraft	Presentations and slide shows	Презентації та слайд-�
 gridcraft	Spreadsheets and data	Електронні таблиці та дані
 craft-anything	Find out how any software works, then craft your own	Дізнайтеся, як працює будь-яка програма, і створіть свою
 solidcraft	Parametric 3D CAD	Параметричний 3D CAD
+fieldcraft	Structural, heat and fluid simulation	Моделювання міцності, теплопередачі та течій
+pcbcraft	Electronics and circuit board design	Проєктування електроніки та друкованих плат
+camcraft	Toolpaths and G-code for CNC machines	Траєкторії інструменту та G-код для верстатів з ЧПК
+mitcad	Parametric 3D CAD with wide file import	Параметричний 3D CAD з імпортом багатьох форматів
+inventcraft	Parametric parts and assemblies	Параметричні деталі та збірки
+ingetrazo	3D modelling for architecture and engineering	3D-моделювання для архітектури та інженерії
+opencadstudio	2D and 3D drafting with DWG and DXF	2D- і 3D-креслення з підтримкою DWG і DXF
+kopercad	Electrical cabinet design (beta)	Проєктування електрошаф (бета)
+cadrs	Feature-based parametric CAD	Параметричний CAD на основі елементів
 mailcraft	Mail, calendar and contacts	Пошта, календар і контакти
 notecraft	Notes, notebooks and canvas pages	Нотатки, записники та сторінки-полотна
 cadcraft	Computer-aided design and drafting	Комп’ютерне проєктування та креслення
@@ -225,8 +234,8 @@ month	Dec	груд.
 	Installing for {platform}	Встановлення для {platform}
 	Downloads for {platform}	Завантаження для {platform}
 	No downloads for this system	Немає завантажень для цієї системи
-	Join the ArtCraft community on Discord	Приєднатися до спільноти ArtCraft у Discord
-	ArtCraft on {name}	ArtCraft на {name}
+	Join the ScienceCraft community on Discord	Приєднатися до спільноти ScienceCraft у Discord
+	ScienceCraft on {name}	ScienceCraft на {name}
 	Couldn't open {name}: {e}	Не вдалося відкрити {name}: {e}
 	Download canceled	Завантаження скасовано
 	Available to install	Доступно для встановлення
@@ -246,7 +255,7 @@ month	Dec	груд.
 	Version {version} installed	Версія {version} встановлена
 	Version {latest}	Версія {latest}
 	No release published yet	Випуск ще не опубліковано
-	ArtCraft Launcher	ArtCraft Launcher
+	ScienceCraft	ScienceCraft
 	App	Застосунок
 	Latest	Остання
 	Released	Випущено
@@ -266,7 +275,6 @@ month	Dec	груд.
 	Downloads the new version, replaces this one and opens it again	Завантажує нову версію, замінює цю і відкриває її знову
 	Couldn't check for updates: {f}	Не вдалося перевірити оновлення: {f}
 	GitHub repository	Репозиторій GitHub
-	ArtCraft	ArtCraft
 	Update 1 app	Оновити 1 застосунок
 	Update all ({count})	Оновити всі ({count})
 	⊞  Grid	⊞  Сітка
@@ -279,7 +287,7 @@ month	Dec	груд.
 	Full changelog	Повний список змін
 	link	посилання
 	No apps match	Немає відповідних застосунків
-	Open ArtCraft Launcher to update.	Відкрийте ArtCraft Launcher, щоб оновити.
+	Open ScienceCraft to update.	Відкрийте ScienceCraft, щоб оновити.
 	{name} {v} is available	Доступне оновлення {name} {v}
 	{count} updates are available	Доступні оновлення ({count})
 	These notes weren't fetched (GitHub's request limit was reached). They're on the release page.	Ці примітки не вдалося отримати (вичерпано ліміт запитів GitHub). Вони є на сторінці випуску.
@@ -337,7 +345,7 @@ filter	Installed	Встановлені
 @id	launcher.notes	Що нового
 @id	launcher.dismiss	Закрити
 @id	settings.open	Налаштування
-@id	settings.quit	Вийти з ArtCraft Launcher
+@id	settings.quit	Вийти з ScienceCraft
 @id	view.grid	Сітка
 @id	view.table	Таблиця
 @id	filter.all	Усі
@@ -360,15 +368,15 @@ filter	Installed	Встановлені
 @id	linux.preferred_kind	Встановлювати нові застосунки як
 @id	tray.close_to_tray	Продовжувати роботу в треї після закриття вікна
 @id	tray.show_on_current_desktop	Показувати вікно на поточному робочому столі
-@id	tray.login_item	Запускати ArtCraft Launcher під час входу в систему
+@id	tray.login_item	Запускати ScienceCraft під час входу в систему
 @id	appearance.theme	Зовнішній вигляд
 
 # Tray (menu bar) menu and tooltip
-	Show ArtCraft Launcher	Показати ArtCraft Launcher
+	Show ScienceCraft	Показати ScienceCraft
 	Check for Updates	Перевірити оновлення
 	Visit getartcraft.com	Відкрити getartcraft.com
-	ArtCraft on GitHub	ArtCraft на GitHub
-	Join the ArtCraft Discord	Приєднатися до Discord ArtCraft
+	ScienceCraft on GitHub	ScienceCraft на GitHub
+	Join the ScienceCraft Discord	Приєднатися до Discord ScienceCraft
 	App details	Про застосунок
 	More actions for {name}	Інші дії для {name}
 	Close (Esc)	Закрити (Esc)
@@ -384,7 +392,7 @@ filter	Installed	Встановлені
 	Next picture (→)	Наступне зображення (→)
 	Loading pictures…	Завантаження зображень…
 	Pictures couldn't be loaded. Reopen this page to try again.	Не вдалося завантажити зображення. Відкрийте цю сторінку ще раз.
-@plural	ArtCraft Launcher · {n} update available|ArtCraft Launcher · {n} updates available	ArtCraft Launcher · {n} оновлення|ArtCraft Launcher · {n} оновлення|ArtCraft Launcher · {n} оновлень
+@plural	ScienceCraft · {n} update available|ScienceCraft · {n} updates available	ScienceCraft · {n} оновлення|ScienceCraft · {n} оновлення|ScienceCraft · {n} оновлень
 	Download size: {size}	Розмір завантаження: {size}
 	Install folder	Папка встановлення
 	Default install folder	Папка встановлення за замовчуванням
@@ -398,7 +406,7 @@ filter	Installed	Встановлені
 @msg	couldn't use install folder {path}: {reason}	не вдалося використати папку встановлення {path}: {reason}
 @msg	this release has no AppImage for a custom install folder	у цьому випуску немає AppImage для власної папки встановлення
 @msg	custom install folders aren't supported on this system	ця система не підтримує власні папки встановлення
-@msg	{path} already exists and wasn't installed by ArtCraft Launcher	{path} уже існує і не був встановлений через ArtCraft Launcher
+@msg	{path} already exists and wasn't installed by ScienceCraft	{path} уже існує і не був встановлений через ScienceCraft
 @msg	couldn't move {path} to Trash ({reason}). Remove it in Finder instead.	не вдалося перемістити {path} у Кошик ({reason}). Натомість видаліть його у Finder.
 @msg	Desktop shortcut created for {name}	Ярлик на робочому столі для {name} створено
 @msg	Couldn't create the desktop shortcut: {e}	Не вдалося створити ярлик на робочому столі: {e}
@@ -660,7 +668,7 @@ stencilcraft	Vinyl, stencil and laser cut studio	Студія вінілу, тр
 	Featured	Featured
 	Match suite follows the theme chosen in ThemeCraft.	Match suite follows the theme chosen in ThemeCraft.
 	Logo	Logo
-	The ArtCraft logo in the header.	The ArtCraft logo in the header.
+	The ScienceCraft logo in the header.	The ScienceCraft logo in the header.
 	Wordmark	Wordmark
 	Wordmark, accent A	Wordmark, accent A
 	Accent wordmark	Accent wordmark
@@ -719,7 +727,7 @@ stencilcraft	Vinyl, stencil and laser cut studio	Студія вінілу, тр
 	When you close the window. Open or quit it from the tray icon.	When you close the window. Open or quit it from the tray icon.
 	Open on the current desktop	Open on the current desktop
 	Shows the window on the desktop you are using.	Shows the window on the desktop you are using.
-	Opens ArtCraft Launcher when you sign in.	Opens ArtCraft Launcher when you sign in.
+	Opens ScienceCraft when you sign in.	Opens ScienceCraft when you sign in.
 	Start with Windows	Start with Windows
 	Start at login	Start at login
 	Only show apps made by the Craft team.	Only show apps made by the Craft team.
@@ -759,7 +767,7 @@ stencilcraft	Vinyl, stencil and laser cut studio	Студія вінілу, тр
 	Lists apps you have not installed in their own section at the bottom of Apps.	Lists apps you have not installed in their own section at the bottom of Apps.
 	Layout	Layout
 	App icons	App icons
-	ArtCraft apps only · Community apps keep their own icons	ArtCraft apps only · Community apps keep their own icons
+	ScienceCraft apps only · Community apps keep their own icons	ScienceCraft apps only · Community apps keep their own icons
 	Custom icon	Custom icon
 	Default icon	Default icon
 	Change	Change

@@ -351,6 +351,7 @@ dependencies = [
 name = "artcraft-launcher-core"
 version = "0.21.1"
 dependencies = [
+ "artcraft-launcher-core",
  "base64 0.22.1",
  "ed25519-dalek 2.2.0",
  "jiff",
@@ -359,7 +360,6 @@ dependencies = [
  "serde_json",
  "sha2 0.10.9",
  "toml 1.1.8+spec-1.1.0",
- "ureq",
 ]
 
 [[package]]

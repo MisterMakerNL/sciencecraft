@@ -1,0 +1,1679 @@
+# Generated from apps.toml by tools/build_catalog.py: edit apps.toml, then run the script.
+# Sample apps for tests only, written by extract_sample_apps.py: the install identities (ids,
+# repositories, bundle ids, publishers, signing teams), taglines and picture lists of the ArtCraft
+# Craft Apps and community apps that the launcher's tests use as examples, as the ArtCraft catalog
+# lists them, and PhotoCraft's release rows. Every other text is ours. Never shipped: only the
+# `sample-apps` feature, which tests turn on, builds this list (see README.md here).
+#
+# generated_at and reconciled_at are far in the future on purpose: the feed treats a future time
+# as just now, so the sample release rows never go stale.
+
+generated_at = "2099-01-01T00:00:00Z"
+
+[[apps]]
+id = "photocraft"
+icon_url = "https://sciencecraft.invalid/launcher-app-icons/photocraft-cd54d9b45833f8f2849b0cc550f204772fcee49d5c9a5f8f6b3298b431c8dc98.png"
+icon_sha256 = "cd54d9b45833f8f2849b0cc550f204772fcee49d5c9a5f8f6b3298b431c8dc98"
+name = "PhotoCraft"
+tagline = "Image editing"
+kind = "official"
+repo = "storytold/photocraft"
+former_ids = []
+former_names = []
+former_bundles = []
+publisher = "ArtCraft"
+mac_team = "DJ6XS33FX8"
+mac_bundle_name = "PhotoCraft"
+color = [47, 123, 245]
+ink_light = [26, 91, 196]
+ink_dark = [127, 176, 255]
+desktop_categories = ["Graphics", "2DGraphics", "RasterGraphics", "Photography"]
+startup_wm_class = "photocraft"
+
+[apps.details]
+headline = "The image editor you already know how to use."
+about = "PhotoCraft stands in for a real app in the launcher's tests. Its page is long on purpose, so the tests can scroll it, fold its header into a bar and bring the header back.\n\nThis second paragraph is sample text too. It gives the page the height of a real product page, with room for the pictures, the features and the release notes below them.\n\nA third paragraph, so that even a tall window has something to scroll past before the features begin."
+platforms = "macOS, Windows, Linux, FreeBSD, web"
+[[apps.details.features]]
+title = "Sample feature first"
+text = "Sample text for the first of eight features on PhotoCraft's long test page."
+[[apps.details.features]]
+title = "Sample feature second"
+text = "Sample text for the second of eight features on PhotoCraft's long test page."
+[[apps.details.features]]
+title = "Sample feature third"
+text = "Sample text for the third of eight features on PhotoCraft's long test page."
+[[apps.details.features]]
+title = "Sample feature fourth"
+text = "Sample text for the fourth of eight features on PhotoCraft's long test page."
+[[apps.details.features]]
+title = "Sample feature fifth"
+text = "Sample text for the fifth of eight features on PhotoCraft's long test page."
+[[apps.details.features]]
+title = "Sample feature sixth"
+text = "Sample text for the sixth of eight features on PhotoCraft's long test page."
+[[apps.details.features]]
+title = "Sample feature seventh"
+text = "Sample text for the seventh of eight features on PhotoCraft's long test page."
+[[apps.details.features]]
+title = "Sample feature eighth"
+text = "Sample text for the eighth of eight features on PhotoCraft's long test page."
+[[apps.details.shots]]
+key = "demo"
+caption = "Curves and type layers"
+url = "https://getartcraft.com/launcher-screenshots/v1/photocraft/demo.jpg"
+[[apps.details.shots]]
+key = "adjustments"
+caption = "Levels with a live histogram"
+url = "https://getartcraft.com/launcher-screenshots/v1/photocraft/adjustments.jpg"
+[[apps.details.shots]]
+key = "layer-styles"
+caption = "Layer styles on live type"
+url = "https://getartcraft.com/launcher-screenshots/v1/photocraft/layer-styles.jpg"
+[[apps.details.shots]]
+key = "masks"
+caption = "Selections and masked adjustments"
+url = "https://getartcraft.com/launcher-screenshots/v1/photocraft/masks.jpg"
+[apps.releases.stable]
+tag = "v0.24.6"
+version = "0.24.6"
+html_url = "https://github.com/storytold/photocraft/releases/tag/v0.24.6"
+prerelease = false
+published_at = "2026-12-10T22:33:27Z"
+[[apps.releases.stable.assets]]
+name = "photocraft-0.24.6-freebsd-aarch64.pkg"
+download_url = "https://github.com/storytold/photocraft/releases/download/v0.24.6/photocraft-0.24.6-freebsd-aarch64.pkg"
+size_bytes = 155079517
+sha256 = "071fc6c218049e31edb4cd162a9e9d5e3327caaf99480e8d9fc30cf4f77c452f"
+[[apps.releases.stable.assets]]
+name = "photocraft-0.24.6-freebsd-aarch64.tar.gz"
+download_url = "https://github.com/storytold/photocraft/releases/download/v0.24.6/photocraft-0.24.6-freebsd-aarch64.tar.gz"
+size_bytes = 203436177
+sha256 = "f2ac4abbb8daa5e31d4b96a5e1a8a3c2314f35b7a681a0edd1cfc498b46e89e5"
+[[apps.releases.stable.assets]]
+name = "photocraft-0.24.6-freebsd-x86_64.pkg"
+download_url = "https://github.com/storytold/photocraft/releases/download/v0.24.6/photocraft-0.24.6-freebsd-x86_64.pkg"
+size_bytes = 163235305
+sha256 = "c46c824bf08646b4c16d70fb2314c03a0f8cfe8c07c4b8278f3e6e541e5394c3"
+[[apps.releases.stable.assets]]
+name = "photocraft-0.24.6-freebsd-x86_64.tar.gz"
+download_url = "https://github.com/storytold/photocraft/releases/download/v0.24.6/photocraft-0.24.6-freebsd-x86_64.tar.gz"
+size_bytes = 215291838
+sha256 = "5f5bbd94924efe0bcb5612f62c5556204376351695753d61d449a772d420b402"
+[[apps.releases.stable.assets]]
+name = "photocraft-0.24.6-linux-aarch64.AppImage"
+download_url = "https://github.com/storytold/photocraft/releases/download/v0.24.6/photocraft-0.24.6-linux-aarch64.AppImage"
+size_bytes = 186853896
+sha256 = "8a06033d0af3b3415565b05b4faa531b386301dc3454eb9b68e73825f921f840"
+[[apps.releases.stable.assets]]
+name = "photocraft-0.24.6-linux-aarch64.AppImage.asc"
+download_url = "https://github.com/storytold/photocraft/releases/download/v0.24.6/photocraft-0.24.6-linux-aarch64.AppImage.asc"
+size_bytes = 228
+sha256 = "9c44795746e8199008c170ddc41d68ef0bd803c6380f318de551eff319eacf0f"
+[[apps.releases.stable.assets]]
+name = "photocraft-0.24.6-linux-aarch64.AppImage.zsync"
+download_url = "https://github.com/storytold/photocraft/releases/download/v0.24.6/photocraft-0.24.6-linux-aarch64.AppImage.zsync"
+size_bytes = 319585
+sha256 = "711018ad11ec56c3d3c5e81300efd6d862359fd87cbd067035e43e43f0b0f39d"
+[[apps.releases.stable.assets]]
+name = "photocraft-0.24.6-linux-aarch64.AppImage.zsync.asc"
+download_url = "https://github.com/storytold/photocraft/releases/download/v0.24.6/photocraft-0.24.6-linux-aarch64.AppImage.zsync.asc"
+size_bytes = 228
+sha256 = "255afcc0c52db07687eef203b296489b5712aaec9670e50964833b23b6bebd4c"
+[[apps.releases.stable.assets]]
+name = "photocraft-0.24.6-linux-aarch64.deb"
+download_url = "https://github.com/storytold/photocraft/releases/download/v0.24.6/photocraft-0.24.6-linux-aarch64.deb"
+size_bytes = 206071094
+sha256 = "4a870d51c53feead93eafb32f92f919fcea83ad28442661f7be0c4cf006f5369"
+[[apps.releases.stable.assets]]
+name = "photocraft-0.24.6-linux-aarch64.deb.asc"
+download_url = "https://github.com/storytold/photocraft/releases/download/v0.24.6/photocraft-0.24.6-linux-aarch64.deb.asc"
+size_bytes = 228
+sha256 = "1398962840881e592313f6eb9c368794d17c7f23a8bbc8878f575a717c41c179"
+[[apps.releases.stable.assets]]
+name = "photocraft-0.24.6-linux-aarch64.flatpak"
+download_url = "https://github.com/storytold/photocraft/releases/download/v0.24.6/photocraft-0.24.6-linux-aarch64.flatpak"
+size_bytes = 133634216
+sha256 = "81f93b9f5748534cefffb5946e5f02b6943b7651e36228fb59ab0d4108afd3fd"
+[[apps.releases.stable.assets]]
+name = "photocraft-0.24.6-linux-aarch64.flatpak.asc"
+download_url = "https://github.com/storytold/photocraft/releases/download/v0.24.6/photocraft-0.24.6-linux-aarch64.flatpak.asc"
+size_bytes = 228
+sha256 = "f010de4e54f89699ee5bf7104ce284090aee682596936fb7d051271e63843e91"
+[[apps.releases.stable.assets]]
+name = "photocraft-0.24.6-linux-aarch64.oci-manifest.json"
+download_url = "https://github.com/storytold/photocraft/releases/download/v0.24.6/photocraft-0.24.6-linux-aarch64.oci-manifest.json"
+size_bytes = 494
+sha256 = "fbc935d4e156f381685f952e1164f6f49d75b5c6938ba3e097b739e54c8d1848"
+[[apps.releases.stable.assets]]
+name = "photocraft-0.24.6-linux-aarch64.oci.sig"
+download_url = "https://github.com/storytold/photocraft/releases/download/v0.24.6/photocraft-0.24.6-linux-aarch64.oci.sig"
+size_bytes = 384
+sha256 = "6aa022f7d24770130331851805df69ac4cc74d96c703a7b8208c55ff5faf449f"
+[[apps.releases.stable.assets]]
+name = "photocraft-0.24.6-linux-aarch64.pkg.tar.zst"
+download_url = "https://github.com/storytold/photocraft/releases/download/v0.24.6/photocraft-0.24.6-linux-aarch64.pkg.tar.zst"
+size_bytes = 148899319
+sha256 = "d3ca384aa254182baae3e7832eef471e44f46d1cfd5aa52c73459e186ac613da"
+[[apps.releases.stable.assets]]
+name = "photocraft-0.24.6-linux-aarch64.pkg.tar.zst.sig"
+download_url = "https://github.com/storytold/photocraft/releases/download/v0.24.6/photocraft-0.24.6-linux-aarch64.pkg.tar.zst.sig"
+size_bytes = 119
+sha256 = "77e24a1d444e37df2dafd3870418f4ae42662f2fbe1d445c3f3cf496210b9c37"
+[[apps.releases.stable.assets]]
+name = "photocraft-0.24.6-linux-aarch64.rpm"
+download_url = "https://github.com/storytold/photocraft/releases/download/v0.24.6/photocraft-0.24.6-linux-aarch64.rpm"
+size_bytes = 204150857
+sha256 = "41aac68659aabee76a243612d1fdf7fe0206a384a2ee355275a66c36ea1c6507"
+[[apps.releases.stable.assets]]
+name = "photocraft-0.24.6-linux-aarch64.rpm.asc"
+download_url = "https://github.com/storytold/photocraft/releases/download/v0.24.6/photocraft-0.24.6-linux-aarch64.rpm.asc"
+size_bytes = 228
+sha256 = "7c1250213bd0282bedb65940b17680ceae00c772c35ddcb947d1f7e45a80e5d0"
+[[apps.releases.stable.assets]]
+name = "photocraft-0.24.6-linux-aarch64.tar.gz"
+download_url = "https://github.com/storytold/photocraft/releases/download/v0.24.6/photocraft-0.24.6-linux-aarch64.tar.gz"
+size_bytes = 199586125
+sha256 = "329099cdee20a8bb7938d80e80cf1d19c0b70be1ba359d653aaeb598bad44e7f"
+[[apps.releases.stable.assets]]
+name = "photocraft-0.24.6-linux-aarch64.tar.gz.asc"
+download_url = "https://github.com/storytold/photocraft/releases/download/v0.24.6/photocraft-0.24.6-linux-aarch64.tar.gz.asc"
+size_bytes = 228
+sha256 = "3457255d19f8ce50ff4b3d0829f556aa5e0850dca7f10b30805dec118014b01f"
+[[apps.releases.stable.assets]]
+name = "photocraft-0.24.6-linux-riscv64.deb"
+download_url = "https://github.com/storytold/photocraft/releases/download/v0.24.6/photocraft-0.24.6-linux-riscv64.deb"
+size_bytes = 210665480
+sha256 = "e1039725ef3451403e69148bd29627e4957a524352cc43d1d873d830c353ee4c"
+[[apps.releases.stable.assets]]
+name = "photocraft-0.24.6-linux-riscv64.deb.asc"
+download_url = "https://github.com/storytold/photocraft/releases/download/v0.24.6/photocraft-0.24.6-linux-riscv64.deb.asc"
+size_bytes = 228
+sha256 = "6a356a44eb13af9b7755ae75f240002486293e5a2a9ef54044b1cd871cb0507f"
+[[apps.releases.stable.assets]]
+name = "photocraft-0.24.6-linux-riscv64.rpm"
+download_url = "https://github.com/storytold/photocraft/releases/download/v0.24.6/photocraft-0.24.6-linux-riscv64.rpm"
+size_bytes = 209631254
+sha256 = "a9a611cde419cad1a81b76c518c4d7ba853eb471de2fd32cfda11c5f298e9f42"
+[[apps.releases.stable.assets]]
+name = "photocraft-0.24.6-linux-riscv64.rpm.asc"
+download_url = "https://github.com/storytold/photocraft/releases/download/v0.24.6/photocraft-0.24.6-linux-riscv64.rpm.asc"
+size_bytes = 228
+sha256 = "20c81b161ee20089a6ecbfba99e9a442f94bc11a39732b0b924b2245d1734d28"
+[[apps.releases.stable.assets]]
+name = "photocraft-0.24.6-linux-riscv64.tar.gz"
+download_url = "https://github.com/storytold/photocraft/releases/download/v0.24.6/photocraft-0.24.6-linux-riscv64.tar.gz"
+size_bytes = 207021488
+sha256 = "6e383b105013a96d23c8e7a2910a91ee1aead9d67bb45c9313b0521d41dcb3c5"
+[[apps.releases.stable.assets]]
+name = "photocraft-0.24.6-linux-riscv64.tar.gz.asc"
+download_url = "https://github.com/storytold/photocraft/releases/download/v0.24.6/photocraft-0.24.6-linux-riscv64.tar.gz.asc"
+size_bytes = 228
+sha256 = "71f79f84a3d417b48e20939d8e6b19ec3909a865d7517888ce10e58b531cb75f"
+[[apps.releases.stable.assets]]
+name = "photocraft-0.24.6-linux-x86_64.AppImage"
+download_url = "https://github.com/storytold/photocraft/releases/download/v0.24.6/photocraft-0.24.6-linux-x86_64.AppImage"
+size_bytes = 194345464
+sha256 = "997155e6c0eeec84b90011f5d2e409414d730b9e62dc17b203ffb18edcb899fa"
+[[apps.releases.stable.assets]]
+name = "photocraft-0.24.6-linux-x86_64.AppImage.asc"
+download_url = "https://github.com/storytold/photocraft/releases/download/v0.24.6/photocraft-0.24.6-linux-x86_64.AppImage.asc"
+size_bytes = 228
+sha256 = "757b718973791f90544ba78846263bae270461a0096148d6c97d08c6a14b03a7"
+[[apps.releases.stable.assets]]
+name = "photocraft-0.24.6-linux-x86_64.AppImage.zsync"
+download_url = "https://github.com/storytold/photocraft/releases/download/v0.24.6/photocraft-0.24.6-linux-x86_64.AppImage.zsync"
+size_bytes = 332386
+sha256 = "15e5616103c8625e70bab84e39285318a188a71bcfff659dd86b0a18cbc316b6"
+[[apps.releases.stable.assets]]
+name = "photocraft-0.24.6-linux-x86_64.AppImage.zsync.asc"
+download_url = "https://github.com/storytold/photocraft/releases/download/v0.24.6/photocraft-0.24.6-linux-x86_64.AppImage.zsync.asc"
+size_bytes = 228
+sha256 = "b990d194363b48770d79dbc22d4448429f1a8fbc6d93096e7f2ae0d709798126"
+[[apps.releases.stable.assets]]
+name = "photocraft-0.24.6-linux-x86_64.deb"
+download_url = "https://github.com/storytold/photocraft/releases/download/v0.24.6/photocraft-0.24.6-linux-x86_64.deb"
+size_bytes = 211910114
+sha256 = "56588294050866c4918ef84c8b50f19002ee9f34f5e8e85d787da04f6b72e1c2"
+[[apps.releases.stable.assets]]
+name = "photocraft-0.24.6-linux-x86_64.deb.asc"
+download_url = "https://github.com/storytold/photocraft/releases/download/v0.24.6/photocraft-0.24.6-linux-x86_64.deb.asc"
+size_bytes = 228
+sha256 = "a0f4b246af13a20130d0d76ce98f4aa13c4ba156ba261008cbbef9e7c6f5c27f"
+[[apps.releases.stable.assets]]
+name = "photocraft-0.24.6-linux-x86_64.flatpak"
+download_url = "https://github.com/storytold/photocraft/releases/download/v0.24.6/photocraft-0.24.6-linux-x86_64.flatpak"
+size_bytes = 143287048
+sha256 = "664a43ff5af5ae0b89764fa7d94e6750b12970901946fbcfe131531998f5198d"
+[[apps.releases.stable.assets]]
+name = "photocraft-0.24.6-linux-x86_64.flatpak.asc"
+download_url = "https://github.com/storytold/photocraft/releases/download/v0.24.6/photocraft-0.24.6-linux-x86_64.flatpak.asc"
+size_bytes = 228
+sha256 = "7bd39817f0e66840f2bdf7c3a267989e1caeb6b4e2f6b90e23dc0a165703093f"
+[[apps.releases.stable.assets]]
+name = "photocraft-0.24.6-linux-x86_64.oci-manifest.json"
+download_url = "https://github.com/storytold/photocraft/releases/download/v0.24.6/photocraft-0.24.6-linux-x86_64.oci-manifest.json"
+size_bytes = 494
+sha256 = "ea177d4352ec13a5062b0b59aeb4d670539867b5b65fc28065aab7b72e4cba49"
+[[apps.releases.stable.assets]]
+name = "photocraft-0.24.6-linux-x86_64.oci.sig"
+download_url = "https://github.com/storytold/photocraft/releases/download/v0.24.6/photocraft-0.24.6-linux-x86_64.oci.sig"
+size_bytes = 384
+sha256 = "5825720492e659de84ff601e800c8b46dd6e1876064420749c69ab0a2ee847bf"
+[[apps.releases.stable.assets]]
+name = "photocraft-0.24.6-linux-x86_64.pkg.tar.zst"
+download_url = "https://github.com/storytold/photocraft/releases/download/v0.24.6/photocraft-0.24.6-linux-x86_64.pkg.tar.zst"
+size_bytes = 153821350
+sha256 = "86caa8862d6e1004fa35a410ebc6e32e921667309eefa0f287ea2bd47ec80b57"
+[[apps.releases.stable.assets]]
+name = "photocraft-0.24.6-linux-x86_64.pkg.tar.zst.sig"
+download_url = "https://github.com/storytold/photocraft/releases/download/v0.24.6/photocraft-0.24.6-linux-x86_64.pkg.tar.zst.sig"
+size_bytes = 119
+sha256 = "354bda749f9d39277a09af803efaad057e2203fb8d99cbe16d6eeb9e0243a325"
+[[apps.releases.stable.assets]]
+name = "photocraft-0.24.6-linux-x86_64.rpm"
+download_url = "https://github.com/storytold/photocraft/releases/download/v0.24.6/photocraft-0.24.6-linux-x86_64.rpm"
+size_bytes = 210467180
+sha256 = "dd301449ace49f33c42809b027ee782f1cd8aa770047279d40b40cdb7b742cdd"
+[[apps.releases.stable.assets]]
+name = "photocraft-0.24.6-linux-x86_64.rpm.asc"
+download_url = "https://github.com/storytold/photocraft/releases/download/v0.24.6/photocraft-0.24.6-linux-x86_64.rpm.asc"
+size_bytes = 228
+sha256 = "48ba997316dc048eb4c212aa19876b54baf35796481fb84140be03bf5317ef66"
+[[apps.releases.stable.assets]]
+name = "photocraft-0.24.6-linux-x86_64.tar.gz"
+download_url = "https://github.com/storytold/photocraft/releases/download/v0.24.6/photocraft-0.24.6-linux-x86_64.tar.gz"
+size_bytes = 208252657
+sha256 = "b4fe2594df1481a3c24348ecfaab2611e8594f757373b70975f5802635a27859"
+[[apps.releases.stable.assets]]
+name = "photocraft-0.24.6-linux-x86_64.tar.gz.asc"
+download_url = "https://github.com/storytold/photocraft/releases/download/v0.24.6/photocraft-0.24.6-linux-x86_64.tar.gz.asc"
+size_bytes = 228
+sha256 = "5f9626642f5bd87c8937f383a6d691c01937853ff680445bbca1dedda37d98ac"
+[[apps.releases.stable.assets]]
+name = "photocraft-0.24.6-macos-universal.dmg"
+download_url = "https://github.com/storytold/photocraft/releases/download/v0.24.6/photocraft-0.24.6-macos-universal.dmg"
+size_bytes = 412383061
+sha256 = "27374a348493300059273cac4b8f62ddc2d732b946b90bec42820eb6f80f2117"
+[[apps.releases.stable.assets]]
+name = "photocraft-0.24.6-windows-arm64-portable.zip"
+download_url = "https://github.com/storytold/photocraft/releases/download/v0.24.6/photocraft-0.24.6-windows-arm64-portable.zip"
+size_bytes = 205355284
+sha256 = "4097142edec8c9ac410a45528dcce4f19daaa99efde74b0f4d66ce4d2c6618cd"
+[[apps.releases.stable.assets]]
+name = "photocraft-0.24.6-windows-arm64-symbols.zip"
+download_url = "https://github.com/storytold/photocraft/releases/download/v0.24.6/photocraft-0.24.6-windows-arm64-symbols.zip"
+size_bytes = 9733587
+sha256 = "ab9920963e2bebb7b5c3bb16a4cee16c9b03d9dae1c5f0f9842a41103690107b"
+[[apps.releases.stable.assets]]
+name = "photocraft-0.24.6-windows-arm64.msi"
+download_url = "https://github.com/storytold/photocraft/releases/download/v0.24.6/photocraft-0.24.6-windows-arm64.msi"
+size_bytes = 160559104
+sha256 = "dbc6fc31dd8e71fce5534af49cfb7a5b1ff531a250776840d3044e04a85e1415"
+[[apps.releases.stable.assets]]
+name = "photocraft-0.24.6-windows-x64-portable.zip"
+download_url = "https://github.com/storytold/photocraft/releases/download/v0.24.6/photocraft-0.24.6-windows-x64-portable.zip"
+size_bytes = 216408913
+sha256 = "1ea07afe59fc0e750f3d6bc529fce1834fe36f7985e214e160e84cbe6300b5eb"
+[[apps.releases.stable.assets]]
+name = "photocraft-0.24.6-windows-x64-symbols.zip"
+download_url = "https://github.com/storytold/photocraft/releases/download/v0.24.6/photocraft-0.24.6-windows-x64-symbols.zip"
+size_bytes = 10361088
+sha256 = "0c0033c59b8f04c0dfcc118f4f3fdcc38aec6723bc8dfb1b28f0c1cf9ab33e7d"
+[[apps.releases.stable.assets]]
+name = "photocraft-0.24.6-windows-x64.msi"
+download_url = "https://github.com/storytold/photocraft/releases/download/v0.24.6/photocraft-0.24.6-windows-x64.msi"
+size_bytes = 171552768
+sha256 = "9a0b652b1088ef3a6f1b3fcea9db8c91bb4d6c5fa9e8a688c9e87dcbd150653d"
+[[apps.releases.stable.assets]]
+name = "photocraft-cli-0.24.6-macos-universal.zip"
+download_url = "https://github.com/storytold/photocraft/releases/download/v0.24.6/photocraft-cli-0.24.6-macos-universal.zip"
+size_bytes = 142933916
+sha256 = "5550efeeae6c8998746de67816a5ad5d350a0ac9db20456f6da773810fbf530a"
+[[apps.releases.stable.assets]]
+name = "photocraft-web-0.24.6.zip"
+download_url = "https://github.com/storytold/photocraft/releases/download/v0.24.6/photocraft-web-0.24.6.zip"
+size_bytes = 34975205
+sha256 = "70021a1f6c209a2aed6f408faa65baafe6c84981c2ad9200513ebeefaa9348d8"
+[[apps.releases.stable.assets]]
+name = "release-signing-key.asc"
+download_url = "https://github.com/storytold/photocraft/releases/download/v0.24.6/release-signing-key.asc"
+size_bytes = 803
+sha256 = "8e6925a173d6a7134118da099948de4d9eeec7c1c0770998aec33c9d3f484740"
+[[apps.releases.stable.assets]]
+name = "SHA256SUMS.txt"
+download_url = "https://github.com/storytold/photocraft/releases/download/v0.24.6/SHA256SUMS.txt"
+size_bytes = 5548
+sha256 = "b80f6fb104ec106c7f7ae5074d8d1f11d9f57d864280287a16d823feeff4b8a6"
+[apps.releases.prerelease]
+tag = "v0.1.1-rc.5"
+version = "0.1.1-rc.5"
+html_url = "https://github.com/storytold/photocraft/releases/tag/v0.1.1-rc.5"
+prerelease = true
+published_at = "2026-10-02T22:30:31Z"
+[[apps.releases.prerelease.assets]]
+name = "photocraft-0.1.1-rc.5-linux-aarch64.AppImage"
+download_url = "https://github.com/storytold/photocraft/releases/download/v0.1.1-rc.5/photocraft-0.1.1-rc.5-linux-aarch64.AppImage"
+size_bytes = 23947784
+sha256 = "322d12bf179800a92bacadd590fa49e78f922b2222e550076475840e5a3cb8b2"
+[[apps.releases.prerelease.assets]]
+name = "photocraft-0.1.1-rc.5-linux-aarch64.deb"
+download_url = "https://github.com/storytold/photocraft/releases/download/v0.1.1-rc.5/photocraft-0.1.1-rc.5-linux-aarch64.deb"
+size_bytes = 26222496
+sha256 = "6c11de89ab924c10a374d38fc8a5f01da2c11fda0fd3f5feda22225491f40033"
+[[apps.releases.prerelease.assets]]
+name = "photocraft-0.1.1-rc.5-linux-aarch64.rpm"
+download_url = "https://github.com/storytold/photocraft/releases/download/v0.1.1-rc.5/photocraft-0.1.1-rc.5-linux-aarch64.rpm"
+size_bytes = 25953826
+sha256 = "dfbd134baef1226b229803e35f02243a16e78c3618c81704e19e254146f0fe94"
+[[apps.releases.prerelease.assets]]
+name = "photocraft-0.1.1-rc.5-linux-aarch64.tar.gz"
+download_url = "https://github.com/storytold/photocraft/releases/download/v0.1.1-rc.5/photocraft-0.1.1-rc.5-linux-aarch64.tar.gz"
+size_bytes = 25090696
+sha256 = "3df73134ef379e750cf03b47100192a98a3c98fe8197885d686d3a45f15fe42a"
+[[apps.releases.prerelease.assets]]
+name = "photocraft-0.1.1-rc.5-linux-x86_64.AppImage"
+download_url = "https://github.com/storytold/photocraft/releases/download/v0.1.1-rc.5/photocraft-0.1.1-rc.5-linux-x86_64.AppImage"
+size_bytes = 25823736
+sha256 = "d434179d4e2e33cb80dfa80cdaa39dfd8fccc724b6ab20d5b83710d81094c6d7"
+[[apps.releases.prerelease.assets]]
+name = "photocraft-0.1.1-rc.5-linux-x86_64.deb"
+download_url = "https://github.com/storytold/photocraft/releases/download/v0.1.1-rc.5/photocraft-0.1.1-rc.5-linux-x86_64.deb"
+size_bytes = 27726288
+sha256 = "36091e289c1a954530e31fa1206c733d68be53e6afefef4d9a5d01f235eefb1c"
+[[apps.releases.prerelease.assets]]
+name = "photocraft-0.1.1-rc.5-linux-x86_64.rpm"
+download_url = "https://github.com/storytold/photocraft/releases/download/v0.1.1-rc.5/photocraft-0.1.1-rc.5-linux-x86_64.rpm"
+size_bytes = 27549975
+sha256 = "36e1be60148ec72dc13658cc8a90fa5c8a57f158ace56c5c569d4f580087822f"
+[[apps.releases.prerelease.assets]]
+name = "photocraft-0.1.1-rc.5-linux-x86_64.tar.gz"
+download_url = "https://github.com/storytold/photocraft/releases/download/v0.1.1-rc.5/photocraft-0.1.1-rc.5-linux-x86_64.tar.gz"
+size_bytes = 27113695
+sha256 = "17e3993e29572de63129b61c9ec0f0d78825ca18b6499157699950b6fc1f20a2"
+[[apps.releases.prerelease.assets]]
+name = "photocraft-0.1.1-rc.5-macos-universal.dmg"
+download_url = "https://github.com/storytold/photocraft/releases/download/v0.1.1-rc.5/photocraft-0.1.1-rc.5-macos-universal.dmg"
+size_bytes = 32826449
+sha256 = "20a675214c5d59edd00f037d5ae61ced44fde2d7d0dc5ab06091878b62b30cb6"
+[[apps.releases.prerelease.assets]]
+name = "photocraft-0.1.1-rc.5-windows-x64-portable.zip"
+download_url = "https://github.com/storytold/photocraft/releases/download/v0.1.1-rc.5/photocraft-0.1.1-rc.5-windows-x64-portable.zip"
+size_bytes = 27007220
+sha256 = "874fb5b697fe6d0766100e9e91fa459320c5dd56ae31d765f977365f64dba037"
+[[apps.releases.prerelease.assets]]
+name = "photocraft-0.1.1-rc.5-windows-x64.msi"
+download_url = "https://github.com/storytold/photocraft/releases/download/v0.1.1-rc.5/photocraft-0.1.1-rc.5-windows-x64.msi"
+size_bytes = 20463616
+sha256 = "2a4afc221356a4ca5a2378fa000badda1bb318ad2497618b6c2b958f27781062"
+[[apps.releases.prerelease.assets]]
+name = "photocraft-0.1.1-rc.5-windows-x86-portable.zip"
+download_url = "https://github.com/storytold/photocraft/releases/download/v0.1.1-rc.5/photocraft-0.1.1-rc.5-windows-x86-portable.zip"
+size_bytes = 25223259
+sha256 = "11361871a3b0193f24b259edf85744880719604f5df7799cef6949ef0069c6c9"
+[[apps.releases.prerelease.assets]]
+name = "photocraft-0.1.1-rc.5-windows-x86.msi"
+download_url = "https://github.com/storytold/photocraft/releases/download/v0.1.1-rc.5/photocraft-0.1.1-rc.5-windows-x86.msi"
+size_bytes = 19587072
+sha256 = "1f39ef0dab5d0e29d7e5e91360bf71fb026421f392b79431bd688b235e3ff354"
+[[apps.releases.prerelease.assets]]
+name = "photocraft-cli-0.1.1-rc.5-macos-universal.zip"
+download_url = "https://github.com/storytold/photocraft/releases/download/v0.1.1-rc.5/photocraft-cli-0.1.1-rc.5-macos-universal.zip"
+size_bytes = 18036052
+sha256 = "638be5942a4697ba421c3825d6341c98b5947115ee3112519d6be07a6603c3e6"
+[[apps.releases.prerelease.assets]]
+name = "photocraft-web-0.1.1-rc.5.zip"
+download_url = "https://github.com/storytold/photocraft/releases/download/v0.1.1-rc.5/photocraft-web-0.1.1-rc.5.zip"
+size_bytes = 9957125
+sha256 = "0d1277d439f1db62602c623ae9f08d380bfb5f551e86c0222e7a412d3a6c7905"
+[[apps.releases.prerelease.assets]]
+name = "SHA256SUMS.txt"
+download_url = "https://github.com/storytold/photocraft/releases/download/v0.1.1-rc.5/SHA256SUMS.txt"
+size_bytes = 1610
+sha256 = "de379d16a188438f5bef9eaa93e6d49a232ba34b2277728344daaf279b8b658f"
+[apps.releases.nightly]
+tag = "v0.24.6-nightly.20261216.49723038103.1.ge7f21abb2042"
+version = "0.24.6-nightly.20261216.49723038103.1.ge7f21abb2042"
+html_url = "https://github.com/storytold/photocraft/releases/tag/v0.24.6-nightly.20261216.49723038103.1.ge7f21abb2042"
+prerelease = true
+published_at = "2026-12-16T07:15:17Z"
+reconciled_at = "2099-01-01T00:00:00Z"
+[[apps.releases.nightly.assets]]
+name = "NIGHTLY.json"
+download_url = "https://github.com/storytold/photocraft/releases/download/v0.24.6-nightly.20261216.49723038103.1.ge7f21abb2042/NIGHTLY.json"
+size_bytes = 16607
+sha256 = "e211cdabcb6ad467bd5487323014dff2d66824b8f178703ed2691b664f163482"
+[[apps.releases.nightly.assets]]
+name = "photocraft-0.24.6-nightly.20261216.49723038103.1.ge7f21abb2042-freebsd-aarch64.pkg"
+download_url = "https://github.com/storytold/photocraft/releases/download/v0.24.6-nightly.20261216.49723038103.1.ge7f21abb2042/photocraft-0.24.6-nightly.20261216.49723038103.1.ge7f21abb2042-freebsd-aarch64.pkg"
+size_bytes = 116968111
+sha256 = "885c190d3d7419269d25b20a1eb50989aec9ef8513025d70500f186496a8be5e"
+[[apps.releases.nightly.assets]]
+name = "photocraft-0.24.6-nightly.20261216.49723038103.1.ge7f21abb2042-freebsd-aarch64.pkg.asc"
+download_url = "https://github.com/storytold/photocraft/releases/download/v0.24.6-nightly.20261216.49723038103.1.ge7f21abb2042/photocraft-0.24.6-nightly.20261216.49723038103.1.ge7f21abb2042-freebsd-aarch64.pkg.asc"
+size_bytes = 228
+sha256 = "40ef23caa19c49aafc8b44d8c8300cd427a49afa3ca7f2c3bf994c72878c2422"
+[[apps.releases.nightly.assets]]
+name = "photocraft-0.24.6-nightly.20261216.49723038103.1.ge7f21abb2042-freebsd-aarch64.tar.gz"
+download_url = "https://github.com/storytold/photocraft/releases/download/v0.24.6-nightly.20261216.49723038103.1.ge7f21abb2042/photocraft-0.24.6-nightly.20261216.49723038103.1.ge7f21abb2042-freebsd-aarch64.tar.gz"
+size_bytes = 160177228
+sha256 = "f690a2d5963c928efc8725a6a7eb57525c1172bc816f915e1c3cf80c1816f73d"
+[[apps.releases.nightly.assets]]
+name = "photocraft-0.24.6-nightly.20261216.49723038103.1.ge7f21abb2042-freebsd-aarch64.tar.gz.asc"
+download_url = "https://github.com/storytold/photocraft/releases/download/v0.24.6-nightly.20261216.49723038103.1.ge7f21abb2042/photocraft-0.24.6-nightly.20261216.49723038103.1.ge7f21abb2042-freebsd-aarch64.tar.gz.asc"
+size_bytes = 228
+sha256 = "e3bde0b7afe42401ad95b36ae633e69756272e8847b1eb53cf1df5a2430382da"
+[[apps.releases.nightly.assets]]
+name = "photocraft-0.24.6-nightly.20261216.49723038103.1.ge7f21abb2042-freebsd-x86_64.pkg"
+download_url = "https://github.com/storytold/photocraft/releases/download/v0.24.6-nightly.20261216.49723038103.1.ge7f21abb2042/photocraft-0.24.6-nightly.20261216.49723038103.1.ge7f21abb2042-freebsd-x86_64.pkg"
+size_bytes = 120903418
+sha256 = "d2a4edd206837b69b544597465e4a564d7a4e03689fcf6ecda6c82daba3db88e"
+[[apps.releases.nightly.assets]]
+name = "photocraft-0.24.6-nightly.20261216.49723038103.1.ge7f21abb2042-freebsd-x86_64.pkg.asc"
+download_url = "https://github.com/storytold/photocraft/releases/download/v0.24.6-nightly.20261216.49723038103.1.ge7f21abb2042/photocraft-0.24.6-nightly.20261216.49723038103.1.ge7f21abb2042-freebsd-x86_64.pkg.asc"
+size_bytes = 228
+sha256 = "5fa5db93f3654f7c0aef6e473da074f001aa1af053c254ddfb5510d5d8008ce4"
+[[apps.releases.nightly.assets]]
+name = "photocraft-0.24.6-nightly.20261216.49723038103.1.ge7f21abb2042-freebsd-x86_64.tar.gz"
+download_url = "https://github.com/storytold/photocraft/releases/download/v0.24.6-nightly.20261216.49723038103.1.ge7f21abb2042/photocraft-0.24.6-nightly.20261216.49723038103.1.ge7f21abb2042-freebsd-x86_64.tar.gz"
+size_bytes = 165466836
+sha256 = "5d3ae503ef7ecfe6edc5f5c9735167da78a4b88615acda9077b573d899cdbced"
+[[apps.releases.nightly.assets]]
+name = "photocraft-0.24.6-nightly.20261216.49723038103.1.ge7f21abb2042-freebsd-x86_64.tar.gz.asc"
+download_url = "https://github.com/storytold/photocraft/releases/download/v0.24.6-nightly.20261216.49723038103.1.ge7f21abb2042/photocraft-0.24.6-nightly.20261216.49723038103.1.ge7f21abb2042-freebsd-x86_64.tar.gz.asc"
+size_bytes = 228
+sha256 = "590bdd1b9d1194bf0b9a97ee514d8beddf219ceb645d489746912d1ab9a90676"
+[[apps.releases.nightly.assets]]
+name = "photocraft-0.24.6-nightly.20261216.49723038103.1.ge7f21abb2042-linux-aarch64.AppImage"
+download_url = "https://github.com/storytold/photocraft/releases/download/v0.24.6-nightly.20261216.49723038103.1.ge7f21abb2042/photocraft-0.24.6-nightly.20261216.49723038103.1.ge7f21abb2042-linux-aarch64.AppImage"
+size_bytes = 199076360
+sha256 = "171ee04bfb0f8be4ae7a5f56bd9c360895b0bb894f30d786cf893016199faaae"
+[[apps.releases.nightly.assets]]
+name = "photocraft-0.24.6-nightly.20261216.49723038103.1.ge7f21abb2042-linux-aarch64.AppImage.asc"
+download_url = "https://github.com/storytold/photocraft/releases/download/v0.24.6-nightly.20261216.49723038103.1.ge7f21abb2042/photocraft-0.24.6-nightly.20261216.49723038103.1.ge7f21abb2042-linux-aarch64.AppImage.asc"
+size_bytes = 228
+sha256 = "cbd6330abafe2ad2fcdf75ed841f3a1b17c96b2deec8b57d06c6c8aa86e1906a"
+[[apps.releases.nightly.assets]]
+name = "photocraft-0.24.6-nightly.20261216.49723038103.1.ge7f21abb2042-linux-aarch64.AppImage.zsync"
+download_url = "https://github.com/storytold/photocraft/releases/download/v0.24.6-nightly.20261216.49723038103.1.ge7f21abb2042/photocraft-0.24.6-nightly.20261216.49723038103.1.ge7f21abb2042-linux-aarch64.AppImage.zsync"
+size_bytes = 340563
+sha256 = "2f1ff8f381f4b4a9955a72fc22d1a6f1231e5342ea2f0047ca71c231073f1963"
+[[apps.releases.nightly.assets]]
+name = "photocraft-0.24.6-nightly.20261216.49723038103.1.ge7f21abb2042-linux-aarch64.AppImage.zsync.asc"
+download_url = "https://github.com/storytold/photocraft/releases/download/v0.24.6-nightly.20261216.49723038103.1.ge7f21abb2042/photocraft-0.24.6-nightly.20261216.49723038103.1.ge7f21abb2042-linux-aarch64.AppImage.zsync.asc"
+size_bytes = 228
+sha256 = "dfe92239a0d4315ccd806d4cafd520812bfab6914aa45dbc01be943bdb73b310"
+[[apps.releases.nightly.assets]]
+name = "photocraft-0.24.6-nightly.20261216.49723038103.1.ge7f21abb2042-linux-aarch64.deb"
+download_url = "https://github.com/storytold/photocraft/releases/download/v0.24.6-nightly.20261216.49723038103.1.ge7f21abb2042/photocraft-0.24.6-nightly.20261216.49723038103.1.ge7f21abb2042-linux-aarch64.deb"
+size_bytes = 219903308
+sha256 = "092d8709ea3f28a842e14e9a37fff96d2dd36d75ad9a0d64ab53a3720180e081"
+[[apps.releases.nightly.assets]]
+name = "photocraft-0.24.6-nightly.20261216.49723038103.1.ge7f21abb2042-linux-aarch64.deb.asc"
+download_url = "https://github.com/storytold/photocraft/releases/download/v0.24.6-nightly.20261216.49723038103.1.ge7f21abb2042/photocraft-0.24.6-nightly.20261216.49723038103.1.ge7f21abb2042-linux-aarch64.deb.asc"
+size_bytes = 228
+sha256 = "91117dbc013cfc1657496bd5f29ca1b21ca8e133fa7e12fe817f822df967321f"
+[[apps.releases.nightly.assets]]
+name = "photocraft-0.24.6-nightly.20261216.49723038103.1.ge7f21abb2042-linux-aarch64.flatpak"
+download_url = "https://github.com/storytold/photocraft/releases/download/v0.24.6-nightly.20261216.49723038103.1.ge7f21abb2042/photocraft-0.24.6-nightly.20261216.49723038103.1.ge7f21abb2042-linux-aarch64.flatpak"
+size_bytes = 142599792
+sha256 = "102dc18ea2345be9f5a8accf6450cf13b45df207b70dc352000aefdebe84a06d"
+[[apps.releases.nightly.assets]]
+name = "photocraft-0.24.6-nightly.20261216.49723038103.1.ge7f21abb2042-linux-aarch64.flatpak.asc"
+download_url = "https://github.com/storytold/photocraft/releases/download/v0.24.6-nightly.20261216.49723038103.1.ge7f21abb2042/photocraft-0.24.6-nightly.20261216.49723038103.1.ge7f21abb2042-linux-aarch64.flatpak.asc"
+size_bytes = 228
+sha256 = "0e6528f76d8878d6ec4b31a19be1c9e6981bfe2e8e2eff7dbc40d723c2e2a56f"
+[[apps.releases.nightly.assets]]
+name = "photocraft-0.24.6-nightly.20261216.49723038103.1.ge7f21abb2042-linux-aarch64.oci-manifest.json"
+download_url = "https://github.com/storytold/photocraft/releases/download/v0.24.6-nightly.20261216.49723038103.1.ge7f21abb2042/photocraft-0.24.6-nightly.20261216.49723038103.1.ge7f21abb2042-linux-aarch64.oci-manifest.json"
+size_bytes = 494
+sha256 = "5e61849593d65bc47bc20dae15d241da6208c7739a9d72bf04341520917e4935"
+[[apps.releases.nightly.assets]]
+name = "photocraft-0.24.6-nightly.20261216.49723038103.1.ge7f21abb2042-linux-aarch64.oci.sig"
+download_url = "https://github.com/storytold/photocraft/releases/download/v0.24.6-nightly.20261216.49723038103.1.ge7f21abb2042/photocraft-0.24.6-nightly.20261216.49723038103.1.ge7f21abb2042-linux-aarch64.oci.sig"
+size_bytes = 376
+sha256 = "fd3955335a3e57e2d6a08c6d25325f5ff06eb843561647f9a31526940accea78"
+[[apps.releases.nightly.assets]]
+name = "photocraft-0.24.6-nightly.20261216.49723038103.1.ge7f21abb2042-linux-aarch64.pkg.tar.zst"
+download_url = "https://github.com/storytold/photocraft/releases/download/v0.24.6-nightly.20261216.49723038103.1.ge7f21abb2042/photocraft-0.24.6-nightly.20261216.49723038103.1.ge7f21abb2042-linux-aarch64.pkg.tar.zst"
+size_bytes = 159477439
+sha256 = "40d1c4e9cec60f885593fc0ab73cdddfa2313d04028df57b3a9793640f215778"
+[[apps.releases.nightly.assets]]
+name = "photocraft-0.24.6-nightly.20261216.49723038103.1.ge7f21abb2042-linux-aarch64.pkg.tar.zst.sig"
+download_url = "https://github.com/storytold/photocraft/releases/download/v0.24.6-nightly.20261216.49723038103.1.ge7f21abb2042/photocraft-0.24.6-nightly.20261216.49723038103.1.ge7f21abb2042-linux-aarch64.pkg.tar.zst.sig"
+size_bytes = 119
+sha256 = "4df8445be9ce2b67de9af4af1e9e1e05241fceeb6fd46d287a2577b7de7a641c"
+[[apps.releases.nightly.assets]]
+name = "photocraft-0.24.6-nightly.20261216.49723038103.1.ge7f21abb2042-linux-aarch64.rpm"
+download_url = "https://github.com/storytold/photocraft/releases/download/v0.24.6-nightly.20261216.49723038103.1.ge7f21abb2042/photocraft-0.24.6-nightly.20261216.49723038103.1.ge7f21abb2042-linux-aarch64.rpm"
+size_bytes = 217839209
+sha256 = "3272ab76a9fbfbedf6f5b171728810e163ba9e6a5a4ceb55afd453e396d6740b"
+[[apps.releases.nightly.assets]]
+name = "photocraft-0.24.6-nightly.20261216.49723038103.1.ge7f21abb2042-linux-aarch64.rpm.asc"
+download_url = "https://github.com/storytold/photocraft/releases/download/v0.24.6-nightly.20261216.49723038103.1.ge7f21abb2042/photocraft-0.24.6-nightly.20261216.49723038103.1.ge7f21abb2042-linux-aarch64.rpm.asc"
+size_bytes = 228
+sha256 = "dc04464255f49bc598c9a2e5ce62aed2d10394c983c49e297e0563183c8345bc"
+[[apps.releases.nightly.assets]]
+name = "photocraft-0.24.6-nightly.20261216.49723038103.1.ge7f21abb2042-linux-x86_64-nightly.tar.gz"
+download_url = "https://github.com/storytold/photocraft/releases/download/v0.24.6-nightly.20261216.49723038103.1.ge7f21abb2042/photocraft-0.24.6-nightly.20261216.49723038103.1.ge7f21abb2042-linux-x86_64-nightly.tar.gz"
+size_bytes = 151998383
+sha256 = "2fc9df6f2c25645b768adc1cf2a3b19cc71042df100f3b9b62b9ba888f331a2d"
+[[apps.releases.nightly.assets]]
+name = "photocraft-0.24.6-nightly.20261216.49723038103.1.ge7f21abb2042-linux-x86_64-nightly.tar.gz.asc"
+download_url = "https://github.com/storytold/photocraft/releases/download/v0.24.6-nightly.20261216.49723038103.1.ge7f21abb2042/photocraft-0.24.6-nightly.20261216.49723038103.1.ge7f21abb2042-linux-x86_64-nightly.tar.gz.asc"
+size_bytes = 228
+sha256 = "02d0c66ffd12d601bfedc7a7b4c2583ecd555a3e93bfac8ebe8d9507ceb4c4c2"
+[[apps.releases.nightly.assets]]
+name = "photocraft-0.24.6-nightly.20261216.49723038103.1.ge7f21abb2042-linux-x86_64.AppImage"
+download_url = "https://github.com/storytold/photocraft/releases/download/v0.24.6-nightly.20261216.49723038103.1.ge7f21abb2042/photocraft-0.24.6-nightly.20261216.49723038103.1.ge7f21abb2042-linux-x86_64.AppImage"
+size_bytes = 205801976
+sha256 = "c043d1ae59cbf103c32b54abe34fbe4104897451e57e46abc231efe723476c59"
+[[apps.releases.nightly.assets]]
+name = "photocraft-0.24.6-nightly.20261216.49723038103.1.ge7f21abb2042-linux-x86_64.AppImage.asc"
+download_url = "https://github.com/storytold/photocraft/releases/download/v0.24.6-nightly.20261216.49723038103.1.ge7f21abb2042/photocraft-0.24.6-nightly.20261216.49723038103.1.ge7f21abb2042-linux-x86_64.AppImage.asc"
+size_bytes = 228
+sha256 = "a008803591badb7c097daa0d1ef7d8f75bb683e9f427d568b67e23983666b815"
+[[apps.releases.nightly.assets]]
+name = "photocraft-0.24.6-nightly.20261216.49723038103.1.ge7f21abb2042-linux-x86_64.AppImage.zsync"
+download_url = "https://github.com/storytold/photocraft/releases/download/v0.24.6-nightly.20261216.49723038103.1.ge7f21abb2042/photocraft-0.24.6-nightly.20261216.49723038103.1.ge7f21abb2042-linux-x86_64.AppImage.zsync"
+size_bytes = 352055
+sha256 = "e91fb010486d9096f9fa03f81458992152e734c87f9f7234f7de3755310b81ef"
+[[apps.releases.nightly.assets]]
+name = "photocraft-0.24.6-nightly.20261216.49723038103.1.ge7f21abb2042-linux-x86_64.AppImage.zsync.asc"
+download_url = "https://github.com/storytold/photocraft/releases/download/v0.24.6-nightly.20261216.49723038103.1.ge7f21abb2042/photocraft-0.24.6-nightly.20261216.49723038103.1.ge7f21abb2042-linux-x86_64.AppImage.zsync.asc"
+size_bytes = 228
+sha256 = "99c0055d4bebbd0ad185a2238792185f4ee276e36712d4bb8989fd880eb01636"
+[[apps.releases.nightly.assets]]
+name = "photocraft-0.24.6-nightly.20261216.49723038103.1.ge7f21abb2042-linux-x86_64.deb"
+download_url = "https://github.com/storytold/photocraft/releases/download/v0.24.6-nightly.20261216.49723038103.1.ge7f21abb2042/photocraft-0.24.6-nightly.20261216.49723038103.1.ge7f21abb2042-linux-x86_64.deb"
+size_bytes = 224784458
+sha256 = "60451836a43ab39fb012d6a714c6465296ae8a6901326bc0dce9bed0d29b6797"
+[[apps.releases.nightly.assets]]
+name = "photocraft-0.24.6-nightly.20261216.49723038103.1.ge7f21abb2042-linux-x86_64.deb.asc"
+download_url = "https://github.com/storytold/photocraft/releases/download/v0.24.6-nightly.20261216.49723038103.1.ge7f21abb2042/photocraft-0.24.6-nightly.20261216.49723038103.1.ge7f21abb2042-linux-x86_64.deb.asc"
+size_bytes = 228
+sha256 = "aaa2704d0670a1f0f0823e92ce8b19e0c0bd13a6c9712483f179909271c6b133"
+[[apps.releases.nightly.assets]]
+name = "photocraft-0.24.6-nightly.20261216.49723038103.1.ge7f21abb2042-linux-x86_64.flatpak"
+download_url = "https://github.com/storytold/photocraft/releases/download/v0.24.6-nightly.20261216.49723038103.1.ge7f21abb2042/photocraft-0.24.6-nightly.20261216.49723038103.1.ge7f21abb2042-linux-x86_64.flatpak"
+size_bytes = 152158968
+sha256 = "6cf191d6f16ab833eb06e88ee23eafa87541c7f049189adb2e358cc9fe06aba7"
+[[apps.releases.nightly.assets]]
+name = "photocraft-0.24.6-nightly.20261216.49723038103.1.ge7f21abb2042-linux-x86_64.flatpak.asc"
+download_url = "https://github.com/storytold/photocraft/releases/download/v0.24.6-nightly.20261216.49723038103.1.ge7f21abb2042/photocraft-0.24.6-nightly.20261216.49723038103.1.ge7f21abb2042-linux-x86_64.flatpak.asc"
+size_bytes = 228
+sha256 = "a4eeab00bb4666c0afa9427f39e5a2631464afcac446952307a8c84194e8e157"
+[[apps.releases.nightly.assets]]
+name = "photocraft-0.24.6-nightly.20261216.49723038103.1.ge7f21abb2042-linux-x86_64.oci-manifest.json"
+download_url = "https://github.com/storytold/photocraft/releases/download/v0.24.6-nightly.20261216.49723038103.1.ge7f21abb2042/photocraft-0.24.6-nightly.20261216.49723038103.1.ge7f21abb2042-linux-x86_64.oci-manifest.json"
+size_bytes = 494
+sha256 = "28a38cbe731b41a553b5f66663d57af430ca8c4a2a0624bab3266b4227b26090"
+[[apps.releases.nightly.assets]]
+name = "photocraft-0.24.6-nightly.20261216.49723038103.1.ge7f21abb2042-linux-x86_64.oci.sig"
+download_url = "https://github.com/storytold/photocraft/releases/download/v0.24.6-nightly.20261216.49723038103.1.ge7f21abb2042/photocraft-0.24.6-nightly.20261216.49723038103.1.ge7f21abb2042-linux-x86_64.oci.sig"
+size_bytes = 387
+sha256 = "52a5e8166fa508beed1a30e3f69fb220306e1ac74699ee4c09d7a41ab14d0ad7"
+[[apps.releases.nightly.assets]]
+name = "photocraft-0.24.6-nightly.20261216.49723038103.1.ge7f21abb2042-linux-x86_64.pkg.tar.zst"
+download_url = "https://github.com/storytold/photocraft/releases/download/v0.24.6-nightly.20261216.49723038103.1.ge7f21abb2042/photocraft-0.24.6-nightly.20261216.49723038103.1.ge7f21abb2042-linux-x86_64.pkg.tar.zst"
+size_bytes = 163939960
+sha256 = "7f0bc94fab554b60fa5425afe6c8a906c41b7b640dab33789aea01c15c8bf4ef"
+[[apps.releases.nightly.assets]]
+name = "photocraft-0.24.6-nightly.20261216.49723038103.1.ge7f21abb2042-linux-x86_64.pkg.tar.zst.sig"
+download_url = "https://github.com/storytold/photocraft/releases/download/v0.24.6-nightly.20261216.49723038103.1.ge7f21abb2042/photocraft-0.24.6-nightly.20261216.49723038103.1.ge7f21abb2042-linux-x86_64.pkg.tar.zst.sig"
+size_bytes = 119
+sha256 = "eae105804c002886f4f89fe9abe9a06d2bbf8d9ac331823d1da996141c88702b"
+[[apps.releases.nightly.assets]]
+name = "photocraft-0.24.6-nightly.20261216.49723038103.1.ge7f21abb2042-linux-x86_64.rpm"
+download_url = "https://github.com/storytold/photocraft/releases/download/v0.24.6-nightly.20261216.49723038103.1.ge7f21abb2042/photocraft-0.24.6-nightly.20261216.49723038103.1.ge7f21abb2042-linux-x86_64.rpm"
+size_bytes = 223210851
+sha256 = "3c34b166cbf4c4ceee08e4756c0a45f7e28eb9a4f2c589132b110651278d1b99"
+[[apps.releases.nightly.assets]]
+name = "photocraft-0.24.6-nightly.20261216.49723038103.1.ge7f21abb2042-linux-x86_64.rpm.asc"
+download_url = "https://github.com/storytold/photocraft/releases/download/v0.24.6-nightly.20261216.49723038103.1.ge7f21abb2042/photocraft-0.24.6-nightly.20261216.49723038103.1.ge7f21abb2042-linux-x86_64.rpm.asc"
+size_bytes = 228
+sha256 = "bfbddf9919ff432f2977514c88528d66b4d8c5b7b1b2702fcd0bd79f69d994c0"
+[[apps.releases.nightly.assets]]
+name = "photocraft-0.24.6-nightly.20261216.49723038103.1.ge7f21abb2042-macos-aarch64-nightly.zip"
+download_url = "https://github.com/storytold/photocraft/releases/download/v0.24.6-nightly.20261216.49723038103.1.ge7f21abb2042/photocraft-0.24.6-nightly.20261216.49723038103.1.ge7f21abb2042-macos-aarch64-nightly.zip"
+size_bytes = 139417386
+sha256 = "c9496c474322ef83b2dbb85e6533ef77561b320a6b85fbe8631b4eeb2981de59"
+[[apps.releases.nightly.assets]]
+name = "photocraft-0.24.6-nightly.20261216.49723038103.1.ge7f21abb2042-windows-x86_64-nightly.zip"
+download_url = "https://github.com/storytold/photocraft/releases/download/v0.24.6-nightly.20261216.49723038103.1.ge7f21abb2042/photocraft-0.24.6-nightly.20261216.49723038103.1.ge7f21abb2042-windows-x86_64-nightly.zip"
+size_bytes = 148439966
+sha256 = "d582e203c51497d909ba666d88d984d9445a0bf56b6147d488bf42bd6c325556"
+[[apps.releases.nightly.assets]]
+name = "SHA256SUMS.txt"
+download_url = "https://github.com/storytold/photocraft/releases/download/v0.24.6-nightly.20261216.49723038103.1.ge7f21abb2042/SHA256SUMS.txt"
+size_bytes = 6263
+sha256 = "ea3a20430011a0488f92af0106698e55cc90c86e7397ce3d22910c29d420f2e6"
+
+[[apps]]
+id = "vectorcraft"
+icon_url = "https://sciencecraft.invalid/launcher-app-icons/vectorcraft-b784e24ae6f39b71592a6e507f9d2f3dc1384b159b9ff7f8f8e263646fab23bf.png"
+icon_sha256 = "b784e24ae6f39b71592a6e507f9d2f3dc1384b159b9ff7f8f8e263646fab23bf"
+name = "VectorCraft"
+tagline = "Vector illustration"
+kind = "official"
+repo = "storytold/vectorcraft"
+former_ids = []
+former_names = []
+former_bundles = []
+publisher = "ArtCraft"
+mac_team = "DJ6XS33FX8"
+mac_bundle_name = "VectorCraft"
+color = [232, 87, 63]
+ink_light = [184, 58, 36]
+ink_dark = [255, 138, 112]
+desktop_categories = ["Graphics", "2DGraphics", "VectorGraphics"]
+startup_wm_class = "ai.storyteller.vectorcraft"
+
+[apps.details]
+headline = "Sample app for tests."
+about = "VectorCraft stands in for a real app in the launcher's tests."
+platforms = "macOS, Windows, Linux, FreeBSD, web"
+[[apps.details.features]]
+title = "Sample feature"
+text = "A sample feature of VectorCraft."
+[[apps.details.shots]]
+key = "neon"
+caption = "The Neon Drive poster"
+url = "https://getartcraft.com/launcher-screenshots/v1/vectorcraft/neon.jpg"
+[[apps.details.shots]]
+key = "ribbons"
+caption = "Live blends"
+url = "https://getartcraft.com/launcher-screenshots/v1/vectorcraft/ribbons.jpg"
+[[apps.details.shots]]
+key = "sheet"
+caption = "A feature sheet and the Layers panel"
+url = "https://getartcraft.com/launcher-screenshots/v1/vectorcraft/sheet.jpg"
+[[apps.details.shots]]
+key = "bezier"
+caption = "Pathfinder and exact booleans"
+url = "https://getartcraft.com/launcher-screenshots/v1/vectorcraft/bezier.jpg"
+
+[[apps]]
+id = "filmcraft"
+icon_url = "https://sciencecraft.invalid/launcher-app-icons/filmcraft-951500dd6844fe515304e7ad884b8105b60295731c6a0dbf695aef4e535efe12.png"
+icon_sha256 = "951500dd6844fe515304e7ad884b8105b60295731c6a0dbf695aef4e535efe12"
+name = "FilmCraft"
+tagline = "Video editing, color and sound"
+kind = "official"
+repo = "storytold/filmcraft"
+former_ids = []
+former_names = []
+former_bundles = []
+publisher = "ArtCraft"
+mac_team = "DJ6XS33FX8"
+mac_bundle_name = "FilmCraft"
+color = [139, 92, 246]
+ink_light = [106, 63, 214]
+ink_dark = [182, 156, 255]
+desktop_categories = ["AudioVideo", "Video", "AudioVideoEditing"]
+startup_wm_class = "ai.storyteller.filmcraft"
+
+[apps.details]
+headline = "Sample app for tests."
+about = "FilmCraft stands in for a real app in the launcher's tests."
+platforms = "macOS, Windows, Linux, FreeBSD, web"
+[[apps.details.features]]
+title = "Sample feature"
+text = "A sample feature of FilmCraft."
+[[apps.details.shots]]
+key = "color"
+caption = "The Color workspace, with scopes"
+url = "https://getartcraft.com/launcher-screenshots/v1/filmcraft/color.jpg"
+[[apps.details.shots]]
+key = "assembly"
+caption = "The Assembly workspace"
+url = "https://getartcraft.com/launcher-screenshots/v1/filmcraft/assembly.jpg"
+[[apps.details.shots]]
+key = "keyframes"
+caption = "Keyframes in Effect Controls"
+url = "https://getartcraft.com/launcher-screenshots/v1/filmcraft/keyframes.jpg"
+
+[[apps]]
+id = "lightcraft"
+icon_url = "https://sciencecraft.invalid/launcher-app-icons/lightcraft-7f286cc56902754f39a6ffe314647af0a16b6460e6d68844ce0e18ff96cb75d3.png"
+icon_sha256 = "7f286cc56902754f39a6ffe314647af0a16b6460e6d68844ce0e18ff96cb75d3"
+name = "LightCraft"
+tagline = "Photo library and raw development"
+kind = "official"
+repo = "storytold/lightcraft"
+former_ids = []
+former_names = []
+former_bundles = []
+publisher = "ArtCraft"
+mac_team = "DJ6XS33FX8"
+mac_bundle_name = "LightCraft"
+color = [242, 165, 22]
+ink_light = [138, 88, 0]
+ink_dark = [255, 193, 77]
+desktop_categories = ["Graphics", "2DGraphics", "RasterGraphics", "Photography"]
+startup_wm_class = "ai.storyteller.lightcraft"
+
+[apps.details]
+headline = "Sample app for tests."
+about = "LightCraft stands in for a real app in the launcher's tests."
+platforms = "macOS, Windows, Linux, FreeBSD, web"
+[[apps.details.features]]
+title = "Sample feature"
+text = "A sample feature of LightCraft."
+[[apps.details.shots]]
+key = "hero"
+caption = "The Edit view"
+url = "https://getartcraft.com/launcher-screenshots/v1/lightcraft/hero.jpg"
+[[apps.details.shots]]
+key = "curve"
+caption = "The tone curve"
+url = "https://getartcraft.com/launcher-screenshots/v1/lightcraft/curve.jpg"
+[[apps.details.shots]]
+key = "grading"
+caption = "Color grading wheels"
+url = "https://getartcraft.com/launcher-screenshots/v1/lightcraft/grading.jpg"
+[[apps.details.shots]]
+key = "masking"
+caption = "A radial mask over a sky mask"
+url = "https://getartcraft.com/launcher-screenshots/v1/lightcraft/masking.jpg"
+
+[[apps]]
+id = "pdfcraft"
+icon_url = "https://sciencecraft.invalid/launcher-app-icons/pdfcraft-7de0ba3213e7315e749f58165b47cfea82031ffd79cf2b1e60d2d793056ed76f.png"
+icon_sha256 = "7de0ba3213e7315e749f58165b47cfea82031ffd79cf2b1e60d2d793056ed76f"
+name = "PdfCraft"
+tagline = "Reading, organizing and protecting PDFs"
+kind = "official"
+repo = "storytold/pdfcraft"
+former_ids = ["printcraft"]
+former_names = ["PrintCraft"]
+former_bundles = []
+publisher = "ArtCraft"
+mac_team = "DJ6XS33FX8"
+mac_bundle_name = "PdfCraft"
+color = [232, 32, 79]
+ink_light = [183, 2, 40]
+ink_dark = [242, 58, 98]
+desktop_categories = ["Office", "Viewer"]
+startup_wm_class = "pdfcraft"
+
+[apps.details]
+headline = "The open-source PDF workbench."
+about = "PdfCraft stands in for a real app in the launcher's tests."
+platforms = "macOS, Windows, Linux, FreeBSD, web"
+[[apps.details.features]]
+title = "Search as you type"
+text = "Instant find, and text selection that follows the document's real reading order."
+
+[[apps]]
+id = "effectcraft"
+icon_url = "https://sciencecraft.invalid/launcher-app-icons/effectcraft-a2ffd7190247eed1050c032faf36b22a964ccfd1760d6f0385f2790d8e376631.png"
+icon_sha256 = "a2ffd7190247eed1050c032faf36b22a964ccfd1760d6f0385f2790d8e376631"
+name = "EffectCraft"
+tagline = "Motion graphics and visual effects"
+kind = "official"
+repo = "storytold/effectcraft"
+former_ids = []
+former_names = []
+former_bundles = []
+publisher = "ArtCraft"
+mac_team = "DJ6XS33FX8"
+mac_bundle_name = "EffectCraft"
+color = [224, 54, 143]
+ink_light = [176, 32, 108]
+ink_dark = [255, 122, 184]
+desktop_categories = ["AudioVideo", "Video", "Graphics", "2DGraphics"]
+startup_wm_class = "ai.storyteller.effectcraft"
+
+[apps.details]
+headline = "Sample app for tests."
+about = "EffectCraft stands in for a real app in the launcher's tests."
+platforms = "macOS, Windows, Linux, FreeBSD, web"
+[[apps.details.features]]
+title = "Sample feature"
+text = "A sample feature of EffectCraft."
+[[apps.details.shots]]
+key = "hero"
+caption = "An animated composition"
+url = "https://getartcraft.com/launcher-screenshots/v1/effectcraft/hero.jpg"
+[[apps.details.shots]]
+key = "graph"
+caption = "The Graph Editor"
+url = "https://getartcraft.com/launcher-screenshots/v1/effectcraft/graph.jpg"
+[[apps.details.shots]]
+key = "effects"
+caption = "Particles and Effect Controls"
+url = "https://getartcraft.com/launcher-screenshots/v1/effectcraft/effects.jpg"
+[[apps.details.shots]]
+key = "3d"
+caption = "3D layers with cameras and lights"
+url = "https://getartcraft.com/launcher-screenshots/v1/effectcraft/3d.jpg"
+
+[[apps]]
+id = "anicraft"
+icon_url = "https://sciencecraft.invalid/launcher-app-icons/anicraft-754d0a122bb34fb54efd324f6f1221d800546c82342bae1f71a2b54b3d29b0da.png"
+icon_sha256 = "754d0a122bb34fb54efd324f6f1221d800546c82342bae1f71a2b54b3d29b0da"
+name = "AniCraft"
+tagline = "2D vector animation"
+kind = "official"
+repo = "storytold/anicraft"
+former_ids = []
+former_names = []
+former_bundles = []
+publisher = "ArtCraft"
+site = "https://github.com/storytold/anicraft"
+mac_team = "DJ6XS33FX8"
+mac_bundle_name = "AniCraft"
+color = [218, 198, 4]
+ink_light = [112, 101, 0]
+ink_dark = [232, 216, 74]
+desktop_categories = ["Graphics", "2DGraphics", "VectorGraphics", "AudioVideo"]
+startup_wm_class = "anicraft"
+
+[apps.details]
+headline = "Sample app for tests."
+about = "AniCraft stands in for a real app in the launcher's tests."
+platforms = "macOS, Windows, Linux, FreeBSD, web"
+[[apps.details.features]]
+title = "Sample feature"
+text = "A sample feature of AniCraft."
+
+[[apps]]
+id = "designcraft"
+icon_url = "https://sciencecraft.invalid/launcher-app-icons/designcraft-377e5a66e43cff7460125752e5d0244b472d5d3276dcb89e07e34557897e703f.png"
+icon_sha256 = "377e5a66e43cff7460125752e5d0244b472d5d3276dcb89e07e34557897e703f"
+name = "DesignCraft"
+tagline = "Page layout and publishing"
+kind = "official"
+repo = "storytold/designcraft"
+former_ids = []
+former_names = []
+former_bundles = []
+publisher = "ArtCraft"
+mac_team = "DJ6XS33FX8"
+mac_bundle_name = "DesignCraft"
+color = [123, 181, 28]
+ink_light = [69, 112, 8]
+ink_dark = [166, 224, 74]
+desktop_categories = ["Graphics", "Publishing"]
+startup_wm_class = "ai.storyteller.designcraft"
+
+[apps.details]
+headline = "Sample app for tests."
+about = "DesignCraft stands in for a real app in the launcher's tests."
+platforms = "macOS, Windows, Linux, FreeBSD, web"
+[[apps.details.features]]
+title = "Sample feature"
+text = "A sample feature of DesignCraft."
+[[apps.details.shots]]
+key = "spread"
+caption = "A magazine spread with a threaded story"
+url = "https://getartcraft.com/launcher-screenshots/v1/designcraft/spread.jpg"
+
+[[apps]]
+id = "figcraft"
+icon_url = "https://sciencecraft.invalid/launcher-app-icons/figcraft-af4b26da39e3d9923a18c9f8cd4a1017aebc754834e4082e109751691e713568.png"
+icon_sha256 = "af4b26da39e3d9923a18c9f8cd4a1017aebc754834e4082e109751691e713568"
+name = "FigCraft"
+tagline = "Interface design and prototyping"
+kind = "official"
+repo = "storytold/figcraft"
+former_ids = []
+former_names = []
+former_bundles = []
+publisher = "ArtCraft"
+mac_team = "DJ6XS33FX8"
+mac_bundle_name = "FigCraft"
+color = [2, 218, 150]
+ink_light = [4, 122, 86]
+ink_dark = [79, 232, 182]
+desktop_categories = ["Graphics", "2DGraphics", "VectorGraphics", "X-Design"]
+startup_wm_class = "figcraft"
+
+[apps.details]
+headline = "Sample app for tests."
+about = "FigCraft stands in for a real app in the launcher's tests."
+platforms = "macOS, Windows, Linux, FreeBSD, web"
+[[apps.details.features]]
+title = "Sample feature"
+text = "A sample feature of FigCraft."
+
+[[apps]]
+id = "wordcraft"
+icon_url = "https://sciencecraft.invalid/launcher-app-icons/wordcraft-9a41fe0cb7637c4b34b75a1f9d3a0a8893cd15690b40a43140ba3b6973d28692.png"
+icon_sha256 = "9a41fe0cb7637c4b34b75a1f9d3a0a8893cd15690b40a43140ba3b6973d28692"
+name = "WordCraft"
+tagline = "Writing and document design"
+kind = "official"
+repo = "storytold/wordcraft"
+former_ids = []
+former_names = []
+former_bundles = []
+publisher = "ArtCraft"
+mac_team = "DJ6XS33FX8"
+mac_bundle_name = "WordCraft"
+color = [63, 95, 224]
+ink_light = [42, 68, 184]
+ink_dark = [142, 162, 255]
+desktop_categories = ["Office", "WordProcessor"]
+startup_wm_class = "ai.storyteller.wordcraft"
+
+[apps.details]
+headline = "Sample app for tests."
+about = "WordCraft stands in for a real app in the launcher's tests."
+platforms = "macOS, Windows, Linux, BSD, web"
+[[apps.details.features]]
+title = "Sample feature"
+text = "A sample feature of WordCraft."
+[[apps.details.shots]]
+key = "hero"
+caption = "The Home tab and the Navigation pane"
+url = "https://getartcraft.com/launcher-screenshots/v1/wordcraft/hero.jpg"
+[[apps.details.shots]]
+key = "review"
+caption = "Track Changes and comments"
+url = "https://getartcraft.com/launcher-screenshots/v1/wordcraft/review.jpg"
+[[apps.details.shots]]
+key = "design"
+caption = "The Design tab"
+url = "https://getartcraft.com/launcher-screenshots/v1/wordcraft/design.jpg"
+[[apps.details.shots]]
+key = "layout"
+caption = "The Layout tab"
+url = "https://getartcraft.com/launcher-screenshots/v1/wordcraft/layout.jpg"
+
+[[apps]]
+id = "soundcraft"
+icon_url = "https://sciencecraft.invalid/launcher-app-icons/soundcraft-6195c0ff78131317f0dc41c1d66dfdf495cff37e98ad383ab562bce8eff83058.png"
+icon_sha256 = "6195c0ff78131317f0dc41c1d66dfdf495cff37e98ad383ab562bce8eff83058"
+name = "SoundCraft"
+tagline = "Recording, editing and mixing audio"
+kind = "official"
+repo = "storytold/soundcraft"
+former_ids = []
+former_names = []
+former_bundles = []
+publisher = "ArtCraft"
+mac_team = "DJ6XS33FX8"
+mac_bundle_name = "SoundCraft"
+color = [31, 165, 201]
+ink_light = [14, 114, 144]
+ink_dark = [95, 208, 238]
+desktop_categories = ["AudioVideo", "Audio", "Midi", "Mixer", "Sequencer", "Recorder"]
+startup_wm_class = "ai.storyteller.soundcraft"
+
+[apps.details]
+headline = "Sample app for tests."
+about = "SoundCraft stands in for a real app in the launcher's tests."
+platforms = "macOS, Windows, Linux, FreeBSD, web"
+[[apps.details.features]]
+title = "Sample feature"
+text = "A sample feature of SoundCraft."
+[[apps.details.shots]]
+key = "edit"
+caption = "The Edit window with a nine-track session"
+url = "https://getartcraft.com/launcher-screenshots/v1/soundcraft/edit.jpg"
+[[apps.details.shots]]
+key = "mix"
+caption = "The Mix window"
+url = "https://getartcraft.com/launcher-screenshots/v1/soundcraft/mix.jpg"
+[[apps.details.shots]]
+key = "automation"
+caption = "Automation and memory locations"
+url = "https://getartcraft.com/launcher-screenshots/v1/soundcraft/automation.jpg"
+[[apps.details.shots]]
+key = "score"
+caption = "The Score Editor"
+url = "https://getartcraft.com/launcher-screenshots/v1/soundcraft/score.jpg"
+
+[[apps]]
+id = "deckcraft"
+icon_url = "https://sciencecraft.invalid/launcher-app-icons/deckcraft-dd84bf27822105decb8fb396e2ce8e83fcc83dfb0618f34133faf8c5cb47ace6.png"
+icon_sha256 = "dd84bf27822105decb8fb396e2ce8e83fcc83dfb0618f34133faf8c5cb47ace6"
+name = "DeckCraft"
+tagline = "Presentations and slide shows"
+kind = "official"
+repo = "storytold/deckcraft"
+former_ids = []
+former_names = []
+former_bundles = []
+publisher = "ArtCraft"
+mac_team = "DJ6XS33FX8"
+mac_bundle_name = "DeckCraft"
+color = [240, 122, 30]
+ink_light = [168, 79, 10]
+ink_dark = [255, 160, 96]
+desktop_categories = ["Office", "Presentation"]
+startup_wm_class = "ai.storyteller.deckcraft"
+
+[apps.details]
+headline = "Sample app for tests."
+about = "DeckCraft stands in for a real app in the launcher's tests."
+platforms = "macOS, Windows, Linux, BSD, web"
+[[apps.details.features]]
+title = "Sample feature"
+text = "A sample feature of DeckCraft."
+[[apps.details.shots]]
+key = "editor"
+caption = "Editing a slide, with sections and notes"
+url = "https://getartcraft.com/launcher-screenshots/v1/deckcraft/editor.jpg"
+[[apps.details.shots]]
+key = "shape"
+caption = "The Shape Format tab"
+url = "https://getartcraft.com/launcher-screenshots/v1/deckcraft/shape.jpg"
+[[apps.details.shots]]
+key = "sorter"
+caption = "The slide sorter"
+url = "https://getartcraft.com/launcher-screenshots/v1/deckcraft/sorter.jpg"
+[[apps.details.shots]]
+key = "format"
+caption = "The Format Shape pane"
+url = "https://getartcraft.com/launcher-screenshots/v1/deckcraft/format.jpg"
+
+[[apps]]
+id = "cadcraft"
+icon_url = "https://sciencecraft.invalid/launcher-app-icons/cadcraft-3d14e0638ad502948ed5ce6c743f884ff2a9393e7e09d1405498241ff82d38f6.png"
+icon_sha256 = "3d14e0638ad502948ed5ce6c743f884ff2a9393e7e09d1405498241ff82d38f6"
+name = "CADCraft"
+tagline = "Computer-aided design and drafting"
+kind = "official"
+repo = "storytold/cadcraft"
+former_ids = []
+former_names = []
+former_bundles = []
+publisher = "ArtCraft"
+mac_team = "DJ6XS33FX8"
+mac_bundle_name = "CADCraft"
+color = [62, 166, 232]
+ink_light = [26, 111, 168]
+ink_dark = [124, 200, 255]
+desktop_categories = ["Graphics", "Engineering", "VectorGraphics"]
+startup_wm_class = "ai.storyteller.cadcraft"
+
+[apps.details]
+headline = "Sample app for tests."
+about = "CADCraft stands in for a real app in the launcher's tests."
+platforms = "macOS, Windows, Linux, FreeBSD, web"
+[[apps.details.features]]
+title = "Sample feature"
+text = "A sample feature of CADCraft."
+[[apps.details.shots]]
+key = "apartment"
+caption = "An apartment floor plan"
+url = "https://getartcraft.com/launcher-screenshots/v1/cadcraft/apartment.jpg"
+[[apps.details.shots]]
+key = "bracket"
+caption = "A mechanical bracket drawing"
+url = "https://getartcraft.com/launcher-screenshots/v1/cadcraft/bracket.jpg"
+[[apps.details.shots]]
+key = "layout"
+caption = "A layout sheet"
+url = "https://getartcraft.com/launcher-screenshots/v1/cadcraft/layout.jpg"
+
+[[apps]]
+id = "gridcraft"
+icon_url = "https://sciencecraft.invalid/launcher-app-icons/gridcraft-e1a2644dcf72f46be692901a90d40a9b31b52ec9d6dfe9822cd74897ccc61306.png"
+icon_sha256 = "e1a2644dcf72f46be692901a90d40a9b31b52ec9d6dfe9822cd74897ccc61306"
+name = "GridCraft"
+tagline = "Spreadsheets and data"
+kind = "official"
+repo = "storytold/gridcraft"
+former_ids = []
+former_names = []
+former_bundles = []
+publisher = "ArtCraft"
+mac_team = "DJ6XS33FX8"
+mac_bundle_name = "GridCraft"
+color = [31, 157, 85]
+ink_light = [18, 112, 58]
+ink_dark = [79, 214, 138]
+desktop_categories = ["Office", "Spreadsheet"]
+startup_wm_class = "ai.storyteller.gridcraft"
+
+[apps.details]
+headline = "Sample app for tests."
+about = "GridCraft stands in for a real app in the launcher's tests."
+platforms = "macOS, Windows, Linux, BSD, web"
+[[apps.details.features]]
+title = "Sample feature"
+text = "A sample feature of GridCraft."
+[[apps.details.shots]]
+key = "hero"
+caption = "A quarterly sales dashboard"
+url = "https://getartcraft.com/launcher-screenshots/v1/gridcraft/hero.jpg"
+[[apps.details.shots]]
+key = "budget"
+caption = "A household budget"
+url = "https://getartcraft.com/launcher-screenshots/v1/gridcraft/budget.jpg"
+[[apps.details.shots]]
+key = "pivot"
+caption = "A pivot table"
+url = "https://getartcraft.com/launcher-screenshots/v1/gridcraft/pivot.jpg"
+[[apps.details.shots]]
+key = "chart"
+caption = "Formatting a chart"
+url = "https://getartcraft.com/launcher-screenshots/v1/gridcraft/chart.jpg"
+
+[[apps]]
+id = "texturecraft"
+icon_url = "https://sciencecraft.invalid/launcher-app-icons/texturecraft-8c1385d2e60b3a9fd004b15be0154975a75ee4a7c87ebc95d90e9f568b13d6f0.png"
+icon_sha256 = "8c1385d2e60b3a9fd004b15be0154975a75ee4a7c87ebc95d90e9f568b13d6f0"
+name = "TextureCraft"
+tagline = "3D texture painting"
+kind = "official"
+repo = "storytold/texturecraft"
+former_ids = []
+former_names = []
+former_bundles = []
+publisher = "ArtCraft"
+mac_team = "DJ6XS33FX8"
+mac_bundle_name = "TextureCraft"
+color = [194, 103, 43]
+ink_light = [156, 74, 21]
+ink_dark = [229, 138, 78]
+desktop_categories = ["Graphics", "3DGraphics"]
+startup_wm_class = "texturecraft"
+
+[apps.details]
+headline = "Sample app for tests."
+about = "TextureCraft stands in for a real app in the launcher's tests."
+platforms = "macOS, Windows, Linux, FreeBSD, web"
+[[apps.details.features]]
+title = "Sample feature"
+text = "A sample feature of TextureCraft."
+
+[[apps]]
+id = "materialcraft"
+icon_url = "https://sciencecraft.invalid/launcher-app-icons/materialcraft-1b14f03145219a5f3d4169dff87607002dca0116be43719494726637070fb012.png"
+icon_sha256 = "1b14f03145219a5f3d4169dff87607002dca0116be43719494726637070fb012"
+name = "MaterialCraft"
+tagline = "Procedural material design"
+kind = "official"
+repo = "storytold/materialcraft"
+former_ids = []
+former_names = []
+former_bundles = []
+publisher = "ArtCraft"
+mac_team = "DJ6XS33FX8"
+mac_bundle_name = "MaterialCraft"
+color = [23, 138, 156]
+ink_light = [16, 101, 115]
+ink_dark = [99, 197, 211]
+desktop_categories = ["Graphics", "3DGraphics"]
+startup_wm_class = "materialcraft"
+
+[apps.details]
+headline = "Sample app for tests."
+about = "MaterialCraft stands in for a real app in the launcher's tests."
+platforms = "macOS, Windows, Linux, FreeBSD, web"
+[[apps.details.features]]
+title = "Sample feature"
+text = "A sample feature of MaterialCraft."
+
+[[apps]]
+id = "craft-anything"
+icon_url = "https://sciencecraft.invalid/launcher-app-icons/craft-anything-509e77d48e9f6da62723f31b6a57e7eecaa65238eb9c1d28610bb51c1285c1f9.png"
+icon_sha256 = "509e77d48e9f6da62723f31b6a57e7eecaa65238eb9c1d28610bb51c1285c1f9"
+name = "Craft Anything"
+tagline = "Find out how any software works, then craft your own"
+kind = "official"
+repo = "storytold/craft-anything"
+former_ids = []
+former_names = []
+former_bundles = []
+publisher = "ArtCraft"
+mac_team = "DJ6XS33FX8"
+mac_bundle_name = "Craft Anything"
+color = [78, 123, 251]
+ink_light = [22, 89, 196]
+ink_dark = [116, 170, 255]
+desktop_categories = ["Development", "Debugger"]
+startup_wm_class = "ai.storyteller.craft-anything"
+
+[apps.details]
+headline = "Sample app for tests."
+about = "Craft Anything stands in for a real app in the launcher's tests."
+platforms = "macOS, Windows, Linux, FreeBSD, web"
+[[apps.details.features]]
+title = "Sample feature"
+text = "A sample feature of Craft Anything."
+
+[[apps]]
+id = "stencilcraft"
+icon_url = "https://sciencecraft.invalid/launcher-app-icons/stencilcraft-f55f0a886dcc74f51bc71a1d211fbb1776aa2a90750e85840be623ba4187bb57.png"
+icon_sha256 = "f55f0a886dcc74f51bc71a1d211fbb1776aa2a90750e85840be623ba4187bb57"
+name = "StencilCraft"
+tagline = "Vinyl, stencil and laser cut studio"
+kind = "official"
+repo = "storytold/stencilcraft"
+former_ids = []
+former_names = []
+former_bundles = []
+publisher = "ArtCraft"
+mac_team = "DJ6XS33FX8"
+mac_bundle_name = "StencilCraft"
+color = [112, 35, 135]
+ink_light = [92, 24, 112]
+ink_dark = [207, 152, 224]
+desktop_categories = ["Graphics", "2DGraphics", "VectorGraphics"]
+startup_wm_class = "ai.storyteller.stencilcraft"
+
+[apps.details]
+headline = "Sample app for tests."
+about = "StencilCraft stands in for a real app in the launcher's tests."
+platforms = "macOS, Windows, Linux, FreeBSD"
+[[apps.details.features]]
+title = "Sample feature"
+text = "A sample feature of StencilCraft."
+
+[[apps]]
+id = "loopcraft"
+icon_url = "https://sciencecraft.invalid/launcher-app-icons/loopcraft-8034be1314fa73fede8dd1f6c4c8fd87b6463775c6f18dacd5d181cc8710d535.png"
+icon_sha256 = "8034be1314fa73fede8dd1f6c4c8fd87b6463775c6f18dacd5d181cc8710d535"
+name = "LoopCraft"
+tagline = "Pattern-based music workstation"
+kind = "official"
+repo = "storytold/loopcraft"
+former_ids = []
+former_names = []
+former_bundles = []
+publisher = "ArtCraft"
+mac_team = "DJ6XS33FX8"
+mac_bundle_name = "LoopCraft"
+color = [138, 77, 234]
+ink_light = [91, 33, 182]
+ink_dark = [196, 165, 250]
+desktop_categories = ["AudioVideo", "Audio", "Music", "Sequencer", "Midi"]
+startup_wm_class = "ai.storyteller.loopcraft"
+
+[apps.details]
+headline = "Sample app for tests."
+about = "LoopCraft stands in for a real app in the launcher's tests."
+platforms = "macOS, Windows, Linux, FreeBSD"
+[[apps.details.features]]
+title = "Sample feature"
+text = "A sample feature of LoopCraft."
+
+[[apps]]
+id = "mailcraft"
+icon_url = "https://sciencecraft.invalid/launcher-app-icons/mailcraft-12202877d2f7c920b61879edd7d1d4710f7f5fae53373d8f4496d7981b39ff53.png"
+icon_sha256 = "12202877d2f7c920b61879edd7d1d4710f7f5fae53373d8f4496d7981b39ff53"
+name = "MailCraft"
+tagline = "Mail, calendar and contacts"
+kind = "community"
+repo = "UCSLabs/mailcraft"
+former_repo = "UCS-Care-Group/mailcraft"
+former_ids = []
+former_names = []
+former_bundles = []
+bundle = "io.github.billsecond.mailcraft"
+publisher = "UCS Labs"
+msi_publisher = "MailCraft contributors"
+site = "https://mailcraft.work"
+mac_bundle_name = "MailCraft"
+color = [15, 104, 240]
+ink_light = [6, 52, 196]
+ink_dark = [143, 191, 255]
+desktop_categories = ["Graphics"]
+startup_wm_class = "io.github.billsecond.mailcraft"
+
+[apps.details]
+headline = "Sample app for tests."
+about = "MailCraft stands in for a real app in the launcher's tests."
+platforms = "macOS, Windows, Linux, FreeBSD, web"
+[[apps.details.features]]
+title = "Sample feature"
+text = "A sample feature of MailCraft."
+
+[[apps]]
+id = "notecraft"
+icon_url = "https://sciencecraft.invalid/launcher-app-icons/notecraft-d675a4265688d194ba2d06285fc11a087acca3b72170b5ef192fd8f1eb16c186.png"
+icon_sha256 = "d675a4265688d194ba2d06285fc11a087acca3b72170b5ef192fd8f1eb16c186"
+name = "NoteCraft"
+tagline = "Notes, notebooks and canvas pages"
+kind = "community"
+repo = "AlienTechSoftware/notecraft"
+former_ids = []
+former_names = []
+former_bundles = []
+bundle = "com.alientechsoftware.notecraft"
+publisher = "AlienTech"
+msi_publisher = "AlienTech Software"
+site = "https://notecraft.cloud/"
+mac_bundle_name = "NoteCraft"
+color = [122, 69, 184]
+ink_light = [90, 35, 136]
+ink_dark = [200, 179, 232]
+desktop_categories = ["Office", "Utility"]
+startup_wm_class = "com.alientechsoftware.notecraft"
+
+[apps.details]
+headline = "Sample app for tests."
+about = "NoteCraft stands in for a real app in the launcher's tests."
+platforms = "Windows, Linux, macOS, Android, web"
+[[apps.details.features]]
+title = "Sample feature"
+text = "A sample feature of NoteCraft."
+
+# ScienceCraft's app list. Every app here passed review; add a reviewed app as one more [[apps]]
+# entry, then run `python -I catalog/tools/build_catalog.py <signing key>` to sign the list.
+#
+# The launcher downloads each app's own official builds from `repo`'s GitHub releases; we never
+# fork or rebuild them. Fields:
+#   id            lowercase name; also the start of its release file names (`<id>-<version>-…`)
+#   name          display name; `name` lowercased with spaces as dashes must equal `id`
+#   tagline       a few words, in our own words
+#   color, ink_light, ink_dark   card colour, and text colour on light / dark backgrounds (sRGB)
+#   repo          GitHub `owner/repo` the builds come from
+#   kind          always "community": none of these apps is made by us
+#   publisher     who makes it, as the card shows
+#   site          the app's own website (https only), when it has one
+#   former_ids    extra names its files or program may use (CamCraft's program is camcraft-ui.exe)
+#   bundle, former_bundles, msi_publisher, mac_team   install identities, only when known for sure:
+#                 they decide how an installed copy is found and which macOS builds are trusted.
+#                 Without `mac_team` the launcher opens an installed Mac copy but installs none.
+#   desktop_categories, startup_wm_class   Linux menu integration
+
+[[apps]]
+id = "solidcraft"
+icon_url = "https://sciencecraft.invalid/launcher-app-icons/solidcraft-dc36bd0ca4f0344963dcd302f8dcc400c603a4221cebebe81a035cebf0f6a3f9.png"
+icon_sha256 = "dc36bd0ca4f0344963dcd302f8dcc400c603a4221cebebe81a035cebf0f6a3f9"
+name = "SolidCraft"
+tagline = "Parametric 3D CAD"
+color = [70, 161, 251]
+ink_light = [22, 83, 174]
+ink_dark = [140, 196, 255]
+repo = "tangency-labs/solidcraft"
+kind = "community"
+publisher = "Tangency Labs"
+site = "https://solidcraft.io"
+bundle = "io.tangencylabs.solidcraft"
+former_bundles = ["ai.storyteller.solidcraft", "ai.storyteller.solvecraft"]
+msi_publisher = "SolidCraft contributors"
+mac_team = "G5QA5U5X2S"
+desktop_categories = ["Graphics", "Engineering"]
+startup_wm_class = "io.tangencylabs.solidcraft"
+
+[apps.details]
+headline = "Parametric 3D CAD with an editable feature timeline."
+about = "A parametric solid modeller by Tangency Labs: sketch, constrain and build solids on a feature timeline, and change a dimension to rebuild the model. It also runs in the browser and can be driven by AI agents."
+platforms = "macOS, Windows, Linux, FreeBSD, web"
+[[apps.details.features]]
+title = "Sketches and constraints"
+text = "Constrained sketches with dimensions driven by parameters."
+[[apps.details.features]]
+title = "Feature timeline"
+text = "Extrude, revolve, fillet, shell, holes and patterns, all editable later."
+[[apps.details.features]]
+title = "Desktop, web and agents"
+text = "The same app on the desktop, in the browser and for AI agents."
+
+[[apps]]
+id = "fieldcraft"
+icon_url = "https://sciencecraft.invalid/launcher-app-icons/fieldcraft-60ad68002463c0399cc71f6bfe92c1a34cbd3b1b6dad89a6b4f72eda19a7d1cf.png"
+icon_sha256 = "60ad68002463c0399cc71f6bfe92c1a34cbd3b1b6dad89a6b4f72eda19a7d1cf"
+name = "FieldCraft"
+tagline = "Structural, heat and fluid simulation"
+color = [232, 110, 52]
+ink_light = [160, 64, 20]
+ink_dark = [250, 170, 130]
+repo = "tangency-labs/fieldcraft"
+kind = "community"
+publisher = "Tangency Labs"
+site = "https://tangency-labs.github.io/fieldcraft/"
+desktop_categories = ["Science", "Engineering"]
+startup_wm_class = "fieldcraft"
+
+[apps.details]
+headline = "Simulate structures, heat and fluids on your own parts."
+about = "One open-source modeller for structural, thermal and fluid simulation by Tangency Labs: bring in a parametric part and study how it behaves under load, heat or flow."
+platforms = "macOS, Windows, Linux"
+[[apps.details.features]]
+title = "Structures"
+text = "See stress and deflection in a part under load."
+[[apps.details.features]]
+title = "Heat"
+text = "Study how heat spreads through a part."
+[[apps.details.features]]
+title = "Fluids"
+text = "Simulate flow around and through your design."
+
+[[apps]]
+id = "pcbcraft"
+icon_url = "https://sciencecraft.invalid/launcher-app-icons/pcbcraft-20c91fad7cbe4bd3aabc651329ab97d812ce8a94e0714de859fb04e7468b8568.png"
+icon_sha256 = "20c91fad7cbe4bd3aabc651329ab97d812ce8a94e0714de859fb04e7468b8568"
+name = "PCBCraft"
+tagline = "Electronics and circuit board design"
+color = [46, 160, 98]
+ink_light = [24, 110, 62]
+ink_dark = [130, 215, 165]
+repo = "tangency-labs/pcbcraft"
+kind = "community"
+publisher = "Tangency Labs"
+site = "https://app.pcbcraft.io"
+desktop_categories = ["Electronics", "Engineering"]
+startup_wm_class = "pcbcraft"
+
+[apps.details]
+headline = "Schematics and circuit boards, for people and agents together."
+about = "Electronics design by Tangency Labs, with a workflow that feels familiar to KiCad users, built so people and AI agents can work on the same board. Also runs in the browser."
+platforms = "macOS, Windows, Linux, web"
+[[apps.details.features]]
+title = "Schematics and boards"
+text = "Draw the circuit, then lay out and route the board."
+[[apps.details.features]]
+title = "KiCad-style workflow"
+text = "Familiar if you have used KiCad."
+[[apps.details.features]]
+title = "Agents on the same board"
+text = "AI agents can work on the design alongside you."
+
+[[apps]]
+id = "camcraft"
+icon_url = "https://sciencecraft.invalid/launcher-app-icons/camcraft-e6e73416ac4e6c000a6d495a5826cc2195f5e9caec9ed543b3e64353969b6cca.png"
+icon_sha256 = "e6e73416ac4e6c000a6d495a5826cc2195f5e9caec9ed543b3e64353969b6cca"
+name = "CamCraft"
+tagline = "Toolpaths and G-code for CNC machines"
+color = [120, 98, 214]
+ink_light = [84, 64, 170]
+ink_dark = [190, 176, 250]
+repo = "NeoTech/Camcraft"
+kind = "community"
+publisher = "NeoTech"
+site = "https://neotech.github.io/Camcraft/"
+former_ids = ["camcraft-ui"]
+desktop_categories = ["Engineering"]
+startup_wm_class = "camcraft"
+
+[apps.details]
+headline = "Turn models into toolpaths and G-code for CNC machines."
+about = "A clean-room CAM package by NeoTech: plan machining operations, simulate them and post-process to G-code for your machine."
+platforms = "macOS, Windows, Linux"
+[[apps.details.features]]
+title = "Toolpaths"
+text = "Plan machining operations from your models."
+[[apps.details.features]]
+title = "Simulation"
+text = "Check toolpaths before cutting."
+[[apps.details.features]]
+title = "Post-processors"
+text = "Write G-code for your machine."
+
+[[apps]]
+id = "mitcad"
+icon_url = "https://sciencecraft.invalid/launcher-app-icons/mitcad-5e8542d3a3bc7ab3920ad4cd9ca9de639464343af9bd349ccb54778d4de9dfe5.png"
+icon_sha256 = "5e8542d3a3bc7ab3920ad4cd9ca9de639464343af9bd349ccb54778d4de9dfe5"
+name = "Mitcad"
+tagline = "Parametric 3D CAD with wide file import"
+color = [200, 60, 72]
+ink_light = [150, 30, 44]
+ink_dark = [245, 150, 160]
+repo = "mitcad/Mitcad"
+kind = "community"
+publisher = "Mitcad"
+site = "https://mitcad.org"
+desktop_categories = ["Graphics", "Engineering"]
+startup_wm_class = "mitcad"
+
+[apps.details]
+headline = "Parametric 3D CAD that opens many formats with their history."
+about = "Free, open-source parametric CAD. Mitcad imports many file formats together with their feature timelines, so imported parts stay editable."
+platforms = "macOS, Windows, Linux"
+[[apps.details.features]]
+title = "Parametric modelling"
+text = "Parts built from editable features."
+[[apps.details.features]]
+title = "Wide file import"
+text = "Opens many formats and keeps their feature history."
+[[apps.details.features]]
+title = "Component libraries"
+text = "Standard parts, such as ISO metric fasteners."
+
+[[apps]]
+id = "inventcraft"
+icon_url = "https://sciencecraft.invalid/launcher-app-icons/inventcraft-6029fa6e566fe2c1b48444a5f0d0de6199539416a7f78dc784d5a6bb20fda76d.png"
+icon_sha256 = "6029fa6e566fe2c1b48444a5f0d0de6199539416a7f78dc784d5a6bb20fda76d"
+name = "InventCraft"
+tagline = "Parametric parts and assemblies"
+color = [222, 160, 30]
+ink_light = [140, 96, 0]
+ink_dark = [250, 205, 110]
+repo = "Artis-98/inventcraft"
+kind = "community"
+publisher = "Artis-98"
+site = "https://ic.iiteg.com"
+desktop_categories = ["Graphics", "Engineering"]
+startup_wm_class = "inventcraft"
+
+[apps.details]
+headline = "Parametric parts, assemblies and drawings."
+about = "Free, open-source parametric CAD for parts and assemblies, with plugins that open Inventor and Fusion files."
+platforms = "macOS, Windows, Linux"
+[[apps.details.features]]
+title = "Parts and assemblies"
+text = "Parametric parts put together into assemblies."
+[[apps.details.features]]
+title = "Drawings"
+text = "Assembly manuals and drawings from your models."
+[[apps.details.features]]
+title = "Plugins"
+text = "Open Inventor and Fusion files through plugins."
+
+[[apps]]
+id = "ingetrazo"
+icon_url = "https://sciencecraft.invalid/launcher-app-icons/ingetrazo-0632f057cb4be7e4f39d217bf995ecdb84011e0b4e6cc872334d02d4df144404.png"
+icon_sha256 = "0632f057cb4be7e4f39d217bf995ecdb84011e0b4e6cc872334d02d4df144404"
+name = "IngeTrazo"
+tagline = "3D modelling for architecture and engineering"
+color = [30, 150, 170]
+ink_light = [10, 100, 116]
+ink_dark = [120, 210, 225]
+repo = "ingelibre/ingetrazo"
+kind = "community"
+publisher = "IngeLibre"
+site = "https://ingetrazo.com"
+desktop_categories = ["Graphics", "Engineering"]
+startup_wm_class = "ingetrazo"
+
+[apps.details]
+headline = "Sketch-like 3D modelling for architecture and engineering."
+about = "A free 3D modeller by IngeLibre that lets you draw as if by hand, with BIM and IFC support and import of .skp files."
+platforms = "macOS, Windows, Linux"
+[[apps.details.features]]
+title = "Draw as if by hand"
+text = "Quick, sketch-like 3D modelling."
+[[apps.details.features]]
+title = "BIM and IFC"
+text = "Architecture workflows with IFC export."
+[[apps.details.features]]
+title = "Opens .skp"
+text = "Bring in existing .skp models."
+
+[[apps]]
+id = "opencadstudio"
+icon_url = "https://sciencecraft.invalid/launcher-app-icons/opencadstudio-ca7265c062f07506cae8af35e59e3a23830e47e72b6d75a5d568c375f5e0e3ea.png"
+icon_sha256 = "ca7265c062f07506cae8af35e59e3a23830e47e72b6d75a5d568c375f5e0e3ea"
+name = "OpenCADStudio"
+tagline = "2D and 3D drafting with DWG and DXF"
+color = [90, 110, 130]
+ink_light = [56, 72, 90]
+ink_dark = [175, 195, 215]
+repo = "HakanSeven12/OpenCADStudio"
+kind = "community"
+publisher = "Hakan Seven"
+desktop_categories = ["Graphics", "Engineering"]
+startup_wm_class = "opencadstudio"
+
+[apps.details]
+headline = "2D drafting and 3D drawing with DWG and DXF."
+about = "A CAD application written in Rust for 2D and 3D drawing, with DWG and DXF support and GPU-accelerated rendering."
+platforms = "macOS, Windows, Linux, Android, web"
+[[apps.details.features]]
+title = "2D and 3D drawing"
+text = "Drafting and modelling in one app."
+[[apps.details.features]]
+title = "DWG and DXF"
+text = "Open and save the common CAD exchange formats."
+[[apps.details.features]]
+title = "Fast rendering"
+text = "GPU-accelerated drawing of large files."
+
+[[apps]]
+id = "kopercad"
+icon_url = "https://sciencecraft.invalid/launcher-app-icons/kopercad-38905f63c02d839c4b37923bbe63543cb2e6501984fb1084e55a9fbf2a6a713e.png"
+icon_sha256 = "38905f63c02d839c4b37923bbe63543cb2e6501984fb1084e55a9fbf2a6a713e"
+name = "KoperCAD"
+tagline = "Electrical cabinet design (beta)"
+color = [196, 112, 60]
+ink_light = [140, 70, 26]
+ink_dark = [240, 180, 140]
+repo = "Herepiggypiggypiggy/KoperCad"
+kind = "community"
+publisher = "KoperCAD"
+site = "https://kopercad.com"
+desktop_categories = ["Electronics", "Engineering"]
+startup_wm_class = "kopercad"
+
+[apps.details]
+headline = "Electrical CAD for control cabinets (beta)."
+about = "Free, open-source electrical design for control cabinets: schematics, 3D cabinet layout, heat simulation and workshop output. Still in beta, with test builds only."
+platforms = "Windows (test builds)"
+[[apps.details.features]]
+title = "Schematics"
+text = "Electrical schematics for control cabinets."
+[[apps.details.features]]
+title = "3D cabinet layout"
+text = "Place components in the cabinet in 3D."
+[[apps.details.features]]
+title = "Heat and workshop output"
+text = "Heat simulation and documents for the workshop."
+
+[[apps]]
+id = "cadrs"
+icon_url = "https://sciencecraft.invalid/launcher-app-icons/cadrs-523778b6d9eea9c550f027cd59dc5862bca0c6e3c959f634d0e9bfbec17a9e49.png"
+icon_sha256 = "523778b6d9eea9c550f027cd59dc5862bca0c6e3c959f634d0e9bfbec17a9e49"
+name = "cadrs"
+tagline = "Feature-based parametric CAD"
+color = [64, 72, 200]
+ink_light = [40, 46, 150]
+ink_dark = [160, 168, 250]
+repo = "netrondev/cadrs"
+kind = "community"
+publisher = "netrondev"
+site = "https://cadrs.net"
+desktop_categories = ["Graphics", "Engineering"]
+startup_wm_class = "cadrs"
+
+[apps.details]
+headline = "Parametric, feature-based CAD in Rust."
+about = "A parametric, feature-based CAD app built on its own NURBS B-rep kernel, also available in the browser."
+platforms = "macOS, Windows, Linux, web"
+[[apps.details.features]]
+title = "Feature-based modelling"
+text = "Parametric parts built from features."
+[[apps.details.features]]
+title = "Own geometry kernel"
+text = "Exact NURBS B-rep geometry."
+[[apps.details.features]]
+title = "Desktop and web"
+text = "Runs natively and in the browser."

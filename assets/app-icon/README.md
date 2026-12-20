@@ -1,30 +1,17 @@
-# ArtCraft Launcher app icon
+# ScienceCraft app icon
 
-The app icon is the **ArtCraft "A" mark in blue** (getartcraft.com's favicon), exactly as supplied in
-[`docs/brand/artcraft-mark.svg`](../../docs/brand/artcraft-mark.svg). Every file in this
-directory is rendered from it by `packaging/icons.sh`.
-
-**These files are an ArtCraft trademark. They are not open source and not covered by ArtCraft
-Launcher's MIT or Apache-2.0 license.** Their terms are in
-[`docs/brand/LICENSE-brand.txt`](../../docs/brand/LICENSE-brand.txt): use them only as part of
-ArtCraft Launcher, never redraw, recolor or crop them, and remove them from forks and modified
-versions.
+The app icon is ScienceCraft's placeholder mark: a white pixel "S" on a teal tile
+([`docs/brand/sciencecraft-mark.svg`](../../docs/brand/sciencecraft-mark.svg)). Every file here
+is written by `packaging/icons.sh`; see [`docs/brand/README.md`](../../docs/brand/README.md).
 
 ## Files
 
-- `artcraft-launcher.svg`: a copy of `docs/brand/artcraft-mark.svg`; also the hicolor scalable icon.
+- `artcraft-launcher.svg`: the mark; also the hicolor scalable icon.
 - `artcraft-launcher-1024.png`: 1024 px render, with extra transparent margin for Apple's icon grid.
-- `artcraft-launcher.icns`: macOS bundle icon (`CFBundleIconFile`), with legacy RGB and masks
-  for 16 and 32 px non-Retina slots. The artwork and the other slots' PNGs are unchanged.
-- `artcraft-launcher.ico`: Windows icon, 16–256 px, embedded in the `.exe` by
-  `apps/artcraft-launcher/build.rs` and used by the MSI.
-- `hicolor/<size>/apps/ai.storyteller.artcraft-launcher.png` (16–512) and
-  `hicolor/scalable/apps/ai.storyteller.artcraft-launcher.svg`: Linux icon theme.
-- The tray / menu-bar icon is the same mark, rendered into `docs/brand/artcraft-mark-black-44.png`
-  (macOS template, 22 pt @2x) and `docs/brand/artcraft-mark-64.png` (blue; Windows, Linux, FreeBSD).
+- `artcraft-launcher.icns`: macOS bundle icon, packed by `cargo xtask icns`.
+- `artcraft-launcher.ico`: Windows icon, 16 to 256 px, packed by `cargo xtask ico`; embedded in the
+  `.exe` by `apps/artcraft-launcher/build.rs` and used by the MSI.
+- `hicolor/`: the Linux icon theme sizes.
 
-## Regenerate
-
-Run `packaging/icons.sh` on any OS. It needs `resvg`; the `.ico` and `.icns` are packed by
-`cargo xtask ico` and `cargo xtask icns`. Never edit these files by hand: change the source only if the ArtCraft Team
-supplies a new mark in `docs/brand/`.
+The file names still say `artcraft-launcher` because the build and packaging scripts use them;
+they are renamed with the rest of the internal names.

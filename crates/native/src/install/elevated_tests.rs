@@ -37,7 +37,7 @@ const SHA_A: &str = "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa
 const SHA_B: &str = "BBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBB";
 
 fn job(folder: Option<&str>) -> Job {
-    let downloads = r"C:\Users\Jo O'Neil\AppData\Local\ArtCraft Launcher\downloads";
+    let downloads = r"C:\Users\Jo O'Neil\AppData\Local\ScienceCraft\downloads";
     Job {
         app: "filmcraft".into(),
         chosen: Package { file: PathBuf::from(format!(r"{downloads}\filmcraft-0.13.0.msi")), sha256: SHA_A.into(), version: "0.13.0".into() },

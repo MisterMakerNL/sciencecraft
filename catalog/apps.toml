@@ -1,0 +1,302 @@
+# ScienceCraft's app list. Every app here passed review; add a reviewed app as one more [[apps]]
+# entry, then run `python -I catalog/tools/build_catalog.py <signing key>` to sign the list.
+#
+# The launcher downloads each app's own official builds from `repo`'s GitHub releases; we never
+# fork or rebuild them. Fields:
+#   id            lowercase name; also the start of its release file names (`<id>-<version>-…`)
+#   name          display name; `name` lowercased with spaces as dashes must equal `id`
+#   tagline       a few words, in our own words
+#   color, ink_light, ink_dark   card colour, and text colour on light / dark backgrounds (sRGB)
+#   repo          GitHub `owner/repo` the builds come from
+#   kind          always "community": none of these apps is made by us
+#   publisher     who makes it, as the card shows
+#   site          the app's own website (https only), when it has one
+#   former_ids    extra names its files or program may use (CamCraft's program is camcraft-ui.exe)
+#   bundle, former_bundles, msi_publisher, mac_team   install identities, only when known for sure:
+#                 they decide how an installed copy is found and which macOS builds are trusted.
+#                 Without `mac_team` the launcher opens an installed Mac copy but installs none.
+#   desktop_categories, startup_wm_class   Linux menu integration
+
+[[apps]]
+id = "solidcraft"
+name = "SolidCraft"
+tagline = "Parametric 3D CAD"
+color = [70, 161, 251]
+ink_light = [22, 83, 174]
+ink_dark = [140, 196, 255]
+repo = "tangency-labs/solidcraft"
+kind = "community"
+publisher = "Tangency Labs"
+site = "https://solidcraft.io"
+bundle = "io.tangencylabs.solidcraft"
+former_bundles = ["ai.storyteller.solidcraft", "ai.storyteller.solvecraft"]
+msi_publisher = "SolidCraft contributors"
+mac_team = "G5QA5U5X2S"
+desktop_categories = ["Graphics", "Engineering"]
+startup_wm_class = "io.tangencylabs.solidcraft"
+
+[apps.details]
+headline = "Parametric 3D CAD with an editable feature timeline."
+about = "A parametric solid modeller by Tangency Labs: sketch, constrain and build solids on a feature timeline, and change a dimension to rebuild the model. It also runs in the browser and can be driven by AI agents."
+platforms = "macOS, Windows, Linux, FreeBSD, web"
+[[apps.details.features]]
+title = "Sketches and constraints"
+text = "Constrained sketches with dimensions driven by parameters."
+[[apps.details.features]]
+title = "Feature timeline"
+text = "Extrude, revolve, fillet, shell, holes and patterns, all editable later."
+[[apps.details.features]]
+title = "Desktop, web and agents"
+text = "The same app on the desktop, in the browser and for AI agents."
+
+[[apps]]
+id = "fieldcraft"
+name = "FieldCraft"
+tagline = "Structural, heat and fluid simulation"
+color = [232, 110, 52]
+ink_light = [160, 64, 20]
+ink_dark = [250, 170, 130]
+repo = "tangency-labs/fieldcraft"
+kind = "community"
+publisher = "Tangency Labs"
+site = "https://tangency-labs.github.io/fieldcraft/"
+desktop_categories = ["Science", "Engineering"]
+startup_wm_class = "fieldcraft"
+
+[apps.details]
+headline = "Simulate structures, heat and fluids on your own parts."
+about = "One open-source modeller for structural, thermal and fluid simulation by Tangency Labs: bring in a parametric part and study how it behaves under load, heat or flow."
+platforms = "macOS, Windows, Linux"
+[[apps.details.features]]
+title = "Structures"
+text = "See stress and deflection in a part under load."
+[[apps.details.features]]
+title = "Heat"
+text = "Study how heat spreads through a part."
+[[apps.details.features]]
+title = "Fluids"
+text = "Simulate flow around and through your design."
+
+[[apps]]
+id = "pcbcraft"
+name = "PCBCraft"
+tagline = "Electronics and circuit board design"
+color = [46, 160, 98]
+ink_light = [24, 110, 62]
+ink_dark = [130, 215, 165]
+repo = "tangency-labs/pcbcraft"
+kind = "community"
+publisher = "Tangency Labs"
+site = "https://app.pcbcraft.io"
+desktop_categories = ["Electronics", "Engineering"]
+startup_wm_class = "pcbcraft"
+
+[apps.details]
+headline = "Schematics and circuit boards, for people and agents together."
+about = "Electronics design by Tangency Labs, with a workflow that feels familiar to KiCad users, built so people and AI agents can work on the same board. Also runs in the browser."
+platforms = "macOS, Windows, Linux, web"
+[[apps.details.features]]
+title = "Schematics and boards"
+text = "Draw the circuit, then lay out and route the board."
+[[apps.details.features]]
+title = "KiCad-style workflow"
+text = "Familiar if you have used KiCad."
+[[apps.details.features]]
+title = "Agents on the same board"
+text = "AI agents can work on the design alongside you."
+
+[[apps]]
+id = "camcraft"
+name = "CamCraft"
+tagline = "Toolpaths and G-code for CNC machines"
+color = [120, 98, 214]
+ink_light = [84, 64, 170]
+ink_dark = [190, 176, 250]
+repo = "NeoTech/Camcraft"
+kind = "community"
+publisher = "NeoTech"
+site = "https://neotech.github.io/Camcraft/"
+former_ids = ["camcraft-ui"]
+desktop_categories = ["Engineering"]
+startup_wm_class = "camcraft"
+
+[apps.details]
+headline = "Turn models into toolpaths and G-code for CNC machines."
+about = "A clean-room CAM package by NeoTech: plan machining operations, simulate them and post-process to G-code for your machine."
+platforms = "macOS, Windows, Linux"
+[[apps.details.features]]
+title = "Toolpaths"
+text = "Plan machining operations from your models."
+[[apps.details.features]]
+title = "Simulation"
+text = "Check toolpaths before cutting."
+[[apps.details.features]]
+title = "Post-processors"
+text = "Write G-code for your machine."
+
+[[apps]]
+id = "mitcad"
+name = "Mitcad"
+tagline = "Parametric 3D CAD with wide file import"
+color = [200, 60, 72]
+ink_light = [150, 30, 44]
+ink_dark = [245, 150, 160]
+repo = "mitcad/Mitcad"
+kind = "community"
+publisher = "Mitcad"
+site = "https://mitcad.org"
+desktop_categories = ["Graphics", "Engineering"]
+startup_wm_class = "mitcad"
+
+[apps.details]
+headline = "Parametric 3D CAD that opens many formats with their history."
+about = "Free, open-source parametric CAD. Mitcad imports many file formats together with their feature timelines, so imported parts stay editable."
+platforms = "macOS, Windows, Linux"
+[[apps.details.features]]
+title = "Parametric modelling"
+text = "Parts built from editable features."
+[[apps.details.features]]
+title = "Wide file import"
+text = "Opens many formats and keeps their feature history."
+[[apps.details.features]]
+title = "Component libraries"
+text = "Standard parts, such as ISO metric fasteners."
+
+[[apps]]
+id = "inventcraft"
+name = "InventCraft"
+tagline = "Parametric parts and assemblies"
+color = [222, 160, 30]
+ink_light = [140, 96, 0]
+ink_dark = [250, 205, 110]
+repo = "Artis-98/inventcraft"
+kind = "community"
+publisher = "Artis-98"
+site = "https://ic.iiteg.com"
+desktop_categories = ["Graphics", "Engineering"]
+startup_wm_class = "inventcraft"
+
+[apps.details]
+headline = "Parametric parts, assemblies and drawings."
+about = "Free, open-source parametric CAD for parts and assemblies, with plugins that open Inventor and Fusion files."
+platforms = "macOS, Windows, Linux"
+[[apps.details.features]]
+title = "Parts and assemblies"
+text = "Parametric parts put together into assemblies."
+[[apps.details.features]]
+title = "Drawings"
+text = "Assembly manuals and drawings from your models."
+[[apps.details.features]]
+title = "Plugins"
+text = "Open Inventor and Fusion files through plugins."
+
+[[apps]]
+id = "ingetrazo"
+name = "IngeTrazo"
+tagline = "3D modelling for architecture and engineering"
+color = [30, 150, 170]
+ink_light = [10, 100, 116]
+ink_dark = [120, 210, 225]
+repo = "ingelibre/ingetrazo"
+kind = "community"
+publisher = "IngeLibre"
+site = "https://ingetrazo.com"
+desktop_categories = ["Graphics", "Engineering"]
+startup_wm_class = "ingetrazo"
+
+[apps.details]
+headline = "Sketch-like 3D modelling for architecture and engineering."
+about = "A free 3D modeller by IngeLibre that lets you draw as if by hand, with BIM and IFC support and import of .skp files."
+platforms = "macOS, Windows, Linux"
+[[apps.details.features]]
+title = "Draw as if by hand"
+text = "Quick, sketch-like 3D modelling."
+[[apps.details.features]]
+title = "BIM and IFC"
+text = "Architecture workflows with IFC export."
+[[apps.details.features]]
+title = "Opens .skp"
+text = "Bring in existing .skp models."
+
+[[apps]]
+id = "opencadstudio"
+name = "OpenCADStudio"
+tagline = "2D and 3D drafting with DWG and DXF"
+color = [90, 110, 130]
+ink_light = [56, 72, 90]
+ink_dark = [175, 195, 215]
+repo = "HakanSeven12/OpenCADStudio"
+kind = "community"
+publisher = "Hakan Seven"
+desktop_categories = ["Graphics", "Engineering"]
+startup_wm_class = "opencadstudio"
+
+[apps.details]
+headline = "2D drafting and 3D drawing with DWG and DXF."
+about = "A CAD application written in Rust for 2D and 3D drawing, with DWG and DXF support and GPU-accelerated rendering."
+platforms = "macOS, Windows, Linux, Android, web"
+[[apps.details.features]]
+title = "2D and 3D drawing"
+text = "Drafting and modelling in one app."
+[[apps.details.features]]
+title = "DWG and DXF"
+text = "Open and save the common CAD exchange formats."
+[[apps.details.features]]
+title = "Fast rendering"
+text = "GPU-accelerated drawing of large files."
+
+[[apps]]
+id = "kopercad"
+name = "KoperCAD"
+tagline = "Electrical cabinet design (beta)"
+color = [196, 112, 60]
+ink_light = [140, 70, 26]
+ink_dark = [240, 180, 140]
+repo = "Herepiggypiggypiggy/KoperCad"
+kind = "community"
+publisher = "KoperCAD"
+site = "https://kopercad.com"
+desktop_categories = ["Electronics", "Engineering"]
+startup_wm_class = "kopercad"
+
+[apps.details]
+headline = "Electrical CAD for control cabinets (beta)."
+about = "Free, open-source electrical design for control cabinets: schematics, 3D cabinet layout, heat simulation and workshop output. Still in beta, with test builds only."
+platforms = "Windows (test builds)"
+[[apps.details.features]]
+title = "Schematics"
+text = "Electrical schematics for control cabinets."
+[[apps.details.features]]
+title = "3D cabinet layout"
+text = "Place components in the cabinet in 3D."
+[[apps.details.features]]
+title = "Heat and workshop output"
+text = "Heat simulation and documents for the workshop."
+
+[[apps]]
+id = "cadrs"
+name = "cadrs"
+tagline = "Feature-based parametric CAD"
+color = [64, 72, 200]
+ink_light = [40, 46, 150]
+ink_dark = [160, 168, 250]
+repo = "netrondev/cadrs"
+kind = "community"
+publisher = "netrondev"
+site = "https://cadrs.net"
+desktop_categories = ["Graphics", "Engineering"]
+startup_wm_class = "cadrs"
+
+[apps.details]
+headline = "Parametric, feature-based CAD in Rust."
+about = "A parametric, feature-based CAD app built on its own NURBS B-rep kernel, also available in the browser."
+platforms = "macOS, Windows, Linux, web"
+[[apps.details.features]]
+title = "Feature-based modelling"
+text = "Parametric parts built from features."
+[[apps.details.features]]
+title = "Own geometry kernel"
+text = "Exact NURBS B-rep geometry."
+[[apps.details.features]]
+title = "Desktop and web"
+text = "Runs natively and in the browser."

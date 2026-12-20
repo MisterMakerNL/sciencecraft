@@ -78,9 +78,9 @@ impl CraftApp {
         format!("https://github.com/{}", self.repo)
     }
 
-    /// The app's website: its page on getartcraft.com, or a community app's own site.
+    /// The app's website: its own site, or its GitHub repository when it has none.
     pub fn website(&self) -> String {
-        self.site.map_or_else(|| format!("https://getartcraft.com/apps/{}", self.id), str::to_string)
+        self.site.map_or_else(|| self.repo_url(), str::to_string)
     }
 
     /// Whether the launcher installs this app from a `kind` package.
@@ -161,37 +161,45 @@ const fn app(
 // The bundled suite, in website display order, then the approved community apps.
 include!(concat!(env!("OUT_DIR"), "/catalog.rs"));
 
-/// The Apple Developer team that signs every official Craft App and ArtCraft Launcher (Learning
+/// The Apple Developer team that signs every official Craft App and ScienceCraft (Learning
 /// Machines LLC): the macOS side of the Windows publisher check.
 pub const ARTCRAFT_TEAM_ID: &str = "DJ6XS33FX8";
 
-/// ArtCraft's website.
-pub const WEBSITE_URL: &str = "https://getartcraft.com";
+/// ScienceCraft's own links: website, GitHub and Discord. `None` hides that link everywhere (the
+/// catalog footer, Settings and the tray menu): ScienceCraft has none of them yet. The tests' build
+/// (`sample-apps`) gives each a sample address under the reserved `.example` names, so the links'
+/// behaviour stays tested.
+pub const WEBSITE_URL: Option<&str> = if cfg!(feature = "sample-apps") { Some("https://sciencecraft.example") } else { None };
+/// Where signed catalog icons are published: `<ICON_BASE_URL>/<id>-<sha256>.png`. Must match
+/// `ICON_BASE_URL` in catalog/tools/build_catalog.py.
+pub const ICON_BASE_URL: &str = "https://sciencecraft.invalid/launcher-app-icons";
+/// Where Nightly icons would be published, like [`ICON_BASE_URL`].
+pub const NIGHTLY_ICON_BASE_URL: &str = "https://sciencecraft.invalid/launcher-nightly-icons";
 /// The GitHub account every official Craft App's repository lives under. The release feed can
 /// only move an app within it; a community app installs from its own repo, pinned in [`SUITE`].
 pub const GITHUB_OWNER: &str = "storytold";
-/// ArtCraft on GitHub: every Craft App's source.
-pub const GITHUB_URL: &str = "https://github.com/storytold";
-/// ArtCraft's social accounts: (service, URL). Shown as small icons, less prominent than Discord.
-pub const SOCIAL: [(&str, &str); 5] = [
-    ("X", "https://x.com/get_artcraft"),
-    ("Instagram", "https://www.instagram.com/officialartcraftstudios"),
-    ("LinkedIn", "https://www.linkedin.com/company/artcraft-ai"),
-    ("YouTube", "https://www.youtube.com/@OfficialArtcraftStudios"),
-    ("TikTok", "https://www.tiktok.com/@artcraft.studios"),
-];
+/// ScienceCraft on GitHub, like [`WEBSITE_URL`].
+pub const GITHUB_URL: Option<&str> = if cfg!(feature = "sample-apps") { Some("https://github.com/sciencecraft-example") } else { None };
+/// ScienceCraft's social accounts: (service, URL). Shown as small icons; none yet.
+pub const SOCIAL: [(&str, &str); 0] = [];
 
-/// The ArtCraft community on Discord.
-pub const DISCORD_URL: &str = "https://discord.gg/artcraft";
-/// Deep link into the Discord application for the ArtCraft server invite.
-pub const DISCORD_APP_URL: &str = "discord://-/invite/artcraft";
+/// The ScienceCraft community on Discord, like [`WEBSITE_URL`].
+pub const DISCORD_URL: Option<&str> = if cfg!(feature = "sample-apps") { Some("https://discord.gg/sciencecraft-example") } else { None };
+/// Deep link into the Discord application for the same invite; `Some` exactly when [`DISCORD_URL`] is.
+pub const DISCORD_APP_URL: Option<&str> = if cfg!(feature = "sample-apps") { Some("discord://-/invite/sciencecraft-example") } else { None };
 
-/// ArtCraft Launcher itself, described like a Craft App so it can update itself with the same
+/// Whether the launcher looks for newer versions of itself. Off until ScienceCraft publishes its
+/// own releases: [`LAUNCHER`] still names ArtCraft Launcher's repository, so an update from there
+/// would replace ScienceCraft with ArtCraft Launcher. The tests' build turns it on, so the update
+/// machinery stays tested.
+pub const SELF_UPDATE: bool = cfg!(feature = "sample-apps");
+
+/// ScienceCraft itself, described like a Craft App so it can update itself with the same
 /// machinery (asset names `artcraft-launcher-<ver>-…`, bundle id `ai.storyteller.artcraft-launcher`,
-/// `ArtCraft Launcher.app`). Not part of [`SUITE`].
+/// `ScienceCraft.app`). Not part of [`SUITE`].
 pub const LAUNCHER: CraftApp = app(
     "artcraft-launcher",
-    "ArtCraft Launcher",
+    "ScienceCraft",
     "Installs and updates the Craft App Suite",
     [[0x0b, 0x0b, 0x0c], [0x0b, 0x0b, 0x0c], [0xf2, 0xf1, 0xee]],
     "storytold/craft-launcher",
@@ -226,16 +234,15 @@ mod tests {
         assert!(app_icon_png("notacraft").is_none());
     }
 
-    /// Every catalog entry must have a distinct lookup key.
+    /// Every catalog entry must have a distinct lookup key, and none claims to be ours.
     #[test]
     fn suite_has_unique_ids() {
-        assert!(SUITE.len() >= 20, "expected at least 20 apps in SUITE, got {}", SUITE.len());
+        assert!(!SUITE.is_empty());
         let mut ids: Vec<_> = SUITE.iter().map(|a| a.id).collect();
         ids.sort_unstable();
         ids.dedup();
         assert_eq!(ids.len(), SUITE.len());
         for a in &SUITE {
-            // `Craft Anything` is `craft-anything`.
             assert_eq!(a.name.to_lowercase().replace(' ', "-"), a.id);
             match a.kind {
                 AppKind::Official => assert_eq!(a.repo, format!("storytold/{}", a.id)),
@@ -244,129 +251,63 @@ mod tests {
         }
     }
 
-    /// Every official app in the signed catalog uses the separate Nightly channel, while
-    /// community apps keep the ordinary version picker. Also cross-check against the checked-in
-    /// `craft-nightly-registry/v1` fixture copied from `storytold/craft-common-actions`.
+    /// Community apps keep the ordinary version picker; only official Craft Apps get Nightly.
     #[test]
-    fn separate_nightly_channel_follows_official_apps_in_the_signed_catalog() {
+    fn separate_nightly_channel_follows_official_apps_only() {
         for app in &SUITE {
             assert_eq!(app.has_separate_nightly_channel(), app.kind == AppKind::Official, "{}", app.id);
         }
-        assert!(CraftApp::by_id("craft-anything").unwrap().has_separate_nightly_channel());
-        assert!(CraftApp::by_id("pdfcraft").unwrap().has_separate_nightly_channel());
         assert!(!CraftApp::by_id("solidcraft").unwrap().has_separate_nightly_channel());
-        assert!(!CraftApp::by_id("mailcraft").unwrap().has_separate_nightly_channel());
         assert!(!LAUNCHER.has_separate_nightly_channel());
-
-        let path = concat!(env!("CARGO_MANIFEST_DIR"), "/../native/tests/fixtures/nightly-apps.json");
-        let registry: serde_json::Value =
-            serde_json::from_str(&std::fs::read_to_string(path).unwrap_or_else(|error| panic!("{path}: {error}"))).unwrap();
-        let apps = registry["apps"].as_object().unwrap_or_else(|| panic!("{path} has no apps table"));
-        for (id, entry) in apps {
-            if !entry["targets"].as_array().is_some_and(|targets| !targets.is_empty()) {
-                continue;
-            }
-            let repository = entry["repository"].as_str().unwrap_or_else(|| panic!("{id} has no repository"));
-            let app = CraftApp::by_id(id).unwrap_or_else(|| panic!("{id} is not in the catalog"));
-            assert!(app.kind == AppKind::Official && app.repo == repository, "{id} is not the official {repository} app");
-            assert!(app.has_separate_nightly_channel(), "{id} is in the registry but not the separate Nightly channel");
-        }
     }
 
     #[test]
-    fn solidcraft_is_a_community_app_with_its_own_bundle_id() {
+    fn solidcraft_keeps_its_own_install_identities() {
         let sc = CraftApp::by_id("solidcraft").unwrap();
         assert_eq!(sc.kind, AppKind::Community);
         assert_eq!(sc.repo, "tangency-labs/solidcraft");
         assert_eq!(sc.bundle_id(), "io.tangencylabs.solidcraft");
         assert_eq!(sc.bundle_ids().collect::<Vec<_>>(), ["io.tangencylabs.solidcraft", "ai.storyteller.solidcraft", "ai.storyteller.solvecraft"]);
-        assert_eq!(CraftApp::by_id("gridcraft").unwrap().bundle_id(), "ai.storyteller.gridcraft");
-        assert_eq!(CraftApp::by_id("gridcraft").unwrap().kind, AppKind::Official);
         assert_eq!(sc.website(), "https://solidcraft.io");
         assert!(sc.installs(crate::PackageKind::Dmg) && sc.installs(crate::PackageKind::Msi) && sc.installs(crate::PackageKind::Flatpak));
-        assert_eq!(sc.mac_team, Some("G5QA5U5X2S"));
-        assert_eq!(CraftApp::by_id("gridcraft").unwrap().mac_team, Some(ARTCRAFT_TEAM_ID));
     }
 
+    /// An app whose Mac builds carry no signature we can check opens an installed copy but
+    /// installs none; it still installs on Windows and Linux.
     #[test]
-    fn mailcraft_is_a_community_app_not_installed_on_mac() {
-        let mc = CraftApp::by_id("mailcraft").unwrap();
-        assert_eq!(mc.kind, AppKind::Community);
-        assert!(
-            matches!((mc.repo, mc.former_repo), ("UCSLabs/mailcraft", Some("UCS-Care-Group/mailcraft")) | ("UCS-Care-Group/mailcraft", None)),
-            "unexpected mailcraft repo: ({:?}, {:?})",
-            mc.repo,
-            mc.former_repo
-        );
-        assert_eq!(mc.bundle_id(), "io.github.billsecond.mailcraft");
-        assert_eq!(mc.website(), "https://mailcraft.work");
-        assert!(!mc.installs(crate::PackageKind::Dmg));
-        assert!(mc.installs(crate::PackageKind::Msi) && mc.installs(crate::PackageKind::Flatpak));
+    fn apps_without_a_mac_team_are_not_installed_on_mac() {
+        let app = CraftApp::by_id("cadrs").unwrap();
+        assert!(app.mac_team.is_none());
+        assert!(!app.installs(crate::PackageKind::Dmg));
+        assert!(app.installs(crate::PackageKind::PortableZip) && app.installs(crate::PackageKind::AppImage));
     }
 
+    /// CamCraft's program is camcraft-ui.exe, so its portable zip is found under that name too.
     #[test]
-    fn texturecraft_is_an_official_app() {
-        let app = CraftApp::by_id("texturecraft").unwrap();
-        assert_eq!(app.kind, AppKind::Official);
-        assert_eq!(app.repo, "storytold/texturecraft");
-        assert_eq!(app.bundle_id(), "ai.storyteller.texturecraft");
-        assert_eq!(app.website(), "https://getartcraft.com/apps/texturecraft");
-        assert_eq!(app.mac_team, Some(ARTCRAFT_TEAM_ID));
+    fn camcraft_also_answers_to_its_program_name() {
+        let cam = CraftApp::by_id("camcraft").unwrap();
+        assert!(cam.stems().any(|s| s == "camcraft") && cam.stems().any(|s| s == "camcraft-ui"));
     }
 
+    /// An app without a website of its own links to its repository, never to a site we don't run.
     #[test]
-    fn materialcraft_is_an_official_app() {
-        let app = CraftApp::by_id("materialcraft").unwrap();
-        assert_eq!(app.kind, AppKind::Official);
-        assert_eq!(app.repo, "storytold/materialcraft");
-        assert_eq!(app.bundle_id(), "ai.storyteller.materialcraft");
-        assert!(
-            matches!(app.website().as_str(), "https://getartcraft.com/apps/materialcraft" | "https://github.com/storytold/materialcraft"),
-            "unexpected materialcraft website: {}",
-            app.website()
-        );
-        assert_eq!(app.mac_team, Some(ARTCRAFT_TEAM_ID));
-    }
-
-    #[test]
-    fn anicraft_is_an_official_app() {
-        let app = CraftApp::by_id("anicraft").expect("anicraft");
-        assert_eq!(
-            (app.kind, app.repo, app.bundle_id(), app.mac_team),
-            (AppKind::Official, "storytold/anicraft", "ai.storyteller.anicraft".into(), Some(ARTCRAFT_TEAM_ID))
-        );
-        assert_eq!(app.website(), "https://github.com/storytold/anicraft");
-    }
-
-    #[test]
-    fn craft_anything_is_an_official_app() {
-        let ca = CraftApp::by_id("craft-anything").unwrap();
-        assert_eq!(ca.kind, AppKind::Official);
-        assert_eq!(ca.repo, "storytold/craft-anything");
-        assert_eq!(ca.bundle_id(), "ai.storyteller.craft-anything");
-        assert_eq!(ca.website(), "https://getartcraft.com/apps/craft-anything");
-        assert_eq!(ca.mac_team, Some(ARTCRAFT_TEAM_ID));
-    }
-
-    #[test]
-    fn pdfcraft_also_answers_to_printcraft() {
-        let pdf = CraftApp::by_id("pdfcraft").unwrap();
-        assert_eq!(pdf.stems().collect::<Vec<_>>(), ["pdfcraft", "printcraft"]);
-        assert_eq!(pdf.names().collect::<Vec<_>>(), ["PdfCraft", "PrintCraft"]);
-        assert_eq!(pdf.website(), "https://getartcraft.com/apps/pdfcraft");
-        assert_eq!(CraftApp::by_id("wordcraft").unwrap().website(), "https://getartcraft.com/apps/wordcraft");
+    fn website_falls_back_to_the_repository() {
+        let app = CraftApp::by_id("opencadstudio").unwrap();
+        assert!(app.site.is_none());
+        assert_eq!(app.website(), app.repo_url());
+        for app in &SUITE {
+            assert!(app.website().starts_with("https://"), "{}", app.id);
+        }
     }
 
     /// Apps can specify custom macOS bundle names and platform support.
     #[test]
     fn mac_bundle_names_and_platform_support() {
-        let photo = CraftApp::by_id("photocraft").unwrap();
-        assert_eq!(photo.mac_bundle_name(), "PhotoCraft");
-        assert_eq!(photo.mac_bundle_names().collect::<Vec<_>>(), ["PhotoCraft"]);
-        assert!(photo.runs_on(crate::Os::FreeBsd));
-        assert!(photo.runs_on(crate::Os::Linux));
-        assert!(photo.runs_on(crate::Os::MacOs));
-        assert!(photo.runs_on(crate::Os::Windows));
+        let solid = CraftApp::by_id("solidcraft").unwrap();
+        assert_eq!(solid.mac_bundle_names().next(), Some(solid.mac_bundle_name()));
+        for os in [crate::Os::FreeBsd, crate::Os::Linux, crate::Os::MacOs, crate::Os::Windows] {
+            assert!(solid.runs_on(os));
+        }
 
         let custom = CraftApp {
             former_names: &["ArtCraft"],
@@ -382,8 +323,6 @@ mod tests {
         assert_eq!(custom.mac_bundle_name(), "ArtCraft");
         assert_eq!(custom.mac_bundle_names().collect::<Vec<_>>(), ["ArtCraft", "ArtCraft Studio"]);
         assert!(!custom.runs_on(crate::Os::FreeBsd));
-        assert!(custom.runs_on(crate::Os::Linux));
-        assert!(custom.runs_on(crate::Os::MacOs));
         assert!(custom.runs_on(crate::Os::Windows));
     }
 }

@@ -20,10 +20,6 @@ pub struct Shot {
     pub caption: &'static str,
 }
 
-const fn shot(key: &'static str, caption: &'static str) -> Shot {
-    Shot { key, caption }
-}
-
 /// The editorial half of an app's page.
 #[derive(Clone, Copy, Debug, PartialEq, Eq)]
 pub struct AppDetails {
@@ -38,10 +34,6 @@ pub struct AppDetails {
     pub shots: &'static [Shot],
     /// Where it runs, for display (`"macOS, Windows, Linux, web"`).
     pub platforms: &'static str,
-}
-
-const fn feature(title: &'static str, text: &'static str) -> Feature {
-    Feature { title, text }
 }
 
 /// Where the pictures live: one 1200 px wide, 8:5 JPEG per [`Shot`], at `<app>/<key>.jpg`.

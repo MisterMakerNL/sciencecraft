@@ -167,7 +167,7 @@ fn update_split<'a>(ui: &Ui, place: Place, main_w: f32, open: &'a str, update: &
 /// Why a newer release noted beside an installed copy isn't offered as an update: `newer` from
 /// [`LauncherUi::out_of_reach`].
 fn out_of_reach_tip(newer: Option<String>) -> Option<String> {
-    Some(fmt(tl!("{latest} is out, but ArtCraft Launcher can't install it over this copy."), &[("latest", &newer?)]))
+    Some(fmt(tl!("{latest} is out, but ScienceCraft can't install it over this copy."), &[("latest", &newer?)]))
 }
 
 /// The height of a table row.
@@ -295,7 +295,7 @@ impl LauncherUi {
             };
             crate::brand::paint(ui, logo_style, compact_brand, logo_rect, &t);
             let home = ui.interact(cell, ui.scope_id().with("brand-home"), Sense::click());
-            home.widget_info(|| egui::WidgetInfo::labeled(egui::Role::Button, true, tl!("ArtCraft")));
+            home.widget_info(|| egui::WidgetInfo::labeled(egui::Role::Button, true, tl!("ScienceCraft")));
             if home.has_focus() {
                 widgets::paint_focus_ring(ui, logo_rect.expand(4.0), &t);
             }
@@ -356,15 +356,15 @@ impl LauncherUi {
     }
 
     fn origin_tabs(&mut self, ui: &mut Ui) {
-        if !self.settings.hide_community_apps {
-            let options = [(None, tl!("All apps")), (Some(AppKind::Official), tl!("ArtCraft")), (Some(AppKind::Community), tl!("Community"))];
+        if !self.hides_community_apps() && Self::catalog_mixes_origins() {
+            let options = [(None, tl!("All apps")), (Some(AppKind::Official), tl!("ScienceCraft")), (Some(AppKind::Community), tl!("Community"))];
             let cells = options.map(|(kind, label)| (kind, widgets::Cell { label, tip: label, count: None }));
             let sizes = if ui.available_width() >= 680.0 { [96.0, 80.0, 136.0] } else { [0.0; 3] }.map(|width| vec2(width, crate::bar::h(ui)));
             widgets::cells_with_focus(ui, &mut self.origin_filter, &cells, 0.0, false, &sizes);
         }
     }
 
-    /// A banner over the toolbar when a newer ArtCraft Launcher release is known: either the
+    /// A banner over the toolbar when a newer ScienceCraft release is known: either the
     /// update-in-place controls, or a plain link when this build can't update itself.
     fn launcher_update_banner(&mut self, ui: &mut Ui, t: &Tokens, r: &artcraft_launcher_core::Release) {
         egui::Frame::new()
@@ -376,7 +376,7 @@ impl LauncherUi {
                     widgets::tag(ui, tl!("Update"), t.accent, Color32::WHITE);
                     ui.add_space(4.0);
                     ui.label(
-                        RichText::new(fmt(tl!("ArtCraft Launcher {version} is available."), &[("version", &r.version_label())]))
+                        RichText::new(fmt(tl!("ScienceCraft {version} is available."), &[("version", &r.version_label())]))
                             .family(theme::medium())
                             .color(t.ink_strong),
                     );
@@ -1182,8 +1182,8 @@ impl LauncherUi {
     fn toolbar_update_candidate(&self, entry: &AppEntry) -> bool {
         self.in_filter(entry, Filter::Updates)
             && entry.job.is_none()
-            && (self.settings.hide_community_apps || self.origin_filter.is_none_or(|kind| entry.app.kind == kind))
-            && !(self.settings.hide_community_apps && entry.app.kind == AppKind::Community)
+            && (self.hides_community_apps() || self.origin().is_none_or(|kind| entry.app.kind == kind))
+            && !(self.hides_community_apps() && entry.app.kind == AppKind::Community)
     }
 
     /// Update every eligible app; used in the compact and full-width toolbars. With batched
@@ -1213,20 +1213,22 @@ impl LauncherUi {
         // Every link is an icon, reading Website, GitHub, Discord, then the social accounts.
         let named =
             |name: &'static str, label: &str, url: &'static str| widgets::IconLink { name, label: label.to_string(), tip: label.to_string(), url };
-        let mut links = vec![
-            named("Website", tl!("Website"), WEBSITE_URL),
-            named("GitHub", tl!("GitHub"), GITHUB_URL),
-            widgets::IconLink {
-                name: "Discord",
-                label: tl!("Discord").to_string(),
-                tip: tl!("Join the ArtCraft community on Discord").to_string(),
-                url: self.discord_url,
-            },
-        ];
+        // A link without an address (ScienceCraft has no website, repository or Discord yet) is left out.
+        let discord = self.discord_url.map(|url| widgets::IconLink {
+            name: "Discord",
+            label: tl!("Discord").to_string(),
+            tip: tl!("Join the ScienceCraft community on Discord").to_string(),
+            url,
+        });
+        let mut links: Vec<widgets::IconLink> =
+            [WEBSITE_URL.map(|url| named("Website", tl!("Website"), url)), GITHUB_URL.map(|url| named("GitHub", tl!("GitHub"), url)), discord]
+                .into_iter()
+                .flatten()
+                .collect();
         links.extend(SOCIAL.iter().map(|(name, url)| widgets::IconLink {
             name,
             label: (*name).to_string(),
-            tip: fmt(tl!("ArtCraft on {name}"), &[("name", name)]),
+            tip: fmt(tl!("ScienceCraft on {name}"), &[("name", name)]),
             url,
         }));
         let icon = 13.0;
@@ -2706,7 +2708,7 @@ mod tests {
         Release {
             tag: "v0.4.1".into(),
             version: None,
-            name: "ArtCraft Launcher v0.4.1".into(),
+            name: "ScienceCraft v0.4.1".into(),
             published_at: None,
             html_url: "https://github.com/storytold/craft-launcher/releases/tag/v0.4.1".into(),
             notes: String::new(),

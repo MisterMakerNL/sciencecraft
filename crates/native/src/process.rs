@@ -527,9 +527,11 @@ pub fn is_discord_installed() -> bool {
 }
 
 /// The URL to use for Discord links: deep-links to the app if a handler is registered,
-/// else the web invite. Non-blocking (detection runs in the background).
-pub fn discord_url() -> &'static str {
-    if is_discord_installed() { artcraft_launcher_core::catalog::DISCORD_APP_URL } else { artcraft_launcher_core::catalog::DISCORD_URL }
+/// else the web invite; `None` when there is no Discord to join. Non-blocking (detection runs in
+/// the background).
+pub fn discord_url() -> Option<&'static str> {
+    use artcraft_launcher_core::catalog::{DISCORD_APP_URL, DISCORD_URL};
+    if is_discord_installed() { DISCORD_APP_URL.or(DISCORD_URL) } else { DISCORD_URL }
 }
 
 #[cfg(windows)]
@@ -1400,8 +1402,8 @@ mod explorer_tests {
 
     #[test]
     fn explorer_select_uses_backslashes() {
-        let arg = explorer_select_arg(Path::new("C:/Users/A B/AppData/Local/ArtCraft Launcher/apps/photocraft.exe"));
-        assert_eq!(arg.unwrap(), r#"/select,"C:\Users\A B\AppData\Local\ArtCraft Launcher\apps\photocraft.exe""#);
+        let arg = explorer_select_arg(Path::new("C:/Users/A B/AppData/Local/ScienceCraft/apps/photocraft.exe"));
+        assert_eq!(arg.unwrap(), r#"/select,"C:\Users\A B\AppData\Local\ScienceCraft\apps\photocraft.exe""#);
     }
 }
 

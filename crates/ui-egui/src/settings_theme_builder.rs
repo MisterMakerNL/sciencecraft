@@ -133,7 +133,7 @@ impl LauncherUi {
         self.theme_cards(ui);
         section_heading(ui, tl!("Spacing"), tl!("In the whole launcher"));
         self.theme_spacing(ui);
-        section_heading(ui, tl!("Logo"), tl!("The ArtCraft logo in the header."));
+        section_heading(ui, tl!("Logo"), tl!("The ScienceCraft logo in the header."));
         self.theme_logo(ui);
     }
 

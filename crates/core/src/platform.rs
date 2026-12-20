@@ -261,6 +261,11 @@ fn strip_stem_prefix<'a>(base: &'a str, stem: &str, sep: char) -> Option<&'a str
 /// Reads `<stem>-<version>-<os>-<arch>[-portable].<ext>` or Studio's `<Stem>_<version>_<arch>[_<locale>].<ext>`;
 /// `None` for checksums, zsync files, CLI and web bundles, or anything else.
 pub fn parse_asset_name(name: &str, stems: &[&str]) -> Option<AssetName> {
+    parse_craft_asset_name(name, stems).or_else(|| parse_other_asset_name(name, stems))
+}
+
+/// The Craft App format alone.
+fn parse_craft_asset_name(name: &str, stems: &[&str]) -> Option<AssetName> {
     const KINDS: [PackageKind; 10] = [
         PackageKind::PortableZip,
         PackageKind::FreeBsdPkg,
@@ -306,6 +311,88 @@ pub fn parse_asset_name(name: &str, stems: &[&str]) -> Option<AssetName> {
         }
     }
     None
+}
+
+/// The other ways community apps name their builds, read only when the Craft format doesn't match:
+/// a `v` before the version (`cadrs-v0.2.12-…`), the processor before the system
+/// (`…-x86_64-windows.zip`), other spellings of both (`win-x64`, `windows-x86_64`, `amd64`), a
+/// plain Windows `.zip` or `-installer.msi`, and Linux packages that name only the processor
+/// (`Mitcad-0.93.0-x86_64.AppImage`). Each result uses the Craft token (`windows-x64`), so
+/// [`pick_asset`] ranks it like any other. Installers (`setup.exe`), CLI and web bundles and
+/// unversioned copies still read as `None`.
+fn parse_other_asset_name(name: &str, stems: &[&str]) -> Option<AssetName> {
+    const KINDS: [PackageKind; 8] = [
+        PackageKind::FreeBsdPkg,
+        PackageKind::TarGz,
+        PackageKind::Dmg,
+        PackageKind::AppImage,
+        PackageKind::Deb,
+        PackageKind::Rpm,
+        PackageKind::ArchPkg,
+        PackageKind::Flatpak,
+    ];
+    let (kind, base) = if let Some(base) = name.strip_suffix("-installer.msi").or_else(|| name.strip_suffix(".msi")) {
+        (PackageKind::Msi, base)
+    } else if let Some(base) = name.strip_suffix(".zip") {
+        // A Windows zip is the portable build; a zip for any other system isn't installable.
+        (PackageKind::PortableZip, base)
+    } else {
+        KINDS.iter().find_map(|k| name.strip_suffix(k.suffix()).map(|b| (*k, b)))?
+    };
+    for stem in stems {
+        let Some(rest) = strip_stem_prefix(base, stem, '-') else { continue };
+        // <version>-<os>-<arch>, <version>-<arch>-<os>, or <version>-<arch> for a Linux-only format.
+        let mut parts = rest.rsplitn(3, '-');
+        let (Some(last), Some(middle)) = (parts.next(), parts.next()) else { continue };
+        let (version, token) = match parts.next() {
+            Some(version) => (version, other_token(middle, last).or_else(|| other_token(last, middle))),
+            None if matches!(kind, PackageKind::AppImage | PackageKind::Flatpak) => (middle, other_token("linux", last)),
+            None => continue,
+        };
+        let Some(token) = token else { continue };
+        let version = version.strip_prefix('v').unwrap_or(version);
+        if crate::version::parse(version).is_none() || !version.starts_with(|c: char| c.is_ascii_digit()) {
+            continue;
+        }
+        let windows = token.starts_with("windows-");
+        if matches!(kind, PackageKind::Msi | PackageKind::PortableZip) != windows
+            || (kind == PackageKind::Dmg) != token.starts_with("macos-")
+            || (matches!(kind, PackageKind::AppImage | PackageKind::Flatpak | PackageKind::Deb | PackageKind::Rpm | PackageKind::ArchPkg)
+                && !token.starts_with("linux-"))
+        {
+            continue;
+        }
+        return Some(AssetName { stem: (*stem).to_string(), version: version.to_string(), token, kind });
+    }
+    None
+}
+
+/// The Craft token (`windows-x64`, `macos-aarch64`, `linux-x86_64`) for another spelling of a
+/// system and processor, or `None` when `os` isn't a system or `arch` isn't a processor.
+fn other_token(os: &str, arch: &str) -> Option<String> {
+    let os = match os.to_ascii_lowercase().as_str() {
+        "windows" | "win" | "win64" => Os::Windows,
+        "macos" | "mac" | "darwin" | "osx" => Os::MacOs,
+        "linux" => Os::Linux,
+        "freebsd" => Os::FreeBsd,
+        _ => return None,
+    };
+    let arch = arch.to_ascii_lowercase();
+    let token = match (os, arch.as_str()) {
+        (Os::Windows, "x64" | "x86_64" | "amd64") => "windows-x64",
+        (Os::Windows, "x86" | "i686") => "windows-x86",
+        (Os::Windows, "arm64" | "aarch64") => "windows-arm64",
+        (Os::MacOs, "x64" | "x86_64" | "amd64") => "macos-x86_64",
+        (Os::MacOs, "arm64" | "aarch64") => "macos-aarch64",
+        (Os::MacOs, "universal") => "macos-universal",
+        (Os::Linux, "x64" | "x86_64" | "amd64") => "linux-x86_64",
+        (Os::Linux, "arm64" | "aarch64") => "linux-aarch64",
+        (Os::Linux, "riscv64") => "linux-riscv64",
+        (Os::FreeBsd, "x64" | "x86_64" | "amd64") => "freebsd-x86_64",
+        (Os::FreeBsd, "arm64" | "aarch64") => "freebsd-aarch64",
+        _ => return None,
+    };
+    Some(token.to_string())
 }
 
 /// The best asset of `release` for `platform`, trying `kinds` in order and, within a kind, the
@@ -738,5 +825,119 @@ mod tests {
         for kind in [PackageKind::AppImage, PackageKind::Deb, PackageKind::Rpm, PackageKind::ArchPkg, PackageKind::Flatpak, PackageKind::TarGz] {
             assert_eq!(pick_asset(&arm_only_release, &["photocraft"], p_x64, &[kind]), None, "x86_64 must never match an aarch64 asset for {kind:?}");
         }
+    }
+    /// Real file lists from community apps' releases, which name their builds in other ways.
+    const OTHER_NAMES: &[(&str, &[&str])] = &[
+        (
+            "camcraft",
+            &[
+                "camcraft-0.32.0-1-x86_64.pkg.tar.zst",
+                "camcraft-0.32.0-linux-x86_64.AppImage",
+                "camcraft-0.32.0-macos-arm64.dmg",
+                "camcraft-0.32.0-win-x64-setup.exe",
+                "camcraft-0.32.0-win-x64.zip",
+                "SHA256SUMS.txt",
+            ],
+        ),
+        (
+            "cadrs",
+            &[
+                "cadrs-aarch64-macos.dmg",
+                "cadrs-v0.2.12-aarch64-macos.dmg",
+                "cadrs-v0.2.12-web.tar.gz",
+                "cadrs-v0.2.12-x86_64-linux.tar.gz",
+                "cadrs-v0.2.12-x86_64-windows-setup.exe",
+                "cadrs-v0.2.12-x86_64-windows.zip",
+                "cadrs-v0.2.12-x86_64.AppImage",
+                "cadrs-x86_64-windows.zip",
+                "cadrs-x86_64.AppImage",
+            ],
+        ),
+        (
+            "opencadstudio",
+            &[
+                "OpenCADStudio-v2026.51-linux-x86_64.AppImage",
+                "OpenCADStudio-v2026.51-linux-x86_64.AppImage.zsync",
+                "OpenCADStudio-v2026.51-macos-arm64.dmg",
+                "OpenCADStudio-v2026.51-web.zip",
+                "OpenCADStudio-v2026.51-windows-arm64-installer.msi",
+                "OpenCADStudio-v2026.51-windows-x86_64-installer.msi",
+                "OpenCADStudio-v2026.51-windows-x86_64-portable.exe",
+            ],
+        ),
+        (
+            "mitcad",
+            &[
+                "Mitcad-0.93.0-macos-arm64.dmg",
+                "mitcad-0.93.0-windows-x64.exe",
+                "mitcad-0.93.0-windows-x64.zip",
+                "Mitcad-0.93.0-x86_64.AppImage",
+                "mitcad-browser-2026.1218.733-windows-x64.zip",
+            ],
+        ),
+        (
+            "fieldcraft",
+            &[
+                "fieldcraft-0.11.0-macos-aarch64.dmg",
+                "fieldcraft-0.11.0-windows-x64.zip",
+                "fieldcraft-cli-0.11.0-macos-aarch64.zip",
+                "fieldcraft-windows-x64.zip",
+            ],
+        ),
+    ];
+
+    fn pick(stem: &str, platform: Platform) -> Option<&'static str> {
+        let names = OTHER_NAMES.iter().find(|(s, _)| *s == stem).map(|(_, n)| *n)?;
+        let r = release(names);
+        let picked = pick_asset(&r, &[stem], platform, platform.default_kinds())?.0.name.clone();
+        names.iter().copied().find(|n| *n == picked)
+    }
+
+    #[test]
+    fn other_naming_styles_pick_the_versioned_build_for_each_system() {
+        let win = Platform { os: Os::Windows, arch: Arch::X64 };
+        let mac = Platform { os: Os::MacOs, arch: Arch::Arm64 };
+        let linux = Platform { os: Os::Linux, arch: Arch::X64 };
+        assert_eq!(pick("camcraft", win), Some("camcraft-0.32.0-win-x64.zip"));
+        assert_eq!(pick("camcraft", mac), Some("camcraft-0.32.0-macos-arm64.dmg"));
+        assert_eq!(pick("camcraft", linux), Some("camcraft-0.32.0-linux-x86_64.AppImage"));
+        assert_eq!(pick("cadrs", win), Some("cadrs-v0.2.12-x86_64-windows.zip"));
+        assert_eq!(pick("cadrs", mac), Some("cadrs-v0.2.12-aarch64-macos.dmg"));
+        assert_eq!(pick("cadrs", linux), Some("cadrs-v0.2.12-x86_64.AppImage"));
+        assert_eq!(pick("opencadstudio", win), Some("OpenCADStudio-v2026.51-windows-x86_64-installer.msi"));
+        assert_eq!(
+            pick("opencadstudio", Platform { os: Os::Windows, arch: Arch::Arm64 }),
+            Some("OpenCADStudio-v2026.51-windows-arm64-installer.msi")
+        );
+        assert_eq!(pick("mitcad", win), Some("mitcad-0.93.0-windows-x64.zip"));
+        assert_eq!(pick("mitcad", linux), Some("Mitcad-0.93.0-x86_64.AppImage"));
+        assert_eq!(pick("fieldcraft", win), Some("fieldcraft-0.11.0-windows-x64.zip"));
+    }
+
+    #[test]
+    fn other_naming_styles_still_skip_installers_bundles_and_unversioned_copies() {
+        for name in [
+            "camcraft-0.32.0-win-x64-setup.exe",
+            "cadrs-v0.2.12-web.tar.gz",
+            "cadrs-x86_64-windows.zip",
+            "cadrs-x86_64.AppImage",
+            "OpenCADStudio-v2026.51-web.zip",
+            "OpenCADStudio-v2026.51-windows-x86_64-portable.exe",
+            "mitcad-browser-2026.1218.733-windows-x64.zip",
+            "fieldcraft-cli-0.11.0-macos-aarch64.zip",
+            "fieldcraft-windows-x64.zip",
+            // A zip is only the portable build on Windows.
+            "inventcraft-0.6.3-macos-arm64.zip",
+        ] {
+            let stem = name.split(['-', '_']).next().unwrap_or("").to_ascii_lowercase();
+            assert_eq!(parse_asset_name(name, &[stem.as_str()]), None, "{name}");
+        }
+    }
+
+    #[test]
+    fn other_naming_styles_read_the_version_without_its_v() {
+        let parsed = parse_asset_name("cadrs-v0.2.12-x86_64-windows.zip", &["cadrs"]).unwrap();
+        assert_eq!((parsed.version.as_str(), parsed.token.as_str(), parsed.kind), ("0.2.12", "windows-x64", PackageKind::PortableZip));
+        assert_eq!(parsed.arch(), Some(Arch::X64));
     }
 }

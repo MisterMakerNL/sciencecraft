@@ -1,4 +1,4 @@
-//! ArtCraft Launcher's installer helper: the only program of the launcher that runs elevated.
+//! ScienceCraft's installer helper: the only program of the launcher that runs elevated.
 //!
 //! The launcher starts it behind one permission prompt for all-users Windows Installer work
 //! (`artcraft_launcher_native::install::elevated`). It is a separate program, not the launcher

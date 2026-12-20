@@ -307,8 +307,8 @@ fn harness_full(
         fn title_bar(&self) -> artcraft_launcher_ui_egui::TitleBar {
             self.0
         }
-        fn discord_url(&self) -> &'static str {
-            self.1.unwrap_or(artcraft_launcher_core::catalog::DISCORD_URL)
+        fn discord_url(&self) -> Option<&'static str> {
+            self.1.or(artcraft_launcher_core::catalog::DISCORD_URL)
         }
         fn clear_download_cache(&mut self) -> Result<(), String> {
             CACHE_CLEARS.with(|clears| clears.set(clears.get() + 1));
@@ -2087,7 +2087,7 @@ fn the_wide_update_all_button_is_named_by_its_visible_label() {
 }
 
 /// The tooltip on the note beside a copy behind a release it can't take.
-const OUT_OF_REACH_TIP: &str = "0.5.0 is out, but ArtCraft Launcher can't install it over this copy.";
+const OUT_OF_REACH_TIP: &str = "0.5.0 is out, but ScienceCraft can't install it over this copy.";
 
 #[test]
 /// The note beside a copy behind a release it can't take shows in the table too.
@@ -3337,7 +3337,7 @@ fn the_first_close_to_the_tray_is_explained_once() {
     l.hidden_to_tray(&mut host);
     assert!(l.settings.tray_hint_shown);
     assert_eq!(host.0.len(), 1, "{:?}", host.0);
-    assert_eq!(host.0[0].0, "ArtCraft Launcher is still running");
+    assert_eq!(host.0[0].0, "ScienceCraft is still running");
     assert!(host.0[0].1.contains("tray icon"), "{}", host.0[0].1);
 }
 
@@ -3392,7 +3392,7 @@ fn settings_link_to_discord() {
     assert_eq!(h.query_all_by_role(egui::accesskit::Role::Dialog).count(), 0, "Settings renders in-page, not as a modal");
     h.get_by_label("Community");
     snapshot(&mut h, "settings-dark");
-    h.get_by_label("Questions, ideas and news from the ArtCraft team");
+    h.get_by_label("Questions, ideas and news from the ScienceCraft team");
     h.get_by_label("Open Discord");
 }
 
@@ -3490,19 +3490,18 @@ fn links_open_the_right_pages() {
     h.get_by_label("More actions for PhotoCraft").click();
     h.run_steps(3);
     assert_eq!(click_opens(&mut h, "All releases").as_deref(), Some("https://github.com/storytold/photocraft/releases"));
-    // The always-visible catalog footer also reaches the suite website and Discord.
-    assert_eq!(click_opens(&mut h, "Website").as_deref(), Some("https://getartcraft.com"));
-    assert_eq!(click_opens(&mut h, "Discord").as_deref(), Some("https://discord.gg/artcraft"));
-    assert_eq!(click_opens(&mut h, "GitHub").as_deref(), Some("https://github.com/storytold"));
-    assert_eq!(click_opens(&mut h, "X").as_deref(), Some("https://x.com/get_artcraft"));
-    assert_eq!(click_opens(&mut h, "YouTube").as_deref(), Some("https://www.youtube.com/@OfficialArtcraftStudios"));
-    assert_eq!(click_opens(&mut h, "TikTok").as_deref(), Some("https://www.tiktok.com/@artcraft.studios"));
-    assert_eq!(click_opens(&mut h, "Instagram").as_deref(), Some("https://www.instagram.com/officialartcraftstudios"));
-    assert_eq!(click_opens(&mut h, "LinkedIn").as_deref(), Some("https://www.linkedin.com/company/artcraft-ai"));
+    // The always-visible catalog footer also reaches the suite website, Discord and each social account.
+    use artcraft_launcher_core::catalog::{DISCORD_URL, GITHUB_URL, SOCIAL, WEBSITE_URL};
+    assert_eq!(click_opens(&mut h, "Website").as_deref(), WEBSITE_URL);
+    assert_eq!(click_opens(&mut h, "Discord").as_deref(), DISCORD_URL);
+    assert_eq!(click_opens(&mut h, "GitHub").as_deref(), GITHUB_URL);
+    for (service, url) in SOCIAL {
+        assert_eq!(click_opens(&mut h, service).as_deref(), Some(url));
+    }
     // The Discord row in Settings › General.
     h.get_by_label("Settings").click();
     h.run_steps(4);
-    assert_eq!(click_opens(&mut h, "Open Discord").as_deref(), Some("https://discord.gg/artcraft"));
+    assert_eq!(click_opens(&mut h, "Open Discord").as_deref(), DISCORD_URL);
 }
 
 /// An asset URL can come straight from GitHub's release JSON; it must not reach the opener when
@@ -3539,11 +3538,11 @@ fn hostile_release_asset_urls_never_reach_the_opener() {
 
 #[test]
 fn discord_link_opens_app_when_discord_is_installed() {
-    let (mut h, _) = harness_with_discord(Some(artcraft_launcher_core::catalog::DISCORD_APP_URL));
+    let (mut h, _) = harness_with_discord(artcraft_launcher_core::catalog::DISCORD_APP_URL);
     h.run_steps(6);
     h.get_by_label("Settings").click();
     h.run_steps(4);
-    assert_eq!(click_opens(&mut h, "Open Discord").as_deref(), Some("discord://-/invite/artcraft"));
+    assert_eq!(click_opens(&mut h, "Open Discord").as_deref(), artcraft_launcher_core::catalog::DISCORD_APP_URL);
 }
 
 #[test]
@@ -3651,9 +3650,9 @@ fn the_launcher_updates_itself_and_quits_to_restart() {
         None,
     );
     h.run_steps(6);
-    h.get_by_role_and_label(egui::accesskit::Role::Label, "ArtCraft Launcher 0.2.0 is available.");
+    h.get_by_role_and_label(egui::accesskit::Role::Label, "ScienceCraft 0.2.0 is available.");
     assert_eq!(
-        h.query_all_by_label_contains("ArtCraft Launcher 0.2.0 is available").count(),
+        h.query_all_by_label_contains("ScienceCraft 0.2.0 is available").count(),
         1,
         "the update title is announced once, not once by the icon and once by the heading"
     );
@@ -3682,9 +3681,9 @@ fn launcher_update_prompts_to_relaunch_with_updated_version() {
     let (mut h, _) = harness_with(ev, ViewMode::Grid, egui::Theme::Dark, true, 1.0);
     h.run_steps(6);
     // Dialog pops up on launch with the update prompt
-    h.get_by_role_and_label(egui::accesskit::Role::Label, "ArtCraft Launcher 0.2.0 is available.");
+    h.get_by_role_and_label(egui::accesskit::Role::Label, "ScienceCraft 0.2.0 is available.");
     assert_eq!(
-        h.query_all_by_label_contains("ArtCraft Launcher 0.2.0 is available").count(),
+        h.query_all_by_label_contains("ScienceCraft 0.2.0 is available").count(),
         1,
         "the update title is announced once, not once by the icon and once by the heading"
     );
@@ -4140,12 +4139,12 @@ fn the_footer_names_the_services_behind_what_is_on_screen() {
     ready.run_steps(6);
     ready.get_by_label_contains("Checked ");
     let limited = Event::CheckFinished { at: NOW - 180, source: Source::GitHubApi, rate_limited_until: Some(NOW + 600) };
-    assert_eq!(footer(vec![limited.clone()]), "Checked 3 min ago · using ArtCraft API");
+    assert_eq!(footer(vec![limited.clone()]), "Checked 3 min ago · using ScienceCraft API");
     let from_github = vec![
         Event::Latest { app: "wordcraft".into(), latest: LatestRelease::Found(release("wordcraft", "0.3.1", NOW)), from: Origin::GitHub },
         limited,
     ];
-    assert_eq!(footer(from_github), "Checked 3 min ago · using ArtCraft API and GitHub");
+    assert_eq!(footer(from_github), "Checked 3 min ago · using ScienceCraft API and GitHub");
 }
 
 #[test]
@@ -5415,11 +5414,13 @@ fn the_rate_limit_notice_never_runs_under_the_footer_links() {
         assert!(notice.width() >= 120.0 && notice.right() <= width, "{width}: notice {notice:?}");
         // Everything on the footer's right: the website, GitHub and Discord icons and the social icons.
         let mut right = Vec::new();
-        for label in ["Website", "GitHub", "Discord", "X", "YouTube", "TikTok", "Instagram", "LinkedIn"] {
+        let social = artcraft_launcher_core::catalog::SOCIAL.map(|(service, _)| service);
+        let labels: Vec<&str> = ["Website", "GitHub", "Discord"].into_iter().chain(social).collect();
+        for label in &labels {
             // Centred on the notice's line: a card's "GitHub" link scrolled near the footer is not on it.
             right.extend(h.query_all_by_label(label).map(|n| n.rect()).filter(|r| (r.center().y - notice.center().y).abs() < 4.0));
         }
-        assert_eq!(right.len(), 8, "{width}: {right:?}");
+        assert_eq!(right.len(), labels.len(), "{width}: {right:?}");
         assert!(h.query_by_label_contains("Installing for").is_none(), "{width}: the footer no longer names the platform");
         for r in right {
             assert!(!r.intersects(notice), "{width}: notice {notice:?} overlaps {r:?}");
@@ -5503,7 +5504,7 @@ fn saved_filters_are_migrated_on_ui_construction() {
 /// three widths that matter visually.
 fn assert_header_at_width(h: &mut Harness<'_, Option<LauncherUi>>, bar: artcraft_launcher_ui_egui::TitleBar, theme: egui::Theme, width: f32) {
     let brand = h
-        .get_all_by_role_and_label(egui::accesskit::Role::Button, "ArtCraft")
+        .get_all_by_role_and_label(egui::accesskit::Role::Button, "ScienceCraft")
         .find(|n| n.rect().top() <= 20.0)
         .expect("header ArtCraft home button")
         .rect();
@@ -5549,8 +5550,8 @@ fn mac_header_draws_no_window_buttons_and_starts_clear_of_the_traffic_lights() {
                 let drawn = h.query_by_role_and_label(egui::accesskit::Role::Button, label).is_some();
                 assert_eq!(drawn, bar == TitleBar::Custom, "{bar:?} at {width}: {label}");
             }
-            // "ArtCraft" also names an origin tab under the header: the logo is the one at the top.
-            let logo = h.get_all_by_label("ArtCraft").map(|node| node.rect()).min_by(|a, b| a.top().total_cmp(&b.top()));
+            // "ScienceCraft" also names an origin tab under the header: the logo is the one at the top.
+            let logo = h.get_all_by_label("ScienceCraft").map(|node| node.rect()).min_by(|a, b| a.top().total_cmp(&b.top()));
             lefts.push(logo.map_or(f32::NAN, |rect| rect.left()));
         }
         lefts
@@ -6904,7 +6905,7 @@ fn wide_settings_columns_are_about_the_same_height() {
     assert_eq!(h.query_all_by_role(egui::accesskit::Role::Dialog).count(), 0, "Settings is an in-page route, not a modal");
     let rail = h.get_by_role_and_label(egui::accesskit::Role::Button, "General").rect();
     let body = h.get_by_role_and_label(egui::accesskit::Role::ComboBox, "Language").rect();
-    let aside = h.get_by_label("Quit ArtCraft Launcher").rect();
+    let aside = h.get_by_label("Quit ScienceCraft").rect();
     assert!(rail.right() < body.left() && body.right() < aside.left(), "rail {rail:?}, body {body:?}, aside {aside:?}");
     assert!(aside.right() <= 1180.0, "aside stays inside window: {aside:?}");
     h.check_accessibility();
@@ -7985,6 +7986,9 @@ fn a_click_in_the_page_leaves_the_drawn_page_as_the_one_that_drew() {
     h.run_steps(4);
     h.get_by_label("Community").click();
     h.run_steps(4);
+    // A long community list can put the link below the window's edge.
+    h.get_by_label("Open Extensions").scroll_to_me();
+    h.run_steps(4);
     h.get_by_label("Open Extensions").click();
     // Stop on the pass that takes the click: Apps drew it, and Extensions draws the next one.
     for _ in 0..4 {
@@ -8216,11 +8220,11 @@ fn font_filter_dropdown_picks_a_source_inside_the_filters_popover() {
 fn at_scroll_zero_the_first_row_starts_whole_below_the_toolbar() {
     for scale in [1.0, 1.25, 1.5] {
         for view in [ViewMode::Grid, ViewMode::Table] {
-            for tab in ["All apps", "ArtCraft", "Community"] {
+            for tab in ["All apps", "ScienceCraft", "Community"] {
                 let (mut h, _) = harness_at(view, egui::Theme::Dark, true, scale);
                 h.set_size(egui::vec2(1600.0, 900.0));
                 h.run_steps(8);
-                // "ArtCraft" also names the header's wordmark: take the tab on the All apps row.
+                // "ScienceCraft" also names the header's wordmark: take the tab on the All apps row.
                 let row = h.get_by_label("All apps").rect().center().y;
                 h.query_all_by_label(tab).find(|n| (n.rect().center().y - row).abs() < 2.0).expect("the origin tab").click();
                 h.run_steps(8);
@@ -8263,7 +8267,7 @@ fn redesigned_header_adapts_below_1200_px_and_moves_search_when_narrow() {
         assert!(h.query_by_label("Craft App Suite").is_none(), "{width}: legacy 48px header must stay retired");
         assert!(h.query_by_label("Show apps as a table").is_none(), "{width}: legacy view toggle must stay retired");
         let brand = h
-            .get_all_by_role_and_label(egui::accesskit::Role::Button, "ArtCraft")
+            .get_all_by_role_and_label(egui::accesskit::Role::Button, "ScienceCraft")
             .find(|n| n.rect().top() <= 20.0)
             .expect("header brand button")
             .rect();
@@ -8549,7 +8553,7 @@ fn settings_stays_in_page_and_adapts_across_narrow_breakpoints() {
         assert_eq!(h.query_all_by_role(egui::accesskit::Role::Dialog).count(), 0, "{width}: Settings must never fall back to a modal");
         let rail = h.get_by_role_and_label(egui::accesskit::Role::Button, "General").rect();
         let body = h.get_by_role_and_label(egui::accesskit::Role::ComboBox, "Language").rect();
-        let aside = h.get_by_label("Quit ArtCraft Launcher").rect();
+        let aside = h.get_by_label("Quit ScienceCraft").rect();
         for (name, rect) in [("rail", rail), ("body", body), ("aside", aside)] {
             assert!(rect.left() >= 0.0 && rect.right() <= width + 0.5, "{width}: {name} {rect:?}");
         }

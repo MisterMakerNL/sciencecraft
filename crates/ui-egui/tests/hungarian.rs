@@ -133,7 +133,7 @@ fn hungarian_ui_translates_labels_dates_and_messages() {
     snapshot(&mut h, "grid-hu-dark");
     // Product names stay in English.
     assert!(h.query_by_label("Launcher").is_none());
-    assert!(h.query_all_by_label("ArtCraft").count() >= 1);
+    assert!(h.query_all_by_label("ScienceCraft").count() >= 1);
     h.get_by_label("Képszerkesztés");
     h.get_by_label("Frissítés: 0.5.0");
     h.get_by_label_contains("Ellenőrzőösszeg ellenőrzése…");
@@ -174,9 +174,9 @@ fn check_settings_layout() {
         // Switch back to General and verify the Discord button and Quit stay reachable without overlap.
         h.get_by_role_and_label(egui::accesskit::Role::Button, "Általános").click();
         h.run_steps(8);
-        h.get_by_label("Kilépés az ArtCraft Launcherből").scroll_to_me();
+        h.get_by_label("Kilépés az ScienceCraftből").scroll_to_me();
         h.run_steps(8);
-        let quit = h.get_by_label("Kilépés az ArtCraft Launcherből").rect();
+        let quit = h.get_by_label("Kilépés az ScienceCraftből").rect();
         assert!(screen.contains_rect(quit), "{width}x{height}: Quit is clipped: {quit:?}");
         assert!(!done.intersects(quit));
         h.get_by_label("Open Discord").scroll_to_me();
