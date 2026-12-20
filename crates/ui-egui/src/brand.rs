@@ -1,12 +1,13 @@
 //! The header's ScienceCraft logo, in the style chosen in Settings > Appearance.
 //!
-//! Invariants: the Wordmark style paints the brand files untinted. Every other style is painted
-//! from the white part files in `assets/logo-parts/`; nothing is redrawn, clipped or measured
-//! here. The logo keeps the brand's own colours whatever the theme: the teal of the "S" mark, and
-//! the black or the white of the wordmark, whichever stands out on the header. A theme recolours
-//! the header behind it, never the logo. The brand is a placeholder (`docs/brand/README.md`).
+//! The logo is one full-colour picture (`docs/brand/sciencecraft-mark-256.png`, written by
+//! `cargo xtask logo`), so it is never tinted: the styles differ in the name beside it and in the
+//! accent drawn around it. The name keeps the brand's colours whatever the theme: black or white,
+//! whichever stands out on the header, and the logo's blue as the accent. A theme recolours the
+//! header behind it, never the logo.
 
-use egui::{Color32, Rect, Ui, Vec2, vec2};
+use egui::text::{LayoutJob, TextFormat};
+use egui::{Color32, Rect, Stroke, StrokeKind, Ui, Vec2, pos2, vec2};
 use serde::{Deserialize, Serialize};
 
 use crate::theme::Tokens;
@@ -14,17 +15,17 @@ use crate::theme::Tokens;
 /// How the ScienceCraft logo is drawn in the header.
 #[derive(Clone, Copy, Debug, Default, PartialEq, Eq, Serialize, Deserialize)]
 pub enum LogoStyle {
-    /// The wordmark as supplied: black or white for the "A" and the letters.
+    /// The logo and the name in black or white.
     Wordmark,
-    /// The whole wordmark in the brand blue.
+    /// The logo and the name in the logo's blue.
     AccentWordmark,
-    /// The "A" alone, in black or white.
+    /// The logo alone.
     Mark,
-    /// The "A" alone, in the brand blue.
+    /// The logo alone, outlined in the logo's blue.
     AccentMark,
-    /// The white "A" on a brand blue tile.
+    /// The logo on a tile of the logo's blue.
     Tile,
-    /// The wordmark with the "A" in the brand blue. Default, including unknown future styles.
+    /// The logo and the name, with "Craft" in the logo's blue. Default, including unknown future styles.
     #[default]
     #[serde(other)]
     AccentA,
@@ -35,12 +36,12 @@ impl LogoStyle {
 
     pub fn label(self) -> &'static str {
         match self {
-            Self::Wordmark => tl!("Wordmark"),
-            Self::AccentA => tl!("Wordmark, accent A"),
-            Self::AccentWordmark => tl!("Accent wordmark"),
-            Self::Mark => tl!("A mark"),
-            Self::AccentMark => tl!("Accent A mark"),
-            Self::Tile => tl!("A mark on accent"),
+            Self::Wordmark => tl!("Logo and name"),
+            Self::AccentA => tl!("Logo and name, accent Craft"),
+            Self::AccentWordmark => tl!("Logo and accent name"),
+            Self::Mark => tl!("Logo"),
+            Self::AccentMark => tl!("Logo with accent outline"),
+            Self::Tile => tl!("Logo on accent"),
         }
     }
 
@@ -49,9 +50,9 @@ impl LogoStyle {
     }
 }
 
-/// The brand's colours, as `docs/brand/make_placeholder_brand.py` draws them: the "S" mark's
-/// teal, and the black and the white of the wordmark.
-const BRAND_BLUE: Color32 = Color32::from_rgb(0x1f, 0x8a, 0x70);
+/// The brand's colours: the logo's blue (its blue square) as the accent, and the black and the
+/// white the name is drawn in.
+const BRAND_BLUE: Color32 = Color32::from_rgb(0x1f, 0x6f, 0xe5);
 const BRAND_BLACK: Color32 = Color32::from_rgb(0x0b, 0x0b, 0x0c);
 const BRAND_WHITE: Color32 = Color32::from_rgb(0xf2, 0xf1, 0xee);
 
@@ -61,47 +62,69 @@ fn white_on(back: Color32) -> bool {
     craft_theme::contrast_ratio(rgba(BRAND_WHITE), rgba(back)) >= craft_theme::contrast_ratio(rgba(BRAND_BLACK), rgba(back))
 }
 
-/// The wordmark's height in the header, and the side of the square the "A" alone is drawn in.
-const WORDMARK_H: f32 = 16.5;
+/// The side of the logo's square, and the height of the logo with its name.
 pub(crate) const MARK: f32 = 28.0;
-/// The share of the accent tile's side that the "A" picture takes.
+/// The width of the logo with its name in the header, at [`MARK`] high.
+const WITH_NAME_W: f32 = 150.0;
+/// The share of the accent tile's side that the logo takes.
 const TILE_MARK: f32 = 0.8;
+/// The name's size and the gap before it, as shares of the logo's side.
+const NAME_SIZE: f32 = 0.62;
+const NAME_GAP: f32 = 0.3;
 
-/// The room `style` takes. `compact` is the narrow header, where every style is the "A" alone.
+/// The room `style` takes. `compact` is the narrow header, where every style is the logo alone.
 pub(crate) fn size(style: LogoStyle, compact: bool) -> Vec2 {
-    if style.has_letters() && !compact { vec2(WORDMARK_H * crate::icons::SCIENCECRAFT_LOGO_ASPECT, WORDMARK_H) } else { Vec2::splat(MARK) }
+    if style.has_letters() && !compact { vec2(WITH_NAME_W, MARK) } else { Vec2::splat(MARK) }
 }
 
-/// Paints `style` into `rect`, which is [`size`] for the same `style` and `compact`.
+/// Paints `style` into `rect`, which is [`size`] for the same `style` and `compact`, or that size
+/// scaled (the Appearance previews): everything is sized from `rect`'s height.
 pub(crate) fn paint(ui: &Ui, style: LogoStyle, compact: bool, rect: Rect, t: &Tokens) {
-    use crate::icons::{LogoPart, logo_part};
     let letters = style.has_letters() && !compact;
-    let white = white_on(t.top_bar);
-    let mono = if white { BRAND_WHITE } else { BRAND_BLACK };
-    let (mark, text) = match style {
-        // As supplied, untinted: the wordmark that stands out on the header, or the blue "A" when narrow.
-        LogoStyle::Wordmark => {
-            let source = if letters { crate::icons::artcraft_logo(white) } else { crate::icons::artcraft_mark() };
-            egui::Image::new(source).paint_at(ui, rect);
-            return;
-        }
-        LogoStyle::AccentA => (BRAND_BLUE, mono),
-        LogoStyle::AccentWordmark | LogoStyle::AccentMark => (BRAND_BLUE, BRAND_BLUE),
-        LogoStyle::Mark => (mono, mono),
-        LogoStyle::Tile => (BRAND_WHITE, BRAND_WHITE),
+    let side = rect.height().min(rect.width());
+    let mark = if letters {
+        Rect::from_min_size(pos2(rect.left(), rect.center().y - side / 2.0), Vec2::splat(side))
+    } else {
+        Rect::from_center_size(rect.center(), Vec2::splat(side))
     };
-    if letters {
-        // Both parts have the wordmark's view box, so one rectangle puts them together again.
-        egui::Image::new(logo_part(LogoPart::WordmarkA)).tint(mark).paint_at(ui, rect);
-        egui::Image::new(logo_part(LogoPart::WordmarkLetters)).tint(text).paint_at(ui, rect);
+    let radius = (side * 0.21).round();
+    let painter = ui.painter();
+    match style {
+        LogoStyle::Tile => {
+            painter.rect_filled(mark, radius, BRAND_BLUE);
+            let inner = Rect::from_center_size(mark.center(), mark.size() * TILE_MARK);
+            egui::Image::new(crate::icons::sciencecraft_mark()).corner_radius((radius * TILE_MARK).round()).paint_at(ui, inner);
+        }
+        _ => egui::Image::new(crate::icons::sciencecraft_mark()).corner_radius(radius).paint_at(ui, mark),
+    }
+    if style == LogoStyle::AccentMark {
+        painter.rect_stroke(mark, radius, Stroke::new((side * 0.07).max(1.0), BRAND_BLUE), StrokeKind::Inside);
+    }
+    if !letters {
         return;
     }
-    let mut room = rect;
-    if style == LogoStyle::Tile {
-        ui.painter().rect_filled(rect, (rect.width() * 0.21).round(), BRAND_BLUE);
-        room = Rect::from_center_size(rect.center(), rect.size() * TILE_MARK);
+    let mono = if white_on(t.top_bar) { BRAND_WHITE } else { BRAND_BLACK };
+    let (science, craft) = match style {
+        LogoStyle::AccentA => (mono, BRAND_BLUE),
+        LogoStyle::AccentWordmark => (BRAND_BLUE, BRAND_BLUE),
+        _ => (mono, mono),
+    };
+    let left = mark.right() + side * NAME_GAP;
+    let room = (rect.right() - left).max(1.0);
+    let family = egui::TextStyle::Heading.resolve(ui.style()).family;
+    let name = |size: f32| {
+        let mut job = LayoutJob::default();
+        for (text, color) in [("Science", science), ("Craft", craft)] {
+            job.append(text, 0.0, TextFormat { font_id: egui::FontId::new(size, family.clone()), color, ..Default::default() });
+        }
+        painter.layout_job(job)
+    };
+    // The name fits beside the logo: smaller in a narrow preview, never larger than NAME_SIZE.
+    let mut galley = name(side * NAME_SIZE);
+    if galley.size().x > room {
+        galley = name(side * NAME_SIZE * room / galley.size().x);
     }
-    egui::Image::new(logo_part(LogoPart::A)).tint(mark).paint_at(ui, room);
+    painter.galley(pos2(left, rect.center().y - galley.size().y / 2.0), galley, mono);
 }
 
 #[cfg(test)]

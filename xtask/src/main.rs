@@ -7,6 +7,7 @@ mod design;
 mod icns;
 mod ico;
 mod local;
+mod logo;
 mod version;
 
 use std::path::{Path, PathBuf};
@@ -26,6 +27,7 @@ commands:
                   pack square PNGs (<= 256 px) into a Windows .ico (see packaging/icons.sh)
   icns <out.icns> <in.png>...
                   pack square PNGs (16-1024 px) into a macOS .icns, on any OS
+  logo            every logo, app and tray icon from docs/brand/sciencecraft-logo-source.png
   local sync | serve | status
                   build the Craft apps from their checkouts and install them from this machine
                   (cargo xtask local help)
@@ -46,6 +48,7 @@ fn main() -> ExitCode {
         Some("ico") => ico::run(&rest),
         Some("icns") => icns::run(&rest),
         Some("local") => local::run(&rest),
+        Some("logo") => logo::run(&rest),
         Some("-h" | "--help" | "help") | None => {
             print!("{USAGE}");
             Ok(())

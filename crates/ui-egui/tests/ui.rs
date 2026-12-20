@@ -8965,9 +8965,9 @@ fn appearance_logo_grid_chooses_the_header_logo_style() {
     let [first, second, last] = [LogoStyle::ALL[0], LogoStyle::ALL[1], LogoStyle::ALL[LogoStyle::ALL.len() - 1]].map(|style| tile(style.label()));
     assert!(second.left() >= first.right() && second.top() < first.bottom(), "the second tile is beside the first: {first:?} {second:?}");
     assert!(last.top() >= first.bottom(), "the tiles wrap to a second row: {first:?} {last:?}");
-    h.get_by_role_and_label(egui::accesskit::Role::Button, "A mark").scroll_to_me();
+    h.get_by_role_and_label(egui::accesskit::Role::Button, "Logo").scroll_to_me();
     h.run_steps(3);
-    h.get_by_role_and_label(egui::accesskit::Role::Button, "A mark").click();
+    h.get_by_role_and_label(egui::accesskit::Role::Button, "Logo").click();
     h.run_steps(3);
     let ui = h.state().as_ref().unwrap();
     assert_eq!(ui.theme_layout_shown().logo, LogoStyle::Mark, "the clicked tile's style is chosen");
@@ -10009,7 +10009,7 @@ fn one_draft_covers_the_colours_the_cards_and_the_logo() {
     let layout = h.state().as_ref().unwrap().theme_layout_shown();
 
     flip_switch(&mut h, "Compact cards");
-    click_button(&mut h, "A mark");
+    click_button(&mut h, "Logo");
     h.get_by_role_and_label(Role::TextInput, "Accent").scroll_to_me();
     h.run_steps(4);
     h.get_by_role_and_label(Role::TextInput, "Accent").click();

@@ -7,8 +7,8 @@ Licensed under the MIT License or the Apache License, Version 2.0, at your optio
 
 ScienceCraft is not made, sponsored or endorsed by the ArtCraft team. The ArtCraft name, wordmark
 and "A" mark are trademarks of the ArtCraft Team; they were removed from this fork as their terms
-require. ScienceCraft's logo, app icon and tray icon are placeholders of our own (docs/brand/),
-covered by the license above.
+require. ScienceCraft's logo (docs/brand/, assets/app-icon/) was supplied by OpenSourceCAD and is
+OpenSourceCAD's; it is not covered by the license above unless OpenSourceCAD says so.
 
 The apps ScienceCraft installs are made by their own publishers and come from their own GitHub
 releases, under their own licenses; ScienceCraft does not include them.

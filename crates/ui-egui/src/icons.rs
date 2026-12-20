@@ -86,39 +86,6 @@ fn desaturate(pixels: &mut [u8]) {
     }
 }
 
-/// The ScienceCraft wordmark (a placeholder, `docs/brand/README.md`): dark ink for light
-/// backgrounds, white for dark ones.
-pub fn artcraft_logo(dark_background: bool) -> ImageSource<'static> {
-    if dark_background {
-        egui::include_image!("../../../docs/brand/sciencecraft-logo-white.svg")
-    } else {
-        egui::include_image!("../../../docs/brand/sciencecraft-logo.svg")
-    }
-}
-
-/// A part of the ScienceCraft logo in white, for tinting (`assets/logo-parts/README.md`).
-#[derive(Clone, Copy, Debug, PartialEq, Eq)]
-pub enum LogoPart {
-    /// The "A" alone, in the mark's square view box.
-    A,
-    /// The wordmark's "A", in the wordmark's view box.
-    WordmarkA,
-    /// The wordmark's letters, in the wordmark's view box.
-    WordmarkLetters,
-}
-
-/// The picture of `part`, like [`artcraft_logo`].
-pub fn logo_part(part: LogoPart) -> ImageSource<'static> {
-    match part {
-        LogoPart::A => egui::include_image!("../../../assets/logo-parts/a.svg"),
-        LogoPart::WordmarkA => egui::include_image!("../../../assets/logo-parts/wordmark-a.svg"),
-        LogoPart::WordmarkLetters => egui::include_image!("../../../assets/logo-parts/wordmark-letters.svg"),
-    }
-}
-
-/// The wordmark's width / height (its SVG view box: 72 × 8, `docs/brand/make_placeholder_brand.py`).
-pub const SCIENCECRAFT_LOGO_ASPECT: f32 = 72.0 / 8.0;
-
 /// A social service's logo (Simple Icons, white, for tinting), by its name in `catalog::SOCIAL`.
 pub fn social(service: &str) -> Option<ImageSource<'static>> {
     Some(match service {
@@ -188,9 +155,10 @@ pub(crate) fn platform(name: &str) -> Option<ImageSource<'static>> {
     })
 }
 
-/// The ScienceCraft "S" mark on its teal tile: the launcher's app icon (a placeholder).
-pub fn artcraft_mark() -> ImageSource<'static> {
-    egui::include_image!("../../../docs/brand/sciencecraft-mark.svg")
+/// The ScienceCraft logo, in full colour: the header, dialogs and the launcher's own icon
+/// (`docs/brand/sciencecraft-mark-256.png`, written by `cargo xtask logo`).
+pub fn sciencecraft_mark() -> ImageSource<'static> {
+    egui::include_image!("../../../docs/brand/sciencecraft-mark-256.png")
 }
 
 fn nightly_icon_revision(id: &str) -> &'static str {

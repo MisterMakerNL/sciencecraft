@@ -1,5 +1,6 @@
 ScienceCraft app icon (every file in this directory)
 
-These files are ScienceCraft's placeholder "S" mark, drawn by docs/brand/make_placeholder_brand.py
-and packed by packaging/icons.sh. They are our own work and are covered by this repository's MIT
-or Apache-2.0 license. See docs/brand/README.md.
+These files are the ScienceCraft logo, supplied by OpenSourceCAD and written at these sizes by
+`cargo xtask logo` from docs/brand/sciencecraft-logo-source.png. The logo is OpenSourceCAD's; it is
+not covered by this repository's MIT or Apache-2.0 license unless OpenSourceCAD says so.
+See docs/brand/README.md.
