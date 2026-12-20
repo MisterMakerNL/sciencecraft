@@ -3,3 +3,8 @@
 # The real release signature fixture is checked over its exact bytes.
 /crates/native/tests/fixtures/linux-release-signed/* -text
 /crates/native/assets/linux-release-signing-key.asc -text
+# ScienceCraft's signed catalogs: the build checks their exact bytes against the signature.
+/catalog/launcher-catalog.toml -text
+/catalog/launcher-catalog.toml.sig -text
+/catalog/sample/launcher-catalog.toml -text
+/catalog/sample/launcher-catalog.toml.sig -text
