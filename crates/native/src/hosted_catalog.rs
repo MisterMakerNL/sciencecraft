@@ -120,7 +120,7 @@ mod tests {
     fn fetch_cached_icon_reads_valid_disk_cache_and_rejects_tampered_bytes() {
         let dir = tempfile::tempdir().unwrap();
         let cache = dir.path().join("launcher-catalog.json");
-        let png = sciencecraft_launcher_core::catalog::app_icon_png("photocraft").unwrap();
+        let png = sciencecraft_launcher_core::catalog::app_icon_png("photoncraft").unwrap();
         let digest = {
             use sha2::{Digest, Sha256};
             format!("{:x}", Sha256::digest(png))
@@ -168,7 +168,7 @@ mod tests {
                 );
             }
         }
-        assert!(feed.apps.get("photocraft").is_some_and(|entry| entry.release.is_some()));
+        assert!(feed.apps.get("photoncraft").is_some_and(|entry| entry.release.is_some()));
         let icons: Vec<_> = verified.icons().collect();
         assert!(!icons.is_empty());
         for (id, _, digest) in icons {

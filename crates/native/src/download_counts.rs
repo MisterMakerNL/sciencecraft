@@ -232,15 +232,15 @@ mod tests {
     fn every_page_of_a_repo_is_added_up_and_the_total_is_kept_for_a_day() {
         let dir = tempfile::tempdir().unwrap();
         let path = dir.path().join("counts.json");
-        let list = apps(&[("photocraft", "storytold/photocraft")]);
+        let list = apps(&[("photoncraft", "storytold/photoncraft")]);
         let answer = |url: &str| Ok(if url.contains("page=2") { page(3, 10) } else { page(PAGE, 1) });
         let (asked, shown) = pass(&path, &list, NOW, answer);
         assert_eq!(asked.len(), 2, "a full first page leads to a second");
-        assert_eq!(shown, vec![("photocraft".to_string(), PAGE as u64 + 30)]);
+        assert_eq!(shown, vec![("photoncraft".to_string(), PAGE as u64 + 30)]);
 
         let (asked, shown) = pass(&path, &list, NOW + FRESH_FOR - 1, answer);
         assert!(asked.is_empty(), "within a day GitHub isn't asked again");
-        assert_eq!(shown, vec![("photocraft".to_string(), PAGE as u64 + 30)], "the saved total still shows");
+        assert_eq!(shown, vec![("photoncraft".to_string(), PAGE as u64 + 30)], "the saved total still shows");
 
         let (asked, _) = pass(&path, &list, NOW + FRESH_FOR, answer);
         assert!(!asked.is_empty(), "after a day it is asked again");
@@ -292,48 +292,48 @@ mod tests {
     fn a_renamed_repo_is_counted_under_its_other_name_when_the_first_is_gone() {
         let dir = tempfile::tempdir().unwrap();
         let path = dir.path().join("counts.json");
-        let mut app = *sciencecraft_launcher_core::CraftApp::by_id("photocraft").unwrap();
-        app.former_repo = Some("old-owner/photocraft");
+        let mut app = *sciencecraft_launcher_core::CraftApp::by_id("photoncraft").unwrap();
+        app.former_repo = Some("old-owner/photoncraft");
         let list = vec![Counted::of(&app, app.repo.to_string())];
         let old_only = |url: &str| Ok(if url.contains("/old-owner/") { page(1, 6) } else { Fetched::NotFound });
         let (asked, shown) = pass(&path, &list, NOW, old_only);
         assert_eq!(asked.len(), 2, "the former name is asked after the current one: {asked:?}");
-        assert_eq!(shown, vec![("photocraft".to_string(), 6)]);
+        assert_eq!(shown, vec![("photoncraft".to_string(), 6)]);
         let (asked, shown) = pass(&path, &list, NOW + 60, old_only);
         assert!(asked.is_empty(), "the total is kept for a day like any other");
-        assert_eq!(shown, vec![("photocraft".to_string(), 6)]);
+        assert_eq!(shown, vec![("photoncraft".to_string(), 6)]);
 
         // The current name answers: the former one is never asked.
         let fresh = dir.path().join("fresh.json");
         let (asked, shown) = pass(&fresh, &list, NOW, |_| Ok(page(1, 4)));
-        assert_eq!((asked.len(), shown), (1, vec![("photocraft".to_string(), 4)]));
+        assert_eq!((asked.len(), shown), (1, vec![("photoncraft".to_string(), 4)]));
         // The feed still names the former repo: the current one is the other name.
-        assert_eq!(Counted::of(&app, "old-owner/photocraft".into()).other_repo.as_deref(), Some(app.repo));
+        assert_eq!(Counted::of(&app, "old-owner/photoncraft".into()).other_repo.as_deref(), Some(app.repo));
     }
 
     #[test]
     fn a_repo_with_no_release_asks_its_other_name_but_unloved_releases_count_as_zero() {
         let dir = tempfile::tempdir().unwrap();
-        let mut app = *sciencecraft_launcher_core::CraftApp::by_id("photocraft").unwrap();
-        app.former_repo = Some("old-owner/photocraft");
+        let mut app = *sciencecraft_launcher_core::CraftApp::by_id("photoncraft").unwrap();
+        app.former_repo = Some("old-owner/photoncraft");
         let list = vec![Counted::of(&app, app.repo.to_string())];
         let shown_for = |name: &str, answer: &dyn Fn(&str) -> Fetched| pass(&dir.path().join(name), &list, NOW, |url| Ok(answer(url)));
         // The current repo lists no release: the former one's total is the app's.
         let (asked, shown) = shown_for("moved.json", &|url| if url.contains("/old-owner/") { page(2, 3) } else { page(0, 0) });
-        assert_eq!((asked.len(), shown), (2, vec![("photocraft".to_string(), 6)]));
+        assert_eq!((asked.len(), shown), (2, vec![("photoncraft".to_string(), 6)]));
         // Releases that nobody downloaded are an answer: the former repo is not asked.
         let (asked, shown) = shown_for("unloved.json", &|url| if url.contains("/old-owner/") { page(2, 3) } else { page(1, 0) });
-        assert_eq!((asked.len(), shown), (1, vec![("photocraft".to_string(), 0)]));
+        assert_eq!((asked.len(), shown), (1, vec![("photoncraft".to_string(), 0)]));
         // Neither name has a release: the total is zero, as for an app with one name.
         let (_, shown) = shown_for("none.json", &|_| page(0, 0));
-        assert_eq!(shown, vec![("photocraft".to_string(), 0)]);
+        assert_eq!(shown, vec![("photoncraft".to_string(), 0)]);
         // The other name answers badly: that settles nothing, so a total saved earlier stays.
         let kept = dir.path().join("kept.json");
         pass(&kept, &list, NOW, |_| Ok(page(1, 9)));
         let garbled = |url: &str| Ok(if url.contains("/old-owner/") { Fetched::Body { text: "<html>".into(), etag: None } } else { page(0, 0) });
         pass(&kept, &list, NOW + FRESH_FOR, garbled);
         let (_, shown) = pass(&kept, &list, NOW + FRESH_FOR + 1, |_| Ok(Fetched::NotFound));
-        assert_eq!(shown, vec![("photocraft".to_string(), 9)], "the saved total was not replaced by zero");
+        assert_eq!(shown, vec![("photoncraft".to_string(), 9)], "the saved total was not replaced by zero");
     }
 
     #[test]

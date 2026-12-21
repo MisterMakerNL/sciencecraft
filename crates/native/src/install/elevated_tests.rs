@@ -39,10 +39,10 @@ const SHA_B: &str = "BBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBB
 fn job(folder: Option<&str>) -> Job {
     let downloads = r"C:\Users\Jo O'Neil\AppData\Local\ScienceCraft\downloads";
     Job {
-        app: "filmcraft".into(),
-        chosen: Package { file: PathBuf::from(format!(r"{downloads}\filmcraft-0.13.0.msi")), sha256: SHA_A.into(), version: "0.13.0".into() },
+        app: "flowcraft".into(),
+        chosen: Package { file: PathBuf::from(format!(r"{downloads}\flowcraft-0.13.0.msi")), sha256: SHA_A.into(), version: "0.13.0".into() },
         previous: Previous::Package(Package {
-            file: PathBuf::from(format!(r"{downloads}\filmcraft-0.14.0-nightly.2.msi")),
+            file: PathBuf::from(format!(r"{downloads}\flowcraft-0.14.0-nightly.2.msi")),
             sha256: SHA_B.into(),
             version: "0.14.0-nightly.2".into(),
         }),
@@ -76,10 +76,10 @@ fn split(line: &str) -> Vec<OsString> {
 #[test]
 fn the_whole_job_travels_on_the_command_line_and_round_trips() {
     let run = new_run().unwrap();
-    for folder in [Some(r"C:\Program Files\ArtCraft\FilmCraft"), None] {
+    for folder in [Some(r"C:\Program Files\ArtCraft\FlowCraft"), None] {
         let job = job(folder);
         let line = parameters(&run, &job).unwrap();
-        assert!(line.starts_with(&format!("{FLAG} {run} filmcraft 0.13.0 {SHA_A} \"")), "{line}");
+        assert!(line.starts_with(&format!("{FLAG} {run} flowcraft 0.13.0 {SHA_A} \"")), "{line}");
         assert_eq!(parse_args(&split(&line)), Some(Ok((run.clone(), job))), "{line}");
     }
 }
@@ -89,7 +89,7 @@ fn the_whole_job_travels_on_the_command_line_and_round_trips() {
 #[test]
 fn a_job_with_nothing_to_put_back_round_trips_and_stays_that_way() {
     let run = new_run().unwrap();
-    let withdrawn = Job { previous: Previous::Withdrawn { version: "0.24.0".into() }, ..job(Some(r"C:\Program Files\ArtCraft\FilmCraft")) };
+    let withdrawn = Job { previous: Previous::Withdrawn { version: "0.24.0".into() }, ..job(Some(r"C:\Program Files\ArtCraft\FlowCraft")) };
     let line = parameters(&run, &withdrawn).unwrap();
     let args = split(&line);
     assert_eq!(parse_args(&args), Some(Ok((run.clone(), withdrawn.clone()))), "{line}");
@@ -117,11 +117,11 @@ fn the_command_line_refuses_what_could_break_out_of_its_quotes_or_isnt_a_checksu
     };
     assert!(with(&|j| j.chosen.file = PathBuf::from("C:\\a\"b.msi")).is_err());
     assert!(with(&|j| j.previous = Previous::Package(Package { file: PathBuf::from("C:\\a\nb.msi"), ..j.chosen.clone() })).is_err());
-    assert!(with(&|j| j.folder = Some(PathBuf::from("C:\\Program Files\\FilmCraft\\"))).is_err());
+    assert!(with(&|j| j.folder = Some(PathBuf::from("C:\\Program Files\\FlowCraft\\"))).is_err());
     assert!(with(&|j| j.chosen.sha256 = "ab".into()).is_err());
     assert!(with(&|j| j.previous = Previous::Package(Package { sha256: SHA_A.replace('a', "g"), ..j.chosen.clone() })).is_err());
     assert!(with(&|j| j.chosen.version = "0.13.0 /x".into()).is_err());
-    assert!(with(&|j| j.app = "FilmCraft \"x\"".into()).is_err());
+    assert!(with(&|j| j.app = "FlowCraft \"x\"".into()).is_err());
     assert!(parameters("../../Windows", &good).is_err());
 }
 
@@ -145,17 +145,17 @@ fn only_the_flag_starts_the_helper_and_a_bad_job_is_refused() {
 
 #[test]
 fn an_install_folder_must_be_one_the_app_is_registered_in_for_all_users() {
-    let registered = [PathBuf::from(r"C:\Program Files\ArtCraft\FilmCraft"), PathBuf::from(r"D:\Apps\FilmCraft")];
+    let registered = [PathBuf::from(r"C:\Program Files\ArtCraft\FlowCraft"), PathBuf::from(r"D:\Apps\FlowCraft")];
     // No folder would let msiexec take the package's default and move a chosen folder.
-    assert_eq!(checked_folder(None, &registered, "FilmCraft"), Err(no_folder("FilmCraft")));
-    assert_eq!(checked_folder(None, &[], "FilmCraft"), Err(no_folder("FilmCraft")));
-    let same = Path::new(r"c:\program files\artcraft\filmcraft\");
-    assert_eq!(checked_folder(Some(same), &registered, "FilmCraft"), Ok(Some(same)));
-    for elsewhere in [r"C:\Windows\System32", r"C:\Program Files\ArtCraft\FilmCraft\sub", r"C:\Program Files\ArtCraft"] {
-        let error = checked_folder(Some(Path::new(elsewhere)), &registered, "FilmCraft").unwrap_err();
-        assert!(error.contains("isn't where FilmCraft is installed for all users"), "{error}");
+    assert_eq!(checked_folder(None, &registered, "FlowCraft"), Err(no_folder("FlowCraft")));
+    assert_eq!(checked_folder(None, &[], "FlowCraft"), Err(no_folder("FlowCraft")));
+    let same = Path::new(r"c:\program files\artcraft\flowcraft\");
+    assert_eq!(checked_folder(Some(same), &registered, "FlowCraft"), Ok(Some(same)));
+    for elsewhere in [r"C:\Windows\System32", r"C:\Program Files\ArtCraft\FlowCraft\sub", r"C:\Program Files\ArtCraft"] {
+        let error = checked_folder(Some(Path::new(elsewhere)), &registered, "FlowCraft").unwrap_err();
+        assert!(error.contains("isn't where FlowCraft is installed for all users"), "{error}");
     }
-    assert!(checked_folder(Some(Path::new(r"D:\Apps\FilmCraft")), &[], "FilmCraft").is_err(), "nothing registered, no folder");
+    assert!(checked_folder(Some(Path::new(r"D:\Apps\FlowCraft")), &[], "FlowCraft").is_err(), "nothing registered, no folder");
 }
 
 #[test]
@@ -185,14 +185,14 @@ fn the_result_preserves_every_rollback_outcome_and_message() {
 
     let dir = tempfile::tempdir().unwrap();
     write_result(dir.path(), &Ok(())).unwrap();
-    assert_eq!(read_result(dir.path(), "FilmCraft"), Ok(()));
+    assert_eq!(read_result(dir.path(), "FlowCraft"), Ok(()));
     assert!(write_result(dir.path(), &Err(String::from("late").into())).is_err());
 
     for put_back in [PutBack::Not, PutBack::AfterRemoval, PutBack::AfterPartialRemoval] {
         let dir = tempfile::tempdir().unwrap();
         let result = Err(Failed { error: "installer message\nwith a second line".into(), put_back });
         write_result(dir.path(), &result).unwrap();
-        assert_eq!(read_result(dir.path(), "FilmCraft"), result);
+        assert_eq!(read_result(dir.path(), "FlowCraft"), result);
     }
 }
 
@@ -205,9 +205,9 @@ fn a_missing_or_incomplete_result_never_confirms_a_restore() {
         if let Some(data) = data {
             std::fs::write(dir.path().join(RESULT), data).unwrap();
         }
-        let failed = read_result(dir.path(), "FilmCraft").unwrap_err();
+        let failed = read_result(dir.path(), "FlowCraft").unwrap_err();
         assert_eq!(failed.put_back, PutBack::Not);
-        assert!(failed.error.contains("Check which version of FilmCraft is installed"), "{}", failed.error);
+        assert!(failed.error.contains("Check which version of FlowCraft is installed"), "{}", failed.error);
     }
 }
 
@@ -396,5 +396,5 @@ fn a_community_app_is_refused_before_any_prompt() {
     assert_eq!(community.kind, AppKind::Community);
     let refused = refusal(community).unwrap();
     assert!(refused.contains("Nothing was changed") && refused.contains(community.name), "{refused}");
-    assert_eq!(refusal(CraftApp::by_id("photocraft").unwrap()), None);
+    assert_eq!(refusal(CraftApp::by_id("photoncraft").unwrap()), None);
 }

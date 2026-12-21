@@ -67,13 +67,13 @@ fn release(id: &str, v: &str, at: i64) -> Release {
 fn events() -> Vec<Event> {
     let mut ev = Vec::new();
     let versions = [
-        ("photocraft", "0.5.0"),
-        ("vectorcraft", "0.7.0"),
-        ("filmcraft", "0.4.0"),
-        ("lightcraft", "0.4.0"),
-        ("pdfcraft", "0.4.0"),
-        ("effectcraft", "0.6.0"),
-        ("designcraft", "0.4.0"),
+        ("photoncraft", "0.5.0"),
+        ("velocitycraft", "0.7.0"),
+        ("flowcraft", "0.4.0"),
+        ("lenscraft", "0.4.0"),
+        ("petricraft", "0.4.0"),
+        ("elementcraft", "0.6.0"),
+        ("diagramcraft", "0.4.0"),
         ("wordcraft", "0.3.0"),
         ("deckcraft", "0.3.0"),
         ("gridcraft", "0.3.0"),
@@ -86,8 +86,8 @@ fn events() -> Vec<Event> {
             from: Origin::ArtCraftApi,
         });
     }
-    ev.push(Event::Latest { app: "soundcraft".into(), latest: LatestRelease::None, from: Origin::ArtCraftApi });
-    let installed = [("photocraft", "0.4.1"), ("lightcraft", "0.4.0"), ("wordcraft", "0.3.0"), ("effectcraft", "0.5.0")];
+    ev.push(Event::Latest { app: "spectrumcraft".into(), latest: LatestRelease::None, from: Origin::ArtCraftApi });
+    let installed = [("photoncraft", "0.4.1"), ("lenscraft", "0.4.0"), ("wordcraft", "0.3.0"), ("elementcraft", "0.5.0")];
     for app in &SUITE {
         let inst = installed.iter().find(|(id, _)| *id == app.id).map(|(_, v)| Installed {
             version: version::parse(v),
@@ -100,7 +100,7 @@ fn events() -> Vec<Event> {
         });
         ev.push(Event::Detected { app: app.id.into(), installed: inst });
     }
-    ev.push(Event::Progress { app: "filmcraft".into(), phase: JobPhase::Downloading { done: 48 << 20, total: 131 << 20 } });
+    ev.push(Event::Progress { app: "flowcraft".into(), phase: JobPhase::Downloading { done: 48 << 20, total: 131 << 20 } });
     ev.push(Event::Paused { app: "deckcraft".into(), download: Some(PausedDownload { done: 30 << 20, total: 120 << 20 }) });
     ev.push(Event::Progress { app: "gridcraft".into(), phase: JobPhase::Reconnecting { done: 10 << 20, total: 90 << 20 } });
     ev.push(Event::CheckFinished { at: NOW - 180, source: Source::GitHubApi, rate_limited_until: None });
@@ -194,20 +194,20 @@ fn german_switches_persists_and_keeps_install_actions() {
             _ => vec![],
         })
         .collect();
-    assert_eq!(installs, ["photocraft", "effectcraft"]);
+    assert_eq!(installs, ["photoncraft", "elementcraft"]);
 
     let (mut table, _) = harness_language(ViewMode::Table, egui::Theme::Light, true, &restored.language, Vec::new());
     table.run_steps(6);
     table.get_by_label("Version");
-    table.get_by_label("Details zu PhotoCraft").click();
+    table.get_by_label("Details zu PhotonCraft").click();
     table.run_steps(8);
     assert!(table.query_all_by_label_contains(". Okt. 2026").count() >= 1);
     snapshot(&mut table, "table-de-light");
     // Kept downloads: German retry labels stay clear of the `⋯` menu in the catalog table (#956).
-    let kept = ["photocraft", "vectorcraft"].map(|app| Event::ReadyToInstall { app: app.into(), ready: true });
+    let kept = ["photoncraft", "velocitycraft"].map(|app| Event::ReadyToInstall { app: app.into(), ready: true });
     let (mut retry, _) = harness_language(ViewMode::Table, egui::Theme::Light, true, &restored.language, kept.into());
     retry.run_steps(6);
-    for app in ["PhotoCraft", "VectorCraft"] {
+    for app in ["PhotonCraft", "VelocityCraft"] {
         let menu = retry.get_by_label(&format!("Weitere Aktionen für {app}")).rect();
         let main = main_button_in_line(&retry, menu, app);
         assert!(main.right() <= menu.left(), "{app}: {main:?} overlaps the menu {menu:?}");
@@ -237,7 +237,7 @@ fn a_table_update_keeps_open_and_update_clear_of_the_menu() {
     let keep = "0.4.1 ohne Aktualisierung öffnen. 0.5.0 bleibt verfügbar.";
     let open = h.get_by_label(keep).rect();
     let update = h.get_by_label("Auf 0.5.0 aktualisieren").rect();
-    let menu = h.get_by_label("Weitere Aktionen für PhotoCraft").rect();
+    let menu = h.get_by_label("Weitere Aktionen für PhotonCraft").rect();
     assert!((open.center().y - update.center().y).abs() < 2.0, "Open beside Update: {open:?} {update:?}");
     assert!(update.right() <= open.left() + 0.5 && open.right() <= menu.left(), "both clear of each other and menu {menu:?}: {update:?} {open:?}");
     // The pair stays inside its own row: the next row's controls start below it.
@@ -246,14 +246,14 @@ fn a_table_update_keeps_open_and_update_clear_of_the_menu() {
         .map(|n| n.rect())
         .filter(|r| r.top() > menu.top())
         .min_by(|a, b| a.top().total_cmp(&b.top()))
-        .expect("a row below PhotoCraft's");
+        .expect("a row below PhotonCraft's");
     assert!(update.bottom() < next.top(), "Update {update:?} runs into the next row {next:?}");
 
     sent.borrow_mut().clear();
     h.get_by_label(keep).click();
     h.run_steps(2);
     let sent = sent.borrow();
-    assert!(sent.iter().any(|c| matches!(c, Command::Launch { app, .. } if app == "photocraft")), "{sent:?}");
+    assert!(sent.iter().any(|c| matches!(c, Command::Launch { app, .. } if app == "photoncraft")), "{sent:?}");
     assert!(!sent.iter().any(|c| matches!(c, Command::Install { .. })), "{sent:?}");
 }
 
@@ -282,11 +282,11 @@ fn main_button_in_line(h: &Harness<'static, Option<LauncherUi>>, menu: egui::Rec
 fn main_buttons_fit_the_narrowest_window(language: &str) {
     use sciencecraft_launcher_ui_egui::i18n::{fmt, t};
     for view in [ViewMode::Table, ViewMode::Grid] {
-        let kept = ["photocraft", "vectorcraft"].map(|app| Event::ReadyToInstall { app: app.into(), ready: true });
+        let kept = ["photoncraft", "velocitycraft"].map(|app| Event::ReadyToInstall { app: app.into(), ready: true });
         let (mut h, _) = harness_language(view, egui::Theme::Dark, true, language, kept.into());
         h.set_size(egui::vec2(720.0, 1600.0));
         h.run_steps(8);
-        for app in ["PhotoCraft", "VectorCraft", "EffectCraft"] {
+        for app in ["PhotonCraft", "VelocityCraft", "ElementCraft"] {
             let menu = h.get_by_label(&fmt(t("More actions for {name}"), &[("name", app)])).rect();
             if view == ViewMode::Table {
                 let main = main_button_in_line(&h, menu, &format!("{language} {view:?} {app}"));

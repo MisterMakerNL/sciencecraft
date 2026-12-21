@@ -61,7 +61,7 @@ pub struct Installed {
     pub source: InstallSource,
     /// Where it lives: the `.app`, the exe, the `AppImage`, or the binary of a package.
     pub location: String,
-    /// The package that installed it, for package-manager installs (`photocraft-bin`).
+    /// The package that installed it, for package-manager installs (`photoncraft-bin`).
     #[serde(default)]
     pub package: Option<String>,
     /// Whether this copy is managed externally (such as a Flatpak from FlatPark) and

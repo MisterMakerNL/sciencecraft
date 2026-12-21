@@ -271,6 +271,8 @@ impl VerifiedCatalog {
                 // Only the one download server whose layout the launcher reads.
                 release_index: record.release_index.filter(|url| url == crate::release_index::BLENDER_INDEX).map(intern),
                 portable_only: record.portable_only,
+                desktop_categories: intern(record.desktop_categories.iter().map(|c| format!("{c};")).collect()),
+                startup_wm_class: Some(intern(record.startup_wm_class.clone())),
                 remote_icon: record
                     .remote_icon_url
                     .zip(record.remote_icon_sha256)
@@ -498,7 +500,7 @@ mod tests {
     #[test]
     fn signature_cannot_expand_community_or_change_pinned_install_identity() {
         let mut r = first_record();
-        r.repo = "attacker/photocraft".into();
+        r.repo = "attacker/photoncraft".into();
         assert!(!valid_record(&r));
         r = first_record();
         r.mac_team = Some("OTHERTEAM1".into());
@@ -572,7 +574,7 @@ mod tests {
 
     #[test]
     fn icon_hashes_and_decode_dimensions_are_checked() {
-        let bytes = crate::catalog::app_icon_png("photocraft").unwrap();
+        let bytes = crate::catalog::app_icon_png("photoncraft").unwrap();
         let digest = format!("{:x}", Sha256::digest(bytes));
         assert!(valid_icon(bytes, &digest));
         assert!(!valid_icon(bytes, &"0".repeat(64)));
@@ -591,7 +593,7 @@ mod tests {
             features: vec![PageFeature { title: "Feature".into(), text: "Description".into() }],
             shots: vec![],
         });
-        let icon = crate::catalog::app_icon_png("photocraft").unwrap().to_vec();
+        let icon = crate::catalog::app_icon_png("photoncraft").unwrap().to_vec();
         let nightly_digest = format!("{:x}", Sha256::digest(&icon));
         let expected_url = format!("{NIGHTLY_ICON_BASE_URL}/examplecraft-{nightly_digest}.png");
         record.nightly_icon_url = Some(expected_url.clone());

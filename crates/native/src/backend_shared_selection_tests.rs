@@ -38,7 +38,7 @@ impl ReleaseSource for Published {
 #[test]
 fn shared_selection_legacy_native_follow_and_pin_keep_main_tag_checksums_and_publication_order() {
     // Apps without their own Nightly channel keep main's publication-time ordering.
-    for id in ["solidcraft", "mailcraft"] {
+    for id in ["solidcraft", "magnetcraft"] {
         let app = CraftApp::by_id(id).unwrap();
         assert!(!app.has_separate_nightly_channel(), "{id} must stay an app without its own Nightly channel here");
         for prefix in ["v1.0.0-dev.nightly.1", "v1.0.0-nightly.1"] {
@@ -71,7 +71,7 @@ fn shared_selection_legacy_native_follow_and_pin_keep_main_tag_checksums_and_pub
 fn shared_selection_ordinary_install_plans_refuse_a_nightly_on_stable_for_every_app_and_on_separate_channel_apps() {
     let platform = Platform { os: Os::Windows, arch: Arch::X64 };
     let system = install::SystemKinds { available: vec![PackageKind::PortableZip], can_pacman: false };
-    for id in ["solidcraft", "filmcraft", "photocraft"] {
+    for id in ["solidcraft", "flowcraft", "photoncraft"] {
         let app = CraftApp::by_id(id).unwrap();
         let release = representative(app, "v1.0.0-dev.nightly.1", 200);
         for track in [VersionTrack::Nightly, VersionTrack::Pinned(release.tag.clone()), VersionTrack::Stable] {
@@ -102,7 +102,7 @@ fn shared_selection_backend_configuration_keeps_legacy_tracks_but_reconciles_eve
         let sink = queued.clone();
         backend.spawn = Arc::new(move |work| sink.lock().unwrap().push(work));
         let mut options = BackendOptions { launcher_version: track.clone(), ..Default::default() };
-        for id in ["solidcraft", "filmcraft", "photocraft"] {
+        for id in ["solidcraft", "flowcraft", "photoncraft"] {
             options.versions.insert(id.into(), track.clone());
         }
         backend.send(Command::Configure(options.clone()));
@@ -116,11 +116,11 @@ fn shared_selection_backend_configuration_keeps_legacy_tracks_but_reconciles_eve
 }
 #[test]
 fn shared_selection_mac_admission_follows_the_pinned_nightly_signing_team() {
-    let app = CraftApp::by_id("photocraft").unwrap();
+    let app = CraftApp::by_id("photoncraft").unwrap();
     let platform = Platform { os: Os::MacOs, arch: Arch::Arm64 };
     assert!(crate::nightly_profile::for_app(app, platform).is_ok(), "known retained copies still have a source-owned validation/management profile");
     let result = crate::nightly_profile::admit_new(app, platform);
-    assert_eq!(result, Ok(crate::nightly_profile::Adapter::PhotoCraftMacV1), "the source-owned Nightly team admits new Mac installs");
+    assert_eq!(result, Ok(crate::nightly_profile::Adapter::PhotonCraftMacV1), "the source-owned Nightly team admits new Mac installs");
 }
 
 #[cfg(unix)]
@@ -140,19 +140,19 @@ fn shared_selection_unsafe_root_remains_visible_but_never_adopts_or_mutates_alia
     let platform = Platform { os: Os::Linux, arch: Arch::X64 };
     let stable = tests::backend(&root.join("stable"), platform, None);
     let mut context = stable.nightly_context_with_paths(Ok(paths)).expect("unsafe storage needs a visible refused context, not a vanished page");
-    assert!(context.poll().iter().any(|event| matches!(event,Event::Notice{app,result:Err(_)} if app=="photocraft")));
+    assert!(context.poll().iter().any(|event| matches!(event,Event::Notice{app,result:Err(_)} if app=="photoncraft")));
     for command in [
-        Command::Install { app: "photocraft".into() },
-        Command::Launch { app: "photocraft".into(), args: Vec::new() },
-        Command::Reveal { app: "photocraft".into() },
-        Command::Uninstall { app: "photocraft".into() },
+        Command::Install { app: "photoncraft".into() },
+        Command::Launch { app: "photoncraft".into(), args: Vec::new() },
+        Command::Reveal { app: "photoncraft".into() },
+        Command::Uninstall { app: "photoncraft".into() },
     ] {
         context.send(command);
     }
     context.send(Command::CheckForUpdates { force: true });
     let repeated = context.poll();
     assert!(!repeated.iter().any(|event| matches!(event, Event::Notice { .. })), "the storage notice is said once: {repeated:?}");
-    assert!(repeated.iter().any(|event| matches!(event, Event::NightlyStatus { app, status } if app == "photocraft" && status.message.is_some())));
+    assert!(repeated.iter().any(|event| matches!(event, Event::NightlyStatus { app, status } if app == "photoncraft" && status.message.is_some())));
     assert!(!context.has_active_jobs());
     assert_eq!(std::fs::read(&sentinel).unwrap(), b"keep me");
     assert_eq!(std::fs::read_dir(&real).unwrap().count(), 1, "no adopted cache, manifest, staging, profile, or installed files");
@@ -161,9 +161,9 @@ fn shared_selection_unsafe_root_remains_visible_but_never_adopts_or_mutates_alia
 
 #[test]
 fn shared_selection_a_feed_repo_rename_keeps_the_apps_separate_channel_policy() {
-    let feed = Feed::parse(r#"{"repo_renames":[{"old_name":"storytold/photocraft","new_name":"storytold/photocraft-studio"}]}"#).unwrap();
-    let photo = release_query(Some(&feed), CraftApp::by_id("photocraft").unwrap());
-    assert_eq!(photo.repo, "storytold/photocraft-studio");
+    let feed = Feed::parse(r#"{"repo_renames":[{"old_name":"storytold/photoncraft","new_name":"storytold/photoncraft-studio"}]}"#).unwrap();
+    let photo = release_query(Some(&feed), CraftApp::by_id("photoncraft").unwrap());
+    assert_eq!(photo.repo, "storytold/photoncraft-studio");
     assert!(photo.separate_nightly, "the policy follows the app, not the renamed repo string");
     assert!(!release_query(Some(&feed), CraftApp::by_id("solidcraft").unwrap()).separate_nightly);
 }

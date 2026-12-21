@@ -608,44 +608,44 @@ mod tests {
     fn omitted_catalog_channel_is_distinct_from_a_malformed_or_legacy_channel() {
         let base = r#"generated_at = "2026-11-20T00:00:00Z"
 [[apps]]
-id = "photocraft"
-repo = "storytold/photocraft"
+id = "photoncraft"
+repo = "storytold/photoncraft"
 [apps.releases.stable]
 tag = "v1.0.0"
 "#;
         let omitted = Feed::parse_catalog_toml(base).unwrap();
-        assert!(omitted.nightly_absences.contains_key("photocraft"));
+        assert!(omitted.nightly_absences.contains_key("photoncraft"));
         let malformed = Feed::parse_catalog_toml(&format!("{base}\n[apps.releases.nightly]\nname = \"no valid tag\"\n")).unwrap();
-        assert!(!malformed.nightly_absences.contains_key("photocraft"));
-        assert!(malformed.apps["photocraft"].nightly.is_none());
+        assert!(!malformed.nightly_absences.contains_key("photoncraft"));
+        assert!(malformed.apps["photoncraft"].nightly.is_none());
         let legacy = Feed::parse(&sample()).unwrap();
         assert!(legacy.nightly_absences.is_empty());
         let empty = Feed::parse_catalog_toml(
             r#"generated_at = "2026-11-20T00:00:00Z"
 [[apps]]
-id = "photocraft"
-repo = "storytold/photocraft"
+id = "photoncraft"
+repo = "storytold/photoncraft"
 [apps.releases]
 "#,
         )
         .unwrap();
         assert!(empty.apps.is_empty());
-        assert!(empty.nightly_absences.contains_key("photocraft"));
+        assert!(empty.nightly_absences.contains_key("photoncraft"));
         let now = empty.last_fetched.unwrap();
-        assert_eq!(empty.answer(CraftApp::by_id("photocraft").unwrap(), now), FeedAnswer::AskGitHub);
+        assert_eq!(empty.answer(CraftApp::by_id("photoncraft").unwrap(), now), FeedAnswer::AskGitHub);
     }
 
     #[test]
     fn duplicate_normalized_catalog_app_ids_are_rejected_in_either_order() {
         let listed = r#"[[apps]]
-id = "PhotoCraft"
-repo = "storytold/photocraft"
+id = "PhotonCraft"
+repo = "storytold/photoncraft"
 [apps.releases.nightly]
 tag = "v1.0.0-nightly.20261120.20.1.gabcdefabcdef"
 "#;
         let omitted = r#"[[apps]]
-id = "photocraft"
-repo = "storytold/photocraft"
+id = "photoncraft"
+repo = "storytold/photoncraft"
 [apps.releases]
 "#;
         for (first, second) in [(listed, omitted), (omitted, listed)] {
@@ -660,26 +660,26 @@ repo = "storytold/photocraft"
         "success": true,
         "release_info": {{
           "apps": {{
-            "photocraft": {{
-              "name": "PhotoCraft", "repo": "storytold/photocraft",
+            "photoncraft": {{
+              "name": "PhotonCraft", "repo": "storytold/photoncraft",
               "latest_release": {{
-                "tag": "v0.6.0", "version": "0.6.0", "name": "PhotoCraft v0.6.0",
+                "tag": "v0.6.0", "version": "0.6.0", "name": "PhotonCraft v0.6.0",
                 "published_at": "2026-10-09T10:00:00Z",
-                "html_url": "https://github.com/storytold/photocraft/releases/tag/v0.6.0",
+                "html_url": "https://github.com/storytold/photoncraft/releases/tag/v0.6.0",
                 "prerelease": false, "notes_markdown": "Notes",
                 "assets": [
-                  {{ "name": "photocraft-0.6.0-macos-universal.dmg", "size_bytes": 123,
-                     "download_url": "https://github.com/storytold/photocraft/releases/download/v0.6.0/photocraft-0.6.0-macos-universal.dmg",
+                  {{ "name": "photoncraft-0.6.0-macos-universal.dmg", "size_bytes": 123,
+                     "download_url": "https://github.com/storytold/photoncraft/releases/download/v0.6.0/photoncraft-0.6.0-macos-universal.dmg",
                      "sha256": "{HASH}", "platform": {{ "os": "macos", "arch": "universal", "package_type": "dmg" }} }},
                   {{ "name": "evil.dmg", "size_bytes": 1, "download_url": "https://evil.example/evil.dmg", "sha256": null }}
                 ]
               }},
               "app_last_fetched": "2026-10-09T13:00:00Z"
             }},
-            "soundcraft": {{ "name": "SoundCraft", "repo": "storytold/soundcraft", "latest_release": null,
+            "spectrumcraft": {{ "name": "SpectrumCraft", "repo": "storytold/spectrumcraft", "latest_release": null,
                              "app_last_fetched": "2026-10-09T13:00:00Z" }},
-            "filmcraft": {{ "name": "FilmCraft", "repo": "storytold/filmcraft", "latest_release": null, "app_last_fetched": null }},
-            "vectorcraft": {{ "repo": "storytold/vectorcraft", "app_last_fetched": "2026-10-01T00:00:00Z",
+            "flowcraft": {{ "name": "FlowCraft", "repo": "storytold/flowcraft", "latest_release": null, "app_last_fetched": null }},
+            "velocitycraft": {{ "repo": "storytold/velocitycraft", "app_last_fetched": "2026-10-01T00:00:00Z",
                               "latest_release": {{ "tag": "v0.7.0" }} }},
             "brandnewcraft": {{ "repo": "storytold/brandnewcraft", "app_last_fetched": "2026-10-09T13:00:00Z" }}
           }},
@@ -701,16 +701,16 @@ repo = "storytold/photocraft"
     fn uses_fresh_entries_and_falls_back_for_everything_else() {
         let feed = Feed::parse(&sample()).unwrap();
         // Fresh, with a release: only the download that belongs to the repo survives.
-        let FeedAnswer::Fresh(Some(r)) = feed.answer(app("photocraft"), NOW) else { panic!() };
+        let FeedAnswer::Fresh(Some(r)) = feed.answer(app("photoncraft"), NOW) else { panic!() };
         assert_eq!(r.version_label(), "0.6.0");
         assert_eq!(r.assets.len(), 1);
         assert_eq!(r.assets[0].sha256.as_deref(), Some(HASH));
         assert_eq!(r.published_at, parse_rfc3339("2026-10-09T10:00:00Z"));
         // Fresh, and no release yet.
-        assert_eq!(feed.answer(app("soundcraft"), NOW), FeedAnswer::Fresh(None));
+        assert_eq!(feed.answer(app("spectrumcraft"), NOW), FeedAnswer::Fresh(None));
         // Never fetched, more than a day old, or not listed: ask GitHub.
-        assert_eq!(feed.answer(app("filmcraft"), NOW), FeedAnswer::AskGitHub);
-        assert_eq!(feed.answer(app("vectorcraft"), NOW), FeedAnswer::AskGitHub);
+        assert_eq!(feed.answer(app("flowcraft"), NOW), FeedAnswer::AskGitHub);
+        assert_eq!(feed.answer(app("velocitycraft"), NOW), FeedAnswer::AskGitHub);
         assert_eq!(feed.answer(app("wordcraft"), NOW), FeedAnswer::AskGitHub);
         assert_eq!(feed.answer(&LAUNCHER, NOW), FeedAnswer::AskGitHub);
         // An app the launcher doesn't know is simply carried along.
@@ -719,32 +719,32 @@ repo = "storytold/photocraft"
 
     #[test]
     fn an_app_with_a_former_repo_is_matched_under_either_name() {
-        // MailCraft moved from `UCS-Care-Group` to `UCSLabs` (#1593): a feed still naming the former
+        // MagnetCraft moved from `Sample-Care-Group` to `SampleLabs` (#1593): a feed still naming the former
         // repo is used, with downloads checked against that repo, and "no release" under one name
         // sends the launcher to GitHub, where the other name is asked too.
-        let mut mailcraft = *app("mailcraft");
-        mailcraft.repo = "UCSLabs/mailcraft";
-        mailcraft.former_repo = Some("UCS-Care-Group/mailcraft");
-        let mailcraft = &mailcraft;
-        let former = "UCS-Care-Group/mailcraft";
+        let mut magnetcraft = *app("magnetcraft");
+        magnetcraft.repo = "SampleLabs/magnetcraft";
+        magnetcraft.former_repo = Some("Sample-Care-Group/magnetcraft");
+        let magnetcraft = &magnetcraft;
+        let former = "Sample-Care-Group/magnetcraft";
         let entry = |repo: &str, release: &str| {
             format!(
-                r#"{{"release_info": {{"apps": {{"mailcraft": {{"repo": "{repo}", "app_last_fetched": "2026-10-09T13:00:00Z", "latest_release": {release}}}}}}}}}"#
+                r#"{{"release_info": {{"apps": {{"magnetcraft": {{"repo": "{repo}", "app_last_fetched": "2026-10-09T13:00:00Z", "latest_release": {release}}}}}}}}}"#
             )
         };
         let asset = |repo: &str| {
             format!(
-                r#"{{"name": "mailcraft-0.15.0-x.msi", "size_bytes": 1, "download_url": "https://github.com/{repo}/releases/download/v0.15.0/mailcraft-0.15.0-x.msi", "sha256": "{HASH}"}}"#
+                r#"{{"name": "magnetcraft-0.15.0-x.msi", "size_bytes": 1, "download_url": "https://github.com/{repo}/releases/download/v0.15.0/magnetcraft-0.15.0-x.msi", "sha256": "{HASH}"}}"#
             )
         };
-        let release = format!(r#"{{"tag": "v0.15.0", "assets": [{}, {}]}}"#, asset(former), asset(mailcraft.repo));
-        let FeedAnswer::Fresh(Some(r)) = Feed::parse(&entry(former, &release)).unwrap().answer(mailcraft, NOW) else { panic!() };
+        let release = format!(r#"{{"tag": "v0.15.0", "assets": [{}, {}]}}"#, asset(former), asset(magnetcraft.repo));
+        let FeedAnswer::Fresh(Some(r)) = Feed::parse(&entry(former, &release)).unwrap().answer(magnetcraft, NOW) else { panic!() };
         assert_eq!(r.assets.len(), 1);
         assert!(r.assets[0].url.starts_with(&release::download_prefix(former)));
-        for repo in [mailcraft.repo, former] {
-            assert_eq!(Feed::parse(&entry(repo, "null")).unwrap().answer(mailcraft, NOW), FeedAnswer::AskGitHub, "{repo}");
+        for repo in [magnetcraft.repo, former] {
+            assert_eq!(Feed::parse(&entry(repo, "null")).unwrap().answer(magnetcraft, NOW), FeedAnswer::AskGitHub, "{repo}");
         }
-        assert_eq!(Feed::parse(&entry("someone/mailcraft", &release)).unwrap().answer(mailcraft, NOW), FeedAnswer::AskGitHub);
+        assert_eq!(Feed::parse(&entry("someone/magnetcraft", &release)).unwrap().answer(magnetcraft, NOW), FeedAnswer::AskGitHub);
     }
 
     #[test]
@@ -756,12 +756,12 @@ repo = "storytold/photocraft"
             }
         }
         // Every field the wrong type: nothing panics, nothing is trusted.
-        let weird = r#"{"release_info": {"apps": {"photocraft": {"repo": 7, "latest_release": "yes",
-        "app_last_fetched": ["no"]}, "pdfcraft": 5}, "last_fetched": {}},
+        let weird = r#"{"release_info": {"apps": {"photoncraft": {"repo": 7, "latest_release": "yes",
+        "app_last_fetched": ["no"]}, "petricraft": 5}, "last_fetched": {}},
         "app_renames": "none", "repo_renames": [1, {"old_name": "a/b"}],
         "important_notices": {"announcements": [null, {"title": 3}], "alerts": "x"}}"#;
         let feed = Feed::parse(weird).unwrap();
-        assert_eq!(feed.answer(app("photocraft"), NOW), FeedAnswer::AskGitHub);
+        assert_eq!(feed.answer(app("photoncraft"), NOW), FeedAnswer::AskGitHub);
         assert!(feed.repo_renames.is_empty());
         // An empty object is a feed that knows nothing.
         assert_eq!(Feed::parse("{}").unwrap(), Feed::default());
@@ -772,21 +772,21 @@ repo = "storytold/photocraft"
         let moved = sample()
             .replace(
                 "\"repo_renames\": []",
-                r#""repo_renames": [{"old_name": "Storytold/photocraft", "new_name": "storytold/photocraft-app", "renamed_at": null}]"#,
+                r#""repo_renames": [{"old_name": "Storytold/photoncraft", "new_name": "storytold/photoncraft-app", "renamed_at": null}]"#,
             )
             .replace(
-                "\"name\": \"PhotoCraft\", \"repo\": \"storytold/photocraft\"",
-                "\"name\": \"PhotoCraft\", \"repo\": \"storytold/photocraft-app\"",
+                "\"name\": \"PhotonCraft\", \"repo\": \"storytold/photoncraft\"",
+                "\"name\": \"PhotonCraft\", \"repo\": \"storytold/photoncraft-app\"",
             )
-            .replace("github.com/storytold/photocraft/releases", "github.com/storytold/photocraft-app/releases");
+            .replace("github.com/storytold/photoncraft/releases", "github.com/storytold/photoncraft-app/releases");
         let feed = Feed::parse(&moved).unwrap();
-        assert_eq!(feed.repo_for(app("photocraft")), "storytold/photocraft-app");
-        let FeedAnswer::Fresh(Some(r)) = feed.answer(app("photocraft"), NOW) else { panic!() };
-        assert!(r.assets[0].url.starts_with("https://github.com/storytold/photocraft-app/releases/download/"));
+        assert_eq!(feed.repo_for(app("photoncraft")), "storytold/photoncraft-app");
+        let FeedAnswer::Fresh(Some(r)) = feed.answer(app("photoncraft"), NOW) else { panic!() };
+        assert!(r.assets[0].url.starts_with("https://github.com/storytold/photoncraft-app/releases/download/"));
         // The same entry without the rename: the repo doesn't match, so GitHub decides.
-        let unannounced = moved.replace(r#"{"old_name": "Storytold/photocraft", "new_name": "storytold/photocraft-app", "renamed_at": null}"#, "");
+        let unannounced = moved.replace(r#"{"old_name": "Storytold/photoncraft", "new_name": "storytold/photoncraft-app", "renamed_at": null}"#, "");
         let feed = Feed::parse(&unannounced).unwrap();
-        assert_eq!(feed.answer(app("photocraft"), NOW), FeedAnswer::AskGitHub);
+        assert_eq!(feed.answer(app("photoncraft"), NOW), FeedAnswer::AskGitHub);
     }
 
     #[test]
@@ -796,22 +796,22 @@ repo = "storytold/photocraft"
         let moved = sample()
             .replace(
                 "\"repo_renames\": []",
-                r#""repo_renames": [{"old_name": "storytold/photocraft", "new_name": "art/photocraft", "renamed_at": null},
-                                  {"old_name": "art/photocraft", "new_name": "storytold/photocraft", "renamed_at": null},
-                                  {"old_name": "storytold/photocraft", "new_name": "storytold.evil.example/photocraft", "renamed_at": null}]"#,
+                r#""repo_renames": [{"old_name": "storytold/photoncraft", "new_name": "art/photoncraft", "renamed_at": null},
+                                  {"old_name": "art/photoncraft", "new_name": "storytold/photoncraft", "renamed_at": null},
+                                  {"old_name": "storytold/photoncraft", "new_name": "storytold.evil.example/photoncraft", "renamed_at": null}]"#,
             )
-            .replace("\"name\": \"PhotoCraft\", \"repo\": \"storytold/photocraft\"", "\"name\": \"PhotoCraft\", \"repo\": \"art/photocraft\"")
-            .replace("github.com/storytold/photocraft/releases", "github.com/art/photocraft/releases");
+            .replace("\"name\": \"PhotonCraft\", \"repo\": \"storytold/photoncraft\"", "\"name\": \"PhotonCraft\", \"repo\": \"art/photoncraft\"")
+            .replace("github.com/storytold/photoncraft/releases", "github.com/art/photoncraft/releases");
         let feed = Feed::parse(&moved).unwrap();
         assert!(feed.repo_renames.is_empty(), "{:?}", feed.repo_renames);
-        assert_eq!(feed.repo_for(app("photocraft")), "storytold/photocraft");
-        assert_eq!(feed.answer(app("photocraft"), NOW), FeedAnswer::AskGitHub);
+        assert_eq!(feed.repo_for(app("photoncraft")), "storytold/photoncraft");
+        assert_eq!(feed.answer(app("photoncraft"), NOW), FeedAnswer::AskGitHub);
     }
 
     #[test]
     fn feed_release_drops_an_asset_from_another_tag() {
-        let wrong = sample().replace("releases/download/v0.6.0/photocraft", "releases/download/v9.0.0/photocraft");
-        let FeedAnswer::Fresh(Some(r)) = Feed::parse(&wrong).unwrap().answer(app("photocraft"), NOW) else { panic!() };
+        let wrong = sample().replace("releases/download/v0.6.0/photoncraft", "releases/download/v9.0.0/photoncraft");
+        let FeedAnswer::Fresh(Some(r)) = Feed::parse(&wrong).unwrap().answer(app("photoncraft"), NOW) else { panic!() };
         assert!(r.assets.is_empty());
     }
 
@@ -820,29 +820,30 @@ repo = "storytold/photocraft"
         // The feed advertises a legitimate tag but points the asset at another repository by
         // climbing out with `../` after the approved prefix (CWE-180).
         let escaped = sample().replace(
-            "https://github.com/storytold/photocraft/releases/download/v0.6.0/photocraft-0.6.0-macos-universal.dmg",
-            "https://github.com/storytold/photocraft/releases/download/../../../../attacker/repo/releases/download/v99/photocraft-0.6.0-macos-universal.dmg",
+            "https://github.com/storytold/photoncraft/releases/download/v0.6.0/photoncraft-0.6.0-macos-universal.dmg",
+            "https://github.com/storytold/photoncraft/releases/download/../../../../attacker/repo/releases/download/v99/photoncraft-0.6.0-macos-universal.dmg",
         );
-        let FeedAnswer::Fresh(Some(r)) = Feed::parse(&escaped).unwrap().answer(app("photocraft"), NOW) else { panic!() };
+        let FeedAnswer::Fresh(Some(r)) = Feed::parse(&escaped).unwrap().answer(app("photoncraft"), NOW) else { panic!() };
         assert!(r.assets.is_empty(), "the traversing download must be rejected");
     }
 
     #[test]
     fn a_local_mirror_is_trusted_only_when_asked_for_and_never_goes_stale() {
         const MIRROR: &str = "http://127.0.0.1:8787/";
-        let local = sample().replace("https://github.com/storytold/photocraft/releases/download/v0.6.0/", "http://127.0.0.1:8787/photocraft/v0.6.0/");
+        let local =
+            sample().replace("https://github.com/storytold/photoncraft/releases/download/v0.6.0/", "http://127.0.0.1:8787/photoncraft/v0.6.0/");
         // Without the mirror, the local link is dropped like any other stranger's.
-        let FeedAnswer::Fresh(Some(r)) = Feed::parse(&local).unwrap().answer(app("photocraft"), NOW) else { panic!() };
+        let FeedAnswer::Fresh(Some(r)) = Feed::parse(&local).unwrap().answer(app("photoncraft"), NOW) else { panic!() };
         assert!(r.assets.is_empty());
         let feed = Feed::parse(&local).unwrap().with_mirror(MIRROR);
-        let FeedAnswer::Fresh(Some(r)) = feed.answer(app("photocraft"), NOW) else { panic!() };
+        let FeedAnswer::Fresh(Some(r)) = feed.answer(app("photoncraft"), NOW) else { panic!() };
         assert_eq!(r.assets.len(), 1, "the mirror's file is kept, evil.example's still isn't");
-        assert_eq!(r.assets[0].url, "http://127.0.0.1:8787/photocraft/v0.6.0/photocraft-0.6.0-macos-universal.dmg");
+        assert_eq!(r.assets[0].url, "http://127.0.0.1:8787/photoncraft/v0.6.0/photoncraft-0.6.0-macos-universal.dmg");
         // A week-old sync still counts.
-        assert!(matches!(feed.answer(app("photocraft"), NOW + 7 * 86_400), FeedAnswer::Fresh(Some(_))));
+        assert!(matches!(feed.answer(app("photoncraft"), NOW + 7 * 86_400), FeedAnswer::Fresh(Some(_))));
         // Escaping the mirror's folder isn't allowed, and a base without its trailing slash isn't a mirror.
-        let escaping = local.replace("http://127.0.0.1:8787/photocraft/", "http://127.0.0.1:8787/../photocraft/");
-        let FeedAnswer::Fresh(Some(r)) = Feed::parse(&escaping).unwrap().with_mirror(MIRROR).answer(app("photocraft"), NOW) else { panic!() };
+        let escaping = local.replace("http://127.0.0.1:8787/photoncraft/", "http://127.0.0.1:8787/../photoncraft/");
+        let FeedAnswer::Fresh(Some(r)) = Feed::parse(&escaping).unwrap().with_mirror(MIRROR).answer(app("photoncraft"), NOW) else { panic!() };
         assert!(r.assets.is_empty());
         assert_eq!(Feed::default().with_mirror("http://127.0.0.1:8787").mirror, None);
     }
@@ -856,7 +857,7 @@ repo = "storytold/photocraft"
         let json = std::fs::read_to_string(path).unwrap();
         let feed = Feed::parse(&json).unwrap();
         let now = feed.last_fetched.unwrap();
-        for app in [app("photocraft"), &LAUNCHER] {
+        for app in [app("photoncraft"), &LAUNCHER] {
             let FeedAnswer::Fresh(Some(r)) = feed.answer(app, now) else { panic!("{} wasn't fresh", app.id) };
             assert!(r.version.is_some(), "{}", app.id);
             assert!(!r.assets.is_empty() && r.assets.iter().all(|a| a.sha256.is_some()), "{}", app.id);
@@ -868,16 +869,16 @@ repo = "storytold/photocraft"
     fn a_feed_release_with_an_odd_tag_asks_github() {
         for odd in ["v0.6.0~beta-\\u202e", "v0.6.0~beta-a/b"] {
             let feed = sample().replace("\"tag\": \"v0.6.0\"", &format!("\"tag\": \"{odd}\""));
-            assert_eq!(Feed::parse(&feed).unwrap().answer(app("photocraft"), NOW), FeedAnswer::AskGitHub, "{odd:?}");
+            assert_eq!(Feed::parse(&feed).unwrap().answer(app("photoncraft"), NOW), FeedAnswer::AskGitHub, "{odd:?}");
         }
     }
 
     #[test]
     fn catalog_channels_fall_back_independently_and_empty_records_are_ignored() {
-        let photo = app("photocraft");
+        let photo = app("photoncraft");
         let parsed = |channels: &str| {
             Feed::parse_catalog_toml(&format!(
-                "generated_at = \"2026-10-09T13:00:00Z\"\n[[apps]]\nid = \"photocraft\"\nrepo = \"storytold/photocraft\"\n{channels}"
+                "generated_at = \"2026-10-09T13:00:00Z\"\n[[apps]]\nid = \"photoncraft\"\nrepo = \"storytold/photoncraft\"\n{channels}"
             ))
             .unwrap()
         };
@@ -914,30 +915,30 @@ download_url = "https://github.com/storytold/craft-launcher/releases/download/v0
 sha256 = "{HASH}"
 
 [[apps]]
-id = "photocraft"
-repo = "storytold/photocraft"
+id = "photoncraft"
+repo = "storytold/photoncraft"
 [apps.releases.stable]
 tag = "v0.23.1"
 version = "0.23.1"
-html_url = "https://github.com/storytold/photocraft/releases/tag/v0.23.1"
+html_url = "https://github.com/storytold/photoncraft/releases/tag/v0.23.1"
 prerelease = false
 [[apps.releases.stable.assets]]
-name = "photocraft-0.23.1-macos-universal.dmg"
-download_url = "https://github.com/storytold/photocraft/releases/download/v0.23.1/photocraft-0.23.1-macos-universal.dmg"
+name = "photoncraft-0.23.1-macos-universal.dmg"
+download_url = "https://github.com/storytold/photoncraft/releases/download/v0.23.1/photoncraft-0.23.1-macos-universal.dmg"
 sha256 = "{HASH}"
 [apps.releases.prerelease]
 tag = "v0.24.0-rc.1"
 version = "0.24.0-rc.1"
-html_url = "https://github.com/storytold/photocraft/releases/tag/v0.24.0-rc.1"
+html_url = "https://github.com/storytold/photoncraft/releases/tag/v0.24.0-rc.1"
 prerelease = true
 [apps.releases.nightly]
 tag = "v0.24.0-nightly.20261009.1.1"
 version = "0.24.0-nightly.20261009.1.1"
-html_url = "https://github.com/storytold/photocraft/releases/tag/v0.24.0-nightly.20261009.1.1"
+html_url = "https://github.com/storytold/photoncraft/releases/tag/v0.24.0-nightly.20261009.1.1"
 prerelease = true
 [[apps.releases.nightly.assets]]
-name = "photocraft-0.24.0-nightly.20261009.1.1-linux-x86_64.AppImage"
-download_url = "https://github.com/storytold/photocraft/releases/download/v0.24.0-nightly.20261009.1.1/photocraft-0.24.0-nightly.20261009.1.1-linux-x86_64.AppImage"
+name = "photoncraft-0.24.0-nightly.20261009.1.1-linux-x86_64.AppImage"
+download_url = "https://github.com/storytold/photoncraft/releases/download/v0.24.0-nightly.20261009.1.1/photoncraft-0.24.0-nightly.20261009.1.1-linux-x86_64.AppImage"
 sha256 = "{HASH}"
 "#
         );
@@ -948,14 +949,14 @@ sha256 = "{HASH}"
         let FeedAnswer::Fresh(Some(launcher)) = feed.answer(&LAUNCHER, NOW) else { panic!() };
         assert_eq!(launcher.tag, "v0.20.4");
 
-        let FeedAnswer::Fresh(Some(stable)) = feed.answer(app("photocraft"), NOW) else { panic!() };
+        let FeedAnswer::Fresh(Some(stable)) = feed.answer(app("photoncraft"), NOW) else { panic!() };
         assert_eq!(stable.tag, "v0.23.1");
         assert_eq!(stable.assets.len(), 1);
 
-        let FeedAnswer::Fresh(Some(pre)) = feed.answer_prerelease(app("photocraft"), NOW) else { panic!() };
+        let FeedAnswer::Fresh(Some(pre)) = feed.answer_prerelease(app("photoncraft"), NOW) else { panic!() };
         assert_eq!(pre.tag, "v0.24.0-rc.1");
 
-        let FeedAnswer::Fresh(Some(nightly)) = feed.answer_nightly(app("photocraft"), NOW) else { panic!() };
+        let FeedAnswer::Fresh(Some(nightly)) = feed.answer_nightly(app("photoncraft"), NOW) else { panic!() };
         assert_eq!(nightly.tag, "v0.24.0-nightly.20261009.1.1");
 
         // Tampering or wrong key is rejected before parsing.
@@ -971,21 +972,21 @@ sha256 = "{HASH}"
             r#"generated_at = "2026-10-09T13:00:00Z"
 
 [[apps]]
-id = "soundcraft"
-repo = "storytold/soundcraft"
+id = "spectrumcraft"
+repo = "storytold/spectrumcraft"
 [apps.releases.nightly]
 tag = "v0.1.0-nightly.20261009.1.1"
 version = "0.1.0-nightly.20261009.1.1"
-html_url = "https://github.com/storytold/soundcraft/releases/tag/v0.1.0-nightly.20261009.1.1"
+html_url = "https://github.com/storytold/spectrumcraft/releases/tag/v0.1.0-nightly.20261009.1.1"
 prerelease = true
 [[apps.releases.nightly.assets]]
-name = "soundcraft-0.1.0-nightly.20261009.1.1-linux-x86_64.AppImage"
-download_url = "https://github.com/storytold/soundcraft/releases/download/v0.1.0-nightly.20261009.1.1/soundcraft-0.1.0-nightly.20261009.1.1-linux-x86_64.AppImage"
+name = "spectrumcraft-0.1.0-nightly.20261009.1.1-linux-x86_64.AppImage"
+download_url = "https://github.com/storytold/spectrumcraft/releases/download/v0.1.0-nightly.20261009.1.1/spectrumcraft-0.1.0-nightly.20261009.1.1-linux-x86_64.AppImage"
 sha256 = "{HASH}"
 "#
         );
         let feed = Feed::parse_catalog_toml(&toml).unwrap();
-        let sound = app("soundcraft");
+        let sound = app("spectrumcraft");
         assert_eq!(feed.answer(sound, NOW), FeedAnswer::Fresh(None));
         let FeedAnswer::Fresh(Some(nightly)) = feed.answer_nightly(sound, NOW) else {
             panic!("expected fresh nightly release");

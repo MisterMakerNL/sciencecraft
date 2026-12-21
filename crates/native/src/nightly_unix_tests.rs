@@ -23,7 +23,7 @@ fn install(package: Package<'_>, commit: &mut dyn FnMut(&Record) -> Result<(), S
     super::install(package, &mut |record| {
         commit(record)?;
         let mut manifest = crate::nightly_transaction::stored_manifest(&paths)?;
-        manifest.apps.insert("photocraft".into(), record.clone());
+        manifest.apps.insert("photoncraft".into(), record.clone());
         manifest.save(&paths.manifest())
     })
 }
@@ -52,13 +52,13 @@ pub(crate) fn archive(path: &Path, entries: &[(&str, &[u8], u32)]) {
         tar.append_data(&mut header, name, *bytes).unwrap();
     }
     // Synthetic resource, not a qualified or user-approved visual badge.
-    if entries.iter().any(|(name, _, _)| *name == "photocraft") {
+    if entries.iter().any(|(name, _, _)| *name == "photoncraft") {
         let bytes = b"synthetic badge fixture";
         let mut header = tar::Header::new_gnu();
         header.set_size(bytes.len() as u64);
         header.set_mode(0o600);
         header.set_cksum();
-        tar.append_data(&mut header, "photocraft-nightly.png", &bytes[..]).unwrap();
+        tar.append_data(&mut header, "photoncraft-nightly.png", &bytes[..]).unwrap();
     }
     tar.into_inner().unwrap().finish().unwrap();
 }
@@ -78,11 +78,11 @@ pub(crate) fn package<'a>(file: &'a Path, paths: &'a Paths, previous: Option<&'a
         && !paths.manifest().exists()
     {
         let mut manifest = crate::manifest::Manifest::default();
-        manifest.apps.insert("photocraft".into(), record.clone());
+        manifest.apps.insert("photoncraft".into(), record.clone());
         manifest.save(&paths.manifest()).unwrap();
     }
     Package {
-        adapter: Adapter::PhotoCraftLinuxV1,
+        adapter: Adapter::PhotonCraftLinuxV1,
         file,
         version: VERSION,
         previous,
@@ -96,24 +96,24 @@ pub(crate) fn package<'a>(file: &'a Path, paths: &'a Paths, previous: Option<&'a
 #[test]
 fn installing_updating_and_removing_the_nightly_cli_preserves_the_stable_cli() {
     let temp = tempfile::tempdir().unwrap();
-    let stable_root = Paths::under(temp.path()).apps().join("photocraft");
+    let stable_root = Paths::under(temp.path()).apps().join("photoncraft");
     std::fs::create_dir_all(&stable_root).unwrap();
-    let stable_cli = stable_root.join("photocraft-cli");
+    let stable_cli = stable_root.join("photoncraft-cli");
     std::fs::write(&stable_cli, b"stable CLI").unwrap();
 
     let paths = paths(temp.path());
     let file = temp.path().join("nightly.tar.gz");
     let mut cli = program();
-    archive(&file, &[("photocraft", &program(), 0o755), ("photocraft-cli", &cli, 0o755)]);
+    archive(&file, &[("photoncraft", &program(), 0o755), ("photoncraft-cli", &cli, 0o755)]);
     let first = install(package(&file, &paths, None), &mut |_| Ok(())).unwrap();
-    let nightly_cli = paths.apps().join("photocraft/photocraft-cli");
+    let nightly_cli = paths.apps().join("photoncraft/photoncraft-cli");
     assert!(first.files.contains(&nightly_cli));
     assert_eq!(std::fs::read(&nightly_cli).unwrap(), cli);
     cli.extend_from_slice(b"new build");
-    archive(&file, &[("photocraft", &program(), 0o755), ("photocraft-cli", &cli, 0o755)]);
+    archive(&file, &[("photoncraft", &program(), 0o755), ("photoncraft-cli", &cli, 0o755)]);
     let updated = install(package(&file, &paths, Some(&first)), &mut |_| Ok(())).unwrap();
     assert_eq!(std::fs::read(&nightly_cli).unwrap(), cli);
-    remove(Adapter::PhotoCraftLinuxV1, &updated, &paths).unwrap();
+    remove(Adapter::PhotonCraftLinuxV1, &updated, &paths).unwrap();
     assert!(!nightly_cli.exists());
     assert_eq!(std::fs::read(stable_cli).unwrap(), b"stable CLI");
 }
@@ -124,8 +124,8 @@ fn root_replacement_before_first_copy_is_refused() {
     let temp = tempfile::tempdir().unwrap();
     let paths = paths(temp.path());
     let file = temp.path().join("nightly.tar.gz");
-    archive(&file, &[("photocraft", &program(), 0o755)]);
-    let root = paths.apps().join("photocraft");
+    archive(&file, &[("photoncraft", &program(), 0o755)]);
+    let root = paths.apps().join("photoncraft");
     let moved = temp.path().join("reserved-root-moved-away");
     let mut committed = false;
     let mut foreign_identity = None;
@@ -154,7 +154,7 @@ fn root_replacement_before_first_copy_is_refused() {
     assert_eq!(std::fs::read_dir(moved).unwrap().count(), 0);
     let error = result.unwrap_err();
     let recovery = Path::new(error.split("Recovery files: ").nth(1).unwrap());
-    assert_eq!(std::fs::read(recovery.join("unpacked/photocraft")).unwrap(), program());
+    assert_eq!(std::fs::read(recovery.join("unpacked/photoncraft")).unwrap(), program());
 }
 
 #[cfg(target_os = "linux")]
@@ -165,12 +165,12 @@ fn replacement_after_backup_keeps_old_bytes_and_never_restores_into_foreign_root
     let file = temp.path().join("nightly.tar.gz");
     let mut old_program = program();
     old_program.extend_from_slice(b"old program");
-    archive(&file, &[("photocraft", &old_program, 0o755), ("NOTICE", b"old notice", 0o644)]);
+    archive(&file, &[("photoncraft", &old_program, 0o755), ("NOTICE", b"old notice", 0o644)]);
     let previous = install(package(&file, &paths, None), &mut |_| Ok(())).unwrap();
-    let root = paths.apps().join("photocraft");
+    let root = paths.apps().join("photoncraft");
     let moved = temp.path().join("backed-up-root-moved-away");
     std::fs::write(root.join("user.txt"), b"existing foreign data").unwrap();
-    archive(&file, &[("photocraft", &program(), 0o755), ("NOTICE", b"new notice", 0o644)]);
+    archive(&file, &[("photoncraft", &program(), 0o755), ("NOTICE", b"new notice", 0o644)]);
     let mut committed = false;
     let mut foreign_identity = None;
     let error = install_with_checkpoints(
@@ -196,7 +196,7 @@ fn replacement_after_backup_keeps_old_bytes_and_never_restores_into_foreign_root
     assert_eq!(std::fs::read_dir(&root).unwrap().count(), 1);
     assert_eq!(std::fs::read(moved.join("user.txt")).unwrap(), b"existing foreign data");
     let recovery = Path::new(error.split("Recovery files: ").nth(1).unwrap());
-    assert_eq!(std::fs::read(moved.join("photocraft")).unwrap(), old_program);
+    assert_eq!(std::fs::read(moved.join("photoncraft")).unwrap(), old_program);
     assert_eq!(std::fs::read(moved.join("NOTICE")).unwrap(), b"old notice");
     // Restore is fd-relative into the held original root, never the arriving directory.
     assert_eq!(std::fs::read(recovery.join("unpacked/NOTICE")).unwrap(), b"new notice");
@@ -208,8 +208,8 @@ fn root_replacement_at_final_checkpoint_never_calls_commit() {
     let temp = tempfile::tempdir().unwrap();
     let paths = paths(temp.path());
     let file = temp.path().join("nightly.tar.gz");
-    archive(&file, &[("photocraft", &program(), 0o755)]);
-    let root = paths.apps().join("photocraft");
+    archive(&file, &[("photoncraft", &program(), 0o755)]);
+    let root = paths.apps().join("photoncraft");
     let moved = temp.path().join("copied-root-moved-away");
     let mut committed = false;
     let result = install_with_checkpoints(
@@ -232,7 +232,7 @@ fn root_replacement_at_final_checkpoint_never_calls_commit() {
     assert_eq!(std::fs::read_dir(&moved).unwrap().count(), 0);
     let error = result.unwrap_err();
     let recovery = Path::new(error.split("Recovery files: ").nth(1).unwrap());
-    assert_eq!(std::fs::read(recovery.join("unpacked/photocraft")).unwrap(), program());
+    assert_eq!(std::fs::read(recovery.join("unpacked/photoncraft")).unwrap(), program());
 }
 
 #[test]
@@ -258,13 +258,13 @@ fn failed_fresh_commit_is_retryable_and_never_removes_an_unowned_directory() {
     let temp = tempfile::tempdir().unwrap();
     let paths = paths(temp.path());
     let file = temp.path().join("nightly.tar.gz");
-    archive(&file, &[("photocraft", &program(), 0o755)]);
-    let root = paths.apps().join("photocraft");
+    archive(&file, &[("photoncraft", &program(), 0o755)]);
+    let root = paths.apps().join("photoncraft");
     assert!(install(package(&file, &paths, None), &mut |_| Err("manifest failed".into())).is_err());
     assert!(!root.exists(), "rollback must release the newly-created empty folder for a retry");
     let record = install(package(&file, &paths, None), &mut |_| Ok(())).unwrap();
     assert!(record.path.is_file());
-    remove(Adapter::PhotoCraftLinuxV1, &record, &paths).unwrap();
+    remove(Adapter::PhotonCraftLinuxV1, &record, &paths).unwrap();
     std::fs::create_dir_all(&root).unwrap();
     assert!(install(package(&file, &paths, None), &mut |_| Err("must not commit".into())).is_err());
     assert!(root.is_dir(), "even an empty pre-existing directory is unowned");
@@ -276,25 +276,25 @@ fn update_failure_restores_owned_bytes_modes_and_keeps_foreign_files_and_profile
     let temp = tempfile::tempdir().unwrap();
     let paths = paths(temp.path());
     let file = temp.path().join("nightly.tar.gz");
-    archive(&file, &[("photocraft", &program(), 0o755), ("NOTICE", b"old notice", 0o644)]);
+    archive(&file, &[("photoncraft", &program(), 0o755), ("NOTICE", b"old notice", 0o644)]);
     let record = install(package(&file, &paths, None), &mut |_| Ok(())).unwrap();
     std::fs::set_permissions(&record.path, std::fs::Permissions::from_mode(0o751)).unwrap();
     let old_program = std::fs::read(&record.path).unwrap();
-    let root = paths.apps().join("photocraft");
+    let root = paths.apps().join("photoncraft");
     let foreign = root.join("user.txt");
     std::fs::write(&foreign, b"foreign").unwrap();
-    let profile = Adapter::PhotoCraftLinuxV1.profile_root(&paths).unwrap();
+    let profile = Adapter::PhotonCraftLinuxV1.profile_root(&paths).unwrap();
     std::fs::create_dir_all(&profile).unwrap();
     std::fs::write(profile.join("preferences"), b"user preferences").unwrap();
     let mut changed = program();
     changed.extend_from_slice(b"different replacement executable");
-    archive(&file, &[("photocraft", &changed, 0o755), ("NOTICE", b"new notice", 0o644)]);
+    archive(&file, &[("photoncraft", &changed, 0o755), ("NOTICE", b"new notice", 0o644)]);
     assert!(install(package(&file, &paths, Some(&record)), &mut |_| Err("commit failed".into())).is_err());
     assert_eq!(std::fs::read(root.join("NOTICE")).unwrap(), b"old notice");
     assert_eq!(std::fs::read(&record.path).unwrap(), old_program);
     assert_eq!(std::fs::metadata(&record.path).unwrap().permissions().mode() & 0o777, 0o751);
     assert_eq!(std::fs::read(&foreign).unwrap(), b"foreign");
-    remove(Adapter::PhotoCraftLinuxV1, &record, &paths).unwrap();
+    remove(Adapter::PhotonCraftLinuxV1, &record, &paths).unwrap();
     assert_eq!(std::fs::read(&foreign).unwrap(), b"foreign");
     assert_eq!(std::fs::read(profile.join("preferences")).unwrap(), b"user preferences");
 }
@@ -305,8 +305,8 @@ fn failed_commit_preserves_arriving_files_in_a_fresh_owned_directory() {
     let temp = tempfile::tempdir().unwrap();
     let paths = paths(temp.path());
     let file = temp.path().join("nightly.tar.gz");
-    archive(&file, &[("photocraft", &program(), 0o755)]);
-    let arriving = paths.apps().join("photocraft/arriving.txt");
+    archive(&file, &[("photoncraft", &program(), 0o755)]);
+    let arriving = paths.apps().join("photoncraft/arriving.txt");
     assert!(
         install(package(&file, &paths, None), &mut |_| {
             std::fs::write(&arriving, b"arrived").unwrap();
@@ -323,8 +323,8 @@ fn failed_fresh_commit_never_removes_an_arriving_empty_program_directory() {
     let temp = tempfile::tempdir().unwrap();
     let paths = paths(temp.path());
     let file = temp.path().join("nightly.tar.gz");
-    archive(&file, &[("photocraft", &program(), 0o755)]);
-    let program_root = paths.apps().join("photocraft");
+    archive(&file, &[("photoncraft", &program(), 0o755)]);
+    let program_root = paths.apps().join("photoncraft");
     let moved = temp.path().join("moved-program");
     let mut arriving_identity = None;
     let error = install(package(&file, &paths, None), &mut |_| {
@@ -339,7 +339,7 @@ fn failed_fresh_commit_never_removes_an_arriving_empty_program_directory() {
     assert_eq!(std::fs::read_dir(program_root).unwrap().count(), 0);
     assert_eq!(std::fs::read_dir(&moved).unwrap().count(), 0);
     let recovery = Path::new(error.split("Recovery files: ").nth(1).unwrap());
-    assert_eq!(std::fs::read(recovery.join("unpacked/photocraft")).unwrap(), program());
+    assert_eq!(std::fs::read(recovery.join("unpacked/photoncraft")).unwrap(), program());
 }
 
 #[cfg(target_os = "linux")]
@@ -348,7 +348,7 @@ fn rollback_does_not_truncate_a_file_that_arrived_in_place_of_a_new_program() {
     let temp = tempfile::tempdir().unwrap();
     let paths = paths(temp.path());
     let file = temp.path().join("nightly.tar.gz");
-    archive(&file, &[("photocraft", &program(), 0o755)]);
+    archive(&file, &[("photoncraft", &program(), 0o755)]);
     let record = install(package(&file, &paths, None), &mut |_| Ok(())).unwrap();
     let elsewhere = temp.path().join("new-program");
     let error = install(package(&file, &paths, Some(&record)), &mut |new| {
@@ -360,7 +360,7 @@ fn rollback_does_not_truncate_a_file_that_arrived_in_place_of_a_new_program() {
     assert!(error.contains("Recovery files:"), "{error}");
     assert_eq!(std::fs::read(&record.path).unwrap(), b"arriving foreign data");
     let recovery = error.split("Recovery files: ").nth(1).unwrap();
-    assert_eq!(std::fs::read(Path::new(recovery).join("backup/photocraft")).unwrap(), program());
+    assert_eq!(std::fs::read(Path::new(recovery).join("backup/photoncraft")).unwrap(), program());
 }
 
 #[cfg(target_os = "linux")]
@@ -369,29 +369,29 @@ fn unrecorded_collisions_hardlinks_and_changed_parent_aliases_refuse_before_repl
     let temp = tempfile::tempdir().unwrap();
     let paths = paths(temp.path());
     let file = temp.path().join("nightly.tar.gz");
-    archive(&file, &[("photocraft", &program(), 0o755)]);
+    archive(&file, &[("photoncraft", &program(), 0o755)]);
     let record = install(package(&file, &paths, None), &mut |_| Ok(())).unwrap();
-    let foreign = paths.apps().join("photocraft/NOTICE");
+    let foreign = paths.apps().join("photoncraft/NOTICE");
     std::fs::write(&foreign, b"foreign notice").unwrap();
-    archive(&file, &[("photocraft", &program(), 0o755), ("NOTICE", b"payload notice", 0o644)]);
+    archive(&file, &[("photoncraft", &program(), 0o755), ("NOTICE", b"payload notice", 0o644)]);
     assert!(install(package(&file, &paths, Some(&record)), &mut |_| Ok(())).is_err());
     assert_eq!(std::fs::read(&foreign).unwrap(), b"foreign notice");
     let link = temp.path().join("stable-hardlink");
     std::fs::hard_link(&record.path, &link).unwrap();
-    assert!(Adapter::PhotoCraftLinuxV1.validate_record(&paths, &record).is_err());
+    assert!(Adapter::PhotonCraftLinuxV1.validate_record(&paths, &record).is_err());
     std::fs::remove_file(&link).unwrap();
     let moved = temp.path().join("moved-program");
-    std::fs::rename(paths.apps().join("photocraft"), &moved).unwrap();
-    std::os::unix::fs::symlink(&moved, paths.apps().join("photocraft")).unwrap();
-    assert!(Adapter::PhotoCraftLinuxV1.validate_record(&paths, &record).is_err());
-    assert_eq!(std::fs::read(moved.join("photocraft")).unwrap(), program());
+    std::fs::rename(paths.apps().join("photoncraft"), &moved).unwrap();
+    std::os::unix::fs::symlink(&moved, paths.apps().join("photoncraft")).unwrap();
+    assert!(Adapter::PhotonCraftLinuxV1.validate_record(&paths, &record).is_err());
+    assert_eq!(std::fs::read(moved.join("photoncraft")).unwrap(), program());
 }
 
 // Setup failures (such as platform admission) must fail the test, never count as a rejection.
 #[cfg(any(target_os = "linux", target_os = "macos"))]
 fn extract_rejected(file: &Path, destination: &Path) -> Result<Inventory, String> {
     let paths = paths(destination.parent().unwrap());
-    let lease = crate::nightly_transaction::Lease::acquire(&paths, Adapter::PhotoCraftLinuxV1).expect("Nightly lease setup");
+    let lease = crate::nightly_transaction::Lease::acquire(&paths, Adapter::PhotonCraftLinuxV1).expect("Nightly lease setup");
     let mut preparation = lease.prepare().expect("Nightly preparation setup");
     preparation.directories(Path::new("unpacked")).expect("Nightly staging setup");
     let result = extract_tar(file, &mut preparation);
@@ -414,7 +414,7 @@ fn archive_rejects_traversal_links_special_files_aliases_duplicates_and_size_bom
         header.set_mode(0o644);
         header.set_entry_type(kind);
         header.set_cksum();
-        tar.append_data(&mut header, "photocraft", &b""[..]).unwrap();
+        tar.append_data(&mut header, "photoncraft", &b""[..]).unwrap();
         tar.into_inner().unwrap().finish().unwrap();
         assert!(extract_rejected(&file, &out).is_err());
     }
@@ -445,22 +445,22 @@ fn archive_rejects_traversal_links_special_files_aliases_duplicates_and_size_bom
         assert!(safe_relative(Path::new(unsafe_path)).is_err(), "{unsafe_path}");
     }
     let mut inventory = Inventory::new();
-    inventory.add("photocraft".into(), 1, false).unwrap();
-    assert!(inventory.add("PhotoCraft".into(), 1, false).is_err());
+    inventory.add("photoncraft".into(), 1, false).unwrap();
+    assert!(inventory.add("PhotonCraft".into(), 1, false).is_err());
     assert!(Inventory::new().add("bomb".into(), MAX_BYTES + 1, false).is_err());
     assert!(
         layout(
-            Adapter::PhotoCraftLinuxV1,
-            &["photocraft".into(), "photocraft-nightly.png".into()],
-            &["photocraft".into(), "photocraft-nightly.png".into(), "photocraft-cli".into()]
+            Adapter::PhotonCraftLinuxV1,
+            &["photoncraft".into(), "photoncraft-nightly.png".into()],
+            &["photoncraft".into(), "photoncraft-nightly.png".into(), "photoncraft-cli".into()]
         )
         .is_err()
     );
     assert!(
         layout(
-            Adapter::PhotoCraftLinuxV1,
-            &["photocraft".into(), "photocraft-nightly.png".into()],
-            &["photocraft".into(), "photocraft-nightly.png".into(), "portable.txt".into()]
+            Adapter::PhotonCraftLinuxV1,
+            &["photoncraft".into(), "photoncraft-nightly.png".into()],
+            &["photoncraft".into(), "photoncraft-nightly.png".into(), "portable.txt".into()]
         )
         .is_err()
     );
@@ -471,7 +471,7 @@ fn app_specific_stable_roots_refuse_ancestors_descendants_and_aliases_but_allow_
     let temp = tempfile::tempdir().unwrap();
     let root = temp.path().canonicalize().unwrap();
     let shared = root.join(".local/share");
-    let stable = shared.join("photocraft");
+    let stable = shared.join("photoncraft");
     std::fs::create_dir_all(&stable).unwrap();
     std::fs::write(stable.join("sentinel"), b"stable").unwrap();
     for candidate in [&stable, &stable.join("nested"), &shared] {
@@ -489,7 +489,7 @@ fn app_specific_stable_roots_refuse_ancestors_descendants_and_aliases_but_allow_
 fn preexisting_empty_nested_program_directories_are_not_implicitly_adopted() {
     let temp = tempfile::tempdir().unwrap();
     let paths = paths(temp.path());
-    let lease = crate::nightly_transaction::Lease::acquire(&paths, Adapter::PhotoCraftLinuxV1).unwrap();
+    let lease = crate::nightly_transaction::Lease::acquire(&paths, Adapter::PhotonCraftLinuxV1).unwrap();
     let mut preparation = lease.prepare().unwrap();
     preparation.directories(Path::new("unpacked")).unwrap();
     let foreign = preparation.path().join("unpacked/foreign");
@@ -512,7 +512,7 @@ fn a_custom_stable_install_record_is_a_read_only_fence_before_nightly_extraction
     let stable_manifest = Paths::under(temp.path()).manifest();
     let mut manifest = crate::manifest::Manifest::default();
     manifest.apps.insert(
-        "photocraft".into(),
+        "photoncraft".into(),
         Record {
             version: "1.0.0".into(),
             kind: sciencecraft_launcher_core::PackageKind::AppImage,
@@ -524,7 +524,7 @@ fn a_custom_stable_install_record_is_a_read_only_fence_before_nightly_extraction
     );
     manifest.save(&stable_manifest).unwrap();
     let bytes = std::fs::read(&stable_manifest).unwrap();
-    assert!(validate_namespaces(Adapter::PhotoCraftLinuxV1, &paths).is_err());
+    assert!(validate_namespaces(Adapter::PhotonCraftLinuxV1, &paths).is_err());
     assert_eq!(std::fs::read(stable_manifest).unwrap(), bytes);
     assert!(!paths.apps().exists());
 }
@@ -546,20 +546,20 @@ fn archive_mutation_after_extraction_refuses_before_old_program_or_records_move(
     let temp = tempfile::tempdir().unwrap();
     let paths = paths(temp.path());
     let file = temp.path().join("new-signed-successor.tar.gz");
-    archive(&file, &[("photocraft", &program(), 0o755)]);
+    archive(&file, &[("photoncraft", &program(), 0o755)]);
     let old = install(package(&file, &paths, None), &mut |_| Ok(())).unwrap();
     let before = std::fs::read(&old.path).unwrap();
-    let profile = Adapter::PhotoCraftLinuxV1.profile_root(&paths).unwrap();
+    let profile = Adapter::PhotonCraftLinuxV1.profile_root(&paths).unwrap();
     std::fs::create_dir_all(&profile).unwrap();
     let personal = profile.join("private.txt");
     std::fs::write(&personal, b"do not change").unwrap();
     let mut manifest = crate::manifest::Manifest::default();
-    manifest.apps.insert("photocraft".into(), old.clone());
+    manifest.apps.insert("photoncraft".into(), old.clone());
     manifest.save(&paths.manifest()).unwrap();
     let manifest_before = std::fs::read(paths.manifest()).unwrap();
     let mut replacement = program();
     replacement.extend_from_slice(b"new executable");
-    archive(&file, &[("photocraft", &replacement, 0o755)]);
+    archive(&file, &[("photoncraft", &replacement, 0o755)]);
     let mut committed = false;
     let result = install_with_checkpoints(
         package(&file, &paths, Some(&old)),
@@ -583,16 +583,16 @@ fn archive_mutation_after_extraction_refuses_before_old_program_or_records_move(
 
 #[test]
 fn mac_layout_accepts_a_stapled_notarization_ticket_but_no_other_bundle_additions() {
-    let contents = Path::new("PhotoCraft Nightly.app/Contents");
+    let contents = Path::new("PhotonCraft Nightly.app/Contents");
     let mut files: Vec<PathBuf> =
-        ["MacOS/PhotoCraft", "Info.plist", "Resources/photocraft-nightly.icns", "_CodeSignature/CodeResources", "CodeResources"]
+        ["MacOS/PhotonCraft", "Info.plist", "Resources/photoncraft-nightly.icns", "_CodeSignature/CodeResources", "CodeResources"]
             .iter()
             .map(|file| contents.join(file))
             .collect();
-    assert!(layout(Adapter::PhotoCraftMacV1, &files, &files).is_ok());
+    assert!(layout(Adapter::PhotonCraftMacV1, &files, &files).is_ok());
     for extra in ["CodeResources.bak", "Frameworks/Helper.framework", "Resources/CodeResources/x", "MacOS/CodeResources"] {
         files.push(contents.join(extra));
-        assert!(layout(Adapter::PhotoCraftMacV1, &files, &files).is_err(), "{extra}");
+        assert!(layout(Adapter::PhotonCraftMacV1, &files, &files).is_err(), "{extra}");
         files.pop();
     }
 }
@@ -600,12 +600,12 @@ fn mac_layout_accepts_a_stapled_notarization_ticket_but_no_other_bundle_addition
 #[cfg(target_os = "macos")]
 #[test]
 fn mac_nightly_requires_the_pinned_team_its_own_identifier_and_notarization() {
-    let bundle = Path::new("/private/owned/PhotoCraft Nightly.app");
+    let bundle = Path::new("/private/owned/PhotonCraft Nightly.app");
     let accepted = "<?xml version=\"1.0\" encoding=\"UTF-8\"?><plist version=\"1.0\"><dict>\
         <key>assessment:authority</key><dict><key>assessment:authority:source</key><string>Notarized Developer ID</string></dict>\
         <key>assessment:verdict</key><true/></dict></plist>";
     let mut calls = Vec::new();
-    verify_mac_signature(Adapter::PhotoCraftMacV1, bundle, |program, args, _| {
+    verify_mac_signature(Adapter::PhotonCraftMacV1, bundle, |program, args, _| {
         calls.push(args.iter().map(|arg| arg.to_string()).collect::<Vec<_>>());
         Ok(crate::process::RunOutput::success(match args {
             ["--status"] => "assessments enabled",
@@ -616,11 +616,11 @@ fn mac_nightly_requires_the_pinned_team_its_own_identifier_and_notarization() {
     .unwrap();
     let identity = calls.iter().flatten().find(|arg| arg.contains("subject.OU")).unwrap();
     assert!(identity.contains(crate::nightly_trust::MAC_TEAM.unwrap()));
-    assert!(identity.contains("identifier \"ai.storyteller.photocraft.nightly\""));
-    assert!(!identity.contains("identifier \"ai.storyteller.photocraft\""), "the stable identifier cannot stand in for the Nightly");
+    assert!(identity.contains("identifier \"ai.storyteller.photoncraft.nightly\""));
+    assert!(!identity.contains("identifier \"ai.storyteller.photoncraft\""), "the stable identifier cannot stand in for the Nightly");
     assert!(calls.iter().any(|args| args.iter().any(|arg| arg == "--check-notarization")));
     assert!(calls.iter().any(|args| args.iter().any(|arg| arg == "--assess")));
-    let refused = verify_mac_signature(Adapter::PhotoCraftMacV1, bundle, |_, args, _| {
+    let refused = verify_mac_signature(Adapter::PhotonCraftMacV1, bundle, |_, args, _| {
         Ok(if args.contains(&"--check-notarization") {
             crate::process::RunOutput::exit(3, "", "not notarized")
         } else {
@@ -631,7 +631,7 @@ fn mac_nightly_requires_the_pinned_team_its_own_identifier_and_notarization() {
 }
 
 /// cadcraft's Linux flavor is its launcher script, the program beside it, its badge and notices:
-/// the matching CLI is optional, and PhotoCraft's badge is not its own.
+/// the matching CLI is optional, and PhotonCraft's badge is not its own.
 #[test]
 fn cadcraft_linux_layout_requires_its_script_and_binary_and_refuses_other_content() {
     let cadcraft = cadcraft_linux();
@@ -644,7 +644,7 @@ fn cadcraft_linux_layout_requires_its_script_and_binary_and_refuses_other_conten
     };
     assert_eq!(validate_layout(cadcraft, &files(&[])), Ok(()));
     assert!(validate_layout(cadcraft, &files(&["cadcraft-cli"])).is_ok());
-    assert!(validate_layout(cadcraft, &files(&["photocraft-cli"])).is_err());
+    assert!(validate_layout(cadcraft, &files(&["photoncraft-cli"])).is_err());
     let missing = |drop: &str| {
         let kept: Vec<PathBuf> = files(&[]).into_iter().filter(|file| file != Path::new(drop)).collect();
         validate_layout(cadcraft, &kept)
@@ -655,7 +655,7 @@ fn cadcraft_linux_layout_requires_its_script_and_binary_and_refuses_other_conten
         assert!(files(&[]).iter().any(|file| file == &badge));
         assert!(missing(badge.to_str().unwrap()).is_err(), "missing the declared badge");
     }
-    for unwanted in ["helper", "sub/cadcraft", "photocraft-nightly.png", "portable.txt"] {
+    for unwanted in ["helper", "sub/cadcraft", "photoncraft-nightly.png", "portable.txt"] {
         assert!(!files(&[]).iter().any(|file| file == Path::new(unwanted)), "{unwanted} is not this row's own content");
         assert!(validate_layout(cadcraft, &files(&[unwanted])).is_err(), "{unwanted}");
     }
@@ -663,10 +663,10 @@ fn cadcraft_linux_layout_requires_its_script_and_binary_and_refuses_other_conten
         layout(cadcraft, &files(&[]), &[PathBuf::from("bin"), PathBuf::from("bin/cadcraft")]).is_err(),
         "a nested directory entry is not this flat flavor"
     );
-    // PhotoCraft keeps its own badge, and the Windows row is still not a Unix flavor.
-    assert!(validate_layout(Adapter::PhotoCraftLinuxV1, &[PathBuf::from("photocraft")]).is_err());
-    assert!(layout(Adapter::PhotoCraftLinuxV1, &["photocraft".into(), "photocraft-nightly.png".into()], &[]).is_ok());
-    assert!(validate_layout(Adapter::PhotoCraftWindowsV1, &[PathBuf::from("photocraft.exe")]).is_err());
+    // PhotonCraft keeps its own badge, and the Windows row is still not a Unix flavor.
+    assert!(validate_layout(Adapter::PhotonCraftLinuxV1, &[PathBuf::from("photoncraft")]).is_err());
+    assert!(layout(Adapter::PhotonCraftLinuxV1, &["photoncraft".into(), "photoncraft-nightly.png".into()], &[]).is_ok());
+    assert!(validate_layout(Adapter::PhotonCraftWindowsV1, &[PathBuf::from("photoncraft.exe")]).is_err());
 }
 
 /// Only the entrypoint, its GUI binary, and the matching CLI may be executable.
@@ -686,7 +686,7 @@ fn cadcraft_linux_content_refuses_a_second_executable() {
 }
 
 /// A row with its own binary ships a launcher script: it starts the x86_64 ELF beside it and is
-/// itself an ELF or a `#!` program. Anything else refuses, and PhotoCraft still needs its ELF.
+/// itself an ELF or a `#!` program. Anything else refuses, and PhotonCraft still needs its ELF.
 #[test]
 fn cadcraft_linux_structure_accepts_a_shebang_script_beside_its_elf_and_refuses_anything_else() {
     let temp = tempfile::tempdir().unwrap();
@@ -716,19 +716,19 @@ fn cadcraft_linux_structure_accepts_a_shebang_script_beside_its_elf_and_refuses_
     assert!(verify_linux_structure(cadcraft, &root, &script).is_err(), "a missing binary");
 }
 
-/// The os() dispatch keeps PhotoCraft's Linux entrypoint an ELF and routes cadcraft's script row
+/// The os() dispatch keeps PhotonCraft's Linux entrypoint an ELF and routes cadcraft's script row
 /// to the same Linux check on this platform.
 #[cfg(target_os = "linux")]
 #[test]
-fn linux_dispatch_keeps_photocrafts_elf_entrypoint_and_accepts_cadcrafts_script_row() {
+fn linux_dispatch_keeps_photoncrafts_elf_entrypoint_and_accepts_cadcrafts_script_row() {
     let temp = tempfile::tempdir().unwrap();
     let root = temp.path().canonicalize().unwrap();
-    let entrypoint = root.join("photocraft");
+    let entrypoint = root.join("photoncraft");
     std::fs::write(&entrypoint, b"#!/bin/sh\n").unwrap();
     std::fs::set_permissions(&entrypoint, std::fs::Permissions::from_mode(0o755)).unwrap();
-    assert!(verify_structure(Adapter::PhotoCraftLinuxV1, &root, VERSION).is_err(), "PhotoCraft has no script in between");
+    assert!(verify_structure(Adapter::PhotonCraftLinuxV1, &root, VERSION).is_err(), "PhotonCraft has no script in between");
     std::fs::write(&entrypoint, program()).unwrap();
-    assert_eq!(verify_structure(Adapter::PhotoCraftLinuxV1, &root, VERSION), Ok(()));
+    assert_eq!(verify_structure(Adapter::PhotonCraftLinuxV1, &root, VERSION), Ok(()));
     let cadcraft = cadcraft_linux();
     std::fs::write(root.join("cadcraft"), b"#!/bin/sh\n").unwrap();
     std::fs::set_permissions(root.join("cadcraft"), std::fs::Permissions::from_mode(0o755)).unwrap();
@@ -753,7 +753,7 @@ fn linux_stable_fence_uses_the_rows_app_and_refuses_overlapping_nightly_data() {
     for system in ["/usr/bin/cadcraft", "/usr/local/bin/cadcraft", "/opt/cadcraft"] {
         assert!(protected.contains(&PathBuf::from(system)), "{system}");
     }
-    assert!(!protected.iter().any(|path| path.to_string_lossy().contains("photocraft")));
+    assert!(!protected.iter().any(|path| path.to_string_lossy().contains("photoncraft")));
     let inside = config.join("cadcraft/nightly");
     std::fs::create_dir_all(&inside).unwrap();
     assert!(disjoint(std::slice::from_ref(&inside), &protected).is_err());
@@ -762,28 +762,28 @@ fn linux_stable_fence_uses_the_rows_app_and_refuses_overlapping_nightly_data() {
     assert!(disjoint(&[elsewhere], &protected).is_ok());
 }
 
-/// The macOS fence keeps every path main already protected for PhotoCraft, and another app's
+/// The macOS fence keeps every path main already protected for PhotonCraft, and another app's
 /// names come from its own row (`CADCraft`, `Cadcraft`, `ai.storyteller.cadcraft`), never borrowed.
 #[test]
 fn mac_stable_fence_keeps_photo_crafts_old_list_and_uses_each_apps_own_names() {
     let home = Path::new("/Users/someone");
-    let photo = mac_stable_paths(Adapter::PhotoCraftMacV1, home);
+    let photo = mac_stable_paths(Adapter::PhotonCraftMacV1, home);
     for old in [
-        "Library/Application Support/Photocraft",
-        "Library/Application Support/PhotoCraft",
-        "Library/Caches/Photocraft",
-        "Library/Caches/ai.storyteller.photocraft",
-        "Library/Caches/PhotoCraft",
-        "Library/Preferences/Photocraft",
-        "Library/Preferences/ai.storyteller.photocraft.plist",
-        "Library/Saved Application State/ai.storyteller.photocraft.savedState",
-        "Library/WebKit/ai.storyteller.photocraft",
-        "Library/HTTPStorages/ai.storyteller.photocraft",
-        "Applications/PhotoCraft.app",
+        "Library/Application Support/Photoncraft",
+        "Library/Application Support/PhotonCraft",
+        "Library/Caches/Photoncraft",
+        "Library/Caches/ai.storyteller.photoncraft",
+        "Library/Caches/PhotonCraft",
+        "Library/Preferences/Photoncraft",
+        "Library/Preferences/ai.storyteller.photoncraft.plist",
+        "Library/Saved Application State/ai.storyteller.photoncraft.savedState",
+        "Library/WebKit/ai.storyteller.photoncraft",
+        "Library/HTTPStorages/ai.storyteller.photoncraft",
+        "Applications/PhotonCraft.app",
     ] {
         assert!(photo.contains(&home.join(old)), "{old}");
     }
-    assert!(photo.contains(&PathBuf::from("/Applications/PhotoCraft.app")));
+    assert!(photo.contains(&PathBuf::from("/Applications/PhotonCraft.app")));
     let cadcraft = mac_stable_paths_for("cadcraft", "CADCraft", "ai.storyteller.cadcraft", home);
     for expected in [
         "Library/Application Support/CADCraft",
@@ -805,7 +805,7 @@ fn mac_stable_fence_keeps_photo_crafts_old_list_and_uses_each_apps_own_names() {
     // stays derived from that name rather than guessed per app.
     let cad = crate::nightly_profile::for_app(CraftApp::by_id("cadcraft").unwrap(), Platform { os: Os::MacOs, arch: Arch::Arm64 }).unwrap();
     assert_eq!(cad.bundle(), Some(("CADCraft Nightly.app".into(), "ai.storyteller.cadcraft.nightly".into())));
-    assert_eq!(mac_version_key("PhotoCraft"), "PhotoCraftVersion");
+    assert_eq!(mac_version_key("PhotonCraft"), "PhotonCraftVersion");
     assert_eq!(mac_version_key("CADCraft"), "CADCraftVersion");
 }
 
@@ -824,7 +824,7 @@ fn nightly_appimage_install_update_validate_approve_and_remove_transact_cleanly(
     let temp = tempfile::tempdir().unwrap();
     let root = temp.path().canonicalize().unwrap();
     let paths = Paths::under(&root).for_channel(sciencecraft_launcher_core::nightly::InstallChannel::Nightly);
-    let adapter = Adapter::PhotoCraftLinuxV1;
+    let adapter = Adapter::PhotonCraftLinuxV1;
     let v1 = "1.0.0-nightly.20261120.10.1.gabcdefabcdef";
     let v2 = "1.0.0-nightly.20261121.20.1.gabcdefabcdef";
 
@@ -841,7 +841,7 @@ fn nightly_appimage_install_update_validate_approve_and_remove_transact_cleanly(
     let sha_v1 = crate::http::sha256_file(&src_v1).unwrap();
     let sha_v2 = crate::http::sha256_file(&src_v2).unwrap();
 
-    // Fresh install commits the single private AppImage under paths.apps().join("photocraft").
+    // Fresh install commits the single private AppImage under paths.apps().join("photoncraft").
     let lease = crate::nightly_transaction::Lease::acquire(&paths, adapter).unwrap();
     let rec_v1 = install_appimage(
         Package { adapter, file: &src_v1, version: v1, previous: None, paths: &paths, archive_sha256: sha_v1.clone(), lease: Some(&lease) },
@@ -849,13 +849,14 @@ fn nightly_appimage_install_update_validate_approve_and_remove_transact_cleanly(
     )
     .unwrap();
     assert_eq!(rec_v1.kind, sciencecraft_launcher_core::PackageKind::AppImage);
-    assert_eq!(rec_v1.path, paths.apps().join("photocraft/photocraft-nightly.AppImage"));
+    assert_eq!(rec_v1.path, paths.apps().join("photoncraft/photoncraft-nightly.AppImage"));
     assert_eq!(rec_v1.files, vec![rec_v1.path.clone()]);
     assert_eq!(std::fs::read(&rec_v1.path).unwrap(), elf_v1);
     assert!(validate_record(adapter, &paths, &rec_v1).is_ok());
     assert!(approve(adapter, &paths, &rec_v1).is_ok());
     assert!(
-        validate_layout_for_kind(adapter, sciencecraft_launcher_core::PackageKind::AppImage, &[PathBuf::from("photocraft-nightly.AppImage")]).is_ok()
+        validate_layout_for_kind(adapter, sciencecraft_launcher_core::PackageKind::AppImage, &[PathBuf::from("photoncraft-nightly.AppImage")])
+            .is_ok()
     );
     assert!(validate_layout_for_kind(adapter, sciencecraft_launcher_core::PackageKind::AppImage, &[PathBuf::from("other.AppImage")]).is_err());
 
@@ -874,7 +875,7 @@ fn nightly_appimage_install_update_validate_approve_and_remove_transact_cleanly(
     assert!(approve(adapter, &paths, &rec_v2).is_err());
     std::fs::set_permissions(&rec_v2.path, std::fs::Permissions::from_mode(0o755)).unwrap();
     let mut bad_files = rec_v2.clone();
-    bad_files.files.push(paths.apps().join("photocraft/extra"));
+    bad_files.files.push(paths.apps().join("photoncraft/extra"));
     assert!(validate_record(adapter, &paths, &bad_files).is_err());
 
     // Error paths: empty file, non-ELF file, and non-Linux adapter are refused cleanly.
@@ -909,7 +910,7 @@ fn nightly_appimage_install_update_validate_approve_and_remove_transact_cleanly(
     assert!(
         install_appimage(
             Package {
-                adapter: Adapter::PhotoCraftWindowsV1,
+                adapter: Adapter::PhotonCraftWindowsV1,
                 file: &src_v1,
                 version: v1,
                 previous: None,

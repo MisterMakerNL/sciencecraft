@@ -1633,11 +1633,11 @@ mod tests {
         settings.nightly_enabled = false;
         state.configure(&settings);
         sent.borrow_mut().clear();
-        state.send(Command::Install { app: "photocraft".into() }, false);
-        state.send(Command::InstallAll { apps: vec!["photocraft".into()] }, false);
+        state.send(Command::Install { app: "photoncraft".into() }, false);
+        state.send(Command::InstallAll { apps: vec!["photoncraft".into()] }, false);
         state.send(Command::CheckForUpdates { force: true }, false);
-        state.send(Command::Launch { app: "photocraft".into(), args: Vec::new() }, false);
-        state.send(Command::Reveal { app: "photocraft".into() }, false);
+        state.send(Command::Launch { app: "photoncraft".into(), args: Vec::new() }, false);
+        state.send(Command::Reveal { app: "photoncraft".into() }, false);
         assert_eq!(state.entries[0].installed, before);
         assert!(!sent.borrow().iter().any(|c| matches!(
             c,
@@ -1653,15 +1653,15 @@ mod tests {
         let nightly = Rc::new(RefCell::new(Vec::new()));
         let mut stable_backend = Recorder(stable.clone());
         let mut state = NightlyState::new(Some(Box::new(Recorder(nightly.clone()))), None);
-        state.send(Command::Install { app: "photocraft".into() }, true);
-        stable_backend.send(Command::Launch { app: "photocraft".into(), args: Vec::new() });
+        state.send(Command::Install { app: "photoncraft".into() }, true);
+        stable_backend.send(Command::Launch { app: "photoncraft".into(), args: Vec::new() });
         assert!(!stable.borrow().iter().any(|c| matches!(c, Command::Install { .. })));
         assert!(!nightly.borrow().iter().any(|c| matches!(c, Command::Launch { .. })));
     }
 
     #[test]
     fn old_settings_do_not_grant_pre_release_consent() {
-        let settings: Settings = serde_json::from_str(r#"{"prereleases":true,"versions":{"photocraft":"Nightly"}}"#).unwrap();
+        let settings: Settings = serde_json::from_str(r#"{"prereleases":true,"versions":{"photoncraft":"Nightly"}}"#).unwrap();
         assert!(!settings.nightly_enabled);
         let saved = serde_json::to_string(&settings).unwrap();
         assert!(!serde_json::from_str::<Settings>(&saved).unwrap().nightly_enabled);
@@ -1809,7 +1809,7 @@ mod build_date_tests {
     use super::*;
     const VERSION: &str = "0.23.1-nightly.20261120.20261120211929.1.gace4bfc68195";
     fn entry() -> AppEntry {
-        AppEntry::new(sciencecraft_launcher_core::hosted_catalog::apps().iter().find(|app| app.id == "photocraft").unwrap())
+        AppEntry::new(sciencecraft_launcher_core::hosted_catalog::apps().iter().find(|app| app.id == "photoncraft").unwrap())
     }
     #[test]
     fn build_date_is_a_validated_calendar_day_not_a_local_timestamp() {
@@ -1958,7 +1958,7 @@ mod layout_tests {
                             Settings { language: "en".into(), notify: false, nightly_enabled: true, ..Default::default() },
                         );
                         launcher.nightly.active = true;
-                        let photo = launcher.nightly.entries.iter_mut().find(|entry| entry.app.id == "photocraft").unwrap();
+                        let photo = launcher.nightly.entries.iter_mut().find(|entry| entry.app.id == "photoncraft").unwrap();
                         photo.latest =
                             Some(LatestRelease::Found(sciencecraft_launcher_core::Release { tag: format!("v{VERSION}"), ..Default::default() }));
                         *state = Some(launcher);
@@ -2040,12 +2040,12 @@ mod layout_tests {
             harness.run_steps(2);
             let field = harness.get_by_role_and_label(egui::accesskit::Role::TextInput, "Search apps");
             assert!(field.accesskit_node().is_focused(), "{width}: shortcut focuses search on Nightly");
-            field.type_text("PhotoCraft");
+            field.type_text("PhotonCraft");
             harness.run_steps(2);
             harness.key_press(egui::Key::Enter);
             harness.run_steps(2);
             let launcher = harness.state().as_ref().unwrap();
-            assert_eq!(launcher.detail.as_deref(), Some("photocraft"), "{width}: the search hit opens its app");
+            assert_eq!(launcher.detail.as_deref(), Some("photoncraft"), "{width}: the search hit opens its app");
             assert!(!launcher.nightly.active, "the opened app shows instead of the Nightly page");
         }
     }
@@ -2103,7 +2103,7 @@ mod layout_tests {
     #[test]
     fn the_build_line_leaves_out_the_apps_download_total() {
         let mut harness = page(1180.0);
-        harness.state_mut().as_mut().unwrap().entries.iter_mut().find(|e| e.app.id == "photocraft").unwrap().downloads = Some(1_250_000);
+        harness.state_mut().as_mut().unwrap().entries.iter_mut().find(|e| e.app.id == "photoncraft").unwrap().downloads = Some(1_250_000);
         harness.run_steps(3);
         harness.get_by_label_contains("Build ace4bfc");
         assert!(harness.query_by_label_contains("downloads").is_none(), "download totals belong to Apps cards not yet installed");
@@ -2125,10 +2125,10 @@ mod status_tests {
         fake.now.set(now);
         let version = "0.23.1-nightly.20261121.20261121033640.1.gf0e5170d529c";
         fake.events.borrow_mut().extend([
-            Event::Detected { app: "photocraft".into(), installed: None },
-            Event::Installable { app: "photocraft".into(), installable: true },
+            Event::Detected { app: "photoncraft".into(), installed: None },
+            Event::Installable { app: "photoncraft".into(), installable: true },
             Event::Latest {
-                app: "photocraft".into(),
+                app: "photoncraft".into(),
                 latest: LatestRelease::Found(sciencecraft_launcher_core::Release {
                     tag: format!("v{version}"),
                     version: sciencecraft_launcher_core::version::parse(version),
@@ -2138,7 +2138,7 @@ mod status_tests {
                 from: Origin::ArtCraftApi,
             },
             Event::NightlyStatus {
-                app: "photocraft".into(),
+                app: "photoncraft".into(),
                 status: NightlyStatus { attempted_at: Some(now), verified_at: Some(now), valid_until: Some(until), ..Default::default() },
             },
         ]);
@@ -2194,10 +2194,10 @@ mod status_tests {
             fake.now.set(now);
             let version = "0.23.1-nightly.20261121.20261121033640.1.gf0e5170d529c";
             fake.events.borrow_mut().extend([
-                Event::Detected { app: "photocraft".into(), installed: None },
-                Event::Installable { app: "photocraft".into(), installable: true },
+                Event::Detected { app: "photoncraft".into(), installed: None },
+                Event::Installable { app: "photoncraft".into(), installable: true },
                 Event::Latest {
-                    app: "photocraft".into(),
+                    app: "photoncraft".into(),
                     latest: LatestRelease::Found(sciencecraft_launcher_core::Release {
                         tag: format!("v{version}"),
                         version: sciencecraft_launcher_core::version::parse(version),
@@ -2207,7 +2207,7 @@ mod status_tests {
                     from: Origin::ArtCraftApi,
                 },
                 Event::NightlyStatus {
-                    app: "photocraft".into(),
+                    app: "photoncraft".into(),
                     status: NightlyStatus {
                         attempted_at: Some(now),
                         verified_at: Some(now),
@@ -2295,15 +2295,15 @@ mod status_tests {
         assert!(!ui.busy());
         fake.active_jobs.set(true); // Native admission has happened; no progress event exists yet.
         assert!(ui.busy());
-        fake.events.borrow_mut().push(Event::Progress { app: "photocraft".into(), phase: sciencecraft_launcher_core::protocol::JobPhase::Removing });
+        fake.events.borrow_mut().push(Event::Progress { app: "photoncraft".into(), phase: sciencecraft_launcher_core::protocol::JobPhase::Removing });
         ui.nightly.logic(&settings);
-        assert!(ui.nightly.entries.iter().find(|entry| entry.app.id == "photocraft").unwrap().job.is_some());
+        assert!(ui.nightly.entries.iter().find(|entry| entry.app.id == "photoncraft").unwrap().job.is_some());
         settings.nightly_enabled = false;
         ui.nightly.logic(&settings);
         assert!(ui.busy());
         fake.active_jobs.set(false);
         fake.events.borrow_mut().push(Event::NightlyJobFinished {
-            app: "photocraft".into(),
+            app: "photoncraft".into(),
             operation: NightlyOperation::Uninstall,
             result: Ok("finished".into()),
         });
@@ -2315,11 +2315,11 @@ mod status_tests {
         assert!(!ui.busy());
         fake.events
             .borrow_mut()
-            .push(Event::Progress { app: "photocraft".into(), phase: sciencecraft_launcher_core::protocol::JobPhase::Installing });
+            .push(Event::Progress { app: "photoncraft".into(), phase: sciencecraft_launcher_core::protocol::JobPhase::Installing });
         ui.nightly.logic(&settings);
         assert!(ui.busy());
         fake.events.borrow_mut().push(Event::NightlyJobFinished {
-            app: "photocraft".into(),
+            app: "photoncraft".into(),
             operation: NightlyOperation::Install,
             result: Err("cancelled".into()),
         });
@@ -2329,7 +2329,7 @@ mod status_tests {
 
     fn status(attempted_at: i64, verified_at: i64, stale: bool, retry_at: Option<i64>) -> Event {
         Event::NightlyStatus {
-            app: "photocraft".into(),
+            app: "photoncraft".into(),
             status: NightlyStatus {
                 attempted_at: Some(attempted_at),
                 verified_at: Some(verified_at),
@@ -2344,7 +2344,7 @@ mod status_tests {
     }
     fn found() -> Event {
         Event::Latest {
-            app: "photocraft".into(),
+            app: "photoncraft".into(),
             latest: LatestRelease::Found(sciencecraft_launcher_core::Release {
                 tag: "v0.23.1-nightly.20261120.1.1.gace4bfc68195".into(),
                 ..Default::default()
@@ -2367,7 +2367,7 @@ mod status_tests {
         let settings = Settings { nightly_enabled: true, ..Default::default() };
         fake.events.borrow_mut().extend([
             Event::NightlyStatus {
-                app: "photocraft".into(),
+                app: "photoncraft".into(),
                 status: NightlyStatus {
                     attempted_at: Some(100),
                     verified_at: Some(100),
@@ -2377,17 +2377,17 @@ mod status_tests {
                     ..Default::default()
                 },
             },
-            Event::Installable { app: "photocraft".into(), installable: false },
-            Event::NightlyStatus { app: "filmcraft".into(), status: NightlyStatus { verified_at: Some(5000), ..Default::default() } },
-            Event::Installable { app: "filmcraft".into(), installable: true },
+            Event::Installable { app: "photoncraft".into(), installable: false },
+            Event::NightlyStatus { app: "flowcraft".into(), status: NightlyStatus { verified_at: Some(5000), ..Default::default() } },
+            Event::Installable { app: "flowcraft".into(), installable: true },
             finished(100),
         ]);
         state.logic(&settings);
         assert_eq!(checks(&fake), 1, "one build’s descriptor deadline is not a catalog hold");
         assert!(fake.sent.borrow().iter().any(|command| matches!(command, Command::CheckForUpdates { force: false })));
-        assert_eq!(state.entries.iter().find(|entry| entry.app.id == "photocraft").unwrap().installable, Some(false));
-        assert_eq!(state.entries.iter().find(|entry| entry.app.id == "filmcraft").unwrap().installable, Some(true));
-        assert!(state.statuses["photocraft"].verification_retry_at.is_some_and(|until| until > fake.now.get()));
+        assert_eq!(state.entries.iter().find(|entry| entry.app.id == "photoncraft").unwrap().installable, Some(false));
+        assert_eq!(state.entries.iter().find(|entry| entry.app.id == "flowcraft").unwrap().installable, Some(true));
+        assert!(state.statuses["photoncraft"].verification_retry_at.is_some_and(|until| until > fake.now.get()));
     }
 
     #[test]
@@ -2397,7 +2397,7 @@ mod status_tests {
         let mut state = NightlyState::new(Some(Box::new(fake.clone())), None);
         let settings = Settings { nightly_enabled: true, ..Default::default() };
         let status = |attempted: i64| Event::NightlyStatus {
-            app: "photocraft".into(),
+            app: "photoncraft".into(),
             status: NightlyStatus { attempted_at: Some(attempted), verified_at: Some(4000), valid_until: Some(4900), ..Default::default() },
         };
         fake.events.borrow_mut().extend([status(4000), finished(4000)]);
@@ -2420,28 +2420,28 @@ mod status_tests {
         let settings = Settings { nightly_enabled: true, ..Default::default() };
         fake.events.borrow_mut().extend([Event::CheckStarted, found(), status(100, 100, false, None), finished(100)]);
         state.logic(&settings);
-        let previous = state.entries.iter().find(|entry| entry.app.id == "photocraft").unwrap().latest.clone();
+        let previous = state.entries.iter().find(|entry| entry.app.id == "photoncraft").unwrap().latest.clone();
         fake.now.set(200);
         fake.events.borrow_mut().extend([
             Event::CheckStarted,
-            Event::Latest { app: "photocraft".into(), latest: LatestRelease::Failed("offline".into()), from: Origin::ArtCraftApi },
+            Event::Latest { app: "photoncraft".into(), latest: LatestRelease::Failed("offline".into()), from: Origin::ArtCraftApi },
             status(200, 100, true, Some(600)),
             finished(201),
         ]);
         let toasts = state.logic(&settings);
         assert_eq!(toasts.len(), 1);
-        assert!(toasts[0].contains("PhotoCraft") && toasts[0].contains("offline"));
+        assert!(toasts[0].contains("PhotonCraft") && toasts[0].contains("offline"));
         fake.events.borrow_mut().push(status(200, 100, true, Some(600)));
         assert!(state.logic(&settings).is_empty(), "replaying status must not raise another toast");
-        let entry = state.entries.iter().find(|entry| entry.app.id == "photocraft").unwrap();
+        let entry = state.entries.iter().find(|entry| entry.app.id == "photoncraft").unwrap();
         assert_eq!(entry.latest, previous);
         assert_eq!(entry.origin, Some(Origin::GitHub));
         assert_eq!(entry.installable, Some(false));
         assert!(!state.checking);
         assert_eq!(state.checked_at, Some(100));
         assert_eq!(state.attempted_at, Some(200));
-        assert!(state.statuses["photocraft"].stale);
-        assert_eq!(state.statuses["photocraft"].message.as_deref(), Some("offline"));
+        assert!(state.statuses["photoncraft"].stale);
+        assert_eq!(state.statuses["photoncraft"].message.as_deref(), Some("offline"));
     }
 
     #[test]
@@ -2487,14 +2487,14 @@ mod status_tests {
 
     #[test]
     fn a_hold_left_by_a_partly_refused_sweep_is_waited_out_and_then_asks_for_the_deferred_app() {
-        // One sweep: PhotoCraft's Nightly verified, then the launcher's budget refused the rest, so
-        // the backend deferred FilmCraft (its attempt time is put back, which is what makes it due
+        // One sweep: PhotonCraft's Nightly verified, then the launcher's budget refused the rest, so
+        // the backend deferred FlowCraft (its attempt time is put back, which is what makes it due
         // again). The page must not ask before the hold expires, must ask at the moment it does, and
         // every other guard must still stand.
         let fake = FakeBackend::default();
         fake.now.set(1000);
         let deferred = Event::NightlyStatus {
-            app: "filmcraft".into(),
+            app: "flowcraft".into(),
             status: NightlyStatus {
                 attempted_at: None,
                 verified_at: None,
@@ -2679,8 +2679,8 @@ mod status_tests {
         let settings = Settings { language: "en".into(), nightly_enabled: true, ..Default::default() };
         let mut ui = LauncherUi::new(&egui::Context::default(), Box::new(FakeBackend::default()), settings.clone());
         ui.nightly = NightlyState::new(Some(Box::new(fake.clone())), None);
-        let check_error = || Event::NightlyScheduling { app: "photocraft".into(), result: Err("controlled scheduling write refusal".into()) };
-        let recovered = || Event::NightlyScheduling { app: "photocraft".into(), result: Ok(()) };
+        let check_error = || Event::NightlyScheduling { app: "photoncraft".into(), result: Err("controlled scheduling write refusal".into()) };
+        let recovered = || Event::NightlyScheduling { app: "photoncraft".into(), result: Ok(()) };
         let room = "Developer builds need attention.";
         fake.events.borrow_mut().push(check_error());
         ui.nightly.logic(&settings);
@@ -2709,7 +2709,7 @@ mod status_tests {
         let storage = "The profile folder contains an alias.";
         fake.events.borrow_mut().extend([
             check_error(),
-            Event::Notice { app: "photocraft".into(), result: Err(storage.into()) },
+            Event::Notice { app: "photoncraft".into(), result: Err(storage.into()) },
             recovered(),
             finished(now),
         ]);
@@ -2798,11 +2798,11 @@ mod status_tests {
         let fake = FakeBackend::default();
         let mut state = NightlyState::new(Some(Box::new(fake.clone())), None);
         let why = "The profile folder contains an alias.";
-        for app in ["photocraft", "photocraft", "gridcraft"] {
+        for app in ["photoncraft", "photoncraft", "gridcraft"] {
             fake.events.borrow_mut().push(Event::Notice { app: app.into(), result: Err(why.into()) });
         }
         state.logic(&Settings::default());
-        for app in ["photocraft", "gridcraft"] {
+        for app in ["photoncraft", "gridcraft"] {
             assert_eq!(
                 state.storage_notices.iter().filter(|(id, reason)| id == app && reason == why).count(),
                 1,
@@ -2816,7 +2816,7 @@ mod status_tests {
         let fake = FakeBackend::default();
         let mut state = NightlyState::new(Some(Box::new(fake.clone())), None);
         let refusal = "Developer build storage is unavailable: the nightly folder contains an alias.";
-        fake.events.borrow_mut().push(Event::Notice { app: "photocraft".into(), result: Err(refusal.into()) });
+        fake.events.borrow_mut().push(Event::Notice { app: "photoncraft".into(), result: Err(refusal.into()) });
         state.logic(&Settings::default());
         assert!(!state.destination_visible(false), "an error is not consent");
         assert!(state.destination_visible(true));
@@ -2828,22 +2828,30 @@ mod status_tests {
         let fake = FakeBackend::default();
         let mut state = NightlyState::new(Some(Box::new(fake.clone())), None);
         fake.events.borrow_mut().extend([
-            Event::NightlyJobFinished { app: "photocraft".into(), operation: NightlyOperation::Open, result: Err("controlled spawn failure".into()) },
-            Event::Progress { app: "photocraft".into(), phase: JobPhase::Removing },
-            Event::NightlyJobRefused { app: "photocraft".into(), operation: NightlyOperation::Install, error: "controlled admission refusal".into() },
+            Event::NightlyJobFinished {
+                app: "photoncraft".into(),
+                operation: NightlyOperation::Open,
+                result: Err("controlled spawn failure".into()),
+            },
+            Event::Progress { app: "photoncraft".into(), phase: JobPhase::Removing },
+            Event::NightlyJobRefused {
+                app: "photoncraft".into(),
+                operation: NightlyOperation::Install,
+                error: "controlled admission refusal".into(),
+            },
         ]);
         let toasts = state.logic(&Settings::default());
         assert_eq!(
             toasts,
             [
-                "Couldn’t open the PhotoCraft developer build: controlled spawn failure",
-                "Couldn’t finish installing the PhotoCraft developer build: controlled admission refusal",
+                "Couldn’t open the PhotonCraft developer build: controlled spawn failure",
+                "Couldn’t finish installing the PhotonCraft developer build: controlled admission refusal",
             ]
         );
-        assert_eq!(state.entries.iter().find(|entry| entry.app.id == "photocraft").unwrap().job, Some(JobPhase::Removing));
+        assert_eq!(state.entries.iter().find(|entry| entry.app.id == "photoncraft").unwrap().job, Some(JobPhase::Removing));
         assert!(state.busy());
         fake.events.borrow_mut().push(Event::NightlyJobFinished {
-            app: "photocraft".into(),
+            app: "photoncraft".into(),
             operation: NightlyOperation::Uninstall,
             result: Ok("removed".into()),
         });
@@ -2855,26 +2863,26 @@ mod status_tests {
     fn reveal_and_last_copy_removal_failures_toast_once_even_while_off() {
         use egui_kittest::Harness;
         use egui_kittest::kittest::Queryable;
-        const REVEAL: &str = "Couldn’t show the PhotoCraft developer build: The folder could not be opened.";
-        const REMOVE: &str = "Couldn’t finish uninstalling the PhotoCraft developer build: Could not save the removal record.";
+        const REVEAL: &str = "Couldn’t show the PhotonCraft developer build: The folder could not be opened.";
+        const REMOVE: &str = "Couldn’t finish uninstalling the PhotonCraft developer build: Could not save the removal record.";
         struct Host;
         impl crate::Host for Host {}
         let fake = FakeBackend::default();
         fake.now.set(1000);
         fake.events.borrow_mut().extend([
             Event::Detected {
-                app: "photocraft".into(),
+                app: "photoncraft".into(),
                 installed: Some(sciencecraft_launcher_core::Installed {
                     version: None,
                     source: sciencecraft_launcher_core::InstallSource::Launcher,
-                    location: "/fixtures/PhotoCraft Nightly".into(),
+                    location: "/fixtures/PhotonCraft Nightly".into(),
                     package: None,
                     externally_managed: false,
                     origin: None,
                     installation: None,
                 }),
             },
-            Event::Progress { app: "photocraft".into(), phase: JobPhase::Removing },
+            Event::Progress { app: "photoncraft".into(), phase: JobPhase::Removing },
         ]);
         let backend = fake.clone();
         let mut harness =
@@ -2898,7 +2906,7 @@ mod status_tests {
         harness.run_steps(5);
         harness.get_by_label("Removing…");
         fake.events.borrow_mut().extend([
-            Event::NightlyRevealFailed { app: "photocraft".into(), error: "The folder could not be opened.".into() },
+            Event::NightlyRevealFailed { app: "photoncraft".into(), error: "The folder could not be opened.".into() },
             Event::NightlyJobFinished { app: "gridcraft".into(), operation: NightlyOperation::Open, result: Ok("Fixture success.".into()) },
             status(1000, 1000, true, None),
         ]);
@@ -2913,9 +2921,9 @@ mod status_tests {
         assert!(harness.query_by_label(REVEAL).is_none(), "dismissal must not replay the failure");
 
         fake.events.borrow_mut().extend([
-            Event::Detected { app: "photocraft".into(), installed: None },
+            Event::Detected { app: "photoncraft".into(), installed: None },
             Event::NightlyJobFinished {
-                app: "photocraft".into(),
+                app: "photoncraft".into(),
                 operation: NightlyOperation::Uninstall,
                 result: Err("Could not save the removal record.".into()),
             },
@@ -2939,14 +2947,14 @@ mod status_tests {
         let enabled = Settings { nightly_enabled: true, ..Default::default() };
         fake.events.borrow_mut().push(found());
         state.logic(&enabled);
-        let previous = state.entries.iter().find(|entry| entry.app.id == "photocraft").unwrap().latest.clone();
-        fake.events.borrow_mut().push(Event::Latest { app: "photocraft".into(), latest: LatestRelease::None, from: Origin::GitHub });
+        let previous = state.entries.iter().find(|entry| entry.app.id == "photoncraft").unwrap().latest.clone();
+        fake.events.borrow_mut().push(Event::Latest { app: "photoncraft".into(), latest: LatestRelease::None, from: Origin::GitHub });
         state.logic(&Settings::default());
-        assert_eq!(state.entries.iter().find(|entry| entry.app.id == "photocraft").unwrap().latest, previous);
+        assert_eq!(state.entries.iter().find(|entry| entry.app.id == "photoncraft").unwrap().latest, previous);
         fake.sent.borrow_mut().clear();
         state.send(Command::CheckForUpdates { force: true }, false);
-        state.send(Command::Install { app: "photocraft".into() }, false);
-        state.send(Command::InstallAll { apps: vec!["photocraft".into()] }, false);
+        state.send(Command::Install { app: "photoncraft".into() }, false);
+        state.send(Command::InstallAll { apps: vec!["photoncraft".into()] }, false);
         for _ in 0..3 {
             state.logic(&Settings::default());
         }
@@ -2969,10 +2977,10 @@ mod status_tests {
             stale: true,
             message: Some("x".repeat(2000)),
         };
-        fake.events.borrow_mut().push(Event::NightlyStatus { app: "photocraft".into(), status: value.clone() });
+        fake.events.borrow_mut().push(Event::NightlyStatus { app: "photoncraft".into(), status: value.clone() });
         let mut state = NightlyState::new(Some(Box::new(fake)), None);
         state.logic(&Settings::default());
-        value = state.statuses["photocraft"].clone();
+        value = state.statuses["photoncraft"].clone();
         assert_eq!(value.message.as_ref().unwrap().len(), 512);
         value.message = Some("offline".into());
         let mut harness = Harness::new_ui(move |ui| {
@@ -3010,7 +3018,7 @@ mod status_tests {
         let toasts = state.logic(&settings);
         assert!(toasts.is_empty(), "unreleased uncatalogued app must not toast when the catalog loaded: {toasts:?}");
         let grid = state.entries.iter().find(|entry| entry.app.id == "gridcraft").unwrap();
-        let photo = state.entries.iter().find(|entry| entry.app.id == "photocraft").unwrap();
+        let photo = state.entries.iter().find(|entry| entry.app.id == "photoncraft").unwrap();
         assert!(!NightlyState::entry_visible(grid, true));
         assert!(NightlyState::entry_visible(photo, true));
 
@@ -3042,7 +3050,7 @@ mod status_tests {
         let mut offline_state = NightlyState::new(Some(Box::new(offline_fake.clone())), None);
         offline_fake.events.borrow_mut().extend([
             Event::CheckStarted,
-            Event::Latest { app: "photocraft".into(), latest: LatestRelease::Failed(NO_CANDIDATE.into()), from: Origin::ArtCraftApi },
+            Event::Latest { app: "photoncraft".into(), latest: LatestRelease::Failed(NO_CANDIDATE.into()), from: Origin::ArtCraftApi },
             Event::Latest { app: "gridcraft".into(), latest: LatestRelease::Failed(NO_CANDIDATE.into()), from: Origin::ArtCraftApi },
             finished(1000),
         ]);
@@ -3135,18 +3143,18 @@ mod polish_tests {
                         launcher.nightly.backend = Some(Box::new(super::tests::Recorder(sent.clone())));
                         launcher.nightly.active = true;
                         if let Some(status) = &card.status {
-                            launcher.nightly.statuses.insert("photocraft".into(), status.clone());
+                            launcher.nightly.statuses.insert("photoncraft".into(), status.clone());
                             launcher.nightly.checked_at = status.verified_at;
                             launcher.nightly.attempted_at = status.attempted_at;
                         }
-                        let photo = launcher.nightly.entries.iter_mut().find(|entry| entry.app.id == "photocraft").unwrap();
+                        let photo = launcher.nightly.entries.iter_mut().find(|entry| entry.app.id == "photoncraft").unwrap();
                         photo.detected = true;
                         photo.latest = card.latest.clone();
                         photo.installable = card.installable;
                         photo.installed = card.installed.map(|version| sciencecraft_launcher_core::Installed {
                             version: version.and_then(sciencecraft_launcher_core::version::parse),
                             source: sciencecraft_launcher_core::InstallSource::Launcher,
-                            location: "/apps/PhotoCraft Nightly".into(),
+                            location: "/apps/PhotonCraft Nightly".into(),
                             package: None,
                             externally_managed: false,
                             origin: None,
@@ -3215,9 +3223,9 @@ mod polish_tests {
         let mut harness = page(1180.0, ThemeChoice::Light, current(), Rc::default());
         harness.state_mut().as_mut().unwrap().settings.view = crate::settings::ViewMode::Table;
         harness.run_steps(5);
-        let icon = harness.get_by_label("PhotoCraft · Developer Build icon").rect();
+        let icon = harness.get_by_label("PhotonCraft · Developer Build icon").rect();
         let open = harness.get_by_label("Open").rect();
-        let name = harness.query_all_by_label("PhotoCraft").next().expect("the row shows the app's name").rect();
+        let name = harness.query_all_by_label("PhotonCraft").next().expect("the row shows the app's name").rect();
         let tagline = harness.get_by_label("Image editing").rect();
         let text = (name.top() + tagline.bottom()) / 2.0;
         assert!((icon.center().y - text).abs() <= 1.5, "the icon {icon:?} is level with the name {name:?} over the tagline {tagline:?}");
@@ -3364,7 +3372,7 @@ mod polish_tests {
                         button.focus();
                         harness.key_press(egui::Key::Enter);
                         harness.run_steps(3);
-                        assert!(sent.borrow().iter().any(|cmd| matches!(cmd, Command::InstallOffer { app, .. } if app == "photocraft")), "{name}");
+                        assert!(sent.borrow().iter().any(|cmd| matches!(cmd, Command::InstallOffer { app, .. } if app == "photoncraft")), "{name}");
                     } else {
                         assert!(button.is_none(), "unavailable or redundant install action: {name}");
                     }
@@ -3426,7 +3434,7 @@ mod polish_tests {
         hover_build_line(&mut harness, "Build f0e5170");
         harness.get_by_label_contains(CURRENT);
         assert!(harness.query_by_label_contains(EARLIER_SAME_DAY).is_none(), "the offer names the available build");
-        harness.state_mut().as_mut().unwrap().nightly.statuses.get_mut("photocraft").unwrap().stale = true;
+        harness.state_mut().as_mut().unwrap().nightly.statuses.get_mut("photoncraft").unwrap().stale = true;
         harness.run_steps(5);
         assert!(harness.query_by_label_contains("Installed · ").is_none(), "the line does not say Installed");
         hover_build_line(&mut harness, "Build f0e5170");
@@ -3522,16 +3530,16 @@ mod polish_tests {
     fn check_details_suppress_a_storage_reason_only_for_its_own_app() {
         let mut harness = page(1120.0, ThemeChoice::Dark, current(), Rc::default());
         let why = "The profile folder contains an alias.";
-        let photo_notice = nightly_failure("photocraft", why, tl!("{app} developer build: {reason}"));
+        let photo_notice = nightly_failure("photoncraft", why, tl!("{app} developer build: {reason}"));
         let grid_notice = nightly_failure("gridcraft", why, tl!("{app} developer build: {reason}"));
         let state = &mut harness.state_mut().as_mut().unwrap().nightly;
-        state.storage_notices = vec![("photocraft".into(), why.into()), ("gridcraft".into(), why.into())];
+        state.storage_notices = vec![("photoncraft".into(), why.into()), ("gridcraft".into(), why.into())];
         state.statuses.insert("gridcraft".into(), NightlyStatus { stale: true, message: Some(why.into()), ..Default::default() });
         harness.run_steps(4);
         harness.get_by_role_and_label(egui::accesskit::Role::DisclosureTriangle, "Check details").focus();
         harness.key_press(egui::Key::Enter);
         harness.run_steps(10);
-        harness.get_by_label(&photo_notice); // GridCraft's matching check reason cannot hide PhotoCraft's refusal.
+        harness.get_by_label(&photo_notice); // GridCraft's matching check reason cannot hide PhotonCraft's refusal.
         assert!(harness.query_by_label(&grid_notice).is_none(), "GridCraft already shows this reason in its own check details");
         harness.get_by_label(why);
         assert!(harness.get_by_role_and_label(egui::accesskit::Role::DisclosureTriangle, "Check details").is_focused());
@@ -3542,8 +3550,8 @@ mod polish_tests {
         // Wide enough for two Nightly columns at the shared `CatalogLayout::columns` minimum.
         let mut harness = page(960.0, ThemeChoice::Dark, current(), Rc::default());
         let state = &mut harness.state_mut().as_mut().unwrap().nightly;
-        let mut names = vec!["PhotoCraft"];
-        for entry in state.entries.iter_mut().filter(|entry| entry.app.id != "photocraft").take(2) {
+        let mut names = vec!["PhotonCraft"];
+        for entry in state.entries.iter_mut().filter(|entry| entry.app.id != "photoncraft").take(2) {
             entry.latest = Some(release(CURRENT));
             names.push(entry.app.name);
         }
@@ -3640,7 +3648,7 @@ mod polish_tests {
         let mut harness = page(432.0, ThemeChoice::Dark, current(), Rc::default());
         harness.set_size(egui::vec2(320.0, 150.0));
         let state = &mut harness.state_mut().as_mut().unwrap().nightly;
-        let status = state.statuses.get_mut("photocraft").unwrap();
+        let status = state.statuses.get_mut("photoncraft").unwrap();
         status.message = Some("Short-window diagnostic. ".repeat(18));
         let diagnostic = status.message.clone().unwrap();
         harness.run_steps(5);
@@ -3730,7 +3738,7 @@ mod polish_tests {
         for width in [1705.0, 1180.0] {
             let mut harness = page(width, ThemeChoice::Dark, card.clone(), Rc::default());
             let nightly = &mut harness.state_mut().as_mut().unwrap().nightly;
-            let status = nightly.statuses.get("photocraft").cloned().unwrap();
+            let status = nightly.statuses.get("photoncraft").cloned().unwrap();
             for entry in &mut nightly.entries {
                 entry.detected = true;
                 entry.latest = card.latest.clone();
@@ -3820,10 +3828,10 @@ mod polish_tests {
         let mut harness = page(1180.0, ThemeChoice::Dark, current(), Rc::default());
         // How far the name's centre is under the centre of the icon it is beside.
         let offset = |harness: &Harness<'static, Option<LauncherUi>>| {
-            let icon = harness.get_by_label_contains("PhotoCraft · Developer Build icon").rect();
+            let icon = harness.get_by_label_contains("PhotonCraft · Developer Build icon").rect();
             let beside =
                 |name: &egui::Rect| name.left() >= icon.right() && name.left() < icon.right() + 40.0 && name.y_range().intersects(icon.y_range());
-            let name = harness.query_all_by_label("PhotoCraft").map(|name| name.rect()).find(beside).expect("the name beside the icon");
+            let name = harness.query_all_by_label("PhotonCraft").map(|name| name.rect()).find(beside).expect("the name beside the icon");
             name.center().y - icon.center().y
         };
         let full = offset(&harness);
@@ -3845,12 +3853,12 @@ mod polish_tests {
             let (menu, open) = (more_actions(harness, egui::accesskit::Role::Button).rect(), harness.get_by_label("Open").rect());
             menu.y_range().intersects(open.y_range())
         };
-        assert!(harness.query_by_label("GitHub: PhotoCraft").is_none(), "a Modern card has no strip");
+        assert!(harness.query_by_label("GitHub: PhotonCraft").is_none(), "a Modern card has no strip");
         assert!(!menu_by_open(&harness), "a Modern card has its menu at the top");
         harness.state_mut().as_mut().unwrap().settings.card_look = CardLook::Classic;
         harness.run_steps(5);
-        let link = harness.get_by_role_and_label(egui::accesskit::Role::Link, "GitHub: PhotoCraft").rect();
-        let icon = harness.get_by_label_contains("PhotoCraft · Developer Build icon").rect();
+        let link = harness.get_by_role_and_label(egui::accesskit::Role::Link, "GitHub: PhotonCraft").rect();
+        let icon = harness.get_by_label_contains("PhotonCraft · Developer Build icon").rect();
         assert!(link.bottom() <= icon.top(), "the strip is above the icon: {link:?} {icon:?}");
         assert!(menu_by_open(&harness), "the menu is in the row of actions");
         let (menu, open) = (more_actions(&harness, egui::accesskit::Role::Button).rect(), harness.get_by_label("Open").rect());
@@ -3865,13 +3873,13 @@ mod polish_tests {
         let mut harness = page(1180.0, ThemeChoice::Dark, current(), Rc::default());
         harness.state_mut().as_mut().unwrap().settings.card_look = CardLook::Classic;
         harness.run_steps(5);
-        let tagline = sciencecraft_launcher_core::CraftApp::by_id("photocraft").map_or("", |app| app.tagline);
+        let tagline = sciencecraft_launcher_core::CraftApp::by_id("photoncraft").map_or("", |app| app.tagline);
         assert!(harness.query_all_by_label(tagline).count() > 0, "a Classic card shows its tagline");
         harness.state_mut().as_mut().unwrap().settings.card_minimal = true;
         harness.run_steps(5);
         assert_eq!(harness.query_all_by_label(tagline).count(), 0, "a Compact card does not");
-        let link = harness.get_by_role_and_label(egui::accesskit::Role::Link, "GitHub: PhotoCraft").rect();
-        let icon = harness.get_by_label_contains("PhotoCraft · Developer Build icon").rect();
+        let link = harness.get_by_role_and_label(egui::accesskit::Role::Link, "GitHub: PhotonCraft").rect();
+        let icon = harness.get_by_label_contains("PhotonCraft · Developer Build icon").rect();
         assert!(link.bottom() <= icon.top(), "the strip is still above the icon: {link:?} {icon:?}");
     }
 
@@ -3891,7 +3899,7 @@ mod polish_tests {
         );
         harness.get_by_label("Update all (1)").click();
         harness.run_steps(3);
-        let installs = sent.borrow().iter().filter(|cmd| matches!(cmd, Command::InstallOffer { app, .. } if app == "photocraft")).count();
+        let installs = sent.borrow().iter().filter(|cmd| matches!(cmd, Command::InstallOffer { app, .. } if app == "photoncraft")).count();
         assert_eq!(installs, 1, "one install, of the card's own offer: {:?}", sent.borrow());
     }
 
@@ -3932,7 +3940,7 @@ mod polish_tests {
         harness.run_steps(3);
         harness.get_by_label("Show in folder").click();
         harness.run_steps(3);
-        assert!(sent.borrow().iter().any(|cmd| matches!(cmd, Command::Reveal { app } if app == "photocraft")));
+        assert!(sent.borrow().iter().any(|cmd| matches!(cmd, Command::Reveal { app } if app == "photoncraft")));
         assert!(harness.query_by_label("Show in folder").is_none(), "choosing an item closes the menu");
         open_more_menu(&mut harness);
         harness.get_by_label("Uninstall…").click();
@@ -3990,7 +3998,7 @@ mod polish_tests {
                     assert!(harness.get_by_label("Uninstall developer build").accesskit_node().is_focused());
                     harness.key_press(egui::Key::Enter);
                     harness.run_steps(3);
-                    assert_eq!(sent.borrow().iter().filter(|cmd| matches!(cmd, Command::Uninstall { app } if app == "photocraft")).count(), 1);
+                    assert_eq!(sent.borrow().iter().filter(|cmd| matches!(cmd, Command::Uninstall { app } if app == "photoncraft")).count(), 1);
                     assert_eq!(harness.state().as_ref().unwrap().settings.nightly_enabled, enabled);
                 }
             }
@@ -4017,7 +4025,7 @@ mod polish_tests {
         assert!(harness.query_by_label("Install").is_some(), "precondition: an installable build offers the install action");
         let set_job = |harness: &mut Harness<'static, Option<LauncherUi>>, job: Option<JobPhase>| {
             let launcher = harness.state_mut().as_mut().unwrap();
-            launcher.nightly.entries.iter_mut().find(|entry| entry.app.id == "photocraft").unwrap().job = job;
+            launcher.nightly.entries.iter_mut().find(|entry| entry.app.id == "photoncraft").unwrap().job = job;
         };
         for (phase, caption) in [
             (JobPhase::Downloading { done: 0, total: 0 }, "Downloading…"),
@@ -4044,7 +4052,7 @@ mod polish_tests {
         {
             let state = &mut harness.state_mut().as_mut().unwrap().nightly;
             for entry in &mut state.entries {
-                if entry.app.id == "photocraft" {
+                if entry.app.id == "photoncraft" {
                     continue;
                 }
                 if entry.app.id == "gridcraft" {
@@ -4063,7 +4071,7 @@ mod polish_tests {
             }
         }
         harness.run_steps(4);
-        harness.get_by_label("PhotoCraft");
+        harness.get_by_label("PhotonCraft");
         harness.get_by_label("Install");
         assert!(harness.query_by_label("GridCraft").is_none(), "indeterminate uncatalogued app must be omitted");
         for name in not_listed_names {
@@ -4074,7 +4082,7 @@ mod polish_tests {
 
         // If the last visible build is withdrawn, the verified catalog is still healthy.
         let state = &mut harness.state_mut().as_mut().unwrap().nightly;
-        state.entries.iter_mut().find(|e| e.app.id == "photocraft").unwrap().latest = Some(LatestRelease::None);
+        state.entries.iter_mut().find(|e| e.app.id == "photoncraft").unwrap().latest = Some(LatestRelease::None);
         harness.run_steps(4);
         harness.get_by_label("No developer builds are available right now.");
 
@@ -4092,7 +4100,7 @@ mod polish_tests {
 
         let not_listed = Card { installed: Some(Some(CURRENT)), latest: Some(LatestRelease::None), installable: Some(false), ..current() };
         let harness = page(1120.0, ThemeChoice::Dark, not_listed, Rc::default());
-        harness.get_by_label("PhotoCraft");
+        harness.get_by_label("PhotonCraft");
         harness.get_by_label("Open");
 
         let indeterminate = Card {
@@ -4111,7 +4119,7 @@ mod polish_tests {
             state.statuses.insert("gridcraft".into(), NightlyStatus { attempted_at: Some(1000), verified_at: Some(1000), ..Default::default() });
         }
         harness.run_steps(4);
-        harness.get_by_label("PhotoCraft");
+        harness.get_by_label("PhotonCraft");
         harness.get_by_label("Open");
         assert!(harness.query_by_label("Check details").is_some(), "installed app's indeterminate status stays visible in Check details");
     }
@@ -4194,16 +4202,16 @@ mod trust_gate_tests {
             "the context is configured without discovery: {:?}",
             sent.borrow()
         );
-        state.send(Command::Install { app: "photocraft".into() }, true);
+        state.send(Command::Install { app: "photoncraft".into() }, true);
         state.send(Command::CheckForUpdates { force: true }, true);
         assert!(!discovery(&sent.borrow()));
         events.borrow_mut().extend([
             Event::Latest {
-                app: "photocraft".into(),
+                app: "photoncraft".into(),
                 latest: LatestRelease::Found(sciencecraft_launcher_core::Release::default()),
                 from: sciencecraft_launcher_core::protocol::Origin::GitHub,
             },
-            Event::Installable { app: "photocraft".into(), installable: true },
+            Event::Installable { app: "photoncraft".into(), installable: true },
         ]);
         state.logic(&settings);
         assert!(state.entries[0].latest.is_none(), "no discovery is shown");
@@ -4213,9 +4221,9 @@ mod trust_gate_tests {
         assert!(state.destination_visible(true) && state.destination_visible(false), "a retained copy keeps its page");
         sent.borrow_mut().clear();
         for command in [
-            Command::Launch { app: "photocraft".into(), args: Vec::new() },
-            Command::Reveal { app: "photocraft".into() },
-            Command::Uninstall { app: "photocraft".into() },
+            Command::Launch { app: "photoncraft".into(), args: Vec::new() },
+            Command::Reveal { app: "photoncraft".into() },
+            Command::Uninstall { app: "photoncraft".into() },
         ] {
             state.send(command, true);
         }
@@ -4230,15 +4238,15 @@ mod trust_gate_tests {
         state.logic(&settings);
         assert!(sent.borrow().iter().any(|c| matches!(c, Command::CheckForUpdates { .. })), "{:?}", sent.borrow());
         assert!(state.destination_visible(true));
-        events.borrow_mut().push(Event::Installable { app: "photocraft".into(), installable: true });
+        events.borrow_mut().push(Event::Installable { app: "photoncraft".into(), installable: true });
         state.logic(&settings);
         assert_eq!(state.entries[0].installable, Some(true));
-        state.send(Command::Install { app: "photocraft".into() }, true);
+        state.send(Command::Install { app: "photoncraft".into() }, true);
         assert!(sent.borrow().iter().any(|c| matches!(c, Command::Install { .. })));
         // Consent is still needed where trust is configured.
         let (mut off, sent, _) = context(true);
         off.logic(&Settings::default());
-        off.send(Command::Install { app: "photocraft".into() }, false);
+        off.send(Command::Install { app: "photoncraft".into() }, false);
         assert!(!discovery(&sent.borrow()));
     }
 
@@ -4414,17 +4422,17 @@ mod auto_update_tests {
 
     fn offer_events(installed_version: Option<&str>, latest_tag: &str) -> Vec<Event> {
         vec![
-            Event::Detected { app: "photocraft".into(), installed: installed_version.map(installed) },
+            Event::Detected { app: "photoncraft".into(), installed: installed_version.map(installed) },
             Event::NightlyStatus {
-                app: "photocraft".into(),
+                app: "photoncraft".into(),
                 status: NightlyStatus { attempted_at: Some(NOW), verified_at: Some(NOW), ..Default::default() },
             },
             Event::Latest {
-                app: "photocraft".into(),
+                app: "photoncraft".into(),
                 latest: LatestRelease::Found(sciencecraft_launcher_core::Release { tag: latest_tag.into(), ..Default::default() }),
                 from: Origin::GitHub,
             },
-            Event::Installable { app: "photocraft".into(), installable: true },
+            Event::Installable { app: "photoncraft".into(), installable: true },
             Event::CheckFinished { at: NOW, source: Source::GitHubApi, rate_limited_until: None },
         ]
     }
@@ -4466,25 +4474,25 @@ mod auto_update_tests {
         let mut f = setup(true, true);
         f.events.borrow_mut().extend(offer_events(Some(OLD_TAG), NEW_TAG));
         f.launcher.logic(&f.ctx, &mut Host);
-        assert_eq!(install_offers(&f.sent), [("photocraft".to_string(), NEW_TAG.to_string())]);
+        assert_eq!(install_offers(&f.sent), [("photoncraft".to_string(), NEW_TAG.to_string())]);
 
         // Repeat ticks and duplicate check events for the same tag do not re-queue.
         f.launcher.logic(&f.ctx, &mut Host);
         f.events.borrow_mut().push(Event::CheckFinished { at: NOW, source: Source::GitHubApi, rate_limited_until: None });
         f.launcher.logic(&f.ctx, &mut Host);
-        assert_eq!(install_offers(&f.sent), [("photocraft".to_string(), NEW_TAG.to_string())]);
+        assert_eq!(install_offers(&f.sent), [("photoncraft".to_string(), NEW_TAG.to_string())]);
 
         // A newer nightly tag is queued once.
         f.events.borrow_mut().extend([
             Event::Latest {
-                app: "photocraft".into(),
+                app: "photoncraft".into(),
                 latest: LatestRelease::Found(sciencecraft_launcher_core::Release { tag: NEWER_TAG.into(), ..Default::default() }),
                 from: Origin::GitHub,
             },
             Event::CheckFinished { at: NOW, source: Source::GitHubApi, rate_limited_until: None },
         ]);
         f.launcher.logic(&f.ctx, &mut Host);
-        assert_eq!(install_offers(&f.sent), [("photocraft".to_string(), NEW_TAG.to_string()), ("photocraft".to_string(), NEWER_TAG.to_string())]);
+        assert_eq!(install_offers(&f.sent), [("photoncraft".to_string(), NEW_TAG.to_string()), ("photoncraft".to_string(), NEWER_TAG.to_string())]);
     }
 
     #[test]
@@ -4510,7 +4518,7 @@ mod auto_update_tests {
         let mut f = setup(true, true);
         f.events.borrow_mut().extend(offer_events(Some(OLD_TAG), NEW_TAG));
         f.events.borrow_mut().push(Event::NightlyStatus {
-            app: "photocraft".into(),
+            app: "photoncraft".into(),
             status: NightlyStatus { attempted_at: Some(NOW), verified_at: Some(NOW), verification_retry_at: Some(NOW + 2), ..Default::default() },
         });
         f.launcher.logic(&f.ctx, &mut Host);
@@ -4520,7 +4528,7 @@ mod auto_update_tests {
         assert!(install_offers(&f.sent).is_empty());
         f.clock.set(NOW + 2);
         f.launcher.logic(&f.ctx, &mut Host);
-        assert_eq!(install_offers(&f.sent), [("photocraft".to_string(), NEW_TAG.to_string())]);
+        assert_eq!(install_offers(&f.sent), [("photoncraft".to_string(), NEW_TAG.to_string())]);
         f.launcher.logic(&f.ctx, &mut Host);
         assert_eq!(install_offers(&f.sent).len(), 1);
     }
@@ -4546,7 +4554,7 @@ mod auto_update_tests {
 
         // Active nightly job in progress.
         let mut f = setup(true, true);
-        f.events.borrow_mut().push(Event::Progress { app: "photocraft".into(), phase: JobPhase::Downloading { done: 10, total: 100 } });
+        f.events.borrow_mut().push(Event::Progress { app: "photoncraft".into(), phase: JobPhase::Downloading { done: 10, total: 100 } });
         f.events.borrow_mut().extend(offer_events(Some(OLD_TAG), NEW_TAG));
         f.launcher.logic(&f.ctx, &mut Host);
         assert!(install_offers(&f.sent).is_empty(), "busy nightly should not queue another update: {:?}", f.sent.borrow());
@@ -4683,7 +4691,7 @@ mod native_bridge_tests {
         b.harness.run_steps(5);
         assert_eq!(b.requests.lock().unwrap().len(), 1, "the click asked only for the selected build's descriptor: {:?} {:?}", b.requests, b.sent);
         assert!(b.harness.query_by_label("Install").is_none(), "Native's real Retry-After holds Install");
-        let deadline = b.harness.state().as_ref().unwrap().nightly.statuses["photocraft"].verification_retry_at.unwrap();
+        let deadline = b.harness.state().as_ref().unwrap().nightly.statuses["photoncraft"].verification_retry_at.unwrap();
         b.clock.set(deadline - 1);
         b.harness.run_steps(3);
         assert!(b.harness.query_by_label("Install").is_none());

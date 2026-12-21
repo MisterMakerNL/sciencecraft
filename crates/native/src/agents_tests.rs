@@ -40,15 +40,15 @@ fn make_executable(path: &Path) {
 fn the_app_list_has_every_app_with_a_cli_started_as_plain_mcp() {
     let dir = tempfile::tempdir().unwrap();
     let cli = |name: &str| dir.path().join(name);
-    std::fs::write(cli("photocraft-cli.exe"), []).unwrap();
-    std::fs::write(cli("vectorcraft-cli.exe"), []).unwrap();
-    let apps: Vec<_> = ["photocraft", "vectorcraft", "wordcraft"]
+    std::fs::write(cli("photoncraft-cli.exe"), []).unwrap();
+    std::fs::write(cli("velocitycraft-cli.exe"), []).unwrap();
+    let apps: Vec<_> = ["photoncraft", "velocitycraft", "wordcraft"]
         .into_iter()
         .filter_map(|id| native_entry(app(id), &detected_copy(&cli(id), InstallSource::Msi)))
         .collect();
     assert_eq!(apps.len(), 2, "apps without a CLI are left out");
-    assert_eq!((apps[0].id.as_str(), apps[0].name.as_str()), ("photocraft", "PhotoCraft"));
-    assert_eq!(apps[0].command, cli("photocraft-cli.exe"));
+    assert_eq!((apps[0].id.as_str(), apps[0].name.as_str()), ("photoncraft", "PhotonCraft"));
+    assert_eq!(apps[0].command, cli("photoncraft-cli.exe"));
     // Every app's plain `mcp` works in its open window when it may: no per-app arguments.
     assert!(apps.iter().all(|a| a.args == ["mcp"]), "{apps:?}");
     // Written in the gateway's format, which the gateway reads back the same.
@@ -67,15 +67,15 @@ fn the_app_list_has_every_app_with_a_cli_started_as_plain_mcp() {
 fn an_app_left_out_of_the_list_is_still_remembered_as_found() {
     let dir = tempfile::tempdir().unwrap();
     let cli = |name: &str| dir.path().join(name);
-    std::fs::write(cli("photocraft-cli.exe"), []).unwrap();
-    std::fs::write(cli("vectorcraft-cli.exe"), []).unwrap();
+    std::fs::write(cli("photoncraft-cli.exe"), []).unwrap();
+    std::fs::write(cli("velocitycraft-cli.exe"), []).unwrap();
     let services: Vec<_> =
-        ["photocraft", "vectorcraft"].into_iter().filter_map(|id| native_entry(app(id), &detected_copy(&cli(id), InstallSource::Msi))).collect();
+        ["photoncraft", "velocitycraft"].into_iter().filter_map(|id| native_entry(app(id), &detected_copy(&cli(id), InstallSource::Msi))).collect();
     let list = dir.path().join("list");
-    let only_vectorcraft = crate::agents_access::Access::new(false, vec!["vectorcraft".into()]);
-    write_allowed(&list, &only_vectorcraft, &services).unwrap();
+    let only_velocitycraft = crate::agents_access::Access::new(false, vec!["velocitycraft".into()]);
+    write_allowed(&list, &only_velocitycraft, &services).unwrap();
     let (listed, _) = craft_ai_agents::load(&list).unwrap().unwrap();
-    assert!(listed.iter().all(|entry| entry.id != "photocraft"), "an app left out is not in the list agents read: {listed:?}");
+    assert!(listed.iter().all(|entry| entry.id != "photoncraft"), "an app left out is not in the list agents read: {listed:?}");
     let ids = |apps: Vec<AppEntry>| apps.into_iter().map(|entry| entry.id).collect::<std::collections::BTreeSet<_>>();
     assert_eq!(ids(found_before(&list)), ids(services.clone()), "every app found is remembered");
     // A folder written before the launcher kept this: the list is all there is.
@@ -84,7 +84,7 @@ fn an_app_left_out_of_the_list_is_still_remembered_as_found() {
     assert_eq!(ids(found_before(&older)), ids(services.clone()));
     // The found apps could not be written while the list was: what the list names is still known.
     let stale = dir.path().join("stale");
-    write_allowed(&stale, &only_vectorcraft, &services[1..]).unwrap();
+    write_allowed(&stale, &only_velocitycraft, &services[1..]).unwrap();
     write_apps(&stale, &services).unwrap();
     assert_eq!(ids(found_before(&stale)), ids(services));
 }
@@ -100,7 +100,7 @@ fn flatpak_apps_use_the_bundled_cli_in_the_detected_installation() {
     std::fs::write(
         &flatpak,
         r#"#!/bin/sh
-if [ "$*" = 'info --installation=extra --show-location ai.storyteller.photocraft' ]; then
+if [ "$*" = 'info --installation=extra --show-location ai.storyteller.photoncraft' ]; then
     printf '%s\n' "${0%/*}/deployed app"
 else
     exit 1
@@ -112,12 +112,12 @@ fi
     let bin = dir.path().join("deployed app/files/bin");
     std::fs::create_dir_all(&bin).unwrap();
 
-    let app = app("photocraft");
+    let app = app("photoncraft");
     let installed = Installed {
         version: None,
         source: InstallSource::Flatpak,
-        location: "ai.storyteller.photocraft".into(),
-        package: Some("ai.storyteller.photocraft".into()),
+        location: "ai.storyteller.photoncraft".into(),
+        package: Some("ai.storyteller.photoncraft".into()),
         externally_managed: false,
         origin: None,
         installation: Some("extra".into()),
@@ -125,16 +125,16 @@ fi
     let probe = |cmd| crate::process::run_command(cmd, "flatpak", std::time::Duration::from_secs(3));
     assert!(flatpak_entry(app, &installed, flatpak.clone(), Vec::new(), &[], probe).is_none(), "a GUI-only package is left out");
 
-    std::fs::write(bin.join("photocraft-cli"), []).unwrap();
+    std::fs::write(bin.join("photoncraft-cli"), []).unwrap();
     let entry = flatpak_entry(app, &installed, flatpak.clone(), Vec::new(), &[], probe).unwrap();
     let list = dir.path().join("list");
     write_apps(&list, &[entry]).unwrap();
     let (apps, skipped) = craft_ai_agents::load(&list).unwrap().unwrap();
     assert!(skipped.is_empty());
     let entry = &apps[0];
-    assert_eq!(entry.id, "photocraft");
+    assert_eq!(entry.id, "photoncraft");
     assert_eq!(entry.command, flatpak);
-    assert_eq!(entry.args, ["run", "--installation=extra", "--command=photocraft-cli", "ai.storyteller.photocraft", "mcp"]);
+    assert_eq!(entry.args, ["run", "--installation=extra", "--command=photoncraft-cli", "ai.storyteller.photoncraft", "mcp"]);
 
     let fail = |_| Err("flatpak timed out".into());
     let current_args = vec!["--env=CRAFT_FLAGS=AI-MCP,AI-MODELS".into()];
@@ -151,7 +151,7 @@ fi
     elsewhere.args[1] = "--installation=elsewhere".into();
     let matched = flatpak_entry(app, &installed, flatpak.clone(), Vec::new(), &[&elsewhere, entry], fail).unwrap();
     assert_eq!(matched.args, entry.args);
-    std::fs::remove_file(bin.join("photocraft-cli")).unwrap();
+    std::fs::remove_file(bin.join("photoncraft-cli")).unwrap();
     assert!(flatpak_entry(app, &installed, flatpak, Vec::new(), &[entry], probe).is_none(), "a successful probe proves the CLI is gone");
 }
 
@@ -482,14 +482,14 @@ fn ai_agents_are_off_by_default_and_respect_the_flag() {
 #[test]
 fn a_macos_bundle_contributes_its_bundled_cli_to_the_app_list() {
     let dir = tempfile::tempdir().unwrap();
-    let bundle = dir.path().join("PhotoCraft.app");
+    let bundle = dir.path().join("PhotonCraft.app");
     let bin = bundle.join("Contents").join("MacOS");
     std::fs::create_dir_all(&bin).unwrap();
-    let cli = bin.join("photocraft-cli");
+    let cli = bin.join("photoncraft-cli");
     std::fs::write(&cli, []).unwrap();
     make_executable(&cli);
 
-    let entries = installed_apps(|app| (app.id == "photocraft").then(|| detected_copy(&bundle, InstallSource::MacApp)));
+    let entries = installed_apps(|app| (app.id == "photoncraft").then(|| detected_copy(&bundle, InstallSource::MacApp)));
     assert_eq!(entries.len(), 1);
     assert_eq!(entries[0].command, cli);
 }
@@ -498,12 +498,12 @@ fn a_macos_bundle_contributes_its_bundled_cli_to_the_app_list() {
 #[test]
 fn a_bundled_cli_that_cannot_run_is_passed_over() {
     let dir = tempfile::tempdir().unwrap();
-    let bundle = dir.path().join("PhotoCraft.app");
+    let bundle = dir.path().join("PhotonCraft.app");
     let bin = bundle.join("Contents").join("MacOS");
     std::fs::create_dir_all(&bin).unwrap();
-    let app = CraftApp { former_ids: &["oldcraft"], ..*app("photocraft") };
+    let app = CraftApp { former_ids: &["oldcraft"], ..*app("photoncraft") };
     let copy = detected_copy(&bundle, InstallSource::MacApp);
-    let (current, former) = (bin.join("photocraft-cli"), bin.join("oldcraft-cli"));
+    let (current, former) = (bin.join("photoncraft-cli"), bin.join("oldcraft-cli"));
     std::fs::write(&current, []).unwrap();
     assert_eq!(cli_path_for(&copy, &app), None, "the only CLI can't run");
     std::fs::write(&former, []).unwrap();
@@ -522,23 +522,23 @@ fn a_bundled_cli_that_cannot_run_is_passed_over() {
 #[test]
 fn a_cli_beside_a_macos_bundle_is_not_its_cli() {
     let dir = tempfile::tempdir().unwrap();
-    let bundle = dir.path().join("PhotoCraft.app");
+    let bundle = dir.path().join("PhotonCraft.app");
     std::fs::create_dir_all(bundle.join("Contents").join("MacOS")).unwrap();
-    std::fs::write(dir.path().join("photocraft-cli"), []).unwrap();
+    std::fs::write(dir.path().join("photoncraft-cli"), []).unwrap();
 
-    let entries = installed_apps(|app| (app.id == "photocraft").then(|| detected_copy(&bundle, InstallSource::MacApp)));
+    let entries = installed_apps(|app| (app.id == "photoncraft").then(|| detected_copy(&bundle, InstallSource::MacApp)));
     assert!(entries.is_empty(), "the CLI must belong to the detected app bundle: {entries:?}");
 }
 
 #[test]
 fn a_non_bundle_install_still_uses_its_sibling_cli() {
     let dir = tempfile::tempdir().unwrap();
-    let exe = dir.path().join("photocraft.exe");
-    let cli = dir.path().join("photocraft-cli.exe");
+    let exe = dir.path().join("photoncraft.exe");
+    let cli = dir.path().join("photoncraft-cli.exe");
     std::fs::write(&exe, []).unwrap();
     std::fs::write(&cli, []).unwrap();
 
-    let entries = installed_apps(|app| (app.id == "photocraft").then(|| detected_copy(&exe, InstallSource::Msi)));
+    let entries = installed_apps(|app| (app.id == "photoncraft").then(|| detected_copy(&exe, InstallSource::Msi)));
     assert_eq!(entries.len(), 1);
     assert_eq!(entries[0].command, cli);
 }

@@ -11,7 +11,7 @@ fn fixture() -> (tempfile::TempDir, Arc<Shared>, Paths, Platform) {
     (temp, Arc::new(shared), paths, Platform { os: Os::Linux, arch: sciencecraft_launcher_core::Arch::X64 })
 }
 fn app() -> &'static CraftApp {
-    CraftApp::by_id("photocraft").unwrap()
+    CraftApp::by_id("photoncraft").unwrap()
 }
 fn complete(shared: &Shared, paths: &Paths, platform: Platform, run: u64) {
     let key = nightly_lookup::key(app(), platform);
@@ -29,11 +29,11 @@ fn complete(shared: &Shared, paths: &Paths, platform: Platform, run: u64) {
 fn selection_ui_and_install_gate_agree_and_failed_refresh_retains_stale_success() {
     let (_temp, shared, paths, platform) = fixture();
     complete(&shared, &paths, platform, 20);
-    assert_eq!(installable_event(app(), &shared, Some(platform), None), Some(Event::Installable { app: "photocraft".into(), installable: true }));
+    assert_eq!(installable_event(app(), &shared, Some(platform), None), Some(Event::Installable { app: "photoncraft".into(), installable: true }));
     assert!(nightly_install_plan(app(), &shared, &paths, Some(platform)).is_ok());
     let key = nightly_lookup::key(app(), platform);
     let verified_at = shared.nightly_state.lock().unwrap().record(&key).verified_at;
-    let previous = shared.latest.lock().unwrap().get("photocraft").cloned().unwrap();
+    let previous = shared.latest.lock().unwrap().get("photoncraft").cloned().unwrap();
     finish_nightly_result(
         app(),
         platform,
@@ -43,17 +43,17 @@ fn selection_ui_and_install_gate_agree_and_failed_refresh_retains_stale_success(
         &shared,
         &paths,
     );
-    assert_eq!(shared.latest.lock().unwrap().get("photocraft"), Some(&previous));
-    assert!(shared.nightly_verified.lock().unwrap().contains_key("photocraft"));
+    assert_eq!(shared.latest.lock().unwrap().get("photoncraft"), Some(&previous));
+    assert!(shared.nightly_verified.lock().unwrap().contains_key("photoncraft"));
     assert_eq!(shared.nightly_state.lock().unwrap().record(&key).verified_at, verified_at);
     assert!(nightly_install_plan(app(), &shared, &paths, Some(platform)).is_err());
-    assert_eq!(installable_event(app(), &shared, Some(platform), None), Some(Event::Installable { app: "photocraft".into(), installable: false }));
+    assert_eq!(installable_event(app(), &shared, Some(platform), None), Some(Event::Installable { app: "photoncraft".into(), installable: false }));
 }
 #[test]
 fn later_off_and_off_then_on_drop_older_generation_without_promoting_or_advancing_success() {
     let (_temp, shared, paths, platform) = fixture();
     complete(&shared, &paths, platform, 20);
-    let previous = shared.latest.lock().unwrap().get("photocraft").cloned().unwrap();
+    let previous = shared.latest.lock().unwrap().get("photoncraft").cloned().unwrap();
     let key = nightly_lookup::key(app(), platform);
     let before = shared.nightly_state.lock().unwrap().record(&key).verified_at;
     shared.options.lock().unwrap().nightly_enabled = false;
@@ -62,7 +62,7 @@ fn later_off_and_off_then_on_drop_older_generation_without_promoting_or_advancin
     shared.options.lock().unwrap().nightly_enabled = true;
     shared.nightly_state.lock().unwrap().invalidate();
     finish_nightly_result(app(), platform, 0, Outcome::Verified(Box::new(nightly_lookup::tests::verified(30))), Origin::GitHub, &shared, &paths);
-    assert_eq!(shared.latest.lock().unwrap().get("photocraft"), Some(&previous));
+    assert_eq!(shared.latest.lock().unwrap().get("photoncraft"), Some(&previous));
     assert_eq!(shared.nightly_state.lock().unwrap().record(&key).verified_at, before);
     assert!(nightly_install_plan(app(), &shared, &paths, Some(platform)).is_err());
 }
@@ -73,7 +73,7 @@ fn an_older_complete_response_does_not_implicitly_regress_the_verified_selection
     let key = nightly_lookup::key(app(), platform);
     let before = shared.nightly_state.lock().unwrap().record(&key).verified_at;
     finish_nightly_result(app(), platform, 0, Outcome::Verified(Box::new(nightly_lookup::tests::verified(10))), Origin::GitHub, &shared, &paths);
-    assert!(shared.latest.lock().unwrap().get("photocraft").unwrap().tag.contains(".20.1."));
+    assert!(shared.latest.lock().unwrap().get("photoncraft").unwrap().tag.contains(".20.1."));
     let record = shared.nightly_state.lock().unwrap().record(&key);
     assert_eq!(record.verified_at, before);
     assert!(!record.complete);
@@ -161,7 +161,7 @@ fn failed_attempt_metadata_write_refreshes_stale_ui_state_without_spawning_or_ch
     let events = shared.events.lock().unwrap();
     assert!(events.iter().any(|event| matches!(event,Event::NightlyStatus{status,..} if status.stale && status.verified_at==before.verified_at)));
     assert!(events.iter().any(|event| matches!(event, Event::Installable { installable: false, .. })));
-    assert!(shared.nightly_verified.lock().unwrap().contains_key("photocraft"));
+    assert!(shared.nightly_verified.lock().unwrap().contains_key("photoncraft"));
 }
 
 #[test]
@@ -201,7 +201,7 @@ fn failed_result_save_retains_maximum_known_retry_and_flushes_it_before_admissio
         assert_eq!(failed.tag, before.tag);
         assert!(!failed.complete);
     }
-    assert!(shared.nightly_verified.lock().unwrap().contains_key("photocraft"));
+    assert!(shared.nightly_verified.lock().unwrap().contains_key("photoncraft"));
     assert!(nightly_install_plan(app(), &shared, &paths, Some(platform)).is_err());
     assert!(shared.events.lock().unwrap().iter().any(|event|matches!(event,Event::NightlyStatus{status,..} if status.stale && status.retry_at==Some(deadline) && status.verified_at==before.verified_at)));
     std::fs::remove_dir(paths.nightly_checks()).unwrap();
@@ -294,9 +294,9 @@ fn catalog_verified_nightly_publishes_the_same_install_gate_with_feed_origin() {
     assert!(
         events
             .iter()
-            .any(|event| matches!(event, Event::Latest {app, latest: LatestRelease::Found(_), from: Origin::ArtCraftApi} if app == "photocraft"))
+            .any(|event| matches!(event, Event::Latest {app, latest: LatestRelease::Found(_), from: Origin::ArtCraftApi} if app == "photoncraft"))
     );
-    assert!(events.iter().any(|event| matches!(event, Event::Installable { app, installable: true } if app == "photocraft")));
+    assert!(events.iter().any(|event| matches!(event, Event::Installable { app, installable: true } if app == "photoncraft")));
 }
 
 #[test]
@@ -387,7 +387,7 @@ fn real_sweep_lists_catalog_even_when_the_github_budget_is_spent() {
     assert!(state.record(&nightly_lookup::key(app(), platform)).complete, "cached verified candidate still completes after quota refusal");
     assert!(state.record(&nightly_lookup::key(app(), platform)).attempted_at.is_some());
     let events = shared.events.lock().unwrap();
-    assert!(events.iter().any(|e| matches!(e,Event::Latest {app,from:Origin::ArtCraftApi,latest:LatestRelease::Found(_)} if app=="photocraft")));
+    assert!(events.iter().any(|e| matches!(e,Event::Latest {app,from:Origin::ArtCraftApi,latest:LatestRelease::Found(_)} if app=="photoncraft")));
     assert!(events.iter().any(|e| matches!(e, Event::CheckFinished { source: Source::Feed, .. })));
 }
 
@@ -450,7 +450,7 @@ fn persisted_absence_replays_the_live_ui_contract_only_while_fresh_and_consented
         events
             .into_iter()
             .filter(|event| match event {
-                Event::NightlyStatus { app, .. } | Event::Latest { app, .. } | Event::Installable { app, .. } => app == "photocraft",
+                Event::NightlyStatus { app, .. } | Event::Latest { app, .. } | Event::Installable { app, .. } => app == "photoncraft",
                 _ => false,
             })
             .collect::<Vec<_>>()
@@ -597,7 +597,7 @@ fn failed_open_completion_is_queued_before_same_app_uninstall_can_start() {
         pins: None,
         spawn: Arc::new(|work| work()),
     };
-    let open = backend.prepare_job("photocraft", Work::Launch(Vec::new())).unwrap();
+    let open = backend.prepare_job("photoncraft", Work::Launch(Vec::new())).unwrap();
     let (at_completion, completion) = mpsc::channel();
     let (resume, resumed) = mpsc::channel();
     let open = std::thread::spawn(move || {
@@ -620,7 +620,7 @@ fn failed_open_completion_is_queued_before_same_app_uninstall_can_start() {
     open.join().unwrap();
     assert!(poll_excluded && admission_excluded && app_excluded && process_excluded);
     assert!(!backend.has_active_jobs());
-    backend.send(Command::Uninstall { app: "photocraft".into() });
+    backend.send(Command::Uninstall { app: "photoncraft".into() });
     let events = backend.poll();
     let completed_open =
         events.iter().position(|event| matches!(event, Event::NightlyJobFinished { operation: NightlyOperation::Open, .. })).unwrap();
@@ -643,9 +643,9 @@ fn replay_samples_after_the_state_lock_and_rejects_real_clock_rollback() {
         assert_eq!(shared.nightly_verified.try_lock().unwrap().len(), 0);
         verified_at
     });
-    assert!(backend.poll().iter().any(|event| matches!(event, Event::NightlyStatus { app, status } if app == "photocraft" && !status.stale)));
+    assert!(backend.poll().iter().any(|event| matches!(event, Event::NightlyStatus { app, status } if app == "photoncraft" && !status.stale)));
     backend.replay_nightly_status(|| request_at);
-    assert!(backend.poll().iter().any(|event| matches!(event, Event::NightlyStatus { app, status } if app == "photocraft" && status.stale)));
+    assert!(backend.poll().iter().any(|event| matches!(event, Event::NightlyStatus { app, status } if app == "photoncraft" && status.stale)));
     assert!(!shared.nightly_state.lock().unwrap().fresh(&key, request_at));
 }
 
@@ -712,13 +712,13 @@ fn deferred_sweep_restores_installability_without_bypassing_signed_source_or_for
         assert_eq!(queued.lock().unwrap().len(), 1);
         assert!(!shared.nightly_state.lock().unwrap().record(&key).complete);
         publish_detected(app(), detected, &shared, Some(platform));
-        assert!(backend.poll().iter().any(|event| matches!(event, Event::Installable { app, installable: false } if app == "photocraft")));
+        assert!(backend.poll().iter().any(|event| matches!(event, Event::Installable { app, installable: false } if app == "photoncraft")));
         queued.lock().unwrap().remove(0)(); // No HTTP: the actual sweep defers every app.
         let events = backend.poll();
         assert!(
             events.windows(2).any(|pair| matches!(pair,
                 [Event::Installable { app, installable }, Event::NightlyStatus { status, .. }]
-                if app == "photocraft" && *installable == matches!(case, "uninstalled" | "older copy" | "no eager token") && status.stale == (case == "missing listing")
+                if app == "photoncraft" && *installable == matches!(case, "uninstalled" | "older copy" | "no eager token") && status.stale == (case == "missing listing")
             )),
             "case={case}, events={events:?}"
         );
@@ -745,7 +745,7 @@ fn nightly_install_plan_and_planned_download_honor_settings_and_flatpak_first_de
         ("appimage", "linux-x86_64.AppImage", 350_u64),
         ("tar_gz", "linux-x86_64-nightly.tar.gz", 300_u64),
     ] {
-        let name = format!("photocraft-{ver}-{suffix}");
+        let name = format!("photoncraft-{ver}-{suffix}");
         let sig_name = format!("{name}.asc");
         let url = format!("{prefix}{name}");
         let sig_url = format!("{prefix}{sig_name}");
@@ -753,7 +753,7 @@ fn nightly_install_plan_and_planned_download_honor_settings_and_flatpak_first_de
             "target": {"os": "linux", "arch": "x86_64", "format": format},
             "asset": {"name": name, "url": url, "size": size, "sha256": sha_a},
             "signature": {"name": sig_name, "url": sig_url, "size": 64, "sha256": sha_b},
-            "isolation": {"package_identity": "ai.storyteller.photocraft.nightly", "profile_contract": "nightly", "profile_version": 1, "associations": "none"}
+            "isolation": {"package_identity": "ai.storyteller.photoncraft.nightly", "profile_contract": "nightly", "profile_version": 1, "associations": "none"}
         }));
         assets.push(Asset { name, url, size, sha256: Some(sha_a.clone()) });
         assets.push(Asset { name: sig_name, url: sig_url, size: 64, sha256: Some(sha_b.clone()) });
@@ -761,7 +761,7 @@ fn nightly_install_plan_and_planned_download_honor_settings_and_flatpak_first_de
     let body = serde_json::to_vec(&json!({
         "schema": "craft-nightly/v2",
         "channel": "nightly",
-        "app": "photocraft",
+        "app": "photoncraft",
         "repository": app().repo,
         "tag": tag,
         "source_commit": "abcdefabcdefabcdefabcdefabcdefabcdefabcd",
@@ -816,7 +816,7 @@ fn nightly_install_plan_and_planned_download_honor_settings_and_flatpak_first_de
     assert_eq!((kind, size), (PackageKind::Deb, 400));
 
     // Unowned program folder blocks TarGz (private folder) but does not block Flatpak.
-    std::fs::create_dir_all(paths.apps().join("photocraft")).unwrap();
+    std::fs::create_dir_all(paths.apps().join("photoncraft")).unwrap();
     shared.options.lock().unwrap().kinds = vec![PackageKind::TarGz];
     assert!(nightly_install_plan(app(), &shared, &paths, Some(platform)).is_err());
     shared.options.lock().unwrap().kinds = vec![PackageKind::Flatpak];
@@ -848,7 +848,7 @@ fn nightly_cancel_without_active_job_discards_off_ui_thread_while_active_job_can
     // Publish the exact download shown by the UI before Cancel.
     report_partial(app(), &shared, &paths, Some(platform));
     // No active job: Cancel queues the discard on the worker rather than probing on the UI thread.
-    backend.send(Command::Cancel { app: "photocraft".into() });
+    backend.send(Command::Cancel { app: "photoncraft".into() });
     assert_eq!(queued.lock().unwrap().len(), 1, "discard work must run off the UI thread");
     assert!(dest.exists(), "file is discarded by the worker, not synchronously on the UI thread");
     // A new selection arrives before the discard runs. Its download is not the cancelled file.
@@ -863,8 +863,8 @@ fn nightly_cancel_without_active_job_discards_off_ui_thread_while_active_job_can
 
     // Active job: Cancel signals Stop immediately without spawning a discard worker.
     let stop = Arc::new(Stop::default());
-    shared.jobs.lock().unwrap().insert("photocraft".into(), stop.clone());
-    backend.send(Command::Cancel { app: "photocraft".into() });
+    shared.jobs.lock().unwrap().insert("photoncraft".into(), stop.clone());
+    backend.send(Command::Cancel { app: "photoncraft".into() });
     assert!(stop.check().is_err(), "active job must be cancelled immediately");
     assert!(queued.lock().unwrap().is_empty());
 }
@@ -883,7 +883,7 @@ fn deferred_save_recovery_republishes_eligibility_even_when_the_next_check_is_co
         finish_nightly_result(app(), platform, 0, Outcome::Verified(Box::new(nightly_lookup::tests::verified(20))), Origin::GitHub, &shared, &paths);
         backend.check_nightly_at(true, now + 61);
         publish_detected(app(), None, &shared, Some(platform));
-        assert!(backend.poll().iter().any(|event| matches!(event, Event::Installable { app, installable: false } if app == "photocraft")));
+        assert!(backend.poll().iter().any(|event| matches!(event, Event::Installable { app, installable: false } if app == "photoncraft")));
         let checks = paths.nightly_checks();
         std::fs::remove_file(&checks).unwrap();
         std::fs::create_dir(&checks).unwrap();
@@ -902,11 +902,11 @@ fn deferred_save_recovery_republishes_eligibility_even_when_the_next_check_is_co
         assert!(
             events
                 .iter()
-                .any(|event| matches!(event, Event::Installable { app, installable } if app == "photocraft" && *installable == keep_listing)),
+                .any(|event| matches!(event, Event::Installable { app, installable } if app == "photoncraft" && *installable == keep_listing)),
             "{events:?}"
         );
         assert!(
-            events.iter().any(|event| matches!(event, Event::NightlyStatus { app, status } if app == "photocraft" && status.stale != keep_listing))
+            events.iter().any(|event| matches!(event, Event::NightlyStatus { app, status } if app == "photoncraft" && status.stale != keep_listing))
         );
         let saved = nightly_lookup::State::load(&paths);
         let key = nightly_lookup::key(app(), platform);

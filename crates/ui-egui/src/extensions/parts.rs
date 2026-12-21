@@ -184,7 +184,7 @@ impl Extensions {
         filter_panel::section(ui, |ui| {
             filter_panel::search(ui, tl!("Filter extensions"), &mut self.filter);
             ui.add_space(10.0);
-            // shortcut: an app shows as the catalog names it ("photocraft"), upgrade to the app's
+            // shortcut: an app shows as the catalog names it ("photoncraft"), upgrade to the app's
             // own name when the popover test in tests/ui.rs can change with it.
             filter_panel::choice(ui, tl!("Works with app"), tl!("All"), &mut self.host, hosts.into_iter().map(|host| (host.clone(), host)));
             ui.add_space(10.0);

@@ -227,24 +227,24 @@ mod tests {
     #[test]
     fn a_custom_icon_is_grey_while_its_app_is_not_installed() {
         let ctx = egui::Context::default();
-        let texture = |in_colour| match app_image(&ctx, "photocraft", in_colour).unwrap().source(&ctx) {
+        let texture = |in_colour| match app_image(&ctx, "photoncraft", in_colour).unwrap().source(&ctx) {
             egui::ImageSource::Texture(texture) => Some(texture.id),
             _ => None,
         };
         let bundled_grey = texture(false);
         let red = egui::ColorImage::filled([2, 2], egui::Color32::RED);
         assert!(in_greys(&red).pixels.iter().all(|p| p.r() == p.g() && p.g() == p.b() && p.a() == 255));
-        set_custom(&ctx, "photocraft", Some(red));
+        set_custom(&ctx, "photoncraft", Some(red));
         assert!(texture(true).is_some() && texture(false).is_some());
         assert!(texture(false) != texture(true) && texture(false) != bundled_grey, "the grey copy is of the custom icon");
-        set_custom(&ctx, "photocraft", None);
+        set_custom(&ctx, "photoncraft", None);
         assert_eq!(texture(false), bundled_grey, "Reset brings the bundled icon back, grey too");
     }
 
     #[test]
     fn nightly_icon_falls_back_to_bundled_or_app_icon_when_unactivated() {
-        assert_eq!(nightly_icon_revision("photocraft"), "bundled");
-        assert!(nightly_app("photocraft").is_some());
+        assert_eq!(nightly_icon_revision("photoncraft"), "bundled");
+        assert!(nightly_app("photoncraft").is_some());
         assert!(nightly_app("nonexistent-app-id").is_none());
     }
 

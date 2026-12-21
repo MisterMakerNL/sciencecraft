@@ -17,7 +17,7 @@ use crate::paths::Paths;
 pub struct Scenario {
     /// Every request is answered with the server asking to retry after this many seconds.
     pub retry_after: i64,
-    /// When the signed catalog last reconciled the one PhotoCraft offer.
+    /// When the signed catalog last reconciled the one PhotonCraft offer.
     pub reconciled_at: i64,
     /// When the catalog check that published that offer started.
     pub checked_at: i64,
@@ -32,12 +32,12 @@ impl Default for Scenario {
     }
 }
 
-/// A synthetic PhotoCraft Linux x64 Developer Build release, with its package, detached signature
+/// A synthetic PhotonCraft Linux x64 Developer Build release, with its package, detached signature
 /// and checksum-bound `NIGHTLY.json` asset. Metadata only: no body of it is ever served.
 fn synthetic_release(app: &CraftApp, tag: &str) -> Result<Release, String> {
     use sha2::Digest as _;
     let version = version::parse(tag).ok_or("The fixture tag is not a version.")?;
-    let name = format!("photocraft-{version}-linux-x86_64-nightly.tar.gz");
+    let name = format!("photoncraft-{version}-linux-x86_64-nightly.tar.gz");
     let prefix = format!("https://github.com/{}/releases/download/{tag}/", app.repo);
     let descriptor = format!("{{\"schema\":\"craft-nightly/v2\",\"tag\":\"{tag}\"}}");
     let item = serde_json::json!({"draft":false,"prerelease":true,"tag_name":tag,"published_at":"2026-11-20T16:00:00Z","assets":[
@@ -50,7 +50,7 @@ fn synthetic_release(app: &CraftApp, tag: &str) -> Result<Release, String> {
 
 /// A Developer Builds backend under `root` for Linux x64 with consent on and jobs run on the
 /// caller's thread. Every request is recorded in `requests` and answered as `scenario` says. One
-/// PhotoCraft offer is published the way a completed catalog check publishes it (the sweep's own
+/// PhotonCraft offer is published the way a completed catalog check publishes it (the sweep's own
 /// scheduling steps and result publication); that release is returned.
 pub fn developer_builds_backend(
     root: &std::path::Path,
@@ -87,7 +87,7 @@ pub fn developer_builds_backend(
             .map(|app| (app.id.into(), VersionTrack::Nightly))
             .collect();
     }
-    let app = CraftApp::by_id("photocraft").ok_or("PhotoCraft is not in the catalog.")?;
+    let app = CraftApp::by_id("photoncraft").ok_or("PhotonCraft is not in the catalog.")?;
     let release = synthetic_release(app, "v1.0.0-nightly.20261120.20.1.gabcdefabcdef")?;
     let key = crate::nightly_lookup::key(app, platform);
     let generation = {

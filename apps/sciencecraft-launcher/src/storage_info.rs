@@ -370,19 +370,19 @@ mod tests {
         std::fs::write(paths.default_downloads().join("app.msi"), b"installer").unwrap();
         // An app was moved into a folder that has the downloads folder's name.
         let picked = root.path().join("Big disk");
-        let app = picked.join(sciencecraft_launcher_native::paths::DOWNLOADS_FOLDER).join("photocraft");
+        let app = picked.join(sciencecraft_launcher_native::paths::DOWNLOADS_FOLDER).join("photoncraft");
         std::fs::create_dir_all(&app).unwrap();
-        std::fs::write(app.join("photocraft.exe"), b"program").unwrap();
+        std::fs::write(app.join("photoncraft.exe"), b"program").unwrap();
         let record = Record {
             version: "0.5.0".into(),
             kind: sciencecraft_launcher_core::PackageKind::PortableZip,
-            path: app.join("photocraft.exe"),
+            path: app.join("photoncraft.exe"),
             installed_at: 1,
             files: vec![],
             needs_root: false,
         };
         let mut manifest = Manifest::default();
-        manifest.apps.insert("photocraft".into(), record);
+        manifest.apps.insert("photoncraft".into(), record);
         std::fs::create_dir_all(paths.manifest().parent().unwrap()).unwrap();
         manifest.save(&paths.manifest()).unwrap();
 
@@ -460,7 +460,7 @@ mod tests {
     fn the_downloads_are_not_moved_into_an_old_copy_waiting_to_be_removed() {
         let root = tempfile::tempdir().unwrap();
         let paths = Paths::under(&root.path().join("launcher"));
-        let old_copy = root.path().join("Old disk").join("photocraft");
+        let old_copy = root.path().join("Old disk").join("photoncraft");
         std::fs::create_dir_all(old_copy.join("data")).unwrap();
         let mut manifest = sciencecraft_launcher_native::manifest::Manifest::default();
         relocate::keep(&mut manifest, &old_copy);
@@ -548,19 +548,19 @@ mod tests {
     fn flatpak_storage_uses_recorded_installation_and_falls_back_to_host_size() {
         let root = tempfile::tempdir().unwrap();
         let flatpak_root = root.path().join("flatpak");
-        let commit_dir = flatpak_root.join("app/ai.storyteller.photocraft/x86_64/stable/abcdef");
+        let commit_dir = flatpak_root.join("app/ai.storyteller.photoncraft/x86_64/stable/abcdef");
         std::fs::create_dir_all(commit_dir.join("files")).unwrap();
-        std::fs::write(commit_dir.join("files/photocraft"), vec![0u8; 4096]).unwrap();
+        std::fs::write(commit_dir.join("files/photoncraft"), vec![0u8; 4096]).unwrap();
 
-        let branch_dir = flatpak_root.join("app/ai.storyteller.photocraft/x86_64/stable");
+        let branch_dir = flatpak_root.join("app/ai.storyteller.photoncraft/x86_64/stable");
         std::os::unix::fs::symlink("abcdef", branch_dir.join("active")).unwrap();
-        std::os::unix::fs::symlink("x86_64/stable", flatpak_root.join("app/ai.storyteller.photocraft/current")).unwrap();
-        let active = flatpak_root.join("app/ai.storyteller.photocraft/current/active");
+        std::os::unix::fs::symlink("x86_64/stable", flatpak_root.join("app/ai.storyteller.photoncraft/current")).unwrap();
+        let active = flatpak_root.join("app/ai.storyteller.photoncraft/current/active");
 
         // Local readable deployment: passes recorded installation and measures files locally.
         let mut saw_scope = None;
         let bytes = measure_flatpak_bytes(
-            "ai.storyteller.photocraft",
+            "ai.storyteller.photoncraft",
             Some("extra"),
             |id, installation| {
                 saw_scope = Some((id.to_owned(), installation.map(str::to_owned)));
@@ -569,13 +569,13 @@ mod tests {
             |_, _| panic!("host size fallback is unnecessary when local deployment is readable"),
         );
         assert_eq!(bytes, 4096);
-        assert_eq!(saw_scope, Some(("ai.storyteller.photocraft".into(), Some("extra".into()))));
+        assert_eq!(saw_scope, Some(("ai.storyteller.photoncraft".into(), Some("extra".into()))));
 
         // Unreadable host deployment (e.g. `/var/lib/flatpak` from inside a Flatpak sandbox):
         // falls back to host `flatpak info <scope> --show-size`.
         let mut fallback_scope = None;
         let sandbox_bytes = measure_flatpak_bytes(
-            "ai.storyteller.photocraft",
+            "ai.storyteller.photoncraft",
             Some("system"),
             |_, _| Some(root.path().join("unreadable-host-path")),
             |id, installation| {
@@ -584,11 +584,11 @@ mod tests {
             },
         );
         assert_eq!(sandbox_bytes, 74_058_752);
-        assert_eq!(fallback_scope, Some(("ai.storyteller.photocraft".into(), Some("system".into()))));
+        assert_eq!(fallback_scope, Some(("ai.storyteller.photoncraft".into(), Some("system".into()))));
 
         // Non-Flatpak relative locations never read relative to CWD.
         let non_flatpak = StorageApp {
-            id: "photocraft".into(),
+            id: "photoncraft".into(),
             location: "not-a-path".into(),
             source: sciencecraft_launcher_core::InstallSource::Launcher,
             installation: None,

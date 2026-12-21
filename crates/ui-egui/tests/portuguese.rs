@@ -62,8 +62,8 @@ fn events() -> Vec<Event> {
     for (i, app) in SUITE.iter().enumerate() {
         let latest = LatestRelease::Found(release(app.id, "0.5.0", NOW - 40 * 86_400 - i as i64 * 600));
         ev.push(Event::Latest { app: app.id.into(), latest, from: Origin::ArtCraftApi });
-        let installed = matches!(app.id, "photocraft" | "lightcraft").then(|| Installed {
-            version: version::parse(if app.id == "photocraft" { "0.4.1" } else { "0.5.0" }),
+        let installed = matches!(app.id, "photoncraft" | "lenscraft").then(|| Installed {
+            version: version::parse(if app.id == "photoncraft" { "0.4.1" } else { "0.5.0" }),
             source: InstallSource::Msi,
             location: format!("C:\\Program Files\\{}\\{}.exe", app.name, app.id),
             package: None,
@@ -73,9 +73,9 @@ fn events() -> Vec<Event> {
         });
         ev.push(Event::Detected { app: app.id.into(), installed });
     }
-    ev.push(Event::Progress { app: "filmcraft".into(), phase: JobPhase::Verifying });
+    ev.push(Event::Progress { app: "flowcraft".into(), phase: JobPhase::Verifying });
     ev.push(Event::CheckFinished { at: NOW - 180, source: Source::Feed, rate_limited_until: None });
-    ev.push(Event::JobFinished { app: "lightcraft".into(), result: Ok("LightCraft updated to 0.5.0".into()) });
+    ev.push(Event::JobFinished { app: "lenscraft".into(), result: Ok("LensCraft updated to 0.5.0".into()) });
     ev
 }
 
@@ -118,12 +118,12 @@ fn portuguese_ui_translates_labels_dates_and_messages() {
     h.get_by_label("Edição de imagens");
     h.get_by_label("Atualizar para 0.5.0");
     h.get_by_label_contains("Conferindo a soma de verificação…");
-    h.get_by_label("LightCraft atualizado para 0.5.0");
+    h.get_by_label("LensCraft atualizado para 0.5.0");
 
     let mut table = harness(ViewMode::Table);
     table.run_steps(8);
     table.get_by_label("Versão");
-    table.get_by_label("Detalhes de PhotoCraft").click();
+    table.get_by_label("Detalhes de PhotonCraft").click();
     table.run_steps(8);
     assert!(table.query_all_by_label_contains("de ago. de 2026").count() >= 1);
 }
@@ -134,7 +134,7 @@ fn portuguese_ui_translates_labels_dates_and_messages() {
 fn the_table_shows_the_longest_dates_whole() {
     let mut h = harness(ViewMode::Table);
     h.run_steps(4);
-    h.get_by_label("Detalhes de PhotoCraft").click();
+    h.get_by_label("Detalhes de PhotonCraft").click();
     h.run_steps(8);
     let text = "29 de ago. de 2026";
     let font = egui::TextStyle::Body.resolve(&h.ctx.global_style());

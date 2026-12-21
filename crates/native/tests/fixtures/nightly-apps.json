@@ -1,31 +1,31 @@
 {
   "apps": {
-    "anicraft": {
+    "analysiscraft": {
       "default_branch": "main",
-      "display_name": "AniCraft",
+      "display_name": "AnalysisCraft",
       "entrypoints": {
         "linux-x86_64": {
-          "binary": "anicraft-bin",
-          "entrypoint": "anicraft"
+          "binary": "analysiscraft-bin",
+          "entrypoint": "analysiscraft"
         },
         "macos-aarch64": {
-          "binary": "AniCraft Nightly.app/Contents/MacOS/AniCraft",
-          "entrypoint": "AniCraft Nightly.app/Contents/MacOS/AniCraft"
+          "binary": "AnalysisCraft Nightly.app/Contents/MacOS/AnalysisCraft",
+          "entrypoint": "AnalysisCraft Nightly.app/Contents/MacOS/AnalysisCraft"
         },
         "windows-x86_64": {
-          "binary": "anicraft.exe",
-          "entrypoint": "anicraft.exe"
+          "binary": "analysiscraft.exe",
+          "entrypoint": "analysiscraft.exe"
         }
       },
-      "env_prefix": "ANICRAFT",
-      "note": "AniCraft nightly-v1 Windows x86_64 GUI ZIP (anicraft.exe at the archive root), Linux x86_64 GUI tar.gz started through the canonical launcher (anicraft) with anicraft-bin beside it, and macOS aarch64 notarized app ZIP (AniCraft Nightly.app), published together in one release.",
-      "repository": "storytold/anicraft",
+      "env_prefix": "ANALYSISCRAFT",
+      "note": "AnalysisCraft nightly-v1 Windows x86_64 GUI ZIP (analysiscraft.exe at the archive root), Linux x86_64 GUI tar.gz started through the canonical launcher (analysiscraft) with analysiscraft-bin beside it, and macOS aarch64 notarized app ZIP (AnalysisCraft Nightly.app), published together in one release.",
+      "repository": "storytold/analysiscraft",
       "targets": [
         {
-          "asset_pattern": "anicraft-{version}-windows-x86_64-nightly.zip",
+          "asset_pattern": "analysiscraft-{version}-windows-x86_64-nightly.zip",
           "isolation": {
             "associations": "none",
-            "package_identity": "ai.storyteller.anicraft.nightly",
+            "package_identity": "ai.storyteller.analysiscraft.nightly",
             "profile_contract": "nightly",
             "profile_version": 1
           },
@@ -36,10 +36,10 @@
           }
         },
         {
-          "asset_pattern": "anicraft-{version}-linux-x86_64-nightly.tar.gz",
+          "asset_pattern": "analysiscraft-{version}-linux-x86_64-nightly.tar.gz",
           "isolation": {
             "associations": "none",
-            "package_identity": "ai.storyteller.anicraft.nightly",
+            "package_identity": "ai.storyteller.analysiscraft.nightly",
             "profile_contract": "nightly",
             "profile_version": 1
           },
@@ -50,10 +50,10 @@
           }
         },
         {
-          "asset_pattern": "anicraft-{version}-macos-aarch64-nightly.zip",
+          "asset_pattern": "analysiscraft-{version}-macos-aarch64-nightly.zip",
           "isolation": {
             "associations": "none",
-            "package_identity": "ai.storyteller.anicraft.nightly",
+            "package_identity": "ai.storyteller.analysiscraft.nightly",
             "profile_contract": "nightly",
             "profile_version": 1
           },
@@ -136,32 +136,32 @@
         }
       ]
     },
-    "craft-anything": {
+    "create-anything": {
       "default_branch": "main",
-      "display_name": "CraftAnything",
+      "display_name": "CreateAnything",
       "entrypoints": {
         "linux-x86_64": {
-          "binary": "craft-anything-bin",
-          "entrypoint": "craft-anything"
+          "binary": "create-anything-bin",
+          "entrypoint": "create-anything"
         },
         "macos-aarch64": {
-          "binary": "CraftAnything Nightly.app/Contents/MacOS/CraftAnything",
-          "entrypoint": "CraftAnything Nightly.app/Contents/MacOS/CraftAnything"
+          "binary": "CreateAnything Nightly.app/Contents/MacOS/CreateAnything",
+          "entrypoint": "CreateAnything Nightly.app/Contents/MacOS/CreateAnything"
         },
         "windows-x86_64": {
-          "binary": "craft-anything.exe",
-          "entrypoint": "craft-anything.exe"
+          "binary": "create-anything.exe",
+          "entrypoint": "create-anything.exe"
         }
       },
-      "env_prefix": "CRAFT_ANYTHING",
-      "note": "CraftAnything nightly-v1 Windows x86_64 GUI ZIP (craft-anything.exe at the archive root), Linux x86_64 GUI tar.gz started through the canonical launcher (craft-anything) with craft-anything-bin beside it, and macOS aarch64 notarized app ZIP (CraftAnything Nightly.app), published together in one release.",
-      "repository": "storytold/craft-anything",
+      "env_prefix": "CREATE_ANYTHING",
+      "note": "CreateAnything nightly-v1 Windows x86_64 GUI ZIP (create-anything.exe at the archive root), Linux x86_64 GUI tar.gz started through the canonical launcher (create-anything) with create-anything-bin beside it, and macOS aarch64 notarized app ZIP (CreateAnything Nightly.app), published together in one release.",
+      "repository": "storytold/create-anything",
       "targets": [
         {
-          "asset_pattern": "craft-anything-{version}-windows-x86_64-nightly.zip",
+          "asset_pattern": "create-anything-{version}-windows-x86_64-nightly.zip",
           "isolation": {
             "associations": "none",
-            "package_identity": "ai.storyteller.craft-anything.nightly",
+            "package_identity": "ai.storyteller.create-anything.nightly",
             "profile_contract": "nightly",
             "profile_version": 1
           },
@@ -172,10 +172,10 @@
           }
         },
         {
-          "asset_pattern": "craft-anything-{version}-linux-x86_64-nightly.tar.gz",
+          "asset_pattern": "create-anything-{version}-linux-x86_64-nightly.tar.gz",
           "isolation": {
             "associations": "none",
-            "package_identity": "ai.storyteller.craft-anything.nightly",
+            "package_identity": "ai.storyteller.create-anything.nightly",
             "profile_contract": "nightly",
             "profile_version": 1
           },
@@ -186,10 +186,10 @@
           }
         },
         {
-          "asset_pattern": "craft-anything-{version}-macos-aarch64-nightly.zip",
+          "asset_pattern": "create-anything-{version}-macos-aarch64-nightly.zip",
           "isolation": {
             "associations": "none",
-            "package_identity": "ai.storyteller.craft-anything.nightly",
+            "package_identity": "ai.storyteller.create-anything.nightly",
             "profile_contract": "nightly",
             "profile_version": 1
           },
@@ -272,32 +272,32 @@
         }
       ]
     },
-    "designcraft": {
+    "diagramcraft": {
       "default_branch": "main",
-      "display_name": "DesignCraft",
+      "display_name": "DiagramCraft",
       "entrypoints": {
         "linux-x86_64": {
-          "binary": "designcraft-bin",
-          "entrypoint": "designcraft"
+          "binary": "diagramcraft-bin",
+          "entrypoint": "diagramcraft"
         },
         "macos-aarch64": {
-          "binary": "DesignCraft Nightly.app/Contents/MacOS/DesignCraft",
-          "entrypoint": "DesignCraft Nightly.app/Contents/MacOS/DesignCraft"
+          "binary": "DiagramCraft Nightly.app/Contents/MacOS/DiagramCraft",
+          "entrypoint": "DiagramCraft Nightly.app/Contents/MacOS/DiagramCraft"
         },
         "windows-x86_64": {
-          "binary": "designcraft.exe",
-          "entrypoint": "designcraft.exe"
+          "binary": "diagramcraft.exe",
+          "entrypoint": "diagramcraft.exe"
         }
       },
-      "env_prefix": "DESIGNCRAFT",
-      "note": "DesignCraft nightly-v1 Windows x86_64 GUI ZIP (designcraft.exe at the archive root), Linux x86_64 GUI tar.gz started through the canonical launcher (designcraft) with designcraft-bin beside it, and macOS aarch64 notarized app ZIP (DesignCraft Nightly.app), published together in one release.",
-      "repository": "storytold/designcraft",
+      "env_prefix": "DIAGRAMCRAFT",
+      "note": "DiagramCraft nightly-v1 Windows x86_64 GUI ZIP (diagramcraft.exe at the archive root), Linux x86_64 GUI tar.gz started through the canonical launcher (diagramcraft) with diagramcraft-bin beside it, and macOS aarch64 notarized app ZIP (DiagramCraft Nightly.app), published together in one release.",
+      "repository": "storytold/diagramcraft",
       "targets": [
         {
-          "asset_pattern": "designcraft-{version}-windows-x86_64-nightly.zip",
+          "asset_pattern": "diagramcraft-{version}-windows-x86_64-nightly.zip",
           "isolation": {
             "associations": "none",
-            "package_identity": "ai.storyteller.designcraft.nightly",
+            "package_identity": "ai.storyteller.diagramcraft.nightly",
             "profile_contract": "nightly",
             "profile_version": 1
           },
@@ -308,10 +308,10 @@
           }
         },
         {
-          "asset_pattern": "designcraft-{version}-linux-x86_64-nightly.tar.gz",
+          "asset_pattern": "diagramcraft-{version}-linux-x86_64-nightly.tar.gz",
           "isolation": {
             "associations": "none",
-            "package_identity": "ai.storyteller.designcraft.nightly",
+            "package_identity": "ai.storyteller.diagramcraft.nightly",
             "profile_contract": "nightly",
             "profile_version": 1
           },
@@ -322,10 +322,10 @@
           }
         },
         {
-          "asset_pattern": "designcraft-{version}-macos-aarch64-nightly.zip",
+          "asset_pattern": "diagramcraft-{version}-macos-aarch64-nightly.zip",
           "isolation": {
             "associations": "none",
-            "package_identity": "ai.storyteller.designcraft.nightly",
+            "package_identity": "ai.storyteller.diagramcraft.nightly",
             "profile_contract": "nightly",
             "profile_version": 1
           },
@@ -337,32 +337,32 @@
         }
       ]
     },
-    "effectcraft": {
+    "elementcraft": {
       "default_branch": "main",
-      "display_name": "EffectCraft",
+      "display_name": "ElementCraft",
       "entrypoints": {
         "linux-x86_64": {
-          "binary": "effectcraft-bin",
-          "entrypoint": "effectcraft"
+          "binary": "elementcraft-bin",
+          "entrypoint": "elementcraft"
         },
         "macos-aarch64": {
-          "binary": "EffectCraft Nightly.app/Contents/MacOS/EffectCraft",
-          "entrypoint": "EffectCraft Nightly.app/Contents/MacOS/EffectCraft"
+          "binary": "ElementCraft Nightly.app/Contents/MacOS/ElementCraft",
+          "entrypoint": "ElementCraft Nightly.app/Contents/MacOS/ElementCraft"
         },
         "windows-x86_64": {
-          "binary": "effectcraft.exe",
-          "entrypoint": "effectcraft.exe"
+          "binary": "elementcraft.exe",
+          "entrypoint": "elementcraft.exe"
         }
       },
-      "env_prefix": "EFFECTCRAFT",
-      "note": "EffectCraft nightly-v1 Windows x86_64 GUI ZIP (effectcraft.exe at the archive root), Linux x86_64 GUI tar.gz started through the canonical launcher (effectcraft) with effectcraft-bin beside it, and macOS aarch64 notarized app ZIP (EffectCraft Nightly.app), published together in one release.",
-      "repository": "storytold/effectcraft",
+      "env_prefix": "ELEMENTCRAFT",
+      "note": "ElementCraft nightly-v1 Windows x86_64 GUI ZIP (elementcraft.exe at the archive root), Linux x86_64 GUI tar.gz started through the canonical launcher (elementcraft) with elementcraft-bin beside it, and macOS aarch64 notarized app ZIP (ElementCraft Nightly.app), published together in one release.",
+      "repository": "storytold/elementcraft",
       "targets": [
         {
-          "asset_pattern": "effectcraft-{version}-windows-x86_64-nightly.zip",
+          "asset_pattern": "elementcraft-{version}-windows-x86_64-nightly.zip",
           "isolation": {
             "associations": "none",
-            "package_identity": "ai.storyteller.effectcraft.nightly",
+            "package_identity": "ai.storyteller.elementcraft.nightly",
             "profile_contract": "nightly",
             "profile_version": 1
           },
@@ -373,10 +373,10 @@
           }
         },
         {
-          "asset_pattern": "effectcraft-{version}-linux-x86_64-nightly.tar.gz",
+          "asset_pattern": "elementcraft-{version}-linux-x86_64-nightly.tar.gz",
           "isolation": {
             "associations": "none",
-            "package_identity": "ai.storyteller.effectcraft.nightly",
+            "package_identity": "ai.storyteller.elementcraft.nightly",
             "profile_contract": "nightly",
             "profile_version": 1
           },
@@ -387,10 +387,10 @@
           }
         },
         {
-          "asset_pattern": "effectcraft-{version}-macos-aarch64-nightly.zip",
+          "asset_pattern": "elementcraft-{version}-macos-aarch64-nightly.zip",
           "isolation": {
             "associations": "none",
-            "package_identity": "ai.storyteller.effectcraft.nightly",
+            "package_identity": "ai.storyteller.elementcraft.nightly",
             "profile_contract": "nightly",
             "profile_version": 1
           },
@@ -402,32 +402,32 @@
         }
       ]
     },
-    "figcraft": {
+    "fitcraft": {
       "default_branch": "main",
-      "display_name": "FigCraft",
+      "display_name": "FitCraft",
       "entrypoints": {
         "linux-x86_64": {
-          "binary": "figcraft-bin",
-          "entrypoint": "figcraft"
+          "binary": "fitcraft-bin",
+          "entrypoint": "fitcraft"
         },
         "macos-aarch64": {
-          "binary": "FigCraft Nightly.app/Contents/MacOS/FigCraft",
-          "entrypoint": "FigCraft Nightly.app/Contents/MacOS/FigCraft"
+          "binary": "FitCraft Nightly.app/Contents/MacOS/FitCraft",
+          "entrypoint": "FitCraft Nightly.app/Contents/MacOS/FitCraft"
         },
         "windows-x86_64": {
-          "binary": "figcraft.exe",
-          "entrypoint": "figcraft.exe"
+          "binary": "fitcraft.exe",
+          "entrypoint": "fitcraft.exe"
         }
       },
-      "env_prefix": "FIGCRAFT",
-      "note": "FigCraft nightly-v1 Windows x86_64 GUI ZIP (figcraft.exe at the archive root), Linux x86_64 GUI tar.gz started through the canonical launcher (figcraft) with figcraft-bin beside it, and macOS aarch64 notarized app ZIP (FigCraft Nightly.app), published together in one release.",
-      "repository": "storytold/figcraft",
+      "env_prefix": "FITCRAFT",
+      "note": "FitCraft nightly-v1 Windows x86_64 GUI ZIP (fitcraft.exe at the archive root), Linux x86_64 GUI tar.gz started through the canonical launcher (fitcraft) with fitcraft-bin beside it, and macOS aarch64 notarized app ZIP (FitCraft Nightly.app), published together in one release.",
+      "repository": "storytold/fitcraft",
       "targets": [
         {
-          "asset_pattern": "figcraft-{version}-windows-x86_64-nightly.zip",
+          "asset_pattern": "fitcraft-{version}-windows-x86_64-nightly.zip",
           "isolation": {
             "associations": "none",
-            "package_identity": "ai.storyteller.figcraft.nightly",
+            "package_identity": "ai.storyteller.fitcraft.nightly",
             "profile_contract": "nightly",
             "profile_version": 1
           },
@@ -438,10 +438,10 @@
           }
         },
         {
-          "asset_pattern": "figcraft-{version}-linux-x86_64-nightly.tar.gz",
+          "asset_pattern": "fitcraft-{version}-linux-x86_64-nightly.tar.gz",
           "isolation": {
             "associations": "none",
-            "package_identity": "ai.storyteller.figcraft.nightly",
+            "package_identity": "ai.storyteller.fitcraft.nightly",
             "profile_contract": "nightly",
             "profile_version": 1
           },
@@ -452,10 +452,10 @@
           }
         },
         {
-          "asset_pattern": "figcraft-{version}-macos-aarch64-nightly.zip",
+          "asset_pattern": "fitcraft-{version}-macos-aarch64-nightly.zip",
           "isolation": {
             "associations": "none",
-            "package_identity": "ai.storyteller.figcraft.nightly",
+            "package_identity": "ai.storyteller.fitcraft.nightly",
             "profile_contract": "nightly",
             "profile_version": 1
           },
@@ -467,32 +467,32 @@
         }
       ]
     },
-    "filmcraft": {
+    "flowcraft": {
       "default_branch": "main",
-      "display_name": "FilmCraft",
+      "display_name": "FlowCraft",
       "entrypoints": {
         "linux-x86_64": {
-          "binary": "filmcraft-bin",
-          "entrypoint": "filmcraft"
+          "binary": "flowcraft-bin",
+          "entrypoint": "flowcraft"
         },
         "macos-aarch64": {
-          "binary": "FilmCraft Nightly.app/Contents/MacOS/FilmCraft",
-          "entrypoint": "FilmCraft Nightly.app/Contents/MacOS/FilmCraft"
+          "binary": "FlowCraft Nightly.app/Contents/MacOS/FlowCraft",
+          "entrypoint": "FlowCraft Nightly.app/Contents/MacOS/FlowCraft"
         },
         "windows-x86_64": {
-          "binary": "filmcraft.exe",
-          "entrypoint": "filmcraft.exe"
+          "binary": "flowcraft.exe",
+          "entrypoint": "flowcraft.exe"
         }
       },
-      "env_prefix": "FILMCRAFT",
-      "note": "FilmCraft nightly-v1 Windows x86_64 GUI ZIP (filmcraft.exe at the archive root), Linux x86_64 GUI tar.gz started through the canonical launcher (filmcraft) with filmcraft-bin beside it, and macOS aarch64 notarized app ZIP (FilmCraft Nightly.app), published together in one release.",
-      "repository": "storytold/filmcraft",
+      "env_prefix": "FLOWCRAFT",
+      "note": "FlowCraft nightly-v1 Windows x86_64 GUI ZIP (flowcraft.exe at the archive root), Linux x86_64 GUI tar.gz started through the canonical launcher (flowcraft) with flowcraft-bin beside it, and macOS aarch64 notarized app ZIP (FlowCraft Nightly.app), published together in one release.",
+      "repository": "storytold/flowcraft",
       "targets": [
         {
-          "asset_pattern": "filmcraft-{version}-windows-x86_64-nightly.zip",
+          "asset_pattern": "flowcraft-{version}-windows-x86_64-nightly.zip",
           "isolation": {
             "associations": "none",
-            "package_identity": "ai.storyteller.filmcraft.nightly",
+            "package_identity": "ai.storyteller.flowcraft.nightly",
             "profile_contract": "nightly",
             "profile_version": 1
           },
@@ -503,10 +503,10 @@
           }
         },
         {
-          "asset_pattern": "filmcraft-{version}-linux-x86_64-nightly.tar.gz",
+          "asset_pattern": "flowcraft-{version}-linux-x86_64-nightly.tar.gz",
           "isolation": {
             "associations": "none",
-            "package_identity": "ai.storyteller.filmcraft.nightly",
+            "package_identity": "ai.storyteller.flowcraft.nightly",
             "profile_contract": "nightly",
             "profile_version": 1
           },
@@ -517,10 +517,10 @@
           }
         },
         {
-          "asset_pattern": "filmcraft-{version}-macos-aarch64-nightly.zip",
+          "asset_pattern": "flowcraft-{version}-macos-aarch64-nightly.zip",
           "isolation": {
             "associations": "none",
-            "package_identity": "ai.storyteller.filmcraft.nightly",
+            "package_identity": "ai.storyteller.flowcraft.nightly",
             "profile_contract": "nightly",
             "profile_version": 1
           },
@@ -597,32 +597,32 @@
         }
       ]
     },
-    "lightcraft": {
+    "lenscraft": {
       "default_branch": "main",
-      "display_name": "LightCraft",
+      "display_name": "LensCraft",
       "entrypoints": {
         "linux-x86_64": {
-          "binary": "lightcraft-bin",
-          "entrypoint": "lightcraft"
+          "binary": "lenscraft-bin",
+          "entrypoint": "lenscraft"
         },
         "macos-aarch64": {
-          "binary": "LightCraft Nightly.app/Contents/MacOS/LightCraft",
-          "entrypoint": "LightCraft Nightly.app/Contents/MacOS/LightCraft"
+          "binary": "LensCraft Nightly.app/Contents/MacOS/LensCraft",
+          "entrypoint": "LensCraft Nightly.app/Contents/MacOS/LensCraft"
         },
         "windows-x86_64": {
-          "binary": "lightcraft.exe",
-          "entrypoint": "lightcraft.exe"
+          "binary": "lenscraft.exe",
+          "entrypoint": "lenscraft.exe"
         }
       },
-      "env_prefix": "LIGHTCRAFT",
-      "note": "LightCraft nightly-v1 Windows x86_64 GUI ZIP (lightcraft.exe at the archive root), Linux x86_64 GUI tar.gz started through the canonical launcher (lightcraft) with lightcraft-bin beside it, and macOS aarch64 notarized app ZIP (LightCraft Nightly.app), published together in one release.",
-      "repository": "storytold/lightcraft",
+      "env_prefix": "LENSCRAFT",
+      "note": "LensCraft nightly-v1 Windows x86_64 GUI ZIP (lenscraft.exe at the archive root), Linux x86_64 GUI tar.gz started through the canonical launcher (lenscraft) with lenscraft-bin beside it, and macOS aarch64 notarized app ZIP (LensCraft Nightly.app), published together in one release.",
+      "repository": "storytold/lenscraft",
       "targets": [
         {
-          "asset_pattern": "lightcraft-{version}-windows-x86_64-nightly.zip",
+          "asset_pattern": "lenscraft-{version}-windows-x86_64-nightly.zip",
           "isolation": {
             "associations": "none",
-            "package_identity": "ai.storyteller.lightcraft.nightly",
+            "package_identity": "ai.storyteller.lenscraft.nightly",
             "profile_contract": "nightly",
             "profile_version": 1
           },
@@ -633,10 +633,10 @@
           }
         },
         {
-          "asset_pattern": "lightcraft-{version}-linux-x86_64-nightly.tar.gz",
+          "asset_pattern": "lenscraft-{version}-linux-x86_64-nightly.tar.gz",
           "isolation": {
             "associations": "none",
-            "package_identity": "ai.storyteller.lightcraft.nightly",
+            "package_identity": "ai.storyteller.lenscraft.nightly",
             "profile_contract": "nightly",
             "profile_version": 1
           },
@@ -647,10 +647,10 @@
           }
         },
         {
-          "asset_pattern": "lightcraft-{version}-macos-aarch64-nightly.zip",
+          "asset_pattern": "lenscraft-{version}-macos-aarch64-nightly.zip",
           "isolation": {
             "associations": "none",
-            "package_identity": "ai.storyteller.lightcraft.nightly",
+            "package_identity": "ai.storyteller.lenscraft.nightly",
             "profile_contract": "nightly",
             "profile_version": 1
           },
@@ -662,33 +662,33 @@
         }
       ]
     },
-    "loopcraft": {
+    "logcraft": {
       "default_branch": "main",
-      "display_name": "LoopCraft",
+      "display_name": "LogCraft",
       "entrypoints": {
         "linux-x86_64": {
-          "binary": "loopcraft-bin",
-          "entrypoint": "loopcraft"
+          "binary": "logcraft-bin",
+          "entrypoint": "logcraft"
         },
         "macos-aarch64": {
-          "binary": "LoopCraft Nightly.app/Contents/MacOS/LoopCraft",
-          "entrypoint": "LoopCraft Nightly.app/Contents/MacOS/LoopCraft"
+          "binary": "LogCraft Nightly.app/Contents/MacOS/LogCraft",
+          "entrypoint": "LogCraft Nightly.app/Contents/MacOS/LogCraft"
         },
         "windows-x86_64": {
-          "binary": "loopcraft.exe",
-          "entrypoint": "loopcraft.exe"
+          "binary": "logcraft.exe",
+          "entrypoint": "logcraft.exe"
         }
       },
-      "env_prefix": "LOOPCRAFT",
+      "env_prefix": "LOGCRAFT",
       "initial_nightly_version": "0.1.1",
-      "note": "LoopCraft nightly-v1 Windows x86_64 GUI ZIP (loopcraft.exe at the archive root), Linux x86_64 GUI tar.gz started through the canonical launcher (loopcraft) with loopcraft-bin beside it, and macOS aarch64 notarized app ZIP (LoopCraft Nightly.app), published together in one release.",
-      "repository": "storytold/loopcraft",
+      "note": "LogCraft nightly-v1 Windows x86_64 GUI ZIP (logcraft.exe at the archive root), Linux x86_64 GUI tar.gz started through the canonical launcher (logcraft) with logcraft-bin beside it, and macOS aarch64 notarized app ZIP (LogCraft Nightly.app), published together in one release.",
+      "repository": "storytold/logcraft",
       "targets": [
         {
-          "asset_pattern": "loopcraft-{version}-windows-x86_64-nightly.zip",
+          "asset_pattern": "logcraft-{version}-windows-x86_64-nightly.zip",
           "isolation": {
             "associations": "none",
-            "package_identity": "ai.storyteller.loopcraft.nightly",
+            "package_identity": "ai.storyteller.logcraft.nightly",
             "profile_contract": "nightly",
             "profile_version": 1
           },
@@ -699,10 +699,10 @@
           }
         },
         {
-          "asset_pattern": "loopcraft-{version}-linux-x86_64-nightly.tar.gz",
+          "asset_pattern": "logcraft-{version}-linux-x86_64-nightly.tar.gz",
           "isolation": {
             "associations": "none",
-            "package_identity": "ai.storyteller.loopcraft.nightly",
+            "package_identity": "ai.storyteller.logcraft.nightly",
             "profile_contract": "nightly",
             "profile_version": 1
           },
@@ -713,10 +713,10 @@
           }
         },
         {
-          "asset_pattern": "loopcraft-{version}-macos-aarch64-nightly.zip",
+          "asset_pattern": "logcraft-{version}-macos-aarch64-nightly.zip",
           "isolation": {
             "associations": "none",
-            "package_identity": "ai.storyteller.loopcraft.nightly",
+            "package_identity": "ai.storyteller.logcraft.nightly",
             "profile_contract": "nightly",
             "profile_version": 1
           },
@@ -728,32 +728,32 @@
         }
       ]
     },
-    "materialcraft": {
+    "mattercraft": {
       "default_branch": "main",
-      "display_name": "MaterialCraft",
+      "display_name": "MatterCraft",
       "entrypoints": {
         "linux-x86_64": {
-          "binary": "materialcraft-bin",
-          "entrypoint": "materialcraft"
+          "binary": "mattercraft-bin",
+          "entrypoint": "mattercraft"
         },
         "macos-aarch64": {
-          "binary": "MaterialCraft Nightly.app/Contents/MacOS/MaterialCraft",
-          "entrypoint": "MaterialCraft Nightly.app/Contents/MacOS/MaterialCraft"
+          "binary": "MatterCraft Nightly.app/Contents/MacOS/MatterCraft",
+          "entrypoint": "MatterCraft Nightly.app/Contents/MacOS/MatterCraft"
         },
         "windows-x86_64": {
-          "binary": "materialcraft.exe",
-          "entrypoint": "materialcraft.exe"
+          "binary": "mattercraft.exe",
+          "entrypoint": "mattercraft.exe"
         }
       },
-      "env_prefix": "MATERIALCRAFT",
-      "note": "MaterialCraft nightly-v1 Windows x86_64 GUI ZIP (materialcraft.exe at the archive root), Linux x86_64 GUI tar.gz started through the canonical launcher (materialcraft) with materialcraft-bin beside it, and macOS aarch64 notarized app ZIP (MaterialCraft Nightly.app), published together in one release.",
-      "repository": "storytold/materialcraft",
+      "env_prefix": "MATTERCRAFT",
+      "note": "MatterCraft nightly-v1 Windows x86_64 GUI ZIP (mattercraft.exe at the archive root), Linux x86_64 GUI tar.gz started through the canonical launcher (mattercraft) with mattercraft-bin beside it, and macOS aarch64 notarized app ZIP (MatterCraft Nightly.app), published together in one release.",
+      "repository": "storytold/mattercraft",
       "targets": [
         {
-          "asset_pattern": "materialcraft-{version}-windows-x86_64-nightly.zip",
+          "asset_pattern": "mattercraft-{version}-windows-x86_64-nightly.zip",
           "isolation": {
             "associations": "none",
-            "package_identity": "ai.storyteller.materialcraft.nightly",
+            "package_identity": "ai.storyteller.mattercraft.nightly",
             "profile_contract": "nightly",
             "profile_version": 1
           },
@@ -764,10 +764,10 @@
           }
         },
         {
-          "asset_pattern": "materialcraft-{version}-linux-x86_64-nightly.tar.gz",
+          "asset_pattern": "mattercraft-{version}-linux-x86_64-nightly.tar.gz",
           "isolation": {
             "associations": "none",
-            "package_identity": "ai.storyteller.materialcraft.nightly",
+            "package_identity": "ai.storyteller.mattercraft.nightly",
             "profile_contract": "nightly",
             "profile_version": 1
           },
@@ -778,10 +778,10 @@
           }
         },
         {
-          "asset_pattern": "materialcraft-{version}-macos-aarch64-nightly.zip",
+          "asset_pattern": "mattercraft-{version}-macos-aarch64-nightly.zip",
           "isolation": {
             "associations": "none",
-            "package_identity": "ai.storyteller.materialcraft.nightly",
+            "package_identity": "ai.storyteller.mattercraft.nightly",
             "profile_contract": "nightly",
             "profile_version": 1
           },
@@ -793,32 +793,32 @@
         }
       ]
     },
-    "pdfcraft": {
+    "petricraft": {
       "default_branch": "main",
-      "display_name": "PdfCraft",
+      "display_name": "PetriCraft",
       "entrypoints": {
         "linux-x86_64": {
-          "binary": "pdfcraft-bin",
-          "entrypoint": "pdfcraft"
+          "binary": "petricraft-bin",
+          "entrypoint": "petricraft"
         },
         "macos-aarch64": {
-          "binary": "PdfCraft Nightly.app/Contents/MacOS/PdfCraft",
-          "entrypoint": "PdfCraft Nightly.app/Contents/MacOS/PdfCraft"
+          "binary": "PetriCraft Nightly.app/Contents/MacOS/PetriCraft",
+          "entrypoint": "PetriCraft Nightly.app/Contents/MacOS/PetriCraft"
         },
         "windows-x86_64": {
-          "binary": "pdfcraft.exe",
-          "entrypoint": "pdfcraft.exe"
+          "binary": "petricraft.exe",
+          "entrypoint": "petricraft.exe"
         }
       },
-      "env_prefix": "PDFCRAFT",
-      "note": "PdfCraft nightly-v1 Windows x86_64 GUI ZIP (pdfcraft.exe at the archive root), Linux x86_64 GUI tar.gz started through the canonical launcher (pdfcraft) with pdfcraft-bin beside it, and macOS aarch64 notarized app ZIP (PdfCraft Nightly.app), published together in one release.",
-      "repository": "storytold/pdfcraft",
+      "env_prefix": "PETRICRAFT",
+      "note": "PetriCraft nightly-v1 Windows x86_64 GUI ZIP (petricraft.exe at the archive root), Linux x86_64 GUI tar.gz started through the canonical launcher (petricraft) with petricraft-bin beside it, and macOS aarch64 notarized app ZIP (PetriCraft Nightly.app), published together in one release.",
+      "repository": "storytold/petricraft",
       "targets": [
         {
-          "asset_pattern": "pdfcraft-{version}-windows-x86_64-nightly.zip",
+          "asset_pattern": "petricraft-{version}-windows-x86_64-nightly.zip",
           "isolation": {
             "associations": "none",
-            "package_identity": "ai.storyteller.pdfcraft.nightly",
+            "package_identity": "ai.storyteller.petricraft.nightly",
             "profile_contract": "nightly",
             "profile_version": 1
           },
@@ -829,10 +829,10 @@
           }
         },
         {
-          "asset_pattern": "pdfcraft-{version}-linux-x86_64-nightly.tar.gz",
+          "asset_pattern": "petricraft-{version}-linux-x86_64-nightly.tar.gz",
           "isolation": {
             "associations": "none",
-            "package_identity": "ai.storyteller.pdfcraft.nightly",
+            "package_identity": "ai.storyteller.petricraft.nightly",
             "profile_contract": "nightly",
             "profile_version": 1
           },
@@ -843,10 +843,10 @@
           }
         },
         {
-          "asset_pattern": "pdfcraft-{version}-macos-aarch64-nightly.zip",
+          "asset_pattern": "petricraft-{version}-macos-aarch64-nightly.zip",
           "isolation": {
             "associations": "none",
-            "package_identity": "ai.storyteller.pdfcraft.nightly",
+            "package_identity": "ai.storyteller.petricraft.nightly",
             "profile_contract": "nightly",
             "profile_version": 1
           },
@@ -858,32 +858,32 @@
         }
       ]
     },
-    "photocraft": {
+    "photoncraft": {
       "default_branch": "main",
-      "display_name": "PhotoCraft",
+      "display_name": "PhotonCraft",
       "entrypoints": {
         "linux-x86_64": {
-          "binary": "photocraft",
-          "entrypoint": "photocraft"
+          "binary": "photoncraft",
+          "entrypoint": "photoncraft"
         },
         "macos-aarch64": {
-          "binary": "PhotoCraft Nightly.app/Contents/MacOS/PhotoCraft",
-          "entrypoint": "PhotoCraft Nightly.app/Contents/MacOS/PhotoCraft"
+          "binary": "PhotonCraft Nightly.app/Contents/MacOS/PhotonCraft",
+          "entrypoint": "PhotonCraft Nightly.app/Contents/MacOS/PhotonCraft"
         },
         "windows-x86_64": {
-          "binary": "photocraft.exe",
-          "entrypoint": "photocraft.exe"
+          "binary": "photoncraft.exe",
+          "entrypoint": "photoncraft.exe"
         }
       },
-      "env_prefix": "PHOTOCRAFT",
+      "env_prefix": "PHOTONCRAFT",
       "note": "Photo nightly-v1 Windows x86_64 GUI ZIP, Linux x86_64 GUI tar.gz (OpenPGP detached .asc, stable key) and macOS aarch64 notarized app ZIP, published together in one release. Production signing and publication stay off until the app caller opts in.",
-      "repository": "storytold/photocraft",
+      "repository": "storytold/photoncraft",
       "targets": [
         {
-          "asset_pattern": "photocraft-{version}-windows-x86_64-nightly.zip",
+          "asset_pattern": "photoncraft-{version}-windows-x86_64-nightly.zip",
           "isolation": {
             "associations": "none",
-            "package_identity": "ai.storyteller.photocraft.nightly",
+            "package_identity": "ai.storyteller.photoncraft.nightly",
             "profile_contract": "nightly",
             "profile_version": 1
           },
@@ -894,10 +894,10 @@
           }
         },
         {
-          "asset_pattern": "photocraft-{version}-linux-x86_64-nightly.tar.gz",
+          "asset_pattern": "photoncraft-{version}-linux-x86_64-nightly.tar.gz",
           "isolation": {
             "associations": "none",
-            "package_identity": "ai.storyteller.photocraft.nightly",
+            "package_identity": "ai.storyteller.photoncraft.nightly",
             "profile_contract": "nightly",
             "profile_version": 1
           },
@@ -908,10 +908,10 @@
           }
         },
         {
-          "asset_pattern": "photocraft-{version}-macos-aarch64-nightly.zip",
+          "asset_pattern": "photoncraft-{version}-macos-aarch64-nightly.zip",
           "isolation": {
             "associations": "none",
-            "package_identity": "ai.storyteller.photocraft.nightly",
+            "package_identity": "ai.storyteller.photoncraft.nightly",
             "profile_contract": "nightly",
             "profile_version": 1
           },
@@ -923,32 +923,32 @@
         }
       ]
     },
-    "soundcraft": {
+    "spectrumcraft": {
       "default_branch": "main",
-      "display_name": "SoundCraft",
+      "display_name": "SpectrumCraft",
       "entrypoints": {
         "linux-x86_64": {
-          "binary": "soundcraft-bin",
-          "entrypoint": "soundcraft"
+          "binary": "spectrumcraft-bin",
+          "entrypoint": "spectrumcraft"
         },
         "macos-aarch64": {
-          "binary": "SoundCraft Nightly.app/Contents/MacOS/SoundCraft",
-          "entrypoint": "SoundCraft Nightly.app/Contents/MacOS/SoundCraft"
+          "binary": "SpectrumCraft Nightly.app/Contents/MacOS/SpectrumCraft",
+          "entrypoint": "SpectrumCraft Nightly.app/Contents/MacOS/SpectrumCraft"
         },
         "windows-x86_64": {
-          "binary": "soundcraft.exe",
-          "entrypoint": "soundcraft.exe"
+          "binary": "spectrumcraft.exe",
+          "entrypoint": "spectrumcraft.exe"
         }
       },
-      "env_prefix": "SOUNDCRAFT",
-      "note": "SoundCraft nightly-v1 Windows x86_64 GUI ZIP (soundcraft.exe at the archive root), Linux x86_64 GUI tar.gz started through the canonical launcher (soundcraft) with soundcraft-bin beside it, and macOS aarch64 notarized app ZIP (SoundCraft Nightly.app), published together in one release.",
-      "repository": "storytold/soundcraft",
+      "env_prefix": "SPECTRUMCRAFT",
+      "note": "SpectrumCraft nightly-v1 Windows x86_64 GUI ZIP (spectrumcraft.exe at the archive root), Linux x86_64 GUI tar.gz started through the canonical launcher (spectrumcraft) with spectrumcraft-bin beside it, and macOS aarch64 notarized app ZIP (SpectrumCraft Nightly.app), published together in one release.",
+      "repository": "storytold/spectrumcraft",
       "targets": [
         {
-          "asset_pattern": "soundcraft-{version}-windows-x86_64-nightly.zip",
+          "asset_pattern": "spectrumcraft-{version}-windows-x86_64-nightly.zip",
           "isolation": {
             "associations": "none",
-            "package_identity": "ai.storyteller.soundcraft.nightly",
+            "package_identity": "ai.storyteller.spectrumcraft.nightly",
             "profile_contract": "nightly",
             "profile_version": 1
           },
@@ -959,10 +959,10 @@
           }
         },
         {
-          "asset_pattern": "soundcraft-{version}-linux-x86_64-nightly.tar.gz",
+          "asset_pattern": "spectrumcraft-{version}-linux-x86_64-nightly.tar.gz",
           "isolation": {
             "associations": "none",
-            "package_identity": "ai.storyteller.soundcraft.nightly",
+            "package_identity": "ai.storyteller.spectrumcraft.nightly",
             "profile_contract": "nightly",
             "profile_version": 1
           },
@@ -973,10 +973,10 @@
           }
         },
         {
-          "asset_pattern": "soundcraft-{version}-macos-aarch64-nightly.zip",
+          "asset_pattern": "spectrumcraft-{version}-macos-aarch64-nightly.zip",
           "isolation": {
             "associations": "none",
-            "package_identity": "ai.storyteller.soundcraft.nightly",
+            "package_identity": "ai.storyteller.spectrumcraft.nightly",
             "profile_contract": "nightly",
             "profile_version": 1
           },
@@ -988,33 +988,33 @@
         }
       ]
     },
-    "stencilcraft": {
+    "straincraft": {
       "default_branch": "main",
       "initial_nightly_version": "0.1.0",
-      "display_name": "StencilCraft",
+      "display_name": "StrainCraft",
       "entrypoints": {
         "linux-x86_64": {
-          "binary": "stencilcraft-bin",
-          "entrypoint": "stencilcraft"
+          "binary": "straincraft-bin",
+          "entrypoint": "straincraft"
         },
         "macos-aarch64": {
-          "binary": "StencilCraft Nightly.app/Contents/MacOS/StencilCraft",
-          "entrypoint": "StencilCraft Nightly.app/Contents/MacOS/StencilCraft"
+          "binary": "StrainCraft Nightly.app/Contents/MacOS/StrainCraft",
+          "entrypoint": "StrainCraft Nightly.app/Contents/MacOS/StrainCraft"
         },
         "windows-x86_64": {
-          "binary": "stencilcraft.exe",
-          "entrypoint": "stencilcraft.exe"
+          "binary": "straincraft.exe",
+          "entrypoint": "straincraft.exe"
         }
       },
-      "env_prefix": "STENCILCRAFT",
-      "note": "StencilCraft nightly-v1 Windows x86_64 GUI ZIP (stencilcraft.exe at the archive root), Linux x86_64 GUI tar.gz started through the canonical launcher (stencilcraft) with stencilcraft-bin beside it, and macOS aarch64 notarized app ZIP (StencilCraft Nightly.app), published together in one release.",
-      "repository": "storytold/stencilcraft",
+      "env_prefix": "STRAINCRAFT",
+      "note": "StrainCraft nightly-v1 Windows x86_64 GUI ZIP (straincraft.exe at the archive root), Linux x86_64 GUI tar.gz started through the canonical launcher (straincraft) with straincraft-bin beside it, and macOS aarch64 notarized app ZIP (StrainCraft Nightly.app), published together in one release.",
+      "repository": "storytold/straincraft",
       "targets": [
         {
-          "asset_pattern": "stencilcraft-{version}-windows-x86_64-nightly.zip",
+          "asset_pattern": "straincraft-{version}-windows-x86_64-nightly.zip",
           "isolation": {
             "associations": "none",
-            "package_identity": "ai.storyteller.stencilcraft.nightly",
+            "package_identity": "ai.storyteller.straincraft.nightly",
             "profile_contract": "nightly",
             "profile_version": 1
           },
@@ -1025,10 +1025,10 @@
           }
         },
         {
-          "asset_pattern": "stencilcraft-{version}-linux-x86_64-nightly.tar.gz",
+          "asset_pattern": "straincraft-{version}-linux-x86_64-nightly.tar.gz",
           "isolation": {
             "associations": "none",
-            "package_identity": "ai.storyteller.stencilcraft.nightly",
+            "package_identity": "ai.storyteller.straincraft.nightly",
             "profile_contract": "nightly",
             "profile_version": 1
           },
@@ -1039,10 +1039,10 @@
           }
         },
         {
-          "asset_pattern": "stencilcraft-{version}-macos-aarch64-nightly.zip",
+          "asset_pattern": "straincraft-{version}-macos-aarch64-nightly.zip",
           "isolation": {
             "associations": "none",
-            "package_identity": "ai.storyteller.stencilcraft.nightly",
+            "package_identity": "ai.storyteller.straincraft.nightly",
             "profile_contract": "nightly",
             "profile_version": 1
           },
@@ -1054,32 +1054,32 @@
         }
       ]
     },
-    "texturecraft": {
+    "thermocraft": {
       "default_branch": "main",
-      "display_name": "TextureCraft",
+      "display_name": "ThermoCraft",
       "entrypoints": {
         "linux-x86_64": {
-          "binary": "texturecraft-bin",
-          "entrypoint": "texturecraft"
+          "binary": "thermocraft-bin",
+          "entrypoint": "thermocraft"
         },
         "macos-aarch64": {
-          "binary": "TextureCraft Nightly.app/Contents/MacOS/TextureCraft",
-          "entrypoint": "TextureCraft Nightly.app/Contents/MacOS/TextureCraft"
+          "binary": "ThermoCraft Nightly.app/Contents/MacOS/ThermoCraft",
+          "entrypoint": "ThermoCraft Nightly.app/Contents/MacOS/ThermoCraft"
         },
         "windows-x86_64": {
-          "binary": "texturecraft.exe",
-          "entrypoint": "texturecraft.exe"
+          "binary": "thermocraft.exe",
+          "entrypoint": "thermocraft.exe"
         }
       },
-      "env_prefix": "TEXTURECRAFT",
-      "note": "TextureCraft nightly-v1 Windows x86_64 GUI ZIP (texturecraft.exe at the archive root), Linux x86_64 GUI tar.gz started through the canonical launcher (texturecraft) with texturecraft-bin beside it, and macOS aarch64 notarized app ZIP (TextureCraft Nightly.app), published together in one release.",
-      "repository": "storytold/texturecraft",
+      "env_prefix": "THERMOCRAFT",
+      "note": "ThermoCraft nightly-v1 Windows x86_64 GUI ZIP (thermocraft.exe at the archive root), Linux x86_64 GUI tar.gz started through the canonical launcher (thermocraft) with thermocraft-bin beside it, and macOS aarch64 notarized app ZIP (ThermoCraft Nightly.app), published together in one release.",
+      "repository": "storytold/thermocraft",
       "targets": [
         {
-          "asset_pattern": "texturecraft-{version}-windows-x86_64-nightly.zip",
+          "asset_pattern": "thermocraft-{version}-windows-x86_64-nightly.zip",
           "isolation": {
             "associations": "none",
-            "package_identity": "ai.storyteller.texturecraft.nightly",
+            "package_identity": "ai.storyteller.thermocraft.nightly",
             "profile_contract": "nightly",
             "profile_version": 1
           },
@@ -1090,10 +1090,10 @@
           }
         },
         {
-          "asset_pattern": "texturecraft-{version}-linux-x86_64-nightly.tar.gz",
+          "asset_pattern": "thermocraft-{version}-linux-x86_64-nightly.tar.gz",
           "isolation": {
             "associations": "none",
-            "package_identity": "ai.storyteller.texturecraft.nightly",
+            "package_identity": "ai.storyteller.thermocraft.nightly",
             "profile_contract": "nightly",
             "profile_version": 1
           },
@@ -1104,10 +1104,10 @@
           }
         },
         {
-          "asset_pattern": "texturecraft-{version}-macos-aarch64-nightly.zip",
+          "asset_pattern": "thermocraft-{version}-macos-aarch64-nightly.zip",
           "isolation": {
             "associations": "none",
-            "package_identity": "ai.storyteller.texturecraft.nightly",
+            "package_identity": "ai.storyteller.thermocraft.nightly",
             "profile_contract": "nightly",
             "profile_version": 1
           },
@@ -1119,32 +1119,32 @@
         }
       ]
     },
-    "vectorcraft": {
+    "velocitycraft": {
       "default_branch": "main",
-      "display_name": "VectorCraft",
+      "display_name": "VelocityCraft",
       "entrypoints": {
         "linux-x86_64": {
-          "binary": "vectorcraft-bin",
-          "entrypoint": "vectorcraft"
+          "binary": "velocitycraft-bin",
+          "entrypoint": "velocitycraft"
         },
         "macos-aarch64": {
-          "binary": "VectorCraft Nightly.app/Contents/MacOS/VectorCraft",
-          "entrypoint": "VectorCraft Nightly.app/Contents/MacOS/VectorCraft"
+          "binary": "VelocityCraft Nightly.app/Contents/MacOS/VelocityCraft",
+          "entrypoint": "VelocityCraft Nightly.app/Contents/MacOS/VelocityCraft"
         },
         "windows-x86_64": {
-          "binary": "vectorcraft.exe",
-          "entrypoint": "vectorcraft.exe"
+          "binary": "velocitycraft.exe",
+          "entrypoint": "velocitycraft.exe"
         }
       },
-      "env_prefix": "VECTORCRAFT",
-      "note": "VectorCraft nightly-v1 Windows x86_64 GUI ZIP (vectorcraft.exe at the archive root), Linux x86_64 GUI tar.gz started through the canonical launcher (vectorcraft) with vectorcraft-bin beside it, and macOS aarch64 notarized app ZIP (VectorCraft Nightly.app), published together in one release.",
-      "repository": "storytold/vectorcraft",
+      "env_prefix": "VELOCITYCRAFT",
+      "note": "VelocityCraft nightly-v1 Windows x86_64 GUI ZIP (velocitycraft.exe at the archive root), Linux x86_64 GUI tar.gz started through the canonical launcher (velocitycraft) with velocitycraft-bin beside it, and macOS aarch64 notarized app ZIP (VelocityCraft Nightly.app), published together in one release.",
+      "repository": "storytold/velocitycraft",
       "targets": [
         {
-          "asset_pattern": "vectorcraft-{version}-windows-x86_64-nightly.zip",
+          "asset_pattern": "velocitycraft-{version}-windows-x86_64-nightly.zip",
           "isolation": {
             "associations": "none",
-            "package_identity": "ai.storyteller.vectorcraft.nightly",
+            "package_identity": "ai.storyteller.velocitycraft.nightly",
             "profile_contract": "nightly",
             "profile_version": 1
           },
@@ -1155,10 +1155,10 @@
           }
         },
         {
-          "asset_pattern": "vectorcraft-{version}-linux-x86_64-nightly.tar.gz",
+          "asset_pattern": "velocitycraft-{version}-linux-x86_64-nightly.tar.gz",
           "isolation": {
             "associations": "none",
-            "package_identity": "ai.storyteller.vectorcraft.nightly",
+            "package_identity": "ai.storyteller.velocitycraft.nightly",
             "profile_contract": "nightly",
             "profile_version": 1
           },
@@ -1169,10 +1169,10 @@
           }
         },
         {
-          "asset_pattern": "vectorcraft-{version}-macos-aarch64-nightly.zip",
+          "asset_pattern": "velocitycraft-{version}-macos-aarch64-nightly.zip",
           "isolation": {
             "associations": "none",
-            "package_identity": "ai.storyteller.vectorcraft.nightly",
+            "package_identity": "ai.storyteller.velocitycraft.nightly",
             "profile_contract": "nightly",
             "profile_version": 1
           },

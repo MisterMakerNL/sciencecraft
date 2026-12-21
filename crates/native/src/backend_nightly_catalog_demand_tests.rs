@@ -6,7 +6,7 @@ use std::sync::atomic::AtomicUsize;
 
 type Requests = Arc<Mutex<Vec<String>>>;
 fn app() -> &'static CraftApp {
-    CraftApp::by_id("photocraft").unwrap()
+    CraftApp::by_id("photoncraft").unwrap()
 }
 fn setup() -> (tempfile::TempDir, NativeBackend, Requests) {
     let temp = tempfile::tempdir().unwrap();
@@ -209,7 +209,7 @@ fn update_verifies_only_the_selected_build_and_failed_verification_keeps_the_own
         let (_temp, mut backend, requests) = setup();
         let file = backend.paths.cache.join("synthetic.tar.gz");
         std::fs::create_dir_all(&backend.paths.cache).unwrap();
-        crate::nightly_unix::tests::archive(&file, &[("photocraft", &crate::nightly_unix::tests::program(), 0o755)]);
+        crate::nightly_unix::tests::archive(&file, &[("photoncraft", &crate::nightly_unix::tests::program(), 0o755)]);
         let mut package = crate::nightly_unix::tests::package(&file, &backend.paths, None);
         package.version = "1.0.0-nightly.20261120.10.1.gabcdefabcdef";
         let record = crate::nightly_unix::install(package, &mut |record| {
@@ -308,8 +308,8 @@ fn explicit_fresh_catalog_absence_removes_an_offer_but_unknown_and_stale_do_not_
     let mut feed = Feed::parse_catalog_toml(
         r#"generated_at = "2026-11-20T00:00:00Z"
 [[apps]]
-id = "photocraft"
-repo = "storytold/photocraft"
+id = "photoncraft"
+repo = "storytold/photoncraft"
 [apps.releases]
 "#,
     )
@@ -605,11 +605,11 @@ fn review_descriptor_deadline_does_not_block_artcraft_refresh_or_get_cleared_by_
     assert!(backend.shared.events.lock().unwrap().iter().any(|event| matches!(event,
         Event::NightlyStatus { app: id, status } if id == app().id && status.retry_at.is_none() && status.verification_retry_at == Some(deadline))));
     // The catalog refresh can still run and successfully re-list this exact candidate.
-    let other = CraftApp::by_id("filmcraft").unwrap();
+    let other = CraftApp::by_id("flowcraft").unwrap();
     let mut catalog = test_catalog(20).0;
     let mut other_entry = catalog.apps[app().id].clone();
     other_entry.repo = Some(other.repo.into());
-    // Synthetic signed-listing metadata is not an install token; FilmCraft would still need
+    // Synthetic signed-listing metadata is not an install token; FlowCraft would still need
     // its own descriptor verification before any payload request.
     for asset in &mut other_entry.nightly.as_mut().unwrap().assets {
         asset.0 = asset.0.replace(app().name, other.name).replace(app().id, other.id);

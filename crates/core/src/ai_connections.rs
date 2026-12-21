@@ -31,7 +31,7 @@ pub struct AiConnection {
 /// The connections one app chose for itself, by name, in the order it uses them.
 #[derive(Clone, Debug, Default, PartialEq, Eq)]
 pub struct AiAppUse {
-    /// The app's id, such as `photocraft`.
+    /// The app's id, such as `photoncraft`.
     pub app: String,
     pub connections: Vec<String>,
 }

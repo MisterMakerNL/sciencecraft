@@ -1,6 +1,6 @@
 # The tests' catalog
 
-The launcher's tests use well-known example apps (PhotoCraft, WordCraft, PdfCraft, MailCraft…)
+The launcher's tests use well-known example apps (PhotonCraft, WordCraft, PetriCraft, MagnetCraft…)
 to check releases, nightly builds, renames and install identities. ScienceCraft doesn't list
 those apps, so the tests get their own catalog here:
 

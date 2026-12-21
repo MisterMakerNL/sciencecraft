@@ -72,8 +72,8 @@ fn events() -> Vec<Event> {
     for (i, app) in SUITE.iter().enumerate() {
         let latest = LatestRelease::Found(release(app.id, "0.5.0", NOW - 40 * 86_400 - i as i64 * 600));
         ev.push(Event::Latest { app: app.id.into(), latest, from: Origin::ArtCraftApi });
-        let installed = matches!(app.id, "photocraft" | "lightcraft").then(|| Installed {
-            version: version::parse(if app.id == "photocraft" { "0.4.1" } else { "0.5.0" }),
+        let installed = matches!(app.id, "photoncraft" | "lenscraft").then(|| Installed {
+            version: version::parse(if app.id == "photoncraft" { "0.4.1" } else { "0.5.0" }),
             source: InstallSource::MacApp,
             location: format!("/Applications/{}.app", app.name),
             package: None,
@@ -83,10 +83,10 @@ fn events() -> Vec<Event> {
         });
         ev.push(Event::Detected { app: app.id.into(), installed });
     }
-    ev.push(Event::Progress { app: "filmcraft".into(), phase: JobPhase::Verifying });
+    ev.push(Event::Progress { app: "flowcraft".into(), phase: JobPhase::Verifying });
     ev.push(Event::CheckFinished { at: NOW - 180, source: Source::Feed, rate_limited_until: None });
     // A backend message, translated through its `@msg` template where it's shown.
-    ev.push(Event::JobFinished { app: "lightcraft".into(), result: Ok("LightCraft updated to 0.5.0".into()) });
+    ev.push(Event::JobFinished { app: "lenscraft".into(), result: Ok("LensCraft updated to 0.5.0".into()) });
     ev
 }
 
@@ -142,13 +142,13 @@ fn hungarian_ui_translates_labels_dates_and_messages() {
     h.get_by_label("Képszerkesztés");
     h.get_by_label("Frissítés: 0.5.0");
     h.get_by_label_contains("Ellenőrzőösszeg ellenőrzése…");
-    h.get_by_label("LightCraft frissítve. Verzió: 0.5.0");
+    h.get_by_label("LensCraft frissítve. Verzió: 0.5.0");
 
     let mut table = harness(ViewMode::Table);
     table.run_steps(8);
     snapshot(&mut table, "table-hu-dark");
     table.get_by_label("Verzió");
-    table.get_by_label("PhotoCraft – részletek").click();
+    table.get_by_label("PhotonCraft – részletek").click();
     table.run_steps(8);
     assert!(table.query_all_by_label_contains("2026. aug.").count() >= 1);
     check_settings_layout();

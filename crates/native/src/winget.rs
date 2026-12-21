@@ -195,7 +195,7 @@ mod tests {
 
     #[test]
     fn downgrade_checks_the_version_then_uninstalls_and_installs_it_without_forcing() {
-        let lines = commands("ArtCraft.PdfCraft", &Operation::Downgrade("0.22.0".into()), Scope::Machine).unwrap_or_default();
+        let lines = commands("ArtCraft.PetriCraft", &Operation::Downgrade("0.22.0".into()), Scope::Machine).unwrap_or_default();
         let verbs: Vec<_> = lines.iter().filter_map(|l| l.first().map(String::as_str)).collect();
         assert_eq!(verbs, ["show", "uninstall", "install"], "{lines:?}");
         for checked in [&lines[0], &lines[2]] {
@@ -205,15 +205,15 @@ mod tests {
             assert!(!not_install.iter().any(|a| a == "--skip-dependencies" || a == "--accept-package-agreements"), "{lines:?}");
         }
         for line in &lines {
-            assert!(line.windows(2).any(|w| w == ["--id", "ArtCraft.PdfCraft"]) && line.contains(&"--exact".to_owned()));
+            assert!(line.windows(2).any(|w| w == ["--id", "ArtCraft.PetriCraft"]) && line.contains(&"--exact".to_owned()));
             assert!(!line.iter().any(|a| a == "--force" || a.contains("pin")), "{line:?}");
         }
     }
 
     #[test]
     fn user_scope_and_upgrade_change_only_their_arguments() {
-        let machine = commands("ArtCraft.FilmCraft", &Operation::Install, Scope::Machine).unwrap_or_default();
-        let user = commands("ArtCraft.FilmCraft", &Operation::Upgrade, Scope::User).unwrap_or_default();
+        let machine = commands("ArtCraft.FlowCraft", &Operation::Install, Scope::Machine).unwrap_or_default();
+        let user = commands("ArtCraft.FlowCraft", &Operation::Upgrade, Scope::User).unwrap_or_default();
         let (machine, user) = (machine.concat(), user.concat());
         let changed: Vec<_> = machine.iter().zip(&user).filter(|(m, u)| m != u).collect();
         let (install, upgrade, m, u) = (&"install".to_owned(), &"upgrade".to_owned(), &"machine".to_owned(), &"user".to_owned());

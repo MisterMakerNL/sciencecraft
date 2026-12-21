@@ -13,8 +13,8 @@
 # Coverage: the whole interface — every menu string and tl! literal (complete_menus = true).
 # Left in English on purpose: product name "ScienceCraft" (and its "Launcher" tag), suite
 # name "Craft App Suite",
-# app names (PhotoCraft, LightCraft, FilmCraft, DesignCraft, VectorCraft, PdfCraft, EffectCraft,
-# WordCraft, DeckCraft, GridCraft, CADCraft, SoundCraft, FigCraft), "GitHub", "Discord".
+# app names (PhotonCraft, LensCraft, FlowCraft, DiagramCraft, VelocityCraft, PetriCraft, ElementCraft,
+# WordCraft, DeckCraft, GridCraft, CADCraft, SpectrumCraft, FitCraft), "GitHub", "Discord".
 # Shortcut keys keep their key-cap names (Shift, Alt, Ctrl, Cmd, Esc).
 # Trailing "…" (U+2026) must be preserved. Placeholders {name}, {n}, {version}, {count}, {v},
 # {what}, {unit}, {real}, {e} must appear in translation.
@@ -193,17 +193,17 @@
 
 # Contextual: each app's tagline, keyed by app id
 artcraft	AI image and video creation	Képek és videók készítése MI-vel
-photocraft	Image editing	Képszerkesztés
-vectorcraft	Vector illustration	Vektoros illusztráció
-filmcraft	Video editing, color and sound	Videószerkesztés, színkorrekció és hang
-lightcraft	Photo library and raw development	Fotók rendszerezése és RAW-előhívás
-pdfcraft	Reading, organizing and protecting PDFs	PDF-ek olvasása, rendezése és védelme
-effectcraft	Motion graphics and visual effects	Mozgógrafika és vizuális effektek
-designcraft	Page layout and publishing	Oldaltervezés és kiadványszerkesztés
+photoncraft	Image editing	Képszerkesztés
+velocitycraft	Vector illustration	Vektoros illusztráció
+flowcraft	Video editing, color and sound	Videószerkesztés, színkorrekció és hang
+lenscraft	Photo library and raw development	Fotók rendszerezése és RAW-előhívás
+petricraft	Reading, organizing and protecting PDFs	PDF-ek olvasása, rendezése és védelme
+elementcraft	Motion graphics and visual effects	Mozgógrafika és vizuális effektek
+diagramcraft	Page layout and publishing	Oldaltervezés és kiadványszerkesztés
 wordcraft	Writing and document design	Írás és dokumentumtervezés
 deckcraft	Presentations and slide shows	Prezentációk és diavetítések
 gridcraft	Spreadsheets and data	Táblázatok és adatok
-craft-anything	Find out how any software works, then craft your own	Ismerd meg, hogyan működik bármely szoftver, majd készítsd el a sajátodat
+create-anything	Find out how any software works, then craft your own	Ismerd meg, hogyan működik bármely szoftver, majd készítsd el a sajátodat
 solidcraft	Parametric 3D CAD	Paraméteres 3D CAD
 fieldcraft	Structural, heat and fluid simulation	Szerkezeti, hő- és áramlásszimuláció
 pcbcraft	Electronics and circuit board design	Elektronika- és nyomtatottáramkör-tervezés
@@ -214,12 +214,12 @@ ingetrazo	3D modelling for architecture and engineering	3D modellezés építés
 opencadstudio	2D and 3D drafting with DWG and DXF	2D és 3D rajzolás DWG és DXF támogatással
 kopercad	Electrical cabinet design (beta)	Elektromos szekrények tervezése (béta)
 cadrs	Feature-based parametric CAD	Jellemzőalapú parametrikus CAD
-mailcraft	Mail, calendar and contacts	Levelezés, naptár és névjegyek
-notecraft	Notes, notebooks and canvas pages	Jegyzetek, jegyzetfüzetek és vászonoldalak
+magnetcraft	Mail, calendar and contacts	Levelezés, naptár és névjegyek
+notebookcraft	Notes, notebooks and canvas pages	Jegyzetek, jegyzetfüzetek és vászonoldalak
 cadcraft	Computer-aided design and drafting	Számítógépes tervezés és műszaki rajz
-soundcraft	Recording, editing and mixing audio	Hangrögzítés, hangszerkesztés és keverés
-loopcraft	Pattern-based music workstation	Zenei munkaállomás ismétlődő motívumokhoz
-figcraft	Interface design and prototyping	Felülettervezés és prototípus-készítés
+spectrumcraft	Recording, editing and mixing audio	Hangrögzítés, hangszerkesztés és keverés
+logcraft	Pattern-based music workstation	Zenei munkaállomás ismétlődő motívumokhoz
+fitcraft	Interface design and prototyping	Felülettervezés és prototípus-készítés
 
 # Contextual: month abbreviations for date rendering
 month	Jan	jan.
@@ -445,31 +445,31 @@ column	Author	Szerző
 	Older launcher versions require a manual reinstall.	Az indító régebbi verzióit kézzel kell újratelepíteni.
 	Your files may not open in older versions.	Előfordulhat, hogy a régebbi verziók nem tudják megnyitni a fájljaidat.
 	Enable automatic installs in Settings to follow new nightly builds.	Az új éjszakai kiadások követéséhez kapcsold be az automatikus telepítést a beállításokban.
-texturecraft	3D texture painting	3D textúrafestés
-texturecraft	Paint materials on 3D models and export textures.	Fess anyagokat 3D modellekre, és exportáld a textúrákat.
-texturecraft	Materials	Anyagok
-texturecraft	Mesh maps	Hálótérképek
-texturecraft	Bake mesh maps and use smart materials.	Süss ki hálótérképeket, és használj intelligens anyagokat.
-texturecraft	Paint textures on 3D models.	Fess textúrákat 3D modellekre.
+thermocraft	3D texture painting	3D textúrafestés
+thermocraft	Paint materials on 3D models and export textures.	Fess anyagokat 3D modellekre, és exportáld a textúrákat.
+thermocraft	Materials	Anyagok
+thermocraft	Mesh maps	Hálótérképek
+thermocraft	Bake mesh maps and use smart materials.	Süss ki hálótérképeket, és használj intelligens anyagokat.
+thermocraft	Paint textures on 3D models.	Fess textúrákat 3D modellekre.
 	Hide community apps	Közösségi alkalmazások elrejtése
-materialcraft	Procedural material design	Procedurális anyagtervezés
-materialcraft	Build materials with node graphs.	Készíts anyagokat csomópontgráfokkal.
-materialcraft	Create tileable PBR materials and export texture maps.	Készíts hézagmentesen ismételhető PBR-anyagokat, és exportálj textúratérképeket.
-materialcraft	Node graphs	Csomópontgráfok
-materialcraft	Combine noises, patterns and filters.	Kombinálj zajokat, mintákat és szűrőket.
-materialcraft	Live previews	Élő előnézetek
-materialcraft	Preview materials in 2D and on 3D models.	Tekintsd meg az anyagokat 2D-ben és 3D modelleken.
+mattercraft	Procedural material design	Procedurális anyagtervezés
+mattercraft	Build materials with node graphs.	Készíts anyagokat csomópontgráfokkal.
+mattercraft	Create tileable PBR materials and export texture maps.	Készíts hézagmentesen ismételhető PBR-anyagokat, és exportálj textúratérképeket.
+mattercraft	Node graphs	Csomópontgráfok
+mattercraft	Combine noises, patterns and filters.	Kombinálj zajokat, mintákat és szűrőket.
+mattercraft	Live previews	Élő előnézetek
+mattercraft	Preview materials in 2D and on 3D models.	Tekintsd meg az anyagokat 2D-ben és 3D modelleken.
 	Advanced	Haladó
 	Migrate Flatpak bundles to ArtCraft OCI (experimental)	Flatpak-csomagok átállítása ArtCraft OCI-ra (kísérleti)
 	On update, switch first party apps when the matching package is available. Otherwise, keep using bundles.	Frissítéskor állítsa át az ArtCraft alkalmazásait, ha elérhető a megfelelő csomag. Egyébként továbbra is önálló csomagokat használjon.
 	The OCI repository is a preview with GPG verification disabled.	Az OCI-tároló előzetes verzió, kikapcsolt GPG-ellenőrzéssel.
-anicraft	2D vector animation	2D vektoros animáció
-anicraft	Vector animation on a timeline you know.	Vektoranimáció egy ismerős idővonalon.
-anicraft	Open-source 2D vector animation, built in pure Rust.	Nyílt forráskódú 2D vektoranimáció, tiszta Rustban írva.
-anicraft	Familiar by design	Ismerős kialakítás
-anicraft	Stage, tools, timeline, layers, keyframes, Properties and Library sit where animators expect them, with onion skinning for in-betweening.	Színpad, eszközök, idővonal, rétegek, kulcsképkockák, Tulajdonságok és Könyvtár a megszokott helyen, hagymabőr funkcióval.
-anicraft	Tweens that ease	Finom mozgásinterpolációk
-anicraft	Classic tweens with eight easing presets and custom ease curves, plus shape tweens that morph one vector contour into another.	Klasszikus mozgásinterpolációk nyolc görbe-előbeállítással és egyéni görbékkel, valamint alakos interpolációk.
+analysiscraft	2D vector animation	2D vektoros animáció
+analysiscraft	Vector animation on a timeline you know.	Vektoranimáció egy ismerős idővonalon.
+analysiscraft	Open-source 2D vector animation, built in pure Rust.	Nyílt forráskódú 2D vektoranimáció, tiszta Rustban írva.
+analysiscraft	Familiar by design	Ismerős kialakítás
+analysiscraft	Stage, tools, timeline, layers, keyframes, Properties and Library sit where animators expect them, with onion skinning for in-betweening.	Színpad, eszközök, idővonal, rétegek, kulcsképkockák, Tulajdonságok és Könyvtár a megszokott helyen, hagymabőr funkcióval.
+analysiscraft	Tweens that ease	Finom mozgásinterpolációk
+analysiscraft	Classic tweens with eight easing presets and custom ease curves, plus shape tweens that morph one vector contour into another.	Klasszikus mozgásinterpolációk nyolc görbe-előbeállítással és egyéni görbékkel, valamint alakos interpolációk.
 	Version pinned to {version}. Click to unlock.	A verzió rögzítve: {version}. Kattintson a feloldáshoz.
 	Unlock version?	Feloldja a verzió zárolását?
 	{app} is pinned to {version}. Follow the latest release instead?	A(z) {app} a(z) {version} verzióra van rögzítve. Inkább a legújabb kiadást kövesse?
@@ -613,7 +613,7 @@ anicraft	Classic tweens with eight easing presets and custom ease curves, plus s
 	Try checking again.	Try checking again.
 	Nightly only	Csak éjszakai kiadás
 	Available in Developer Builds	Elérhető a Developer Builds részben
-stencilcraft	Vinyl, stencil and laser cut studio	Vinil-, sablon- és lézervágó stúdió
+straincraft	Vinyl, stencil and laser cut studio	Vinil-, sablon- és lézervágó stúdió
 	Icon size	Ikonméret
 	Small	Kicsi
 	Medium	Közepes

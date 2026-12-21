@@ -107,7 +107,7 @@ mod tests {
     /// A page as craft.ing sends it, with the flattened detail fields beside the listing's own.
     const PAGE: &str = r#"{"items":[{"name":"Ink Brush","summary":"Brushes","namespace":{"handle":"studio","display_name":"Studio"},
         "path_slug":"ink-brush","kind":"plugin","featured":true,"rating_average":4.5,"review_count":3,
-        "compatibility":[{"host":"PhotoCraft"}]}],"next_offset":null,"total":1}"#;
+        "compatibility":[{"host":"PhotonCraft"}]}],"next_offset":null,"total":1}"#;
 
     #[test]
     fn a_saved_catalog_reads_back_with_its_details() {
@@ -121,7 +121,7 @@ mod tests {
         let item = &saved.items[0];
         assert_eq!((item.name.as_str(), item.path_slug.as_str(), item.namespace.handle.as_str()), ("Ink Brush", "ink-brush", "studio"));
         assert_eq!((item.details.kind.as_str(), item.details.featured, item.details.review_count), ("plugin", true, 3));
-        assert_eq!(item.compatibility[0].host, "PhotoCraft");
+        assert_eq!(item.compatibility[0].host, "PhotonCraft");
         assert_eq!(saved.total, Some(1));
     }
 

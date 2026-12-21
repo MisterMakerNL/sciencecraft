@@ -12,8 +12,8 @@
 # Coverage: the whole interface — every menu string and tl! literal (complete_menus = true).
 # Left in English on purpose: product name "ScienceCraft" (and its "Launcher" tag), suite
 # name "Craft App Suite",
-# app names (PhotoCraft, LightCraft, FilmCraft, DesignCraft, VectorCraft, PdfCraft, EffectCraft,
-# WordCraft, DeckCraft, GridCraft, CADCraft, SoundCraft, FigCraft), "GitHub", "Discord", "Website".
+# app names (PhotonCraft, LensCraft, FlowCraft, DiagramCraft, VelocityCraft, PetriCraft, ElementCraft,
+# WordCraft, DeckCraft, GridCraft, CADCraft, SpectrumCraft, FitCraft), "GitHub", "Discord", "Website".
 # Shortcut keys keep their key-cap names (Shift, Alt, Ctrl, Cmd, Esc).
 # Trailing "…" (U+2026) must be preserved. Placeholders {name}, {n}, {version}, {count}, {v},
 # {what}, {unit}, {real}, {e} must appear in translation.
@@ -191,17 +191,17 @@
 
 # Contextual: each app's tagline, keyed by app id
 artcraft	AI image and video creation	Создание изображений и видео с помощью ИИ
-photocraft	Image editing	Редактирование изображений
-vectorcraft	Vector illustration	Векторная иллюстрация
-filmcraft	Video editing, color and sound	Монтаж видео, цветокоррекция и звук
-lightcraft	Photo library and raw development	Фотобиблиотека и проявка RAW
-pdfcraft	Reading, organizing and protecting PDFs	Чтение, упорядочивание и защита PDF
-effectcraft	Motion graphics and visual effects	Моушн-графика и визуальные эффекты
-designcraft	Page layout and publishing	Вёрстка и издательское дело
+photoncraft	Image editing	Редактирование изображений
+velocitycraft	Vector illustration	Векторная иллюстрация
+flowcraft	Video editing, color and sound	Монтаж видео, цветокоррекция и звук
+lenscraft	Photo library and raw development	Фотобиблиотека и проявка RAW
+petricraft	Reading, organizing and protecting PDFs	Чтение, упорядочивание и защита PDF
+elementcraft	Motion graphics and visual effects	Моушн-графика и визуальные эффекты
+diagramcraft	Page layout and publishing	Вёрстка и издательское дело
 wordcraft	Writing and document design	Тексты и оформление документов
 deckcraft	Presentations and slide shows	Презентации и слайд-шоу
 gridcraft	Spreadsheets and data	Электронные таблицы и данные
-craft-anything	Find out how any software works, then craft your own	Узнайте, как устроена любая программа, и создайте свою
+create-anything	Find out how any software works, then craft your own	Узнайте, как устроена любая программа, и создайте свою
 solidcraft	Parametric 3D CAD	Параметрический 3D CAD
 fieldcraft	Structural, heat and fluid simulation	Моделирование прочности, теплопередачи и течений
 pcbcraft	Electronics and circuit board design	Проектирование электроники и печатных плат
@@ -212,12 +212,12 @@ ingetrazo	3D modelling for architecture and engineering	3D-моделирова�
 opencadstudio	2D and 3D drafting with DWG and DXF	2D- и 3D-черчение с поддержкой DWG и DXF
 kopercad	Electrical cabinet design (beta)	Проектирование электрошкафов (бета)
 cadrs	Feature-based parametric CAD	Параметрический CAD на основе элементов
-mailcraft	Mail, calendar and contacts	Почта, календарь и контакты
-notecraft	Notes, notebooks and canvas pages	Заметки, блокноты и страницы-холсты
+magnetcraft	Mail, calendar and contacts	Почта, календарь и контакты
+notebookcraft	Notes, notebooks and canvas pages	Заметки, блокноты и страницы-холсты
 cadcraft	Computer-aided design and drafting	Автоматизированное проектирование и черчение
-soundcraft	Recording, editing and mixing audio	Запись, редактирование и сведение звука
-loopcraft	Pattern-based music workstation	Музыкальная рабочая станция на основе паттернов
-figcraft	Interface design and prototyping	Дизайн интерфейсов и прототипирование
+spectrumcraft	Recording, editing and mixing audio	Запись, редактирование и сведение звука
+logcraft	Pattern-based music workstation	Музыкальная рабочая станция на основе паттернов
+fitcraft	Interface design and prototyping	Дизайн интерфейсов и прототипирование
 
 # Contextual: month abbreviations for date rendering
 month	Jan	янв.
@@ -440,31 +440,31 @@ column	Author	Автор
 	Older launcher versions require a manual reinstall.	Для возврата к старой версии лаунчера нужна переустановка вручную.
 	Your files may not open in older versions.	В старой версии ваши файлы могут не открыться.
 	Enable automatic installs in Settings to follow new nightly builds.	Чтобы получать новые ночные сборки, включите автоматическую установку в настройках.
-texturecraft	3D texture painting	Рисование 3D-текстур
-texturecraft	Paint materials on 3D models and export textures.	Рисуйте материалы на 3D-моделях и экспортируйте текстуры.
-texturecraft	Materials	Материалы
-texturecraft	Mesh maps	Карты сетки
-texturecraft	Bake mesh maps and use smart materials.	Запекайте карты сетки и используйте умные материалы.
-texturecraft	Paint textures on 3D models.	Рисуйте текстуры на 3D-моделях.
+thermocraft	3D texture painting	Рисование 3D-текстур
+thermocraft	Paint materials on 3D models and export textures.	Рисуйте материалы на 3D-моделях и экспортируйте текстуры.
+thermocraft	Materials	Материалы
+thermocraft	Mesh maps	Карты сетки
+thermocraft	Bake mesh maps and use smart materials.	Запекайте карты сетки и используйте умные материалы.
+thermocraft	Paint textures on 3D models.	Рисуйте текстуры на 3D-моделях.
 	Hide community apps	Скрыть приложения сообщества
-materialcraft	Procedural material design	Создание процедурных материалов
-materialcraft	Build materials with node graphs.	Создавайте материалы с помощью графов узлов.
-materialcraft	Create tileable PBR materials and export texture maps.	Создавайте бесшовные PBR-материалы и экспортируйте карты текстур.
-materialcraft	Node graphs	Графы узлов
-materialcraft	Combine noises, patterns and filters.	Комбинируйте шумы, узоры и фильтры.
-materialcraft	Live previews	Предпросмотр в реальном времени
-materialcraft	Preview materials in 2D and on 3D models.	Просматривайте материалы в 2D и на 3D-моделях.
+mattercraft	Procedural material design	Создание процедурных материалов
+mattercraft	Build materials with node graphs.	Создавайте материалы с помощью графов узлов.
+mattercraft	Create tileable PBR materials and export texture maps.	Создавайте бесшовные PBR-материалы и экспортируйте карты текстур.
+mattercraft	Node graphs	Графы узлов
+mattercraft	Combine noises, patterns and filters.	Комбинируйте шумы, узоры и фильтры.
+mattercraft	Live previews	Предпросмотр в реальном времени
+mattercraft	Preview materials in 2D and on 3D models.	Просматривайте материалы в 2D и на 3D-моделях.
 	Advanced	Дополнительно
 	Migrate Flatpak bundles to ArtCraft OCI (experimental)	Переводить пакеты Flatpak на ArtCraft OCI (экспериментально)
 	On update, switch first party apps when the matching package is available. Otherwise, keep using bundles.	При обновлении переводить приложения ArtCraft на репозиторий, если доступен соответствующий пакет. Иначе продолжать использовать отдельные пакеты.
 	The OCI repository is a preview with GPG verification disabled.	Репозиторий OCI работает в предварительном режиме с отключённой проверкой GPG.
-anicraft	2D vector animation	2D-векторная анимация
-anicraft	Vector animation on a timeline you know.	Векторная анимация на привычной временной шкале.
-anicraft	Open-source 2D vector animation, built in pure Rust.	2D-векторная анимация с открытым исходным кодом на чистом Rust.
-anicraft	Familiar by design	Привычный интерфейс
-anicraft	Stage, tools, timeline, layers, keyframes, Properties and Library sit where animators expect them, with onion skinning for in-betweening.	Сцена, инструменты, шкала времени, слои, ключевые кадры, Свойства и Библиотека там, где их ждут аниматоры, со шлейфом калькирования.
-anicraft	Tweens that ease	Плавные твины
-anicraft	Classic tweens with eight easing presets and custom ease curves, plus shape tweens that morph one vector contour into another.	Классические твины с восемью пресетами замедления и кривыми, а также твины формы.
+analysiscraft	2D vector animation	2D-векторная анимация
+analysiscraft	Vector animation on a timeline you know.	Векторная анимация на привычной временной шкале.
+analysiscraft	Open-source 2D vector animation, built in pure Rust.	2D-векторная анимация с открытым исходным кодом на чистом Rust.
+analysiscraft	Familiar by design	Привычный интерфейс
+analysiscraft	Stage, tools, timeline, layers, keyframes, Properties and Library sit where animators expect them, with onion skinning for in-betweening.	Сцена, инструменты, шкала времени, слои, ключевые кадры, Свойства и Библиотека там, где их ждут аниматоры, со шлейфом калькирования.
+analysiscraft	Tweens that ease	Плавные твины
+analysiscraft	Classic tweens with eight easing presets and custom ease curves, plus shape tweens that morph one vector contour into another.	Классические твины с восемью пресетами замедления и кривыми, а также твины формы.
 	Version pinned to {version}. Click to unlock.	Версия закреплена на {version}. Нажмите, чтобы разблокировать.
 	Unlock version?	Разблокировать версию?
 	{app} is pinned to {version}. Follow the latest release instead?	Для {app} закреплена версия {version}. Перейти на последнюю версию?
@@ -608,7 +608,7 @@ anicraft	Classic tweens with eight easing presets and custom ease curves, plus s
 	Try checking again.	Try checking again.
 	Nightly only	Только ночная сборка
 	Available in Developer Builds	Доступно в Developer Builds
-stencilcraft	Vinyl, stencil and laser cut studio	Студия винила, трафаретов и лазерной резки
+straincraft	Vinyl, stencil and laser cut studio	Студия винила, трафаретов и лазерной резки
 	Icon size	Размер значков
 	Small	Маленький
 	Medium	Средний

@@ -503,7 +503,7 @@ fn resolve(
     }
 }
 
-/// Asks `query`'s repo, and its former repo when that has no release: `UCSLabs/mailcraft` doesn't
+/// Asks `query`'s repo, and its former repo when that has no release: `SampleLabs/magnetcraft` doesn't
 /// exist until the owner's rename, and afterwards the former name only redirects
 /// (storytold/craft-launcher#1593). An error is never retried under the other name.
 fn with_former<T>(query: &ReleaseQuery, ask: impl Fn(&ReleaseQuery) -> T, no_release: impl Fn(&T) -> bool) -> T {
@@ -639,12 +639,12 @@ mod tests {
     use super::*;
     use std::cell::Cell;
 
-    /// PhotoCraft's own repo has the separate channel; any other repo in these tests does not.
+    /// PhotonCraft's own repo has the separate channel; any other repo in these tests does not.
     fn q(repo: &str) -> ReleaseQuery {
         ReleaseQuery { repo: repo.into(), separate_nightly: repo == REPO, former_repo: None, priority: Default::default(), index: None }
     }
 
-    const REPO: &str = "storytold/photocraft";
+    const REPO: &str = "storytold/photoncraft";
     /// What a blocked `api.github.com` leaves behind, and what github.com then says in turn.
     const NO_API: &str = "couldn't reach GitHub (io: connection refused)";
     const NO_PAGES: &str = "couldn't reach github.com (io: connection refused)";
@@ -748,13 +748,13 @@ mod tests {
         // github.com sends a repo without releases to its release list. A sign-in page from a
         // captive portal or a filtering proxy must not be read the same way: the saved answer is
         // better than a confident "Coming soon" on every card.
-        assert!(is_release_list("https://github.com/storytold/photocraft/releases", REPO));
-        assert!(is_release_list("https://github.com/storytold/photocraft/releases/", REPO));
+        assert!(is_release_list("https://github.com/storytold/photoncraft/releases", REPO));
+        assert!(is_release_list("https://github.com/storytold/photoncraft/releases/", REPO));
         for elsewhere in [
-            "https://github.com/storytold/photocraft/releases/tag/v0.6.0",
-            "https://github.com/storytold/photocraft/releases/latest",
-            "https://github.com/storytold/photocraft",
-            "https://github.com/someone-else/photocraft/releases",
+            "https://github.com/storytold/photoncraft/releases/tag/v0.6.0",
+            "https://github.com/storytold/photoncraft/releases/latest",
+            "https://github.com/storytold/photoncraft",
+            "https://github.com/someone-else/photoncraft/releases",
             "http://portal.example/login?continue=github.com",
         ] {
             assert!(!is_release_list(elsewhere, REPO), "{elsewhere}");
@@ -992,7 +992,7 @@ mod tests {
     fn shared_selection_legacy_nightly_cache_and_etag_replay_never_offer_a_nightly_on_the_ordinary_track() {
         // Main kept a third-party app's saved Nightly as an ordinary answer; no app is offered a
         // Nightly on its ordinary track now, so the same cache is neither served nor replayable.
-        for id in ["solidcraft", "filmcraft"] {
+        for id in ["solidcraft", "flowcraft"] {
             let repo = sciencecraft_launcher_core::CraftApp::by_id(id).unwrap().repo;
             let (_temp, source, _release) = shared_selection_saved_source(repo, "v1.0.0-dev.nightly.1");
             assert_eq!(source.cached(&q(repo), true), None, "{id}: a Nightly is not an ordinary answer");
@@ -1072,9 +1072,9 @@ mod tests {
     }
     #[test]
     fn a_nightly_only_first_page_still_reaches_the_ordinary_release_for_any_app() {
-        // PhotoCraft has its own channel and solidcraft does not; since no app offers a Nightly on
+        // PhotonCraft has its own channel and solidcraft does not; since no app offers a Nightly on
         // its ordinary track, both must look past a page of them rather than cache "no release".
-        for id in ["solidcraft", "filmcraft"] {
+        for id in ["solidcraft", "flowcraft"] {
             let repo = sciencecraft_launcher_core::CraftApp::by_id(id).unwrap().repo;
             let (_temp, source) = fresh_source();
             let mut asked = 0;
@@ -1144,15 +1144,15 @@ mod tests {
     }
 
     #[test]
-    fn a_feed_repo_rename_keeps_photocraft_nightlies_out_of_the_ordinary_lookup_and_cache() {
-        // benandez's case: the unsigned feed renames storytold/photocraft; the policy follows the app.
-        let app = sciencecraft_launcher_core::CraftApp::by_id("photocraft").unwrap();
+    fn a_feed_repo_rename_keeps_photoncraft_nightlies_out_of_the_ordinary_lookup_and_cache() {
+        // benandez's case: the unsigned feed renames storytold/photoncraft; the policy follows the app.
+        let app = sciencecraft_launcher_core::CraftApp::by_id("photoncraft").unwrap();
         let feed = sciencecraft_launcher_core::feed::Feed::parse(
-            r#"{"repo_renames":[{"old_name":"storytold/photocraft","new_name":"storytold/photocraft-studio"}]}"#,
+            r#"{"repo_renames":[{"old_name":"storytold/photoncraft","new_name":"storytold/photoncraft-studio"}]}"#,
         )
         .unwrap();
         let renamed = ReleaseQuery::for_app(app, feed.repo_for(app));
-        assert_eq!(renamed.repo, "storytold/photocraft-studio");
+        assert_eq!(renamed.repo, "storytold/photoncraft-studio");
         let (_temp, source, _) = shared_selection_saved_source(&renamed.repo, "v1.0.0-dev.nightly.1");
         assert!(source.cached(&renamed, true).is_none(), "a saved nightly under the renamed repo is not replayed");
         let mut sent_etag = Some("not asked".to_string());
@@ -1170,15 +1170,15 @@ mod tests {
 
     #[test]
     fn an_app_with_a_former_repo_is_found_under_either_name() {
-        // MailCraft moved from `UCS-Care-Group` to `UCSLabs` (#1593). Before the rename the new name
+        // MagnetCraft moved from `Sample-Care-Group` to `SampleLabs` (#1593). Before the rename the new name
         // is a 404, after it the new name answers: either way the release is found once, and its
         // downloads belong to the repo that answered.
-        let mut app = *sciencecraft_launcher_core::CraftApp::by_id("mailcraft").unwrap();
-        app.repo = "UCSLabs/mailcraft";
-        app.former_repo = Some("UCS-Care-Group/mailcraft");
+        let mut app = *sciencecraft_launcher_core::CraftApp::by_id("magnetcraft").unwrap();
+        app.repo = "SampleLabs/magnetcraft";
+        app.former_repo = Some("Sample-Care-Group/magnetcraft");
         let app = &app;
         let query = ReleaseQuery::for_app(app, app.repo);
-        let former = "UCS-Care-Group/mailcraft";
+        let former = "Sample-Care-Group/magnetcraft";
         let (_temp, source) = fresh_source();
         for live in [former, app.repo] {
             let asked = std::cell::RefCell::new(Vec::new());
@@ -1187,8 +1187,8 @@ mod tests {
                 |q| {
                     asked.borrow_mut().push(q.repo.clone());
                     let body = |repo: &str| {
-                        let url = format!("{}v0.15.0/mailcraft-0.15.0-x.msi", release::download_prefix(repo));
-                        serde_json::json!({"tag_name": "v0.15.0", "assets": [{"name": "mailcraft-0.15.0-x.msi", "size": 1, "browser_download_url": url}]}).to_string()
+                        let url = format!("{}v0.15.0/magnetcraft-0.15.0-x.msi", release::download_prefix(repo));
+                        serde_json::json!({"tag_name": "v0.15.0", "assets": [{"name": "magnetcraft-0.15.0-x.msi", "size": 1, "browser_download_url": url}]}).to_string()
                     };
                     source
                         .ask_api_with(q, false, |_, _| {
@@ -1209,18 +1209,18 @@ mod tests {
     #[test]
     fn a_release_saved_under_the_former_name_still_stands_in() {
         // Checked before the rename, opened offline after it: nothing is saved under the new name.
-        let mut app = *sciencecraft_launcher_core::CraftApp::by_id("mailcraft").unwrap();
-        app.repo = "UCSLabs/mailcraft";
-        app.former_repo = Some("UCS-Care-Group/mailcraft");
+        let mut app = *sciencecraft_launcher_core::CraftApp::by_id("magnetcraft").unwrap();
+        app.repo = "SampleLabs/magnetcraft";
+        app.former_repo = Some("Sample-Care-Group/magnetcraft");
         let app = &app;
-        let (_temp, source, release) = shared_selection_saved_source("UCS-Care-Group/mailcraft", "v0.15.0");
+        let (_temp, source, release) = shared_selection_saved_source("Sample-Care-Group/magnetcraft", "v0.15.0");
         assert_eq!(source.cached(&ReleaseQuery::for_app(app, app.repo), true), Some(LatestRelease::Found(release)));
     }
 
     #[test]
     fn a_failed_lookup_is_not_retried_under_the_former_name() {
         // A rate limit or network error says nothing about which name holds the release.
-        let app = sciencecraft_launcher_core::CraftApp::by_id("mailcraft").unwrap();
+        let app = sciencecraft_launcher_core::CraftApp::by_id("magnetcraft").unwrap();
         let asked = Cell::new(0);
         let answer = with_former(
             &ReleaseQuery::for_app(app, app.repo),

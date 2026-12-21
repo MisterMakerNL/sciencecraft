@@ -4,7 +4,7 @@ use super::*;
 use sciencecraft_launcher_core::nightly::InstallChannel;
 use sciencecraft_launcher_core::{Arch, InstallSource, Os, PackageKind};
 use std::path::Path;
-const APP: &str = "photocraft";
+const APP: &str = "photoncraft";
 fn isolated(name: &str) -> bool {
     const KEY: &str = "SCIENCECRAFT_LIFECYCLE_REVIEW_ISOLATED";
     if std::env::var(KEY).as_deref() == Ok(name) {

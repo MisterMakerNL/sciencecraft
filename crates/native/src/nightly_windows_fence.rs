@@ -17,7 +17,7 @@ use crate::paths::Paths;
 const PORTABLE_FOLDER: [&str; 2] = ["Programs", "ArtCraft"];
 
 /// The folders the stable app's copy and data use on Windows, by every name it is stored under:
-/// its display name (`PhotoCraft`) and its catalog id (`photocraft`). The local app data folder
+/// its display name (`PhotonCraft`) and its catalog id (`photoncraft`). The local app data folder
 /// holds both those names and the portable program default.
 pub(crate) fn windows_stable_paths(adapter: Adapter, appdata: &Path, local_appdata: &Path) -> Vec<PathBuf> {
     let display = adapter.display();
@@ -168,25 +168,25 @@ mod tests {
     fn windows_stable_paths_name_every_folder_the_stable_app_uses() {
         let appdata = Path::new("roaming");
         let local = Path::new("local");
-        let photo = windows_stable_paths(adapter("photocraft"), appdata, local);
+        let photo = windows_stable_paths(adapter("photoncraft"), appdata, local);
         for expected in [
-            appdata.join("PhotoCraft"),
-            appdata.join("photocraft"),
-            local.join("PhotoCraft"),
-            local.join("photocraft"),
-            local.join("Programs").join("ArtCraft").join("PhotoCraft"),
+            appdata.join("PhotonCraft"),
+            appdata.join("photoncraft"),
+            local.join("PhotonCraft"),
+            local.join("photoncraft"),
+            local.join("Programs").join("ArtCraft").join("PhotonCraft"),
         ] {
             assert!(photo.contains(&expected), "{}", expected.display());
         }
         assert_eq!(photo.len(), 5);
-        // Another app is fenced by its own names, never PhotoCraft's.
+        // Another app is fenced by its own names, never PhotonCraft's.
         let cad = windows_stable_paths(adapter("cadcraft"), appdata, local);
         for expected in
             [appdata.join("CADCraft"), appdata.join("cadcraft"), local.join("CADCraft"), local.join("Programs").join("ArtCraft").join("CADCraft")]
         {
             assert!(cad.contains(&expected), "{}", expected.display());
         }
-        assert!(!cad.contains(&appdata.join("PhotoCraft")) && !cad.contains(&local.join("PhotoCraft")));
+        assert!(!cad.contains(&appdata.join("PhotonCraft")) && !cad.contains(&local.join("PhotonCraft")));
     }
 
     /// A Nightly folder inside, above or equal to a stable folder is refused; one beside them
@@ -225,7 +225,7 @@ mod tests {
         let root_path = root.path().canonicalize().unwrap();
         let paths = nightly_paths(&root_path);
         let (appdata, local) = (root_path.join("Roaming"), root_path.join("Local"));
-        let photo = adapter("photocraft");
+        let photo = adapter("photoncraft");
         assert!(validate_with(photo, &paths, None, Some(local.clone())).is_err());
         assert!(validate_with(photo, &paths, Some(appdata.clone()), None).is_err());
         assert!(validate_with(photo, &paths, None, None).is_err());
@@ -243,22 +243,22 @@ mod tests {
         let paths = nightly_paths(&root_path);
         let (appdata, local) = (root_path.join("Roaming"), root_path.join("Local"));
         // A chosen folder, not the launcher's own `apps/` default: only the record names it.
-        let install = root_path.join("Chosen").join("photocraft");
+        let install = root_path.join("Chosen").join("photoncraft");
         std::fs::create_dir_all(&install).unwrap();
         let mut manifest = crate::manifest::Manifest::default();
         manifest.apps.insert(
-            "photocraft".into(),
+            "photoncraft".into(),
             crate::manifest::Record {
                 version: "0.5.0".into(),
                 kind: sciencecraft_launcher_core::PackageKind::PortableZip,
-                path: install.join("photocraft.exe"),
+                path: install.join("photoncraft.exe"),
                 installed_at: 1,
-                files: vec![install.join("photocraft.exe")],
+                files: vec![install.join("photoncraft.exe")],
                 needs_root: false,
             },
         );
         manifest.save(&stable.manifest()).unwrap();
-        let photo = adapter("photocraft");
+        let photo = adapter("photoncraft");
         assert!(validate_with(photo, &paths, Some(appdata.clone()), Some(local.clone())).is_ok());
         // The record fences the program file it names: a Nightly folder that contains it would
         // let one channel write over the other's copy, so it is refused.
@@ -267,11 +267,11 @@ mod tests {
         assert!(validate_with(photo, &containing, Some(appdata.clone()), Some(local.clone())).is_err());
         // A Nightly folder inside the Launcher's own stable program folder is refused too.
         let mut inside_apps = paths.clone();
-        inside_apps.cache = stable.data.join("apps").join("photocraft").join("pre-release").join("v1");
+        inside_apps.cache = stable.data.join("apps").join("photoncraft").join("pre-release").join("v1");
         assert!(validate_with(photo, &inside_apps, Some(appdata.clone()), Some(local.clone())).is_err());
         // One beside the recorded copy is fine.
         let mut beside = paths.clone();
-        beside.cache = root_path.join("Side by side").join("photocraft");
+        beside.cache = root_path.join("Side by side").join("photoncraft");
         assert!(validate_with(photo, &beside, Some(appdata.clone()), Some(local.clone())).is_ok());
         // A record that is not readable JSON refuses rather than passing unnoticed.
         std::fs::write(stable.manifest(), b"{").unwrap();

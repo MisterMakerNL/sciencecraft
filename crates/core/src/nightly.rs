@@ -232,17 +232,17 @@ mod tests {
     use serde_json::{Value, json};
 
     fn fixture() -> (Value, Release, &'static CraftApp) {
-        let app = crate::catalog::SUITE.iter().find(|a| a.id == "photocraft").unwrap();
+        let app = crate::catalog::SUITE.iter().find(|a| a.id == "photoncraft").unwrap();
         let tag = "v1.0.0-nightly.20261120.123456.1.gabcdefabcdef";
-        let url = format!("https://github.com/{}/releases/download/{tag}/photocraft-nightly.zip", app.repo);
+        let url = format!("https://github.com/{}/releases/download/{tag}/photoncraft-nightly.zip", app.repo);
         let sha = "a".repeat(64);
         let value = json!({
             "schema":"craft-nightly/v2", "channel":"nightly", "app":app.id,
             "repository":app.repo, "tag":tag, "source_commit":"abcdefabcdefabcdefabcdefabcdefabcdefabcd",
             "published_at":1795190400_i64, "artifacts":[{
                 "target":{"os":"windows","arch":"x86_64","format":"portable_zip"},
-                "asset":{"name":"photocraft-nightly.zip","url":url,"size":123,"sha256":sha},
-                "isolation":{"package_identity":"ai.storyteller.photocraft.nightly","profile_contract":"unproven-profile","profile_version":1,"associations":"none"}
+                "asset":{"name":"photoncraft-nightly.zip","url":url,"size":123,"sha256":sha},
+                "isolation":{"package_identity":"ai.storyteller.photoncraft.nightly","profile_contract":"unproven-profile","profile_version":1,"associations":"none"}
             }]
         });
         let release = Release {
@@ -250,7 +250,7 @@ mod tests {
             version: crate::version::parse(tag),
             prerelease: true,
             published_at: Some(1795190400),
-            assets: vec![Asset { name: "photocraft-nightly.zip".into(), url, size: 123, sha256: Some(sha) }],
+            assets: vec![Asset { name: "photoncraft-nightly.zip".into(), url, size: 123, sha256: Some(sha) }],
             ..Default::default()
         };
         (value, release, app)
@@ -262,7 +262,7 @@ mod tests {
         release.assets.push(Asset {
             name: MANIFEST_NAME.into(),
             size: body.len() as u64,
-            url: format!("https://github.com/storytold/photocraft/releases/download/{}/NIGHTLY.json", release.tag),
+            url: format!("https://github.com/storytold/photoncraft/releases/download/{}/NIGHTLY.json", release.tag),
             sha256: Some(format!("{:x}", Sha256::digest(&body))),
         });
         body
@@ -305,7 +305,7 @@ mod tests {
     fn identity_changes_cannot_borrow_another_release_or_its_trust() {
         for (field, replacement) in [
             ("app", "wordcraft"),
-            ("repository", "attacker/photocraft"),
+            ("repository", "attacker/photoncraft"),
             ("tag", "nightly"),
             ("channel", "stable"),
             ("schema", "craft-nightly/v1"),
@@ -367,7 +367,7 @@ mod tests {
     fn signed_linux() -> (Value, Release, &'static CraftApp) {
         let (mut value, mut release, app) = fixture();
         value["artifacts"][0]["target"] = json!({"os":"linux","arch":"x86_64","format":"tar_gz"});
-        let name = "photocraft-nightly.tar.gz";
+        let name = "photoncraft-nightly.tar.gz";
         let signature_name = format!("{name}.asc");
         let url = format!("https://github.com/{}/releases/download/{}/{name}", app.repo, release.tag);
         value["artifacts"][0]["asset"]["name"] = name.into();
@@ -440,14 +440,14 @@ mod tests {
     #[test]
     fn linux_and_freebsd_formats_accept_expected_detached_signature_extensions_and_reject_mismatches() {
         for (os, format, asset_name, good_ext, bad_ext) in [
-            ("linux", "tar_gz", "photocraft-nightly.tar.gz", "asc", "sig"),
-            ("linux", "flatpak", "photocraft-nightly.flatpak", "asc", "sig"),
-            ("linux", "deb", "photocraft-nightly.deb", "asc", "sig"),
-            ("linux", "rpm", "photocraft-nightly.rpm", "asc", "sig"),
-            ("linux", "appimage", "photocraft-nightly.AppImage", "asc", "sig"),
-            ("linux", "arch_pkg", "photocraft-nightly.pkg.tar.zst", "sig", "asc"),
-            ("freebsd", "freebsd_pkg", "photocraft-nightly.pkg", "asc", "sig"),
-            ("freebsd", "tar_gz", "photocraft-freebsd-nightly.tar.gz", "asc", "sig"),
+            ("linux", "tar_gz", "photoncraft-nightly.tar.gz", "asc", "sig"),
+            ("linux", "flatpak", "photoncraft-nightly.flatpak", "asc", "sig"),
+            ("linux", "deb", "photoncraft-nightly.deb", "asc", "sig"),
+            ("linux", "rpm", "photoncraft-nightly.rpm", "asc", "sig"),
+            ("linux", "appimage", "photoncraft-nightly.AppImage", "asc", "sig"),
+            ("linux", "arch_pkg", "photoncraft-nightly.pkg.tar.zst", "sig", "asc"),
+            ("freebsd", "freebsd_pkg", "photoncraft-nightly.pkg", "asc", "sig"),
+            ("freebsd", "tar_gz", "photoncraft-freebsd-nightly.tar.gz", "asc", "sig"),
         ] {
             let (value, mut release, app) = signed_format(os, format, asset_name, good_ext);
             let body = bind(&value, &mut release);
@@ -463,7 +463,7 @@ mod tests {
             assert!(parse(&body, app, &release).is_err(), "{format} must require a signature");
         }
         // Unsupported Linux format (e.g., portable_zip) is still rejected even with a signature.
-        let (value, mut release, app) = signed_format("linux", "portable_zip", "photocraft-nightly.zip", "asc");
+        let (value, mut release, app) = signed_format("linux", "portable_zip", "photoncraft-nightly.zip", "asc");
         let body = bind(&value, &mut release);
         assert!(parse(&body, app, &release).is_err());
     }

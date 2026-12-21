@@ -113,8 +113,8 @@ pub(crate) fn record_describes(found: Option<&Installed>, recorded: Option<&crat
 
 /// Whether a file name is an AppImage of the app with asset stems `stems`, and the version its
 /// name gives. Matches only the names a release AppImage ends up with: the release's own
-/// (`photocraft-0.6.0-linux-x86_64.AppImage`) and the bare app name Gear Lever renames it to
-/// (`photocraft.appimage`, version unknown). The extension's case doesn't matter.
+/// (`photoncraft-0.6.0-linux-x86_64.AppImage`) and the bare app name Gear Lever renames it to
+/// (`photoncraft.appimage`, version unknown). The extension's case doesn't matter.
 #[cfg_attr(not(target_os = "linux"), allow(dead_code))]
 pub(crate) fn appimage_version(name: &str, stems: &[&str]) -> Option<Option<String>> {
     let split = name.len().checked_sub(".appimage".len())?;
@@ -173,8 +173,8 @@ fn install_dir_keys(app: &CraftApp) -> Vec<String> {
     keys
 }
 
-/// Version from `<app> --version` output. Binaries print the machine id (`photocraft 0.7.0`),
-/// the display name (`SoundCraft 0.5.0`), or a former id (`printcraft 0.2.1` for PdfCraft).
+/// Version from `<app> --version` output. Binaries print the machine id (`photoncraft 0.7.0`),
+/// the display name (`SpectrumCraft 0.5.0`), or a former id (`prismcraft 0.2.1` for PetriCraft).
 #[cfg_attr(not(any(target_os = "linux", target_os = "freebsd")), allow(dead_code))]
 fn parse_cli_version(line: &str, app: &CraftApp) -> Option<version::Version> {
     let line = line.trim();
@@ -877,9 +877,9 @@ mod linux_tests {
     #[test]
     fn renamed_appimage_reports_its_cli_version_and_offers_the_update() {
         use sciencecraft_launcher_core::status::{AppStatus, Latest, status};
-        let app = CraftApp::by_id("photocraft").unwrap();
-        let installed = linux::appimage_install(app, PathBuf::from("/tmp/My Apps/photocraft.appimage"), None, |_, app| {
-            parse_cli_version("photocraft 0.7.0 (792616159, 2026-10-11)", app)
+        let app = CraftApp::by_id("photoncraft").unwrap();
+        let installed = linux::appimage_install(app, PathBuf::from("/tmp/My Apps/photoncraft.appimage"), None, |_, app| {
+            parse_cli_version("photoncraft 0.7.0 (792616159, 2026-10-11)", app)
         });
         let latest = version::parse("0.9.0").unwrap();
         assert_eq!(installed.version.as_ref().unwrap().to_string(), "0.7.0");
@@ -888,12 +888,12 @@ mod linux_tests {
 
     #[test]
     fn known_appimage_versions_skip_the_probe_and_failed_probes_stay_unknown() {
-        let app = CraftApp::by_id("photocraft").unwrap();
-        let known = linux::appimage_install(app, PathBuf::from("photocraft-0.7.0-linux-x86_64.AppImage"), version::parse("0.7.0"), |_, _| {
+        let app = CraftApp::by_id("photoncraft").unwrap();
+        let known = linux::appimage_install(app, PathBuf::from("photoncraft-0.7.0-linux-x86_64.AppImage"), version::parse("0.7.0"), |_, _| {
             panic!("release filename already gives the version")
         });
         assert_eq!(known.version.unwrap().to_string(), "0.7.0");
-        let unknown = linux::appimage_install(app, PathBuf::from("photocraft.appimage"), None, |_, _| None);
+        let unknown = linux::appimage_install(app, PathBuf::from("photoncraft.appimage"), None, |_, _| None);
         assert!(unknown.version.is_none());
         assert_eq!(unknown.source, InstallSource::AppImage);
     }
@@ -917,8 +917,8 @@ mod linux_tests {
                     .any(|m| crate::packages::candidate_names(a, *m).iter().any(|n| n == name))
             })
         };
-        assert!(ours("photocraft"));
-        assert!(ours("ai.storyteller.photocraft"));
+        assert!(ours("photoncraft"));
+        assert!(ours("ai.storyteller.photoncraft"));
         assert!(ours("io.tangencylabs.solidcraft"));
         assert!(ours("ai.storyteller.solidcraft"));
         assert!(ours("ai.storyteller.solvecraft"));
@@ -948,10 +948,10 @@ mod linux_tests {
 
     #[test]
     fn reads_binary_version_from_cli() {
-        let photo = CraftApp::by_id("photocraft").unwrap();
+        let photo = CraftApp::by_id("photoncraft").unwrap();
         let temp_dir = tempfile::tempdir().unwrap();
-        let bin = temp_dir.path().join("photocraft");
-        std::fs::write(&bin, "#!/bin/sh\necho 'photocraft 0.6.0 (0c72d9542, 2026-10-10)'\n").unwrap();
+        let bin = temp_dir.path().join("photoncraft");
+        std::fs::write(&bin, "#!/bin/sh\necho 'photoncraft 0.6.0 (0c72d9542, 2026-10-10)'\n").unwrap();
         use std::os::unix::fs::PermissionsExt;
         std::fs::set_permissions(&bin, std::fs::Permissions::from_mode(0o755)).unwrap();
         let ver = binary_version_of_new_script(&bin, photo);
@@ -968,10 +968,10 @@ mod linux_tests {
             std::fs::set_permissions(&bin, std::fs::Permissions::from_mode(0o755)).unwrap();
             bin
         };
-        let sound = write("soundcraft", "#!/bin/sh\necho 'SoundCraft 0.5.0'\n");
-        assert_eq!(binary_version_of_new_script(&sound, CraftApp::by_id("soundcraft").unwrap()).unwrap().to_string(), "0.5.0");
-        let pdf = write("pdfcraft", "#!/bin/sh\necho 'printcraft 0.2.1'\n");
-        assert_eq!(binary_version_of_new_script(&pdf, CraftApp::by_id("pdfcraft").unwrap()).unwrap().to_string(), "0.2.1");
+        let sound = write("spectrumcraft", "#!/bin/sh\necho 'SpectrumCraft 0.5.0'\n");
+        assert_eq!(binary_version_of_new_script(&sound, CraftApp::by_id("spectrumcraft").unwrap()).unwrap().to_string(), "0.5.0");
+        let pdf = write("petricraft", "#!/bin/sh\necho 'prismcraft 0.2.1'\n");
+        assert_eq!(binary_version_of_new_script(&pdf, CraftApp::by_id("petricraft").unwrap()).unwrap().to_string(), "0.2.1");
     }
 }
 
@@ -1058,7 +1058,7 @@ mod tests {
     #[test]
     fn a_file_without_version_info_has_no_version() {
         let dir = tempfile::tempdir().unwrap();
-        let text = dir.path().join("photocraft.exe");
+        let text = dir.path().join("photoncraft.exe");
         std::fs::write(&text, "not a program").unwrap();
         assert_eq!(windows::executable_version(&text), None);
         assert_eq!(windows::executable_version(&dir.path().join("missing.exe")), None);
@@ -1083,7 +1083,7 @@ mod tests {
     #[test]
     fn a_version_without_a_translation_entry_is_found() {
         let dir = tempfile::tempdir().unwrap();
-        let exe = dir.path().join("photocraft.exe");
+        let exe = dir.path().join("photoncraft.exe");
         std::fs::write(&exe, resource_only_program("1.2.3")).unwrap();
         assert_eq!(windows::executable_version(&exe), version::parse("1.2.3"));
     }
@@ -1179,22 +1179,22 @@ mod tests {
 
     #[test]
     fn recognises_appimage_names_conservatively() {
-        let pdf = ["pdfcraft", "printcraft"];
+        let pdf = ["petricraft", "prismcraft"];
         let v = |n: &str| appimage_version(n, &pdf);
-        assert_eq!(v("pdfcraft-0.3.0-linux-x86_64.AppImage"), Some(Some("0.3.0".into())));
-        assert_eq!(v("printcraft-0.2.1-linux-aarch64.appimage"), Some(Some("0.2.1".into())));
-        assert_eq!(v("pdfcraft-0.3.0-rc.1-linux-x86_64.AppImage"), Some(Some("0.3.0-rc.1".into())));
+        assert_eq!(v("petricraft-0.3.0-linux-x86_64.AppImage"), Some(Some("0.3.0".into())));
+        assert_eq!(v("prismcraft-0.2.1-linux-aarch64.appimage"), Some(Some("0.2.1".into())));
+        assert_eq!(v("petricraft-0.3.0-rc.1-linux-x86_64.AppImage"), Some(Some("0.3.0-rc.1".into())));
         // Gear Lever's rename, and a plain rename by hand.
-        assert_eq!(v("pdfcraft.appimage"), Some(None));
-        assert_eq!(v("PdfCraft.AppImage"), Some(None));
+        assert_eq!(v("petricraft.appimage"), Some(None));
+        assert_eq!(v("PetriCraft.AppImage"), Some(None));
         for other in [
-            "pdfcraft-0.3.0-linux-x86_64.AppImage.zsync",
-            "pdfcraft-0.3.0-linux-x86_64.deb",
-            "pdfcraft-0.3.0-windows-x64.AppImage",
-            "pdfcraft-cli-0.3.0-linux-x86_64.AppImage",
-            "photocraft-0.6.0-linux-x86_64.AppImage",
-            "mypdfcraft.AppImage",
-            "pdfcraft-latest.AppImage",
+            "petricraft-0.3.0-linux-x86_64.AppImage.zsync",
+            "petricraft-0.3.0-linux-x86_64.deb",
+            "petricraft-0.3.0-windows-x64.AppImage",
+            "petricraft-cli-0.3.0-linux-x86_64.AppImage",
+            "photoncraft-0.6.0-linux-x86_64.AppImage",
+            "mypetricraft.AppImage",
+            "petricraft-latest.AppImage",
             ".appimage",
             "x",
         ] {
@@ -1204,38 +1204,38 @@ mod tests {
 
     #[test]
     fn parse_cli_version_accepts_id_display_name_and_former_id() {
-        let photo = CraftApp::by_id("photocraft").unwrap();
-        let sound = CraftApp::by_id("soundcraft").unwrap();
-        let pdf = CraftApp::by_id("pdfcraft").unwrap();
-        assert_eq!(parse_cli_version("photocraft 0.7.0 (dev build)", photo).unwrap().to_string(), "0.7.0");
-        assert_eq!(parse_cli_version("SoundCraft 0.5.0", sound).unwrap().to_string(), "0.5.0");
-        assert_eq!(parse_cli_version("printcraft 0.2.1", pdf).unwrap().to_string(), "0.2.1");
-        assert_eq!(parse_cli_version("PdfCraft 0.6.0", pdf).unwrap().to_string(), "0.6.0");
-        assert!(strip_cli_prefix("photocraft-cli 1.0.0", "photocraft").is_none());
+        let photo = CraftApp::by_id("photoncraft").unwrap();
+        let sound = CraftApp::by_id("spectrumcraft").unwrap();
+        let pdf = CraftApp::by_id("petricraft").unwrap();
+        assert_eq!(parse_cli_version("photoncraft 0.7.0 (dev build)", photo).unwrap().to_string(), "0.7.0");
+        assert_eq!(parse_cli_version("SpectrumCraft 0.5.0", sound).unwrap().to_string(), "0.5.0");
+        assert_eq!(parse_cli_version("prismcraft 0.2.1", pdf).unwrap().to_string(), "0.2.1");
+        assert_eq!(parse_cli_version("PetriCraft 0.6.0", pdf).unwrap().to_string(), "0.6.0");
+        assert!(strip_cli_prefix("photoncraft-cli 1.0.0", "photoncraft").is_none());
     }
 
     #[cfg(target_os = "linux")]
     #[test]
     fn finds_appimages_in_every_folder_newest_first() {
-        let app = CraftApp::by_id("photocraft").unwrap();
+        let app = CraftApp::by_id("photoncraft").unwrap();
         let root = tempfile::tempdir().unwrap();
         let (apps, gear, bin) = (root.path().join("Applications"), root.path().join("AppImages"), root.path().join("bin"));
         for d in [&apps, &gear, &bin] {
             std::fs::create_dir_all(d).unwrap();
         }
-        std::fs::write(apps.join("photocraft-0.5.0-linux-x86_64.AppImage"), b"").unwrap();
+        std::fs::write(apps.join("photoncraft-0.5.0-linux-x86_64.AppImage"), b"").unwrap();
         std::fs::write(apps.join("wordcraft-0.3.0-linux-x86_64.AppImage"), b"").unwrap();
-        std::fs::write(gear.join("photocraft.appimage"), b"").unwrap();
-        std::fs::write(bin.join("photocraft-0.6.0-linux-x86_64.AppImage"), b"").unwrap();
-        std::fs::create_dir(bin.join("photocraft.AppImage")).unwrap();
+        std::fs::write(gear.join("photoncraft.appimage"), b"").unwrap();
+        std::fs::write(bin.join("photoncraft-0.6.0-linux-x86_64.AppImage"), b"").unwrap();
+        std::fs::create_dir(bin.join("photoncraft.AppImage")).unwrap();
         let found = linux::appimages_in(app, &[apps.clone(), gear.clone(), bin.clone(), root.path().join("missing")]);
         let names: Vec<_> = found.iter().map(|(p, v)| (p.clone(), v.as_ref().map(ToString::to_string))).collect();
         assert_eq!(
             names,
             [
-                (bin.join("photocraft-0.6.0-linux-x86_64.AppImage"), Some("0.6.0".to_string())),
-                (apps.join("photocraft-0.5.0-linux-x86_64.AppImage"), Some("0.5.0".to_string())),
-                (gear.join("photocraft.appimage"), None),
+                (bin.join("photoncraft-0.6.0-linux-x86_64.AppImage"), Some("0.6.0".to_string())),
+                (apps.join("photoncraft-0.5.0-linux-x86_64.AppImage"), Some("0.5.0".to_string())),
+                (gear.join("photoncraft.appimage"), None),
             ]
         );
     }
@@ -1247,24 +1247,24 @@ mod tests {
     }
 
     #[test]
-    fn pdfcraft_matches_its_former_printcraft_installer_name() {
-        let pdf = CraftApp::by_id("pdfcraft").unwrap();
-        assert!(is_installer_entry(pdf, "PrintCraft", LEARNING_MACHINES), "a PrintCraft entry from {LEARNING_MACHINES} should be PdfCraft's");
+    fn petricraft_matches_its_former_prismcraft_installer_name() {
+        let pdf = CraftApp::by_id("petricraft").unwrap();
+        assert!(is_installer_entry(pdf, "PrismCraft", LEARNING_MACHINES), "a PrismCraft entry from {LEARNING_MACHINES} should be PetriCraft's");
     }
 
     #[test]
-    fn pdfcraft_still_matches_its_own_installer_name() {
-        let pdf = CraftApp::by_id("pdfcraft").unwrap();
-        assert!(is_installer_entry(pdf, "PdfCraft", LEARNING_MACHINES));
+    fn petricraft_still_matches_its_own_installer_name() {
+        let pdf = CraftApp::by_id("petricraft").unwrap();
+        assert!(is_installer_entry(pdf, "PetriCraft", LEARNING_MACHINES));
     }
 
     #[test]
-    fn printcraft_entries_match_nothing_else() {
-        let pdf = CraftApp::by_id("pdfcraft").unwrap();
-        assert!(!is_installer_entry(pdf, "PrintCraft", "Some Other Publisher"));
-        assert!(!is_installer_entry(pdf, "PhotoCraft", LEARNING_MACHINES));
-        for a in SUITE.iter().filter(|a| a.id != "pdfcraft") {
-            assert!(!is_installer_entry(a, "PrintCraft", LEARNING_MACHINES), "PrintCraft matched {}", a.name);
+    fn prismcraft_entries_match_nothing_else() {
+        let pdf = CraftApp::by_id("petricraft").unwrap();
+        assert!(!is_installer_entry(pdf, "PrismCraft", "Some Other Publisher"));
+        assert!(!is_installer_entry(pdf, "PhotonCraft", LEARNING_MACHINES));
+        for a in SUITE.iter().filter(|a| a.id != "petricraft") {
+            assert!(!is_installer_entry(a, "PrismCraft", LEARNING_MACHINES), "PrismCraft matched {}", a.name);
         }
     }
 
@@ -1277,15 +1277,15 @@ mod tests {
     }
 
     #[test]
-    fn pdfcraft_exe_is_sought_under_every_name_it_has_shipped_as() {
-        let pdf = CraftApp::by_id("pdfcraft").unwrap();
-        let location = PathBuf::from(r"D:\Apps\PrintCraft");
+    fn petricraft_exe_is_sought_under_every_name_it_has_shipped_as() {
+        let pdf = CraftApp::by_id("petricraft").unwrap();
+        let location = PathBuf::from(r"D:\Apps\PrismCraft");
         let roots = roots();
-        let mut want = vec![location.join("pdfcraft.exe"), location.join("printcraft.exe")];
+        let mut want = vec![location.join("petricraft.exe"), location.join("prismcraft.exe")];
         for root in &roots {
-            for dir in ["PdfCraft", "PrintCraft"] {
-                want.push(root.join(dir).join("pdfcraft.exe"));
-                want.push(root.join(dir).join("printcraft.exe"));
+            for dir in ["PetriCraft", "PrismCraft"] {
+                want.push(root.join(dir).join("petricraft.exe"));
+                want.push(root.join(dir).join("prismcraft.exe"));
             }
         }
         assert_eq!(exe_candidates(pdf, Some(&location), &roots), want);
@@ -1424,7 +1424,7 @@ mod tests {
         let roots = roots();
         let want: Vec<PathBuf> = roots.iter().map(|root| root.join("ArtCraft").join("Launcher")).collect();
         assert_eq!(suite_folders(&sciencecraft_launcher_core::catalog::LAUNCHER, &roots), want);
-        let photo = CraftApp::by_id("photocraft").unwrap();
+        let photo = CraftApp::by_id("photoncraft").unwrap();
         assert!(suite_folders(photo, &roots).is_empty());
     }
 
@@ -1434,7 +1434,7 @@ mod tests {
             install_dir_keys(&sciencecraft_launcher_core::catalog::LAUNCHER),
             [r"SOFTWARE\ScienceCraft".to_string(), r"SOFTWARE\OpenSourceCAD\ScienceCraft".to_string()]
         );
-        let photo = CraftApp::by_id("photocraft").unwrap();
-        assert_eq!(install_dir_keys(photo), [r"SOFTWARE\PhotoCraft".to_string()]);
+        let photo = CraftApp::by_id("photoncraft").unwrap();
+        assert_eq!(install_dir_keys(photo), [r"SOFTWARE\PhotonCraft".to_string()]);
     }
 }

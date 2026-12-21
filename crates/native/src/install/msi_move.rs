@@ -223,9 +223,9 @@ mod tests {
                 answer.map_err(str::to_string)
             };
             run(Steps {
-                app: "FilmCraft",
-                from: r"C:\Old\FilmCraft",
-                to: r"D:\Apps\FilmCraft",
+                app: "FlowCraft",
+                from: r"C:\Old\FlowCraft",
+                to: r"D:\Apps\FlowCraft",
                 check: &mut || step("check", check),
                 confirm: &mut || step("confirm", confirm),
                 remove: &mut || step("remove", remove),
@@ -244,7 +244,7 @@ mod tests {
 
     #[test]
     fn a_change_since_the_move_was_prepared_stops_it_before_the_removal() {
-        let (result, ran) = checked(Err("FilmCraft was updated while the move was getting ready."), Ok(()), Ok(()), Ok(()), Ok(()));
+        let (result, ran) = checked(Err("FlowCraft was updated while the move was getting ready."), Ok(()), Ok(()), Ok(()), Ok(()));
         assert_eq!(ran, ["check"], "nothing is removed on a check that is out of date");
         let error = result.unwrap_err();
         assert!(error.contains("was updated") && error.contains("Nothing was changed"), "{error}");
@@ -252,7 +252,7 @@ mod tests {
 
     #[test]
     fn an_install_that_cannot_be_confirmed_in_the_new_folder_is_not_a_move() {
-        let elsewhere = "FilmCraft was installed again, but Windows put it in C:/Default and not in D:/Apps/FilmCraft.";
+        let elsewhere = "FlowCraft was installed again, but Windows put it in C:/Default and not in D:/Apps/FlowCraft.";
         let (result, ran) = checked(Ok(()), Ok(()), Ok(()), Err("must not run"), Err(elsewhere));
         assert_eq!(ran, ["check", "remove", "install", "confirm"], "a finished install is not undone");
         assert_eq!(result, Err(elsewhere.to_string()));
@@ -268,7 +268,7 @@ mod tests {
 
     #[test]
     fn a_removal_that_fails_part_way_is_not_called_unchanged() {
-        let gone = "Windows doesn't list FilmCraft.";
+        let gone = "Windows doesn't list FlowCraft.";
         let (result, ran) = stepped(Ok(()), Err("error 1603"), Err("must not run"), Err("must not run"), Err("must not run"), Err(gone));
         assert_eq!(ran, ["check", "remove", "confirm back"], "nothing is installed after a removal that did not finish");
         let error = result.unwrap_err();
@@ -280,12 +280,12 @@ mod tests {
         let (result, ran) = moved(Ok(()), Err("error 1603"), Ok(()));
         assert_eq!(ran, ["check", "remove", "install", "put back", "confirm back"], "an install that failed is not confirmed");
         let error = result.unwrap_err();
-        assert!(error.contains("error 1603") && error.contains(r"put back in C:\Old\FilmCraft"), "{error}");
+        assert!(error.contains("error 1603") && error.contains(r"put back in C:\Old\FlowCraft"), "{error}");
     }
 
     #[test]
     fn a_put_back_windows_does_not_list_in_the_old_folder_is_not_called_put_back() {
-        let elsewhere = "FilmCraft was installed again, but Windows put it in C:/Default and not in C:/Old/FilmCraft.";
+        let elsewhere = "FlowCraft was installed again, but Windows put it in C:/Default and not in C:/Old/FlowCraft.";
         let (result, ran) = stepped(Ok(()), Ok(()), Err("error 1603"), Ok(()), Err("must not run"), Err(elsewhere));
         assert_eq!(ran, ["check", "remove", "install", "put back", "confirm back"]);
         let error = result.unwrap_err();
@@ -297,7 +297,7 @@ mod tests {
         let (result, ran) = moved(Ok(()), Err("error 1603"), Err("disk full"));
         assert_eq!(ran, ["check", "remove", "install", "put back"], "an install that failed is not confirmed");
         let error = result.unwrap_err();
-        assert!(error.contains("error 1603") && error.contains("disk full") && error.contains("Install FilmCraft again"), "{error}");
+        assert!(error.contains("error 1603") && error.contains("disk full") && error.contains("Install FlowCraft again"), "{error}");
         assert!(!error.contains("was put back"), "{error}");
     }
 
@@ -323,17 +323,17 @@ mod tests {
     #[test]
     fn the_removal_goes_ahead_only_on_the_registration_the_move_was_prepared_for() {
         use crate::install::MsiScope::{PerMachine, PerUser};
-        let old = r"C:\Old\FilmCraft\filmcraft.exe";
+        let old = r"C:\Old\FlowCraft\flowcraft.exe";
         let before = registration("0.24.0", PerUser, Some(old));
-        assert_eq!(still("FilmCraft", &before, Some(&before)), Ok(()));
-        assert_eq!(still("FilmCraft", &before, Some(&registration("0.24.0", PerUser, Some(r"c:\old\filmcraft\FilmCraft.exe")))), Ok(()));
+        assert_eq!(still("FlowCraft", &before, Some(&before)), Ok(()));
+        assert_eq!(still("FlowCraft", &before, Some(&registration("0.24.0", PerUser, Some(r"c:\old\flowcraft\FlowCraft.exe")))), Ok(()));
 
-        let refused = |now: Option<Registration>| still("FilmCraft", &before, now.as_ref()).unwrap_err();
+        let refused = |now: Option<Registration>| still("FlowCraft", &before, now.as_ref()).unwrap_err();
         assert!(refused(None).contains("removed or updated"));
         assert!(refused(Some(registration("0.25.0", PerUser, Some(old)))).contains("updated"));
         assert!(refused(Some(registration("0.24.0", PerMachine, Some(old)))).contains("all users"));
         assert!(refused(Some(unconfirmed("0.24.0", old))).contains("confirmed"), "the record's hive alone removes nothing");
-        assert!(refused(Some(registration("0.24.0", PerUser, Some(r"D:\Else\filmcraft.exe")))).contains("moved"));
+        assert!(refused(Some(registration("0.24.0", PerUser, Some(r"D:\Else\flowcraft.exe")))).contains("moved"));
         assert!(refused(Some(registration("0.24.0", PerUser, None))).contains("moved"), "a place Windows no longer gives is not the same place");
     }
 
@@ -342,12 +342,12 @@ mod tests {
     fn a_listing_whose_program_is_gone_confirms_nothing() {
         use crate::install::MsiScope::PerUser;
         let folder = tempfile::tempdir().unwrap();
-        let exe = folder.path().join("filmcraft.exe");
+        let exe = folder.path().join("flowcraft.exe");
         let listed = registration("0.24.0", PerUser, exe.to_str());
-        assert!(program_there("FilmCraft", Some(&listed)).is_err(), "listed, with no file behind it");
+        assert!(program_there("FlowCraft", Some(&listed)).is_err(), "listed, with no file behind it");
         std::fs::write(&exe, b"program").unwrap();
-        assert_eq!(program_there("FilmCraft", Some(&listed)), Ok(()));
-        assert!(program_there("FilmCraft", None).is_err());
+        assert_eq!(program_there("FlowCraft", Some(&listed)), Ok(()));
+        assert!(program_there("FlowCraft", None).is_err());
     }
 
     #[cfg(windows)]
@@ -355,28 +355,28 @@ mod tests {
     fn a_move_is_confirmed_only_by_the_same_version_listed_in_the_new_folder() {
         use crate::install::MsiScope::{PerMachine, PerUser};
         use std::path::Path;
-        let before = registration("0.24.0", PerUser, Some(r"C:\Old\FilmCraft\filmcraft.exe"));
-        let to = Path::new(r"D:\Apps\FilmCraft");
-        let landed = |now: Option<Registration>| arrived("FilmCraft", &before, now.as_ref(), to);
-        assert_eq!(landed(Some(registration("0.24.0", PerUser, Some(r"D:\Apps\FilmCraft\filmcraft.exe")))), Ok(()));
+        let before = registration("0.24.0", PerUser, Some(r"C:\Old\FlowCraft\flowcraft.exe"));
+        let to = Path::new(r"D:\Apps\FlowCraft");
+        let landed = |now: Option<Registration>| arrived("FlowCraft", &before, now.as_ref(), to);
+        assert_eq!(landed(Some(registration("0.24.0", PerUser, Some(r"D:\Apps\FlowCraft\flowcraft.exe")))), Ok(()));
         assert_eq!(
-            landed(Some(registration("0.24.0", PerUser, Some(r"d:\apps\filmcraft\bin\filmcraft.exe")))),
+            landed(Some(registration("0.24.0", PerUser, Some(r"d:\apps\flowcraft\bin\flowcraft.exe")))),
             Ok(()),
             "in a folder of its own inside"
         );
 
         // The installer finished, and still the app is not where the move meant to put it.
-        let elsewhere = landed(Some(registration("0.24.0", PerUser, Some(r"C:\Users\ana\AppData\Local\FilmCraft\filmcraft.exe")))).unwrap_err();
-        assert!(elsewhere.contains(r"AppData\Local\FilmCraft") && elsewhere.contains("not in"), "{elsewhere}");
+        let elsewhere = landed(Some(registration("0.24.0", PerUser, Some(r"C:\Users\ana\AppData\Local\FlowCraft\flowcraft.exe")))).unwrap_err();
+        assert!(elsewhere.contains(r"AppData\Local\FlowCraft") && elsewhere.contains("not in"), "{elsewhere}");
         assert!(
-            landed(Some(registration("0.24.0", PerUser, Some(r"D:\Apps\FilmCraft-old\filmcraft.exe")))).is_err(),
+            landed(Some(registration("0.24.0", PerUser, Some(r"D:\Apps\FlowCraft-old\flowcraft.exe")))).is_err(),
             "a folder that only starts the same"
         );
         assert!(landed(None).unwrap_err().contains("doesn't list"));
         assert!(landed(Some(registration("0.24.0", PerUser, None))).unwrap_err().contains("doesn't say where"));
-        assert!(landed(Some(registration("0.25.0", PerUser, Some(r"D:\Apps\FilmCraft\filmcraft.exe")))).is_err(), "another version");
-        assert!(landed(Some(registration("0.24.0", PerMachine, Some(r"D:\Apps\FilmCraft\filmcraft.exe")))).is_err(), "for all users");
-        assert!(landed(Some(unconfirmed("0.24.0", r"D:\Apps\FilmCraft\filmcraft.exe"))).is_err(), "per-user by the record's hive only");
+        assert!(landed(Some(registration("0.25.0", PerUser, Some(r"D:\Apps\FlowCraft\flowcraft.exe")))).is_err(), "another version");
+        assert!(landed(Some(registration("0.24.0", PerMachine, Some(r"D:\Apps\FlowCraft\flowcraft.exe")))).is_err(), "for all users");
+        assert!(landed(Some(unconfirmed("0.24.0", r"D:\Apps\FlowCraft\flowcraft.exe"))).is_err(), "per-user by the record's hive only");
     }
 
     #[cfg(windows)]
@@ -385,23 +385,23 @@ mod tests {
         use std::path::Path;
         let root = tempfile::tempdir().unwrap();
         let base = root.path().canonicalize().unwrap();
-        let (old, picked) = (base.join("Old").join("FilmCraft"), base.join("Big disk"));
+        let (old, picked) = (base.join("Old").join("FlowCraft"), base.join("Big disk"));
         std::fs::create_dir_all(old.join("data")).unwrap();
         std::fs::create_dir_all(&picked).unwrap();
 
-        let to = destination("FilmCraft", &old, &picked).unwrap();
-        assert!(to.ends_with(Path::new("Big disk").join("FilmCraft")) && !to.exists());
+        let to = destination("FlowCraft", &old, &picked).unwrap();
+        assert!(to.ends_with(Path::new("Big disk").join("FlowCraft")) && !to.exists());
         assert!(!to.to_string_lossy().starts_with(r"\\?\"), "the installer cannot read {}", to.display());
 
         // Where it already is, inside itself, and a folder that is not there.
-        assert!(destination("FilmCraft", &old, &base.join("Old")).unwrap_err().contains("already in that folder"));
-        assert!(destination("FilmCraft", &old, &old.join("data")).unwrap_err().contains("outside"));
-        assert!(destination("FilmCraft", &old, &picked.join("missing")).is_err());
-        assert!(destination("FilmCraft", &old, Path::new("relative")).is_err());
+        assert!(destination("FlowCraft", &old, &base.join("Old")).unwrap_err().contains("already in that folder"));
+        assert!(destination("FlowCraft", &old, &old.join("data")).unwrap_err().contains("outside"));
+        assert!(destination("FlowCraft", &old, &picked.join("missing")).is_err());
+        assert!(destination("FlowCraft", &old, Path::new("relative")).is_err());
 
         // Their own folder of the same name is never written into.
-        std::fs::create_dir_all(picked.join("FilmCraft")).unwrap();
-        std::fs::write(picked.join("FilmCraft").join("notes.txt"), b"theirs").unwrap();
-        assert!(destination("FilmCraft", &old, &picked).unwrap_err().contains("already exists"));
+        std::fs::create_dir_all(picked.join("FlowCraft")).unwrap();
+        std::fs::write(picked.join("FlowCraft").join("notes.txt"), b"theirs").unwrap();
+        assert!(destination("FlowCraft", &old, &picked).unwrap_err().contains("already exists"));
     }
 }

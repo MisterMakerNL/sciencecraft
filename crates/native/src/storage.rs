@@ -368,14 +368,14 @@ mod tests {
         let own = Path::new("data").join("apps");
         // A root this platform parses as one, so the test means the same on every runner.
         let root = Path::new(if cfg!(windows) { "C:\\" } else { "/" });
-        let windows = root.join("Program Files").join("ArtCraft").join("PhotoCraft");
-        assert_eq!(measured_path(&windows.join("photocraft.exe"), Layout::Windows, &own), windows);
-        let loose = root.join("Tools").join("photocraft.exe");
+        let windows = root.join("Program Files").join("ArtCraft").join("PhotonCraft");
+        assert_eq!(measured_path(&windows.join("photoncraft.exe"), Layout::Windows, &own), windows);
+        let loose = root.join("Tools").join("photoncraft.exe");
         assert_eq!(measured_path(&loose, Layout::Windows, &own), loose, "a folder straight under the root is shared");
 
-        let bundle = Path::new("/Applications").join("PhotoCraft.app");
-        assert_eq!(measured_path(&bundle.join("Contents").join("MacOS").join("photocraft"), Layout::MacOs, &own), bundle);
-        let packaged = Path::new("/usr").join("bin").join("photocraft");
+        let bundle = Path::new("/Applications").join("PhotonCraft.app");
+        assert_eq!(measured_path(&bundle.join("Contents").join("MacOS").join("photoncraft"), Layout::MacOs, &own), bundle);
+        let packaged = Path::new("/usr").join("bin").join("photoncraft");
         assert_eq!(measured_path(&packaged, Layout::Other, &own), packaged, "never all of /usr/bin");
         assert_eq!(measured_path(&own.join("wordcraft").join("bin").join("wordcraft"), Layout::Other, &own), own.join("wordcraft"));
     }

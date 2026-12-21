@@ -29,27 +29,9 @@ pub fn meta(app: &CraftApp) -> (&'static str, Option<&'static str>) {
     if let Some(meta) = sciencecraft_launcher_core::hosted_catalog::metadata(app.id) {
         return (meta.desktop_categories.as_str(), Some(meta.startup_wm_class.as_str()));
     }
-    match app.id {
-        "artcraft" => ("Graphics;AudioVideo;2DGraphics;", Some("artcraft")),
-        "photocraft" => ("Graphics;2DGraphics;RasterGraphics;Photography;", Some("photocraft")),
-        "pdfcraft" => ("Office;Viewer;", Some("pdfcraft")),
-        "lightcraft" => ("Graphics;2DGraphics;RasterGraphics;Photography;", None),
-        "filmcraft" => ("AudioVideo;Video;AudioVideoEditing;", None),
-        "designcraft" => ("Graphics;Publishing;", None),
-        "vectorcraft" => ("Graphics;2DGraphics;VectorGraphics;", None),
-        "effectcraft" => ("AudioVideo;Video;Graphics;2DGraphics;", None),
-        "anicraft" => ("Graphics;2DGraphics;VectorGraphics;AudioVideo;", Some("anicraft")),
-        "wordcraft" => ("Office;WordProcessor;", None),
-        "deckcraft" => ("Office;Presentation;", None),
-        "gridcraft" => ("Office;Spreadsheet;", None),
-        "cadcraft" => ("Graphics;Engineering;VectorGraphics;", None),
-        "soundcraft" => ("AudioVideo;Audio;Midi;Mixer;Sequencer;Recorder;", None),
-        "figcraft" => ("Graphics;2DGraphics;VectorGraphics;X-Design;", Some("figcraft")),
-        "texturecraft" => ("Graphics;3DGraphics;", Some("texturecraft")),
-        "materialcraft" => ("Graphics;3DGraphics;", Some("materialcraft")),
-        "craft-anything" => ("Development;Debugger;", None),
-        _ => ("Graphics;", None),
-    }
+    // Each app's own categories and window class, from the catalog (`apps.toml`).
+    let categories = if app.desktop_categories.is_empty() { "Graphics;" } else { app.desktop_categories };
+    (categories, app.startup_wm_class)
 }
 
 /// `path` as one quoted argument of an `Exec=` key, per the Desktop Entry spec: inside double
@@ -159,13 +141,13 @@ mod tests {
 
     #[test]
     fn writes_a_complete_entry() {
-        let text = render(app("photocraft"), Path::new("/home/ana/Applications/photocraft-0.6.0-linux-x86_64.AppImage"), true).unwrap();
+        let text = render(app("photoncraft"), Path::new("/home/ana/Applications/photoncraft-0.6.0-linux-x86_64.AppImage"), true).unwrap();
         let expected = format!(
-            "[Desktop Entry]\nType=Application\nName=PhotoCraft\nComment={}\n\
-             Exec=\"/home/ana/Applications/photocraft-0.6.0-linux-x86_64.AppImage\" %F\n\
-             Icon=ai.storyteller.photocraft\nTerminal=false\nCategories=Graphics;2DGraphics;RasterGraphics;Photography;\n\
-             StartupWMClass=photocraft\nX-ScienceCraft=true\n",
-            app("photocraft").tagline
+            "[Desktop Entry]\nType=Application\nName=PhotonCraft\nComment={}\n\
+             Exec=\"/home/ana/Applications/photoncraft-0.6.0-linux-x86_64.AppImage\" %F\n\
+             Icon=ai.storyteller.photoncraft\nTerminal=false\nCategories=Graphics;2DGraphics;RasterGraphics;Photography;\n\
+             StartupWMClass=photoncraft\nX-ScienceCraft=true\n",
+            app("photoncraft").tagline
         );
         assert_eq!(text, expected);
         assert!(is_ours(&text));
@@ -183,7 +165,7 @@ mod tests {
         assert_eq!(exec_quote(Path::new("/a/line\nbreak.AppImage")), None);
         // The spec forbids `=` in the executable name or path, even quoted.
         assert_eq!(exec_quote(Path::new("/opt/artcraft=beta/app")), None);
-        assert!(render(app("photocraft"), Path::new("/a/line\nbreak.AppImage"), true).is_none());
+        assert!(render(app("photoncraft"), Path::new("/a/line\nbreak.AppImage"), true).is_none());
     }
 
     #[test]
@@ -192,11 +174,11 @@ mod tests {
             let text = render(app("gridcraft"), Path::new(p), false).unwrap();
             assert_eq!(exec_program(&text).map(PathBuf::from), Some(PathBuf::from(p)), "{p}");
         }
-        // PhotoCraft's AppRun writes its own entry, unmarked.
-        let theirs = "[Desktop Entry]\nName=PhotoCraft\nExec=\"/home/ana/Applications/photocraft-0.5.0-linux-x86_64.AppImage\" %F\n";
-        assert_eq!(exec_program(theirs).as_deref(), Some("/home/ana/Applications/photocraft-0.5.0-linux-x86_64.AppImage"));
+        // PhotonCraft's AppRun writes its own entry, unmarked.
+        let theirs = "[Desktop Entry]\nName=PhotonCraft\nExec=\"/home/ana/Applications/photoncraft-0.5.0-linux-x86_64.AppImage\" %F\n";
+        assert_eq!(exec_program(theirs).as_deref(), Some("/home/ana/Applications/photoncraft-0.5.0-linux-x86_64.AppImage"));
         assert!(!is_ours(theirs));
-        assert_eq!(exec_program("[Desktop Entry]\nExec=photocraft %F\n").as_deref(), Some("photocraft"));
+        assert_eq!(exec_program("[Desktop Entry]\nExec=photoncraft %F\n").as_deref(), Some("photoncraft"));
         assert_eq!(exec_program("[Desktop Entry]\nName=x\n"), None);
     }
 }

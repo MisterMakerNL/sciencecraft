@@ -175,17 +175,17 @@
 	FreeBSD package (.pkg)	FreeBSD package (.pkg)
 	Tarball (.tar.gz)	Archiv tar (.tar.gz)
 artcraft	AI image and video creation	Tvorba obrázků a videí pomocí AI
-photocraft	Image editing	Úpravy obrázků
-vectorcraft	Vector illustration	Vektorová ilustrace
-filmcraft	Video editing, color and sound	Střih videa, barvy a zvuk
-lightcraft	Photo library and raw development	Katalog fotografií a vyvolávání RAW
-pdfcraft	Reading, organizing and protecting PDFs	Čtení, organizace a ochrana souborů PDF
-effectcraft	Motion graphics and visual effects	Pohyblivá grafika a vizuální efekty
-designcraft	Page layout and publishing	Sazba stránek a publikování
+photoncraft	Image editing	Úpravy obrázků
+velocitycraft	Vector illustration	Vektorová ilustrace
+flowcraft	Video editing, color and sound	Střih videa, barvy a zvuk
+lenscraft	Photo library and raw development	Katalog fotografií a vyvolávání RAW
+petricraft	Reading, organizing and protecting PDFs	Čtení, organizace a ochrana souborů PDF
+elementcraft	Motion graphics and visual effects	Pohyblivá grafika a vizuální efekty
+diagramcraft	Page layout and publishing	Sazba stránek a publikování
 wordcraft	Writing and document design	Psaní a návrh dokumentů
 deckcraft	Presentations and slide shows	Prezentace a promítání snímků
 gridcraft	Spreadsheets and data	Tabulky a data
-craft-anything	Find out how any software works, then craft your own	Zjistěte, jak funguje jakýkoli software, a vytvořte si vlastní
+create-anything	Find out how any software works, then craft your own	Zjistěte, jak funguje jakýkoli software, a vytvořte si vlastní
 solidcraft	Parametric 3D CAD	Parametrické 3D CAD
 fieldcraft	Structural, heat and fluid simulation	Simulace konstrukcí, tepla a proudění
 pcbcraft	Electronics and circuit board design	Návrh elektroniky a desek plošných spojů
@@ -196,12 +196,12 @@ ingetrazo	3D modelling for architecture and engineering	3D modelování pro arch
 opencadstudio	2D and 3D drafting with DWG and DXF	2D a 3D kreslení s DWG a DXF
 kopercad	Electrical cabinet design (beta)	Návrh elektrorozváděčů (beta)
 cadrs	Feature-based parametric CAD	Parametrický CAD založený na prvcích
-mailcraft	Mail, calendar and contacts	Pošta, kalendář a kontakty
-notecraft	Notes, notebooks and canvas pages	Poznámky, poznámkové bloky a plátna
+magnetcraft	Mail, calendar and contacts	Pošta, kalendář a kontakty
+notebookcraft	Notes, notebooks and canvas pages	Poznámky, poznámkové bloky a plátna
 cadcraft	Computer-aided design and drafting	Počítačem podporované navrhování a kreslení
-soundcraft	Recording, editing and mixing audio	Nahrávání, úpravy a mixování zvuku
-loopcraft	Pattern-based music workstation	Hudební pracovní stanice pro tvorbu pomocí patternů
-figcraft	Interface design and prototyping	Návrh rozhraní a prototypování
+spectrumcraft	Recording, editing and mixing audio	Nahrávání, úpravy a mixování zvuku
+logcraft	Pattern-based music workstation	Hudební pracovní stanice pro tvorbu pomocí patternů
+fitcraft	Interface design and prototyping	Návrh rozhraní a prototypování
 month	Jan	1.
 month	Feb	2.
 month	Mar	3.
@@ -412,31 +412,31 @@ column	Author	Autor
 	Older launcher versions require a manual reinstall.	Starší verze spouštěče vyžadují ruční přeinstalaci.
 	Your files may not open in older versions.	Starší verze nemusí vaše soubory otevřít.
 	Enable automatic installs in Settings to follow new nightly builds.	Chcete-li automaticky dostávat nová noční sestavení, zapněte v nastavení automatické instalace.
-texturecraft	3D texture painting	Malování textur ve 3D
-texturecraft	Paint materials on 3D models and export textures.	Malujte materiály na 3D modely a exportujte textury.
-texturecraft	Materials	Materiály
-texturecraft	Mesh maps	Mapy sítí
-texturecraft	Bake mesh maps and use smart materials.	Vypékejte mapy sítí a používejte inteligentní materiály.
-texturecraft	Paint textures on 3D models.	Malujte textury na 3D modely.
+thermocraft	3D texture painting	Malování textur ve 3D
+thermocraft	Paint materials on 3D models and export textures.	Malujte materiály na 3D modely a exportujte textury.
+thermocraft	Materials	Materiály
+thermocraft	Mesh maps	Mapy sítí
+thermocraft	Bake mesh maps and use smart materials.	Vypékejte mapy sítí a používejte inteligentní materiály.
+thermocraft	Paint textures on 3D models.	Malujte textury na 3D modely.
 	Hide community apps	Skrýt komunitní aplikace
-materialcraft	Procedural material design	Návrh procedurálních materiálů
-materialcraft	Build materials with node graphs.	Vytvářejte materiály pomocí uzlových grafů.
-materialcraft	Create tileable PBR materials and export texture maps.	Vytvářejte bezešvé PBR materiály a exportujte texturové mapy.
-materialcraft	Node graphs	Uzlové grafy
-materialcraft	Combine noises, patterns and filters.	Kombinujte šumy, vzory a filtry.
-materialcraft	Live previews	Živé náhledy
-materialcraft	Preview materials in 2D and on 3D models.	Prohlížejte materiály ve 2D a na 3D modelech.
+mattercraft	Procedural material design	Návrh procedurálních materiálů
+mattercraft	Build materials with node graphs.	Vytvářejte materiály pomocí uzlových grafů.
+mattercraft	Create tileable PBR materials and export texture maps.	Vytvářejte bezešvé PBR materiály a exportujte texturové mapy.
+mattercraft	Node graphs	Uzlové grafy
+mattercraft	Combine noises, patterns and filters.	Kombinujte šumy, vzory a filtry.
+mattercraft	Live previews	Živé náhledy
+mattercraft	Preview materials in 2D and on 3D models.	Prohlížejte materiály ve 2D a na 3D modelech.
 	Advanced	Pokročilé
 	Migrate Flatpak bundles to ArtCraft OCI (experimental)	Převést balíčky Flatpak na ArtCraft OCI (experimentální)
 	On update, switch first party apps when the matching package is available. Otherwise, keep using bundles.	Při aktualizaci převést aplikace ArtCraft, pokud je dostupný odpovídající balíček. Jinak nadále používat samostatné balíčky.
 	The OCI repository is a preview with GPG verification disabled.	Repozitář OCI je předběžná verze s vypnutým ověřováním GPG.
-anicraft	2D vector animation	2D vektorová animace
-anicraft	Vector animation on a timeline you know.	Vektorová animace na známé časové ose.
-anicraft	Open-source 2D vector animation, built in pure Rust.	Open-source 2D vektorová animace vytvořená v čistém Rustu.
-anicraft	Familiar by design	Navrženo tak, jak jste zvyklí
-anicraft	Stage, tools, timeline, layers, keyframes, Properties and Library sit where animators expect them, with onion skinning for in-betweening.	Scéna, nástroje, časová osa, vrstvy, klíčové snímky, Vlastnosti i Knihovna jsou tam, kde je animátoři čekají, včetně cibulového pauzáku.
-anicraft	Tweens that ease	Plynulé mezilehlé pohyby (tweens)
-anicraft	Classic tweens with eight easing presets and custom ease curves, plus shape tweens that morph one vector contour into another.	Klasické mezilehlé pohyby s osmi předvolbami zpomalení a vlastními křivkami, plus tvarové mezilehlé pohyby pro morphing.
+analysiscraft	2D vector animation	2D vektorová animace
+analysiscraft	Vector animation on a timeline you know.	Vektorová animace na známé časové ose.
+analysiscraft	Open-source 2D vector animation, built in pure Rust.	Open-source 2D vektorová animace vytvořená v čistém Rustu.
+analysiscraft	Familiar by design	Navrženo tak, jak jste zvyklí
+analysiscraft	Stage, tools, timeline, layers, keyframes, Properties and Library sit where animators expect them, with onion skinning for in-betweening.	Scéna, nástroje, časová osa, vrstvy, klíčové snímky, Vlastnosti i Knihovna jsou tam, kde je animátoři čekají, včetně cibulového pauzáku.
+analysiscraft	Tweens that ease	Plynulé mezilehlé pohyby (tweens)
+analysiscraft	Classic tweens with eight easing presets and custom ease curves, plus shape tweens that morph one vector contour into another.	Klasické mezilehlé pohyby s osmi předvolbami zpomalení a vlastními křivkami, plus tvarové mezilehlé pohyby pro morphing.
 	Version pinned to {version}. Click to unlock.	Verze je uzamčena na {version}. Kliknutím ji odemknete.
 	Unlock version?	Odemknout verzi?
 	{app} is pinned to {version}. Follow the latest release instead?	Aplikace {app} je uzamčena na verzi {version}. Přejít na nejnovější vydání?
@@ -580,7 +580,7 @@ anicraft	Classic tweens with eight easing presets and custom ease curves, plus s
 	Try checking again.	Try checking again.
 	Nightly only	Pouze noční sestavení
 	Available in Developer Builds	Dostupné v Developer Builds
-stencilcraft	Vinyl, stencil and laser cut studio	Studio pro vinyl, šablony a laserové řezání
+straincraft	Vinyl, stencil and laser cut studio	Studio pro vinyl, šablony a laserové řezání
 	Icon size	Velikost ikon
 	Small	Malá
 	Medium	Střední

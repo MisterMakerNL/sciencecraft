@@ -527,7 +527,7 @@ mod unsupported_platform_tests {
         let paths = crate::paths::Paths::under(&temp.path().canonicalize().unwrap())
             .for_channel(sciencecraft_launcher_core::nightly::InstallChannel::Nightly);
         assert_eq!(
-            crate::nightly_unix::validate_namespaces(crate::nightly_profile::Adapter::PhotoCraftLinuxV1, &paths).unwrap_err(),
+            crate::nightly_unix::validate_namespaces(crate::nightly_profile::Adapter::PhotonCraftLinuxV1, &paths).unwrap_err(),
             "No nightly isolation contract is staged for this Unix platform."
         );
     }

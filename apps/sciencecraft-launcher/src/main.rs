@@ -674,8 +674,8 @@ fn wgpu_options(backends: Option<eframe::wgpu::Backends>) -> eframe::WgpuConfigu
 /// on Big Sur and Monterey (Iris and Iris Pro among them), Metal's compiler fails on them with an
 /// internal error, the device is lost and the launcher exits at startup (#344). Intel Macs skip
 /// them, and other platforms keep wgpu's default. The launcher issues no indirect draws or
-/// dispatches. `WGPU_VALIDATION_INDIRECT_CALL=1` still turns them back on. PhotoCraft does the same
-/// (storytold/photocraft#3171).
+/// dispatches. `WGPU_VALIDATION_INDIRECT_CALL=1` still turns them back on. PhotonCraft does the same
+/// (storytold/photoncraft#3171).
 #[cfg(any(target_os = "macos", test))]
 fn skips_indirect_validation(os: &str, intel: bool) -> bool {
     os == "macos" && intel

@@ -673,7 +673,7 @@ mod tests {
 
     #[test]
     fn old_nightly_and_pinned_nightly_settings_cannot_redirect_separately_channelled_stable_updaters() {
-        let photo = CraftApp::by_id("photocraft").unwrap();
+        let photo = CraftApp::by_id("photoncraft").unwrap();
         let legacy = CraftApp::by_id("solidcraft").unwrap();
         for track in [VersionTrack::Nightly, VersionTrack::Pinned("v1.0.0-nightly.20261120.1.1.gabcdefabcdef".into())] {
             assert!(!ordinary_track_allowed(photo, &track));
@@ -689,7 +689,7 @@ mod tests {
         use super::*;
         use crate::install::SystemKinds;
         use sciencecraft_launcher_core::Arch;
-        let app = CraftApp::by_id("photocraft").unwrap();
+        let app = CraftApp::by_id("photoncraft").unwrap();
         let platform = Platform { os: Os::Linux, arch: Arch::X64 };
         let adapter = nightly_profile::for_app(app, platform).unwrap();
         let make =
@@ -698,10 +698,10 @@ mod tests {
             release: Release::default(),
             adapter,
             artifacts: vec![
-                make(PackageKind::TarGz, "photocraft.tar.gz"),
-                make(PackageKind::AppImage, "photocraft.AppImage"),
-                make(PackageKind::Deb, "photocraft.deb"),
-                make(PackageKind::Flatpak, "photocraft.flatpak"),
+                make(PackageKind::TarGz, "photoncraft.tar.gz"),
+                make(PackageKind::AppImage, "photoncraft.AppImage"),
+                make(PackageKind::Deb, "photoncraft.deb"),
+                make(PackageKind::Flatpak, "photoncraft.flatpak"),
             ],
         };
         let all_system = SystemKinds { available: vec![PackageKind::Deb, PackageKind::Flatpak, PackageKind::AppImage], can_pacman: false };
@@ -718,7 +718,7 @@ mod tests {
         let deb_record = Record {
             version: "1.0.0-nightly.20261120.1.1.gabcdefabcdef".into(),
             kind: PackageKind::Deb,
-            path: std::path::PathBuf::from("/usr/bin/photocraft-nightly"),
+            path: std::path::PathBuf::from("/usr/bin/photoncraft-nightly"),
             installed_at: 0,
             files: vec![],
             needs_root: true,
@@ -748,7 +748,7 @@ mod tests {
         let arch_verified = VerifiedRelease {
             release: Release::default(),
             adapter,
-            artifacts: vec![make(PackageKind::ArchPkg, "photocraft.pkg.tar.zst"), make(PackageKind::TarGz, "photocraft.tar.gz")],
+            artifacts: vec![make(PackageKind::ArchPkg, "photoncraft.pkg.tar.zst"), make(PackageKind::TarGz, "photoncraft.tar.gz")],
         };
         let arch_record = Record { kind: PackageKind::ArchPkg, ..deb_record.clone() };
         assert!(arch_verified.select(&[], None, Some(&arch_record), &empty_system).is_none());
@@ -757,7 +757,7 @@ mod tests {
         // Non-Linux adapters return their single verified artifact directly.
         let win_adapter = nightly_profile::for_app(app, Platform { os: Os::Windows, arch: Arch::X64 }).unwrap();
         let win_verified =
-            VerifiedRelease { release: Release::default(), adapter: win_adapter, artifacts: vec![make(PackageKind::PortableZip, "photocraft.zip")] };
+            VerifiedRelease { release: Release::default(), adapter: win_adapter, artifacts: vec![make(PackageKind::PortableZip, "photoncraft.zip")] };
         assert_eq!(win_verified.select(&[], None, None, &empty_system).map(|a| a.kind), Some(PackageKind::PortableZip));
     }
 
@@ -768,7 +768,7 @@ mod tests {
         use serde_json::json;
         use sha2::{Digest, Sha256};
 
-        let app = CraftApp::by_id("photocraft").unwrap();
+        let app = CraftApp::by_id("photoncraft").unwrap();
         let platform = Platform { os: Os::Linux, arch: Arch::X64 };
         let tag = "v1.0.0-nightly.20261120.123456.1.gabcdefabcdef";
         let ver = sciencecraft_launcher_core::version::parse(tag).unwrap();
@@ -785,7 +785,7 @@ mod tests {
             ("appimage", "linux-x86_64.AppImage", "asc"),
             ("tar_gz", "linux-x86_64-nightly.tar.gz", "asc"),
         ] {
-            let name = format!("photocraft-{ver}-{suffix}");
+            let name = format!("photoncraft-{ver}-{suffix}");
             let sig_name = format!("{name}.{sig_ext}");
             let url = format!("{prefix}{name}");
             let sig_url = format!("{prefix}{sig_name}");
@@ -793,7 +793,7 @@ mod tests {
                 "target": {"os": "linux", "arch": "x86_64", "format": format},
                 "asset": {"name": name, "url": url, "size": 128, "sha256": sha_a},
                 "signature": {"name": sig_name, "url": sig_url, "size": 64, "sha256": sha_b},
-                "isolation": {"package_identity": "ai.storyteller.photocraft.nightly", "profile_contract": "nightly", "profile_version": 1, "associations": "none"}
+                "isolation": {"package_identity": "ai.storyteller.photoncraft.nightly", "profile_contract": "nightly", "profile_version": 1, "associations": "none"}
             }));
             assets.push(Asset { name, url, size: 128, sha256: Some(sha_a.clone()) });
             assets.push(Asset { name: sig_name, url: sig_url, size: 64, sha256: Some(sha_b.clone()) });
@@ -801,7 +801,7 @@ mod tests {
         let body = serde_json::to_vec(&json!({
             "schema": "craft-nightly/v2",
             "channel": "nightly",
-            "app": "photocraft",
+            "app": "photoncraft",
             "repository": app.repo,
             "tag": tag,
             "source_commit": "abcdefabcdefabcdefabcdefabcdefabcdefabcd",
@@ -825,7 +825,7 @@ mod tests {
     fn linux_nightly_helpers_and_appimage_ownership_and_removal_work() {
         use super::*;
         use sciencecraft_launcher_core::Arch;
-        let app = CraftApp::by_id("photocraft").unwrap();
+        let app = CraftApp::by_id("photoncraft").unwrap();
         let platform = Platform { os: Os::Linux, arch: Arch::X64 };
         let adapter = nightly_profile::for_app(app, platform).unwrap();
         let temp = tempfile::tempdir().unwrap();
@@ -837,20 +837,20 @@ mod tests {
         let fp_rec = Record {
             version: version.into(),
             kind: PackageKind::Flatpak,
-            path: std::path::PathBuf::from("ai.storyteller.photocraft.nightly"),
+            path: std::path::PathBuf::from("ai.storyteller.photoncraft.nightly"),
             installed_at: 1,
             files: Vec::new(),
             needs_root: false,
         };
         let fp_inst = installed_from_flatpak(adapter, &fp_rec);
         assert_eq!(fp_inst.source, InstallSource::Flatpak);
-        assert_eq!(fp_inst.package.as_deref(), Some("ai.storyteller.photocraft.nightly"));
+        assert_eq!(fp_inst.package.as_deref(), Some("ai.storyteller.photoncraft.nightly"));
         assert_eq!(fp_inst.installation.as_deref(), Some("user"));
         let profile = adapter.profile_root(&paths).unwrap();
         let fp_args = flatpak_run_args(adapter, &paths, &profile, &["doc.pcf".into()]).unwrap();
         assert_eq!(&fp_args[..2], &["run", "--user"]);
         assert!(fp_args[2].starts_with("--filesystem="));
-        assert_eq!(fp_args[3], "ai.storyteller.photocraft.nightly");
+        assert_eq!(fp_args[3], "ai.storyteller.photoncraft.nightly");
         assert_eq!(fp_args.last().map(String::as_str), Some("doc.pcf"));
 
         // System package installed records (Deb, Rpm, ArchPkg).
@@ -860,7 +860,7 @@ mod tests {
             let sys_rec = Record {
                 version: version.into(),
                 kind,
-                path: std::path::PathBuf::from("/usr/bin/photocraft-nightly"),
+                path: std::path::PathBuf::from("/usr/bin/photoncraft-nightly"),
                 installed_at: 1,
                 files: Vec::new(),
                 needs_root: true,
@@ -869,16 +869,16 @@ mod tests {
             assert_eq!(inst.source, expected_source);
             assert_eq!(
                 inst.package.as_deref(),
-                Some(if kind == PackageKind::ArchPkg { "ai.storyteller.photocraft.nightly" } else { "photocraft-nightly" })
+                Some(if kind == PackageKind::ArchPkg { "ai.storyteller.photoncraft.nightly" } else { "photoncraft-nightly" })
             );
-            assert_eq!(inst.location, "/usr/bin/photocraft-nightly");
+            assert_eq!(inst.location, "/usr/bin/photoncraft-nightly");
         }
 
         // Private AppImage install -> owned_installation -> remove.
         let mut elf = vec![0u8; 64];
         elf[..7].copy_from_slice(b"\x7fELF\x02\x01\x01");
         elf[16..20].copy_from_slice(&[2, 0, 62, 0]);
-        let src = root.join("photocraft.AppImage");
+        let src = root.join("photoncraft.AppImage");
         std::fs::write(&src, &elf).unwrap();
         let sha = crate::http::sha256_file(&src).unwrap();
         let lease = crate::nightly_transaction::Lease::acquire(&paths, adapter).unwrap();
@@ -903,11 +903,11 @@ mod tests {
 
     #[cfg(target_os = "linux")]
     #[test]
-    fn craft_anything_flatpak_run_args_uses_sanitized_flatpak_id() {
+    fn create_anything_flatpak_run_args_uses_sanitized_flatpak_id() {
         use super::*;
         use sciencecraft_launcher_core::Arch;
         let platform = Platform { os: Os::Linux, arch: Arch::X64 };
-        let ca = nightly_profile::for_app(CraftApp::by_id("craft-anything").unwrap(), platform).unwrap();
+        let ca = nightly_profile::for_app(CraftApp::by_id("create-anything").unwrap(), platform).unwrap();
         let temp = tempfile::tempdir().unwrap();
         let root = temp.path().canonicalize().unwrap();
         let paths = Paths::under(&root).for_channel(sciencecraft_launcher_core::nightly::InstallChannel::Nightly);
@@ -921,13 +921,13 @@ mod tests {
             needs_root: false,
         };
         let ca_inst = installed_from_flatpak(ca, &ca_rec);
-        assert_eq!(ca_inst.location, "ai.storyteller.craft_anything.nightly");
-        assert_eq!(ca_inst.package.as_deref(), Some("ai.storyteller.craft_anything.nightly"));
+        assert_eq!(ca_inst.location, "ai.storyteller.create_anything.nightly");
+        assert_eq!(ca_inst.package.as_deref(), Some("ai.storyteller.create_anything.nightly"));
         let ca_profile = ca.profile_root(&paths).unwrap();
         let ca_args = flatpak_run_args(ca, &paths, &ca_profile, &[]).unwrap();
-        assert!(ca_args.iter().any(|arg| arg == "ai.storyteller.craft_anything.nightly"));
+        assert!(ca_args.iter().any(|arg| arg == "ai.storyteller.create_anything.nightly"));
         assert_eq!(
-            classify_flatpak_inventory(&format!("ai.storyteller.craft_anything.nightly\t{version}"), &ca.flatpak_id(), &ca_rec),
+            classify_flatpak_inventory(&format!("ai.storyteller.create_anything.nightly\t{version}"), &ca.flatpak_id(), &ca_rec),
             HostPackagePresence::Present
         );
     }
@@ -937,7 +937,7 @@ mod tests {
     fn linux_pending_package_op_reconciles_interrupted_installs_and_upgrades() {
         use super::*;
         use sciencecraft_launcher_core::Arch;
-        let app = CraftApp::by_id("photocraft").unwrap();
+        let app = CraftApp::by_id("photoncraft").unwrap();
         let platform = Platform { os: Os::Linux, arch: Arch::X64 };
         let adapter = nightly_profile::for_app(app, platform).unwrap();
         let temp = tempfile::tempdir().unwrap();
@@ -947,7 +947,7 @@ mod tests {
         let fp_rec = Record {
             version: version.into(),
             kind: PackageKind::Flatpak,
-            path: std::path::PathBuf::from("ai.storyteller.photocraft.nightly"),
+            path: std::path::PathBuf::from("ai.storyteller.photoncraft.nightly"),
             installed_at: 1,
             files: Vec::new(),
             needs_root: false,
@@ -959,21 +959,21 @@ mod tests {
         assert!(matches!(classify_flatpak_inventory(&id, &id, &fp_rec), HostPackagePresence::ProbeFailed(_)));
 
         let deb_rec = Record { kind: PackageKind::Deb, ..fp_rec.clone() };
-        assert_eq!(classify_dpkg_inventory("", "photocraft-nightly", &deb_rec), HostPackagePresence::Absent);
-        assert_eq!(classify_dpkg_inventory("photocraft-nightly|config-files|1.0.0", "photocraft-nightly", &deb_rec), HostPackagePresence::Absent);
+        assert_eq!(classify_dpkg_inventory("", "photoncraft-nightly", &deb_rec), HostPackagePresence::Absent);
+        assert_eq!(classify_dpkg_inventory("photoncraft-nightly|config-files|1.0.0", "photoncraft-nightly", &deb_rec), HostPackagePresence::Absent);
         assert!(matches!(
-            classify_dpkg_inventory("photocraft-nightly|half-configured|1.0.0", "photocraft-nightly", &deb_rec),
+            classify_dpkg_inventory("photoncraft-nightly|half-configured|1.0.0", "photoncraft-nightly", &deb_rec),
             HostPackagePresence::ProbeFailed(_)
         ));
         assert_eq!(
-            classify_dpkg_inventory(&format!("photocraft-nightly:amd64|installed|{version}"), "photocraft-nightly", &deb_rec),
+            classify_dpkg_inventory(&format!("photoncraft-nightly:amd64|installed|{version}"), "photoncraft-nightly", &deb_rec),
             HostPackagePresence::Present
         );
 
         // Parse flatpak --show-location output.
         assert_eq!(
-            parse_flatpak_location("/home/u/.local/share/flatpak/app/ai.storyteller.photocraft.nightly/x86_64/master/abc\n"),
-            Some(std::path::PathBuf::from("/home/u/.local/share/flatpak/app/ai.storyteller.photocraft.nightly/x86_64/master/abc"))
+            parse_flatpak_location("/home/u/.local/share/flatpak/app/ai.storyteller.photoncraft.nightly/x86_64/master/abc\n"),
+            Some(std::path::PathBuf::from("/home/u/.local/share/flatpak/app/ai.storyteller.photoncraft.nightly/x86_64/master/abc"))
         );
         assert_eq!(parse_flatpak_location("relative/path"), None);
         assert_eq!(parse_flatpak_location("   "), None);
@@ -986,7 +986,7 @@ mod tests {
         assert!(load_pending_package_op(&paths, adapter).unwrap().is_some());
         // Present publishes record to manifest.
         let updated = reconcile_pending_op_with(&paths, adapter, &lease, &mut |_| HostPackagePresence::Present).unwrap().unwrap();
-        assert_eq!(updated.apps.get("photocraft"), Some(&fp_rec));
+        assert_eq!(updated.apps.get("photoncraft"), Some(&fp_rec));
         assert!(load_pending_package_op(&paths, adapter).unwrap().is_none());
 
         // A failed or interrupted upgrade must never publish the new version merely
@@ -997,7 +997,7 @@ mod tests {
             reconcile_pending_op_with(&paths, adapter, &lease, &mut |record| classify_package_version(record.kind, &fp_rec.version, &record.version))
                 .unwrap();
         assert!(outcome.is_none());
-        assert_eq!(lease.manifest().unwrap().apps.get("photocraft"), Some(&fp_rec));
+        assert_eq!(lease.manifest().unwrap().apps.get("photoncraft"), Some(&fp_rec));
         assert!(load_pending_package_op(&paths, adapter).unwrap().is_none());
 
         assert!(require_owned_host_package(HostPackagePresence::Present).is_ok());
@@ -1022,7 +1022,7 @@ mod tests {
     fn linux_pending_package_op_retries_removals_and_preserves_profile() {
         use super::*;
         use sciencecraft_launcher_core::Arch;
-        let app = CraftApp::by_id("photocraft").unwrap();
+        let app = CraftApp::by_id("photoncraft").unwrap();
         let platform = Platform { os: Os::Linux, arch: Arch::X64 };
         let adapter = nightly_profile::for_app(app, platform).unwrap();
         let temp = tempfile::tempdir().unwrap();
@@ -1031,7 +1031,7 @@ mod tests {
         let fp_rec = Record {
             version: "1.0.0-nightly.20261120.10.1.gabcdefabcdef".into(),
             kind: PackageKind::Flatpak,
-            path: std::path::PathBuf::from("ai.storyteller.photocraft.nightly"),
+            path: std::path::PathBuf::from("ai.storyteller.photoncraft.nightly"),
             installed_at: 1,
             files: Vec::new(),
             needs_root: false,
@@ -1099,14 +1099,14 @@ mod tests {
         assert!(committed);
         assert_eq!(uninstall_calls, 1, "must not re-run uninstall when absence is confirmed");
         assert!(load_pending_package_op(&paths, adapter).unwrap().is_none());
-        assert!(!lease.manifest().unwrap().apps.contains_key("photocraft"));
+        assert!(!lease.manifest().unwrap().apps.contains_key("photoncraft"));
         assert_eq!(std::fs::read(&sentinel).unwrap(), b"keep nightly profile");
 
         // Startup reconciliation of PendingPackageOp::Remove with confirmed Absent clears manifest too.
         lease.publish(None, Some(&fp_rec)).unwrap();
         save_pending_package_op(&paths, adapter, &PendingPackageOp::Remove { record: fp_rec.clone() }).unwrap();
         let cleaned = reconcile_pending_op_with(&paths, adapter, &lease, &mut |_| HostPackagePresence::Absent).unwrap().unwrap();
-        assert!(!cleaned.apps.contains_key("photocraft"));
+        assert!(!cleaned.apps.contains_key("photoncraft"));
         assert!(load_pending_package_op(&paths, adapter).unwrap().is_none());
     }
 }

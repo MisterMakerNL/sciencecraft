@@ -85,7 +85,7 @@ mod tests {
     #[test]
     fn no_file_allows_every_app_and_a_broken_file_allows_none() {
         let dir = tempfile::tempdir().unwrap();
-        let apps = [entry("photocraft"), entry("wordcraft")];
+        let apps = [entry("photoncraft"), entry("wordcraft")];
         assert_eq!(load(dir.path()).filter(&apps).len(), 2);
         std::fs::write(dir.path().join(FILE), b"{ not json").unwrap();
         assert!(load(dir.path()).filter(&apps).is_empty(), "a limit that cannot be read must not become every app");
@@ -98,7 +98,7 @@ mod tests {
         save(dir.path(), &chosen).unwrap();
         let back = load(dir.path());
         assert_eq!(back.apps, ["wordcraft"], "each id once, and only ids an agent could name");
-        let apps = [entry("photocraft"), entry("wordcraft"), entry("new-app")];
+        let apps = [entry("photoncraft"), entry("wordcraft"), entry("new-app")];
         let ids: Vec<_> = back.filter(&apps).into_iter().map(|app| app.id).collect();
         assert_eq!(ids, ["wordcraft"], "an app installed later stays off");
         save(dir.path(), &Access::new(true, back.apps)).unwrap();

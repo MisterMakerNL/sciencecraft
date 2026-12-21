@@ -94,7 +94,7 @@ fn xdg_root(value: Option<std::ffi::OsString>, home: &Path, fallback: &str) -> P
 }
 
 /// The stable app's macOS data and installation, by every name it is stored under: its display
-/// name, the capitalised id some libraries derive (`Photocraft`), and its stable bundle id.
+/// name, the capitalised id some libraries derive (`Photoncraft`), and its stable bundle id.
 #[cfg(any(target_os = "macos", test))]
 fn mac_stable_paths_for(app: &str, display: &str, stable: &str, home: &Path) -> Vec<PathBuf> {
     let capitalised: String = app.chars().take(1).flat_map(char::to_uppercase).chain(app.chars().skip(1)).collect();
@@ -370,7 +370,7 @@ fn exact_full_version(found: Option<&str>, expected: &str) -> bool {
 }
 
 /// The plist key carrying the full prerelease version: `<Display>Version`, the same shape for
-/// every app (`PhotoCraftVersion`, `CADCraftVersion`), taken from the row rather than guessed.
+/// every app (`PhotonCraftVersion`, `CADCraftVersion`), taken from the row rather than guessed.
 #[cfg(any(target_os = "macos", test))]
 fn mac_version_key(display: &str) -> String {
     format!("{display}Version")
@@ -495,7 +495,7 @@ fn elf_x86_64_for(path: &Path, program: &str) -> Result<(), String> {
 #[cfg(any(target_os = "linux", test))]
 fn verify_linux_structure(adapter: Adapter, root: &Path, entrypoint: &Path) -> Result<(), String> {
     let Some(binary) = adapter.binary() else {
-        // PhotoCraft ships its GUI program itself, with no launcher script in between.
+        // PhotonCraft ships its GUI program itself, with no launcher script in between.
         return elf_x86_64(entrypoint);
     };
     let binary = root.join(binary);

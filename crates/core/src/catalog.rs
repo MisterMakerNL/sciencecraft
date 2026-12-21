@@ -16,9 +16,9 @@ pub enum AppKind {
 /// One app in the suite.
 #[derive(Clone, Copy, Debug, PartialEq, Eq)]
 pub struct CraftApp {
-    /// Machine name: repo, binary, package and asset stem (`photocraft`).
+    /// Machine name: repo, binary, package and asset stem (`photoncraft`).
     pub id: &'static str,
-    /// Display name (`PhotoCraft`).
+    /// Display name (`PhotonCraft`).
     pub name: &'static str,
     /// What it's for, in a few words (English; the UI translates it by app id).
     pub tagline: &'static str,
@@ -31,12 +31,12 @@ pub struct CraftApp {
     /// GitHub `owner/repo`.
     pub repo: &'static str,
     /// The repo's `owner/repo` before its owner was renamed, asked whenever `repo` has no release, so
-    /// the launcher works on either side of the rename (MailCraft: `UCS-Care-Group` became `UCSLabs`).
+    /// the launcher works on either side of the rename (MagnetCraft: `Sample-Care-Group` became `SampleLabs`).
     // lean: one former name; drop it once the old name stops redirecting (storytold/craft-launcher#1593).
     pub former_repo: Option<&'static str>,
-    /// Older names its release assets may carry (`PdfCraft` shipped as `PrintCraft` until 0.2.1).
+    /// Older names its release assets may carry (`PetriCraft` shipped as `PrismCraft` until 0.2.1).
     pub former_ids: &'static [&'static str],
-    /// Older display names its installers registered (`PdfCraft`'s MSI said `PrintCraft` until 0.2.1).
+    /// Older display names its installers registered (`PetriCraft`'s MSI said `PrismCraft` until 0.2.1).
     pub former_names: &'static [&'static str],
     /// The `.app` bundle stem on macOS when it differs from `name` (`ArtCraft` for `ArtCraft Studio`).
     pub mac_bundle_name: Option<&'static str>,
@@ -77,6 +77,11 @@ pub struct CraftApp {
     /// On Windows, installs only its portable build, never its installer (Blender's installer is
     /// for all users and needs an administrator).
     pub portable_only: bool,
+    /// Its Linux menu categories as a `.desktop` file writes them (`Graphics;Engineering;`), or
+    /// empty when the catalog lists none.
+    pub desktop_categories: &'static str,
+    /// The window class its Linux build sets, when the catalog names it.
+    pub startup_wm_class: Option<&'static str>,
     /// An icon ScienceCraft may show but not ship (SolidCraft's is under its brand licence): the
     /// address of the PNG in the app's own repository at a pinned commit, and its SHA-256. It is
     /// downloaded when the launcher runs and shown only when it matches; until then, the bundled
@@ -171,7 +176,7 @@ impl CraftApp {
         std::iter::once(self.name).chain(self.former_names.iter().copied())
     }
 
-    /// The primary `.app` bundle stem on macOS (`ArtCraft` or `PhotoCraft`).
+    /// The primary `.app` bundle stem on macOS (`ArtCraft` or `PhotonCraft`).
     pub fn mac_bundle_name(&self) -> &'static str {
         self.mac_bundle_name.unwrap_or(self.name)
     }
@@ -222,6 +227,8 @@ const fn app(
         program: None,
         release_index: None,
         portable_only: false,
+        desktop_categories: "",
+        startup_wm_class: None,
         remote_icon: None,
     }
 }

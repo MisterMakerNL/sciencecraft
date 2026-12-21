@@ -1305,7 +1305,7 @@ fn home_env(home: &Path) -> [(&'static str, PathBuf); 5] {
 }
 
 /// Creates the folders an app unpacked by the launcher expects to find, and links the host's
-/// `~/.vst3` and `~/.clap` (SoundCraft's plugin folders) in when they exist, so an app running
+/// `~/.vst3` and `~/.clap` (SpectrumCraft's plugin folders) in when they exist, so an app running
 /// inside the sandbox still sees the plugins installed on the host. Every failure here is
 /// ignored: the app is worth starting even if its home is not quite ready.
 #[cfg(target_os = "linux")]
@@ -1627,15 +1627,15 @@ pub(crate) mod linux {
     #[cfg(test)]
     #[test]
     fn rpm_query_failure_is_not_treated_as_an_absent_package() {
-        let identity = "photocraft\t0\t1.0.0\t1\tx86_64";
-        assert_eq!(rpm_query_matches(identity, "photocraft", process::RunOutput::success(identity)), Ok(true));
-        assert_eq!(rpm_query_matches(identity, "photocraft", process::RunOutput::success(identity.replace("1.0.0", "0.9.0"))), Ok(false));
-        assert_eq!(rpm_query_matches(identity, "photocraft", process::RunOutput::exit(1, "package photocraft is not installed", "")), Ok(false));
+        let identity = "photoncraft\t0\t1.0.0\t1\tx86_64";
+        assert_eq!(rpm_query_matches(identity, "photoncraft", process::RunOutput::success(identity)), Ok(true));
+        assert_eq!(rpm_query_matches(identity, "photoncraft", process::RunOutput::success(identity.replace("1.0.0", "0.9.0"))), Ok(false));
+        assert_eq!(rpm_query_matches(identity, "photoncraft", process::RunOutput::exit(1, "package photoncraft is not installed", "")), Ok(false));
         assert!(
-            rpm_query_matches(identity, "photocraft", process::RunOutput::exit(1, "package photocraft is not installed", "cannot read rpmdb"))
+            rpm_query_matches(identity, "photoncraft", process::RunOutput::exit(1, "package photoncraft is not installed", "cannot read rpmdb"))
                 .is_err()
         );
-        assert!(rpm_query_matches(identity, "photocraft", process::RunOutput::success("")).is_err());
+        assert!(rpm_query_matches(identity, "photoncraft", process::RunOutput::success("")).is_err());
     }
 
     /// What one call's result means for each of the `count` apps it handled: a failure can't be
@@ -1859,7 +1859,7 @@ pub(crate) mod linux {
         let mut remove = |command: &[&str], package: &str| as_root(&SYSTEM, command, OsStr::new(package), None, stop, phase, JobPhase::Removing);
         let package = installed.package.as_deref().unwrap_or(app.id);
         match installed.source {
-            // The package detected (photocraft, or ai.storyteller.photocraft).
+            // The package detected (photoncraft, or ai.storyteller.photoncraft).
             InstallSource::Deb if system_tool("apt-get").is_some() => remove(&["apt-get", "-o", APT_WAITS, "remove", "-y"], package),
             InstallSource::Deb => remove(&["dpkg", "-r"], package),
             InstallSource::Rpm => {
@@ -1869,7 +1869,7 @@ pub(crate) mod linux {
                     remove(&["rpm", "-e"], package)
                 }
             }
-            // The package detected (photocraft, photocraft-bin or photocraft-git).
+            // The package detected (photoncraft, photoncraft-bin or photoncraft-git).
             InstallSource::Pacman => remove(&["pacman", "-R", "--noconfirm"], package),
             InstallSource::Flatpak => {
                 let id = installed.package.clone().unwrap_or_else(|| app.bundle_id());
@@ -3512,11 +3512,11 @@ mod tests {
         let dir = tempfile::tempdir().unwrap();
         let cache = dir.path().join("persistent cache");
         std::fs::create_dir(&cache).unwrap();
-        let file = cache.join("PhotoCraft.msi");
+        let file = cache.join("PhotonCraft.msi");
         std::fs::write(&file, b"test package").unwrap();
         let link = dir.path().join("current cache");
         std::os::unix::fs::symlink(&cache, &link).unwrap();
-        let command = msi_command(Path::new("msiexec.exe"), &link.join("PhotoCraft.msi")).unwrap();
+        let command = msi_command(Path::new("msiexec.exe"), &link.join("PhotonCraft.msi")).unwrap();
         let args: Vec<_> = command.get_args().collect();
         assert_eq!(
             args,
@@ -3566,30 +3566,30 @@ mod tests {
         assert!(!missing.exists());
         assert!(selected_folder("relative/folder", true).is_err());
         assert!(selected_folder("bad\nfolder", true).is_err());
-        let app = CraftApp::by_id("photocraft").unwrap();
+        let app = CraftApp::by_id("photoncraft").unwrap();
         let locations = InstallLocations { root: Some(dir.path().display().to_string()), ..Default::default() };
-        assert_eq!(destination(app, PackageKind::Msi, None, None, &locations).unwrap(), Some(dir.path().join("PhotoCraft")));
+        assert_eq!(destination(app, PackageKind::Msi, None, None, &locations).unwrap(), Some(dir.path().join("PhotonCraft")));
         assert_eq!(destination(app, PackageKind::PortableZip, None, None, &locations).unwrap(), Some(dir.path().to_path_buf()));
-        let old = record("0.5.0", PackageKind::PortableZip, dir.path().join("PhotoCraft/photocraft.exe"), vec![], false);
+        let old = record("0.5.0", PackageKind::PortableZip, dir.path().join("PhotonCraft/photoncraft.exe"), vec![], false);
         let unavailable = InstallLocations { root: Some(dir.path().join("missing").display().to_string()), ..Default::default() };
         assert_eq!(destination(app, PackageKind::PortableZip, None, Some(&old), &unavailable).unwrap(), None);
         let msi = Installed {
             version: None,
             source: InstallSource::Msi,
-            location: dir.path().join("MSI/PhotoCraft/photocraft.exe").display().to_string(),
+            location: dir.path().join("MSI/PhotonCraft/photoncraft.exe").display().to_string(),
             package: None,
             externally_managed: false,
             origin: None,
             installation: None,
         };
-        assert_eq!(destination(app, PackageKind::Msi, Some(&msi), Some(&old), &unavailable).unwrap(), Some(dir.path().join("MSI/PhotoCraft")));
+        assert_eq!(destination(app, PackageKind::Msi, Some(&msi), Some(&old), &unavailable).unwrap(), Some(dir.path().join("MSI/PhotonCraft")));
         assert!(destination(app, PackageKind::TarGz, None, None, &locations).unwrap_err().contains("aren't supported"));
     }
 
     #[test]
     fn updates_stay_beside_the_launchers_copy_and_new_installs_use_the_chosen_folder() {
         let dir = tempfile::tempdir().unwrap();
-        let app = CraftApp::by_id("photocraft").unwrap();
+        let app = CraftApp::by_id("photoncraft").unwrap();
         let path = dir.path().join("old.AppImage");
         let rec = record("0.5.0", PackageKind::AppImage, path.clone(), vec![], false);
         let launcher = Installed {
@@ -3626,7 +3626,7 @@ mod tests {
     fn msi_folder_assignment_preserves_spaces_unicode_and_root_separators() {
         for (value, argument) in [
             (r"D:\", r#"INSTALLFOLDER="D:\""#),
-            (r"D:\Craft Apps\PhotoCraft", r#"INSTALLFOLDER="D:\Craft Apps\PhotoCraft""#),
+            (r"D:\Craft Apps\PhotonCraft", r#"INSTALLFOLDER="D:\Craft Apps\PhotonCraft""#),
             (r"\\server\apps\绘画", r#"INSTALLFOLDER="\\server\apps\绘画""#),
             (r"D:\Craft Apps\", r#"INSTALLFOLDER="D:\Craft Apps\""#),
         ] {
@@ -3657,23 +3657,23 @@ mod tests {
         std::fs::create_dir(&folder).unwrap();
         let download = dir.path().join("download");
         std::fs::write(&download, "first").unwrap();
-        let unrelated = folder.join("photocraft-unrelated.AppImage");
+        let unrelated = folder.join("photoncraft-unrelated.AppImage");
         std::fs::write(&unrelated, "user copy").unwrap();
-        let (old, removed) = linux::install_appimage(&download, "photocraft-0.5.0.AppImage", Some(&folder), None, false).unwrap();
+        let (old, removed) = linux::install_appimage(&download, "photoncraft-0.5.0.AppImage", Some(&folder), None, false).unwrap();
         assert!(removed.is_empty());
         assert_eq!(std::fs::read(&old).unwrap(), b"first");
         let rec = record("0.5.0", PackageKind::AppImage, old.clone(), vec![], false);
         std::fs::write(&download, "updated").unwrap();
-        let (new, removed) = linux::install_appimage(&download, "photocraft-0.6.0.AppImage", Some(&folder), Some(&rec), false).unwrap();
-        assert_eq!(new, folder.join("photocraft-0.6.0.AppImage"));
+        let (new, removed) = linux::install_appimage(&download, "photoncraft-0.6.0.AppImage", Some(&folder), Some(&rec), false).unwrap();
+        assert_eq!(new, folder.join("photoncraft-0.6.0.AppImage"));
         assert_eq!(std::fs::read(&new).unwrap(), b"updated");
         assert_eq!(removed.as_slice(), std::slice::from_ref(&old));
         assert!(!old.exists());
         assert_eq!(std::fs::read(&unrelated).unwrap(), b"user copy");
-        assert!(linux::install_appimage(&download, "photocraft-unrelated.AppImage", Some(&folder), Some(&rec), false).is_err());
+        assert!(linux::install_appimage(&download, "photoncraft-unrelated.AppImage", Some(&folder), Some(&rec), false).is_err());
         assert_eq!(std::fs::read(&unrelated).unwrap(), b"user copy");
         let new_rec = record("0.6.0", PackageKind::AppImage, new.clone(), vec![], false);
-        assert!(linux::install_appimage(&download, "photocraft-0.6.0.AppImage", Some(&folder), Some(&new_rec), false).is_ok());
+        assert!(linux::install_appimage(&download, "photoncraft-0.6.0.AppImage", Some(&folder), Some(&new_rec), false).is_ok());
         assert_eq!(std::fs::read_dir(&folder).unwrap().count(), 2);
         let link = folder.join("linked.AppImage");
         std::os::unix::fs::symlink(&unrelated, &link).unwrap();
@@ -3690,14 +3690,14 @@ mod tests {
         std::fs::write(&download, "new").unwrap();
         let folder = dir.path().join("Apps");
         std::fs::create_dir(&folder).unwrap();
-        let theirs = folder.join("photocraft.AppImage");
+        let theirs = folder.join("photoncraft.AppImage");
         let personal = dir.path().join("personal.txt");
         std::fs::write(&theirs, "user copy").unwrap();
         std::fs::write(&personal, "user file").unwrap();
-        std::os::unix::fs::symlink(&personal, folder.join(".photocraft.AppImage.partial")).unwrap();
-        assert!(linux::install_appimage(&download, "photocraft.AppImage", Some(&folder), None, false).is_err());
+        std::os::unix::fs::symlink(&personal, folder.join(".photoncraft.AppImage.partial")).unwrap();
+        assert!(linux::install_appimage(&download, "photoncraft.AppImage", Some(&folder), None, false).is_err());
         assert_eq!(std::fs::read(&theirs).unwrap(), b"user copy");
-        linux::install_appimage(&download, "photocraft.AppImage", Some(&folder), None, true).unwrap();
+        linux::install_appimage(&download, "photoncraft.AppImage", Some(&folder), None, true).unwrap();
         assert_eq!(std::fs::read(&theirs).unwrap(), b"new");
         assert_eq!(std::fs::read(&personal).unwrap(), b"user file");
         assert_eq!(std::fs::read_dir(&folder).unwrap().count(), 2, "staging was left behind");
@@ -3707,15 +3707,15 @@ mod tests {
     #[test]
     fn a_new_install_reports_what_it_would_write_over() {
         let dir = tempfile::tempdir().unwrap();
-        let app = CraftApp::by_id("photocraft").unwrap();
+        let app = CraftApp::by_id("photoncraft").unwrap();
         let paths = Paths::under(dir.path());
         let locations = InstallLocations { root: Some(dir.path().display().to_string()), ..Default::default() };
-        let asset = Asset { name: "photocraft.zip".into(), ..Default::default() };
+        let asset = Asset { name: "photoncraft.zip".into(), ..Default::default() };
         let is_occupied = |previous| occupied(app, &asset, PackageKind::PortableZip, None, previous, &locations, &paths).unwrap();
         assert_eq!(is_occupied(None), None);
-        std::fs::create_dir(dir.path().join("photocraft")).unwrap();
-        assert_eq!(is_occupied(None), Some(dir.path().join("photocraft")));
-        let old = record("0.5.0", PackageKind::PortableZip, dir.path().join("photocraft/photocraft.exe"), vec![], false);
+        std::fs::create_dir(dir.path().join("photoncraft")).unwrap();
+        assert_eq!(is_occupied(None), Some(dir.path().join("photoncraft")));
+        let old = record("0.5.0", PackageKind::PortableZip, dir.path().join("photoncraft/photoncraft.exe"), vec![], false);
         assert_eq!(is_occupied(Some(&old)), None);
 
         let studio = CraftApp { name: "ArtCraft Studio", former_names: &["ArtCraft"], mac_bundle_name: Some("ArtCraft"), ..*app };
@@ -3830,12 +3830,12 @@ mod tests {
     #[cfg(windows)]
     #[test]
     fn a_downgrade_refuses_anything_but_an_msi_over_an_msi_install() {
-        let app = CraftApp::by_id("photocraft").unwrap();
+        let app = CraftApp::by_id("photoncraft").unwrap();
         let tagged = |v: &str| Release { tag: format!("v{v}"), version: version::parse(v), ..Release::default() };
         let msi = |v: &str| Asset {
-            name: format!("photocraft-{v}-windows-x64.msi"),
+            name: format!("photoncraft-{v}-windows-x64.msi"),
             size: 3,
-            url: format!("https://example.invalid/photocraft-{v}-windows-x64.msi"),
+            url: format!("https://example.invalid/photoncraft-{v}-windows-x64.msi"),
             sha256: None,
         };
         let (older, newer, older_msi, newer_msi) = (tagged("0.4.0"), tagged("0.5.0"), msi("0.4.0"), msi("0.5.0"));
@@ -3846,7 +3846,7 @@ mod tests {
         let portable = Installed {
             version: version::parse("0.5.0"),
             source: InstallSource::Launcher,
-            location: dir.path().join("photocraft.exe").display().to_string(),
+            location: dir.path().join("photoncraft.exe").display().to_string(),
             package: None,
             externally_managed: false,
             origin: None,
@@ -4455,7 +4455,7 @@ mod tests {
     #[cfg(target_os = "linux")]
     #[test]
     fn an_app_sees_its_own_home_and_the_xdg_folders_inside_it() {
-        let home = PathBuf::from("/data/apps/photocraft/home");
+        let home = PathBuf::from("/data/apps/photoncraft/home");
         let env = home_env(&home);
         assert_eq!(env[0], ("HOME", home.clone()));
         for (name, dir) in &env[1..] {
@@ -4640,15 +4640,15 @@ mod tests {
     #[cfg(target_os = "linux")]
     #[test]
     fn rpm_identity_requires_exact_epoch_version_release_and_arch_for_reinstall() {
-        let installed = "photocraft\t(none)\t1.0.0\t1.fc43\tx86_64\n";
-        assert!(linux::rpm_identity_matches("photocraft\t(none)\t1.0.0\t1.fc43\tx86_64\n", installed));
+        let installed = "photoncraft\t(none)\t1.0.0\t1.fc43\tx86_64\n";
+        assert!(linux::rpm_identity_matches("photoncraft\t(none)\t1.0.0\t1.fc43\tx86_64\n", installed));
         // A newer RPM release (`1.0.0-2` over `1.0.0-1`) must not select `dnf reinstall`.
-        assert!(!linux::rpm_identity_matches("photocraft\t(none)\t1.0.0\t2.fc43\tx86_64\n", installed));
-        assert!(!linux::rpm_identity_matches("photocraft\t(none)\t1.0.0\t1.fc43\taarch64\n", installed));
-        assert!(!linux::rpm_identity_matches("photocraft\t1\t1.0.0\t1.fc43\tx86_64\n", installed));
+        assert!(!linux::rpm_identity_matches("photoncraft\t(none)\t1.0.0\t2.fc43\tx86_64\n", installed));
+        assert!(!linux::rpm_identity_matches("photoncraft\t(none)\t1.0.0\t1.fc43\taarch64\n", installed));
+        assert!(!linux::rpm_identity_matches("photoncraft\t1\t1.0.0\t1.fc43\tx86_64\n", installed));
         // Multilib installed list still matches when any installed entry matches.
-        let multilib = "photocraft\t(none)\t1.0.0\t1.fc43\ti686\nphotocraft\t(none)\t1.0.0\t1.fc43\tx86_64\n";
-        assert!(linux::rpm_identity_matches("photocraft\t(none)\t1.0.0\t1.fc43\tx86_64\n", multilib));
+        let multilib = "photoncraft\t(none)\t1.0.0\t1.fc43\ti686\nphotoncraft\t(none)\t1.0.0\t1.fc43\tx86_64\n";
+        assert!(linux::rpm_identity_matches("photoncraft\t(none)\t1.0.0\t1.fc43\tx86_64\n", multilib));
     }
 
     #[cfg(target_os = "linux")]
@@ -4890,7 +4890,7 @@ mod tests {
             origin: None,
             installation: None,
         };
-        let app = sciencecraft_launcher_core::CraftApp::by_id("photocraft").unwrap();
+        let app = sciencecraft_launcher_core::CraftApp::by_id("photoncraft").unwrap();
         let available = available_kinds();
         if let Some(first) = available.first() {
             assert_eq!(choose_kinds(app, None, None, &[]).first(), Some(first));
@@ -4906,8 +4906,8 @@ mod tests {
 
     #[test]
     fn freebsd_tarball_updates_prefer_pkg_and_pkg_updates_never_overlay_a_tarball() {
-        let app = CraftApp::by_id("photocraft").unwrap();
-        let old = record("1.0.0", PackageKind::TarGz, "/usr/local/bin/photocraft".into(), vec![], true);
+        let app = CraftApp::by_id("photoncraft").unwrap();
+        let old = record("1.0.0", PackageKind::TarGz, "/usr/local/bin/photoncraft".into(), vec![], true);
         let mut installed = Installed {
             version: None,
             source: InstallSource::Launcher,
@@ -4971,8 +4971,8 @@ mod tests {
             origin: None,
             installation: None,
         };
-        let app = sciencecraft_launcher_core::CraftApp::by_id("filmcraft").unwrap();
-        let installed = pacman("filmcraft-bin");
+        let app = sciencecraft_launcher_core::CraftApp::by_id("flowcraft").unwrap();
+        let installed = pacman("flowcraft-bin");
         assert!(managed_elsewhere_with(app, &installed, false, |_| None).is_some());
         assert_eq!(choose_kinds_with(app, Some(&installed), None, &[], &[], false), Vec::<PackageKind>::new());
         assert_eq!(choose_kinds_with(app, Some(&installed), None, &[PackageKind::ArchPkg], &[PackageKind::ArchPkg], true), Vec::<PackageKind>::new());
@@ -4984,7 +4984,7 @@ mod tests {
         assert_eq!(choose_kinds_with(sc, None, None, &[], &[PackageKind::Dmg], false), [PackageKind::Dmg]);
         let unsigned = sciencecraft_launcher_core::CraftApp { mac_team: None, ..*sc };
         assert_eq!(choose_kinds_with(&unsigned, None, None, &[], &[PackageKind::Dmg], false), Vec::<PackageKind>::new());
-        let photo = sciencecraft_launcher_core::CraftApp::by_id("photocraft").unwrap();
+        let photo = sciencecraft_launcher_core::CraftApp::by_id("photoncraft").unwrap();
         assert_eq!(choose_kinds_with(photo, None, None, &[], &[PackageKind::Dmg], false), [PackageKind::Dmg]);
     }
 
@@ -5022,8 +5022,8 @@ mod tests {
             origin: None,
             installation: None,
         };
-        let app = sciencecraft_launcher_core::CraftApp::by_id("filmcraft").unwrap();
-        let installed = pacman("ai.storyteller.filmcraft");
+        let app = sciencecraft_launcher_core::CraftApp::by_id("flowcraft").unwrap();
+        let installed = pacman("ai.storyteller.flowcraft");
         assert_eq!(managed_elsewhere_with(app, &installed, false, |_| None), None);
         assert_eq!(choose_kinds_with(app, Some(&installed), None, &[], &[], true), vec![PackageKind::ArchPkg]);
         assert_eq!(choose_kinds_with(app, Some(&installed), None, &[], &[PackageKind::ArchPkg], false), vec![PackageKind::ArchPkg]);
@@ -5031,12 +5031,12 @@ mod tests {
 
     #[test]
     fn flatpark_flatpaks_are_externally_managed_and_not_updated_via_bundle() {
-        let app = sciencecraft_launcher_core::CraftApp::by_id("photocraft").unwrap();
+        let app = sciencecraft_launcher_core::CraftApp::by_id("photoncraft").unwrap();
         let flatpark_installed = Installed {
             version: version::parse("0.19.0"),
             source: InstallSource::Flatpak,
-            location: "ai.storyteller.photocraft".into(),
-            package: Some("ai.storyteller.photocraft".into()),
+            location: "ai.storyteller.photoncraft".into(),
+            package: Some("ai.storyteller.photoncraft".into()),
             externally_managed: true,
             origin: Some("flatpark".into()),
             installation: Some("user".into()),
@@ -5046,7 +5046,7 @@ mod tests {
         let hint = managed_elsewhere_with(app, &flatpark_installed, false, |_| None);
         assert_eq!(
             hint.as_deref(),
-            Some("PhotoCraft was installed from a Flatpak repository. Update it with flatpak update --user ai.storyteller.photocraft")
+            Some("PhotonCraft was installed from a Flatpak repository. Update it with flatpak update --user ai.storyteller.photoncraft")
         );
         // During uninstall, managed_elsewhere returns None so it can be removed
         assert_eq!(managed_elsewhere_with(app, &flatpark_installed, true, |_| None), None);
@@ -5055,8 +5055,8 @@ mod tests {
         let former_installed = Installed {
             version: version::parse("0.19.0"),
             source: InstallSource::Flatpak,
-            location: "ai.storyteller.photocraft-old".into(),
-            package: Some("ai.storyteller.photocraft-old".into()),
+            location: "ai.storyteller.photoncraft-old".into(),
+            package: Some("ai.storyteller.photoncraft-old".into()),
             externally_managed: true,
             origin: Some("flatpark".into()),
             installation: Some("system".into()),
@@ -5064,16 +5064,16 @@ mod tests {
         let hint_former = managed_elsewhere_with(app, &former_installed, false, |_| None);
         assert_eq!(
             hint_former.as_deref(),
-            Some("PhotoCraft was installed from a Flatpak repository. Update it with flatpak update --system ai.storyteller.photocraft-old")
+            Some("PhotonCraft was installed from a Flatpak repository. Update it with flatpak update --system ai.storyteller.photoncraft-old")
         );
 
         let bundle_installed = Installed {
             version: version::parse("0.19.0"),
             source: InstallSource::Flatpak,
-            location: "ai.storyteller.photocraft".into(),
-            package: Some("ai.storyteller.photocraft".into()),
+            location: "ai.storyteller.photoncraft".into(),
+            package: Some("ai.storyteller.photoncraft".into()),
             externally_managed: false,
-            origin: Some("photocraft-origin".into()),
+            origin: Some("photoncraft-origin".into()),
             installation: Some("user".into()),
         };
         assert!(!bundle_installed.is_externally_managed());
@@ -5084,16 +5084,16 @@ mod tests {
     #[test]
     #[cfg(target_os = "linux")]
     fn update_flatpak_app_respects_cancellation() {
-        let app = sciencecraft_launcher_core::CraftApp::by_id("photocraft").unwrap();
+        let app = sciencecraft_launcher_core::CraftApp::by_id("photoncraft").unwrap();
         let stop = Stop::default();
         stop.cancel();
         let mut phase = |_| ();
-        assert_eq!(linux::update_flatpak_app(app, "ai.storyteller.photocraft", Some("user"), None, &stop, &mut phase), Err(CANCELLED.into()));
+        assert_eq!(linux::update_flatpak_app(app, "ai.storyteller.photoncraft", Some("user"), None, &stop, &mut phase), Err(CANCELLED.into()));
     }
 
     #[test]
     fn unavailable_arch_package_not_selected_for_new_install() {
-        let app = sciencecraft_launcher_core::CraftApp::by_id("filmcraft").unwrap();
+        let app = sciencecraft_launcher_core::CraftApp::by_id("flowcraft").unwrap();
         assert_eq!(choose_kinds_with(app, None, None, &[PackageKind::ArchPkg], &[], true), Vec::<PackageKind>::new());
         assert_eq!(choose_kinds_with(app, None, None, &[PackageKind::ArchPkg], &[], false), Vec::<PackageKind>::new());
         assert_eq!(choose_kinds_with(app, None, None, &[PackageKind::ArchPkg], &[PackageKind::ArchPkg], false), vec![PackageKind::ArchPkg]);
@@ -5108,9 +5108,9 @@ mod tests {
         let http = Http::new().unwrap();
         let phase = &mut |_| ();
         let locations = InstallLocations::default();
-        let app = CraftApp::by_id("photocraft").unwrap();
-        let chosen = Asset { name: "photocraft-0.4.0-windows-x86_64.msi".into(), size: 4, ..Asset::default() };
-        let installed = Asset { name: "photocraft-0.5.0-windows-x86_64.msi".into(), size: 5, ..Asset::default() };
+        let app = CraftApp::by_id("photoncraft").unwrap();
+        let chosen = Asset { name: "photoncraft-0.4.0-windows-x86_64.msi".into(), size: 4, ..Asset::default() };
+        let installed = Asset { name: "photoncraft-0.5.0-windows-x86_64.msi".into(), size: 5, ..Asset::default() };
         let previous = Release::default();
         let stop = Stop::default();
         let mut job = Job {
@@ -5149,13 +5149,13 @@ mod tests {
         let http = Http::new().unwrap();
         let phase = &mut |_| ();
         let locations = InstallLocations::default();
-        let app = CraftApp::by_id("photocraft").unwrap();
+        let app = CraftApp::by_id("photoncraft").unwrap();
         let release = Release { version: version::parse("0.4.0"), tag: "v0.4.0".into(), ..Release::default() };
-        let asset = Asset { name: "photocraft-0.4.0-linux-x86_64.AppImage".into(), ..Asset::default() };
+        let asset = Asset { name: "photoncraft-0.4.0-linux-x86_64.AppImage".into(), ..Asset::default() };
         let installed = Installed {
             version: version::parse("0.5.0"),
             source: InstallSource::Launcher,
-            location: dir.path().join("PhotoCraft.AppImage").display().to_string(),
+            location: dir.path().join("PhotonCraft.AppImage").display().to_string(),
             package: None,
             externally_managed: false,
             origin: None,
@@ -5189,11 +5189,11 @@ mod tests {
         let http = Http::new().unwrap();
         let phase = &mut |_| ();
         let locations = InstallLocations::default();
-        let app = CraftApp::by_id("photocraft").unwrap();
+        let app = CraftApp::by_id("photoncraft").unwrap();
         let release = Release { version: version::parse("99.0.0"), tag: "v99.0.0".into(), ..Release::default() };
         let asset = Asset {
-            name: "photocraft-0.4.0-linux-x86_64.AppImage".into(),
-            url: "https://github.com/storytold/photocraft/releases/download/v0.4.0/photocraft-0.4.0-linux-x86_64.AppImage".into(),
+            name: "photoncraft-0.4.0-linux-x86_64.AppImage".into(),
+            url: "https://github.com/storytold/photoncraft/releases/download/v0.4.0/photoncraft-0.4.0-linux-x86_64.AppImage".into(),
             ..Asset::default()
         };
         let stop = Stop::default();
@@ -5216,24 +5216,24 @@ mod tests {
 
         // A matching artifact passes the guard (it fails later for unrelated reasons, not the bind).
         let good = Asset {
-            name: "photocraft-99.0.0-linux-x86_64.AppImage".into(),
-            url: "https://github.com/storytold/photocraft/releases/download/v99.0.0/photocraft-99.0.0-linux-x86_64.AppImage".into(),
+            name: "photoncraft-99.0.0-linux-x86_64.AppImage".into(),
+            url: "https://github.com/storytold/photoncraft/releases/download/v99.0.0/photoncraft-99.0.0-linux-x86_64.AppImage".into(),
             ..Asset::default()
         };
         assert!(bind_artifact_version(app, &release, &good).is_ok());
 
         // URL filename mismatch is rejected (CWE-494).
         let bad_url_name = Asset {
-            name: "photocraft-99.0.0-linux-x86_64.AppImage".into(),
-            url: "https://github.com/storytold/photocraft/releases/download/v99.0.0/other.AppImage".into(),
+            name: "photoncraft-99.0.0-linux-x86_64.AppImage".into(),
+            url: "https://github.com/storytold/photoncraft/releases/download/v99.0.0/other.AppImage".into(),
             ..Asset::default()
         };
         assert!(bind_artifact_version(app, &release, &bad_url_name).is_err());
 
         // URL tag mismatch is rejected.
         let bad_tag = Asset {
-            name: "photocraft-99.0.0-linux-x86_64.AppImage".into(),
-            url: "https://github.com/storytold/photocraft/releases/download/unparsed_tag/photocraft-99.0.0-linux-x86_64.AppImage".into(),
+            name: "photoncraft-99.0.0-linux-x86_64.AppImage".into(),
+            url: "https://github.com/storytold/photoncraft/releases/download/unparsed_tag/photoncraft-99.0.0-linux-x86_64.AppImage".into(),
             ..Asset::default()
         };
         assert!(bind_artifact_version(app, &release, &bad_tag).is_err());
@@ -5292,37 +5292,37 @@ mod tests {
         use super::*;
         use sciencecraft_launcher_core::catalog::ARTCRAFT_TEAM_ID as TEAM_ID;
 
-        fn photocraft() -> &'static CraftApp {
-            SUITE.iter().find(|a| a.id == "photocraft").unwrap()
+        fn photoncraft() -> &'static CraftApp {
+            SUITE.iter().find(|a| a.id == "photoncraft").unwrap()
         }
 
-        /// A minimal `PhotoCraft.app` at `dir`, reporting `version`.
+        /// A minimal `PhotonCraft.app` at `dir`, reporting `version`.
         fn bundle(dir: &Path, version: &str) -> PathBuf {
-            let app = dir.join("PhotoCraft.app");
+            let app = dir.join("PhotonCraft.app");
             let contents = app.join("Contents");
             std::fs::create_dir_all(contents.join("MacOS")).unwrap();
             std::fs::write(
                 contents.join("Info.plist"),
                 format!(
                     "<?xml version=\"1.0\" encoding=\"UTF-8\"?><plist version=\"1.0\"><dict>\
-                     <key>CFBundleIdentifier</key><string>ai.storyteller.photocraft</string>\
-                     <key>CFBundleExecutable</key><string>PhotoCraft</string>\
+                     <key>CFBundleIdentifier</key><string>ai.storyteller.photoncraft</string>\
+                     <key>CFBundleExecutable</key><string>PhotonCraft</string>\
                      <key>CFBundleShortVersionString</key><string>{version}</string></dict></plist>"
                 ),
             )
             .unwrap();
-            std::fs::write(contents.join("MacOS/PhotoCraft"), version).unwrap();
+            std::fs::write(contents.join("MacOS/PhotonCraft"), version).unwrap();
             app
         }
 
-        /// A release-style disk image holding a `PhotoCraft.app` that reports `version`. The
+        /// A release-style disk image holding a `PhotonCraft.app` that reports `version`. The
         /// disk-image helper turns requests away while it is busy (`attach` retries for the same
         /// reason), so `hdiutil create` is tried a few times, and what it said is kept for the
         /// failure message.
         fn dmg(dir: &Path, version: &str) -> PathBuf {
             let src = dir.join(format!("src-{version}"));
             bundle(&src, version);
-            let dmg = dir.join(format!("photocraft-{version}-macos-universal.dmg"));
+            let dmg = dir.join(format!("photoncraft-{version}-macos-universal.dmg"));
             let _one_at_a_time = super::macos::DISK_IMAGES.lock().unwrap_or_else(std::sync::PoisonError::into_inner);
             let mut said = String::new();
             for attempt in 0..5u64 {
@@ -5331,7 +5331,7 @@ mod tests {
                     let _ = std::fs::remove_file(&dmg);
                 }
                 let output = std::process::Command::new("hdiutil")
-                    .args(["create", "-quiet", "-format", "UDZO", "-volname", "PhotoCraft", "-srcfolder"])
+                    .args(["create", "-quiet", "-format", "UDZO", "-volname", "PhotonCraft", "-srcfolder"])
                     .arg(&src)
                     .arg(&dmg)
                     .output()
@@ -5352,25 +5352,25 @@ mod tests {
             let paths = Paths::under(dir.path());
             let image = dmg(dir.path(), "0.6.0");
             let expect = Expect { team: None, version: None };
-            let placed = install_dmg(photocraft(), &image, None, Some(&apps), None, &paths, &expect).unwrap();
-            assert_eq!(placed, apps.join("PhotoCraft.app"));
+            let placed = install_dmg(photoncraft(), &image, None, Some(&apps), None, &paths, &expect).unwrap();
+            assert_eq!(placed, apps.join("PhotonCraft.app"));
             let mut manifest = crate::manifest::Manifest::default();
-            manifest.apps.insert("photocraft".into(), record("0.6.0", PackageKind::Dmg, placed.clone(), vec![], false));
-            let existing = crate::detect::detect(photocraft(), &manifest, &crate::detect::Snapshot::default()).unwrap();
+            manifest.apps.insert("photoncraft".into(), record("0.6.0", PackageKind::Dmg, placed.clone(), vec![], false));
+            let existing = crate::detect::detect(photoncraft(), &manifest, &crate::detect::Snapshot::default()).unwrap();
             assert_eq!(existing.source, InstallSource::MacApp);
             assert_eq!(existing.location, placed.display().to_string());
             assert_eq!(existing.version.unwrap().to_string(), "0.6.0");
-            let existing = crate::detect::detect(photocraft(), &manifest, &crate::detect::Snapshot::default()).unwrap();
+            let existing = crate::detect::detect(photoncraft(), &manifest, &crate::detect::Snapshot::default()).unwrap();
             let new_default = dir.path().join("Other Apps");
             std::fs::create_dir(&new_default).unwrap();
             let update = dmg(dir.path(), "0.7.0");
-            assert_eq!(install_dmg(photocraft(), &update, Some(&existing), Some(&new_default), None, &paths, &expect).unwrap(), placed);
-            assert!(!new_default.join("PhotoCraft.app").exists());
-            let detected = crate::detect::detect(photocraft(), &manifest, &crate::detect::Snapshot::default()).unwrap();
+            assert_eq!(install_dmg(photoncraft(), &update, Some(&existing), Some(&new_default), None, &paths, &expect).unwrap(), placed);
+            assert!(!new_default.join("PhotonCraft.app").exists());
+            let detected = crate::detect::detect(photoncraft(), &manifest, &crate::detect::Snapshot::default()).unwrap();
             assert_eq!(detected.version.unwrap().to_string(), "0.7.0");
             std::fs::write(placed.join("Contents/Info.plist"), "invalid").unwrap();
             assert_ne!(
-                crate::detect::detect(photocraft(), &manifest, &crate::detect::Snapshot::default()).map(|i| i.source),
+                crate::detect::detect(photoncraft(), &manifest, &crate::detect::Snapshot::default()).map(|i| i.source),
                 Some(InstallSource::Launcher)
             );
         }
@@ -5380,19 +5380,19 @@ mod tests {
             let dir = tempfile::tempdir().unwrap();
             let placed = bundle(dir.path(), "0.5.0");
             let plist = placed.join("Contents/Info.plist");
-            let unrelated = std::fs::read_to_string(&plist).unwrap().replace("ai.storyteller.photocraft", "com.example.other");
+            let unrelated = std::fs::read_to_string(&plist).unwrap().replace("ai.storyteller.photoncraft", "com.example.other");
             std::fs::write(&plist, &unrelated).unwrap();
             let image = dmg(dir.path(), "0.6.0");
             let result =
-                install_dmg(photocraft(), &image, None, Some(dir.path()), None, &Paths::under(dir.path()), &Expect { team: None, version: None });
+                install_dmg(photoncraft(), &image, None, Some(dir.path()), None, &Paths::under(dir.path()), &Expect { team: None, version: None });
             assert!(result.unwrap_err().contains("already exists"));
             assert_eq!(std::fs::read_to_string(&plist).unwrap(), unrelated);
-            assert_eq!(std::fs::read(placed.join("Contents/MacOS/PhotoCraft")).unwrap(), b"0.5.0");
+            assert_eq!(std::fs::read(placed.join("Contents/MacOS/PhotonCraft")).unwrap(), b"0.5.0");
 
             // Approval for a different path does not authorize overwriting `placed`.
             let other = dir.path().join("Other.app");
             let refused = install_dmg(
-                photocraft(),
+                photoncraft(),
                 &image,
                 None,
                 Some(dir.path()),
@@ -5438,19 +5438,19 @@ mod tests {
             let image = dmg(dir.path(), "0.6.0");
 
             for (release, ok) in [("0.6.0", true), ("0.7.0", false), ("0.6.0-rc.1", true), ("0.5.0", false)] {
-                std::fs::write(current.join("Contents/MacOS/PhotoCraft"), "0.5.0").unwrap();
+                std::fs::write(current.join("Contents/MacOS/PhotonCraft"), "0.5.0").unwrap();
                 let want = version::parse(release).unwrap();
                 let expect = Expect { team: None, version: Some(&want) };
-                let result = install_dmg(photocraft(), &image, Some(&existing), None, None, &paths, &expect);
+                let result = install_dmg(photoncraft(), &image, Some(&existing), None, None, &paths, &expect);
                 assert_eq!(result.is_ok(), ok, "release {release}: {result:?}");
-                let now = std::fs::read_to_string(current.join("Contents/MacOS/PhotoCraft")).unwrap();
+                let now = std::fs::read_to_string(current.join("Contents/MacOS/PhotonCraft")).unwrap();
                 assert_eq!(now, if ok { "0.6.0" } else { "0.5.0" }, "release {release}");
                 if !ok {
                     assert_eq!(result, Err(format!("the app inside isn't version {release}, so it wasn't installed")));
                 }
                 assert_eq!(
                     std::fs::read_dir(&apps).unwrap().map(|e| e.unwrap().file_name()).collect::<Vec<_>>(),
-                    [std::ffi::OsString::from("PhotoCraft.app")]
+                    [std::ffi::OsString::from("PhotonCraft.app")]
                 );
             }
 
@@ -5458,7 +5458,7 @@ mod tests {
             let rc = dmg(dir.path(), "0.8.0-rc.2");
             let want = version::parse("0.8.0-rc.1").unwrap();
             let expect = Expect { team: None, version: Some(&want) };
-            assert!(install_dmg(photocraft(), &rc, Some(&existing), None, None, &paths, &expect).is_err());
+            assert!(install_dmg(photoncraft(), &rc, Some(&existing), None, None, &paths, &expect).is_err());
         }
 
         #[test]
@@ -5479,16 +5479,16 @@ mod tests {
             let release = Release { tag: "v0.6.0".into(), version: version::parse("0.6.0"), ..Release::default() };
 
             let result =
-                install_dmg(photocraft(), &image, Some(&existing), None, None, &Paths::under(dir.path()), &Expect::release(photocraft(), &release));
+                install_dmg(photoncraft(), &image, Some(&existing), None, None, &Paths::under(dir.path()), &Expect::release(photoncraft(), &release));
             assert!(result.unwrap_err().contains("macOS verification did not succeed (signature integrity"));
-            assert_eq!(std::fs::read_to_string(current.join("Contents/MacOS/PhotoCraft")).unwrap(), "0.5.0");
+            assert_eq!(std::fs::read_to_string(current.join("Contents/MacOS/PhotonCraft")).unwrap(), "0.5.0");
             assert_eq!(
                 std::fs::read_dir(&apps).unwrap().map(|e| e.unwrap().file_name()).collect::<Vec<_>>(),
-                [std::ffi::OsString::from("PhotoCraft.app")]
+                [std::ffi::OsString::from("PhotonCraft.app")]
             );
         }
 
-        /// A real release passes. Run with `CRAFT_APP=/path/to/PhotoCraft.app cargo test -p
+        /// A real release passes. Run with `CRAFT_APP=/path/to/PhotonCraft.app cargo test -p
         /// sciencecraft-launcher-native -- --ignored a_real_craft_app`.
         #[test]
         #[ignore = "needs a Craft App from a real release"]
@@ -5542,17 +5542,17 @@ mod shared_selection_cleanup_tests {
 
     #[test]
     fn nightly_package_record_builds_expected_records_for_flatpak_and_system_packages() {
-        let adapter = crate::nightly_profile::Adapter::PhotoCraftLinuxV1;
+        let adapter = crate::nightly_profile::Adapter::PhotonCraftLinuxV1;
         let version = "1.0.0-nightly.20261120.1.1.gabcdefabcdef";
         let fp = nightly_package_record(adapter, PackageKind::Flatpak, version).unwrap();
         assert_eq!(fp.kind, PackageKind::Flatpak);
-        assert_eq!(fp.path, PathBuf::from("ai.storyteller.photocraft.nightly"));
+        assert_eq!(fp.path, PathBuf::from("ai.storyteller.photoncraft.nightly"));
         assert!(!fp.needs_root);
         assert!(fp.files.is_empty());
         for kind in [PackageKind::Deb, PackageKind::Rpm, PackageKind::ArchPkg] {
             let rec = nightly_package_record(adapter, kind, version).unwrap();
             assert_eq!(rec.kind, kind);
-            assert_eq!(rec.path, PathBuf::from("/usr/bin/photocraft-nightly"));
+            assert_eq!(rec.path, PathBuf::from("/usr/bin/photoncraft-nightly"));
             assert!(rec.needs_root);
             assert!(rec.files.is_empty());
         }
@@ -5574,7 +5574,7 @@ mod shared_selection_cleanup_tests {
     fn install_linux_nightly_package_persists_pending_op_on_commit_failure_and_clears_on_success() {
         let temp = tempfile::tempdir().unwrap();
         let paths = Paths::under(&temp.path().canonicalize().unwrap()).for_channel(sciencecraft_launcher_core::nightly::InstallChannel::Nightly);
-        let adapter = crate::nightly_profile::Adapter::PhotoCraftLinuxV1;
+        let adapter = crate::nightly_profile::Adapter::PhotonCraftLinuxV1;
         let version = "1.0.0-nightly.20261120.1.1.gabcdefabcdef";
 
         let err = install_linux_nightly_package_with(

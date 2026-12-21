@@ -1,7 +1,7 @@
 # Traditional Chinese (Taiwan) catalog for ScienceCraft.
 # Format: context<TAB>English source<TAB>translation.
 # Original translations from the English UI. Product and app names (ScienceCraft and its
-# "Launcher" tag, Craft App Suite, PhotoCraft...) stay unchanged.
+# "Launcher" tag, Craft App Suite, PhotonCraft...) stay unchanged.
 # Shown with the system's Traditional Chinese font (Noto Sans CJK TC, PingFang TC, Microsoft
 # JhengHei...: see cjk_font.rs). Chinese has one plural form. Placeholders and trailing ellipses
 # are preserved.
@@ -256,17 +256,17 @@ filter	Installed	已安裝
 @plural	{n} app|{n} apps	{n} 個應用程式
 @plural	{count} download|{count} downloads	下載 {count} 次
 artcraft	AI image and video creation	AI 影像與影片創作
-photocraft	Image editing	影像編輯
-vectorcraft	Vector illustration	向量插畫
-filmcraft	Video editing, color and sound	影片剪輯、調色與音效
-lightcraft	Photo library and raw development	相片圖庫與 RAW 顯像
-pdfcraft	Reading, organizing and protecting PDFs	閱讀、整理與保護 PDF
-effectcraft	Motion graphics and visual effects	動態圖像與視覺特效
-designcraft	Page layout and publishing	版面配置與出版
+photoncraft	Image editing	影像編輯
+velocitycraft	Vector illustration	向量插畫
+flowcraft	Video editing, color and sound	影片剪輯、調色與音效
+lenscraft	Photo library and raw development	相片圖庫與 RAW 顯像
+petricraft	Reading, organizing and protecting PDFs	閱讀、整理與保護 PDF
+elementcraft	Motion graphics and visual effects	動態圖像與視覺特效
+diagramcraft	Page layout and publishing	版面配置與出版
 wordcraft	Writing and document design	寫作與文件設計
 deckcraft	Presentations and slide shows	簡報與幻燈片放映
 gridcraft	Spreadsheets and data	試算表與資料
-craft-anything	Find out how any software works, then craft your own	了解任何軟體如何運作，然後打造屬於你自己的版本
+create-anything	Find out how any software works, then craft your own	了解任何軟體如何運作，然後打造屬於你自己的版本
 solidcraft	Parametric 3D CAD	參數式 3D CAD
 fieldcraft	Structural, heat and fluid simulation	結構、熱與流體模擬
 pcbcraft	Electronics and circuit board design	電子與電路板設計
@@ -277,12 +277,12 @@ ingetrazo	3D modelling for architecture and engineering	適用於建築與工程
 opencadstudio	2D and 3D drafting with DWG and DXF	支援 DWG 與 DXF 的 2D 與 3D 繪圖
 kopercad	Electrical cabinet design (beta)	電氣控制箱設計（測試版）
 cadrs	Feature-based parametric CAD	基於特徵的參數化 CAD
-mailcraft	Mail, calendar and contacts	郵件、行事曆與聯絡人
-notecraft	Notes, notebooks and canvas pages	筆記、筆記本與畫布頁面
+magnetcraft	Mail, calendar and contacts	郵件、行事曆與聯絡人
+notebookcraft	Notes, notebooks and canvas pages	筆記、筆記本與畫布頁面
 cadcraft	Computer-aided design and drafting	電腦輔助設計與製圖
-soundcraft	Recording, editing and mixing audio	錄音、剪輯與混音
-loopcraft	Pattern-based music workstation	以樂段編排的音樂工作站
-figcraft	Interface design and prototyping	介面設計與原型製作
+spectrumcraft	Recording, editing and mixing audio	錄音、剪輯與混音
+logcraft	Pattern-based music workstation	以樂段編排的音樂工作站
+fitcraft	Interface design and prototyping	介面設計與原型製作
 	Show in Files	在檔案管理員中顯示
 	Loading ScienceCraft…	正在載入 ScienceCraft…
 	Download canceled	已取消下載
@@ -406,28 +406,28 @@ column	Version	版本
 	Older launcher versions require a manual reinstall.	較舊的啟動器版本需要手動重新安裝。
 	Your files may not open in older versions.	你的檔案可能無法在較舊的版本中開啟。
 	Enable automatic installs in Settings to follow new nightly builds.	在設定中啟用自動安裝，即可跟隨新的 Nightly 建置。
-texturecraft	3D texture painting	3D 紋理繪製
-texturecraft	Paint materials on 3D models and export textures.	在 3D 模型上繪製材質並匯出紋理。
-texturecraft	Materials	材質
-texturecraft	Mesh maps	網格貼圖
-texturecraft	Bake mesh maps and use smart materials.	烘焙網格貼圖並使用智慧材質。
-texturecraft	Paint textures on 3D models.	在 3D 模型上繪製紋理。
+thermocraft	3D texture painting	3D 紋理繪製
+thermocraft	Paint materials on 3D models and export textures.	在 3D 模型上繪製材質並匯出紋理。
+thermocraft	Materials	材質
+thermocraft	Mesh maps	網格貼圖
+thermocraft	Bake mesh maps and use smart materials.	烘焙網格貼圖並使用智慧材質。
+thermocraft	Paint textures on 3D models.	在 3D 模型上繪製紋理。
 	Hide community apps	隱藏社群應用程式
-materialcraft	Procedural material design	程序化材質設計
-materialcraft	Build materials with node graphs.	使用節點圖建構材質。
-materialcraft	Create tileable PBR materials and export texture maps.	建立可拼接的 PBR 材質並匯出紋理貼圖。
-materialcraft	Node graphs	節點圖
-materialcraft	Combine noises, patterns and filters.	組合雜訊、圖樣與濾鏡。
-materialcraft	Live previews	即時預覽
-materialcraft	Preview materials in 2D and on 3D models.	在 2D 與 3D 模型上預覽材質。
+mattercraft	Procedural material design	程序化材質設計
+mattercraft	Build materials with node graphs.	使用節點圖建構材質。
+mattercraft	Create tileable PBR materials and export texture maps.	建立可拼接的 PBR 材質並匯出紋理貼圖。
+mattercraft	Node graphs	節點圖
+mattercraft	Combine noises, patterns and filters.	組合雜訊、圖樣與濾鏡。
+mattercraft	Live previews	即時預覽
+mattercraft	Preview materials in 2D and on 3D models.	在 2D 與 3D 模型上預覽材質。
 	Download size: {size}	下載大小：{size}
-anicraft	2D vector animation	二維向量動畫
-anicraft	Vector animation on a timeline you know.	在您熟悉的時間軸上製作向量動畫。
-anicraft	Open-source 2D vector animation, built in pure Rust.	純 Rust 建構的開源二維向量動畫。
-anicraft	Familiar by design	設計直觀熟悉
-anicraft	Stage, tools, timeline, layers, keyframes, Properties and Library sit where animators expect them, with onion skinning for in-betweening.	舞台、工具、時間軸、圖層、關鍵影格、「屬性」與「元件庫」皆位於動畫師熟悉的位置，並具備洋蔥皮功能。
-anicraft	Tweens that ease	平滑補間緩動
-anicraft	Classic tweens with eight easing presets and custom ease curves, plus shape tweens that morph one vector contour into another.	傳統補間具備八種緩動預設與自訂曲線，並支援變換向量外框的形狀補間。
+analysiscraft	2D vector animation	二維向量動畫
+analysiscraft	Vector animation on a timeline you know.	在您熟悉的時間軸上製作向量動畫。
+analysiscraft	Open-source 2D vector animation, built in pure Rust.	純 Rust 建構的開源二維向量動畫。
+analysiscraft	Familiar by design	設計直觀熟悉
+analysiscraft	Stage, tools, timeline, layers, keyframes, Properties and Library sit where animators expect them, with onion skinning for in-betweening.	舞台、工具、時間軸、圖層、關鍵影格、「屬性」與「元件庫」皆位於動畫師熟悉的位置，並具備洋蔥皮功能。
+analysiscraft	Tweens that ease	平滑補間緩動
+analysiscraft	Classic tweens with eight easing presets and custom ease curves, plus shape tweens that morph one vector contour into another.	傳統補間具備八種緩動預設與自訂曲線，並支援變換向量外框的形狀補間。
 	Version pinned to {version}. Click to unlock.	版本已鎖定為 {version}。按一下即可解除鎖定。
 	Unlock version?	解除版本鎖定？
 	{app} is pinned to {version}. Follow the latest release instead?	{app} 已鎖定為 {version}。是否改為使用最新版本？
@@ -572,7 +572,7 @@ anicraft	Classic tweens with eight easing presets and custom ease curves, plus s
 	Try checking again.	Try checking again.
 	Nightly only	僅限 Nightly
 	Available in Developer Builds	可在 Developer Builds 中取得
-stencilcraft	Vinyl, stencil and laser cut studio	卡典西德、模板與雷射切割工作室
+straincraft	Vinyl, stencil and laser cut studio	卡典西德、模板與雷射切割工作室
 	Icon size	圖示大小
 	Small	小
 	Medium	中

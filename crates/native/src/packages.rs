@@ -9,7 +9,7 @@ use sciencecraft_launcher_core::{CraftApp, InstallSource, version};
 #[derive(Clone, Debug, PartialEq, Eq)]
 pub struct Package {
     pub manager: InstallSource,
-    /// The package's name (`photocraft-bin`) or Flatpak app id.
+    /// The package's name (`photoncraft-bin`) or Flatpak app id.
     pub name: String,
     /// As the package manager reports it (`0.5.0-1`); empty when it doesn't say.
     pub version: String,
@@ -157,9 +157,9 @@ pub fn flatpak_size(id: &str, installation: Option<&str>) -> Option<u64> {
 }
 
 /// The package names a Craft App may be installed under with `manager`. On Arch the AUR carries
-/// each app three ways: built from source (`photocraft`), the release binary (`photocraft-bin`)
-/// and the latest commit (`photocraft-git`). Debian and RPM packages may use either the short stem
-/// (`photocraft`) or the reverse-DNS bundle id (`ai.storyteller.photocraft`).
+/// each app three ways: built from source (`photoncraft`), the release binary (`photoncraft-bin`)
+/// and the latest commit (`photoncraft-git`). Debian and RPM packages may use either the short stem
+/// (`photoncraft`) or the reverse-DNS bundle id (`ai.storyteller.photoncraft`).
 pub fn candidate_names(app: &CraftApp, manager: InstallSource) -> Vec<String> {
     match manager {
         InstallSource::Flatpak => app.bundle_ids().collect(),
@@ -198,11 +198,11 @@ mod tests {
     #[test]
     fn reads_each_package_managers_listing() {
         assert_eq!(
-            parse_dpkg("photocraft|installed|0.5.0-1\nphotocraft:amd64|installed|0.6.0-1\nwordcraft|config-files|0.3.0-1\n"),
-            [("photocraft".into(), "0.5.0-1".into()), ("photocraft".into(), "0.6.0-1".into())]
+            parse_dpkg("photoncraft|installed|0.5.0-1\nphotoncraft:amd64|installed|0.6.0-1\nwordcraft|config-files|0.3.0-1\n"),
+            [("photoncraft".into(), "0.5.0-1".into()), ("photoncraft".into(), "0.6.0-1".into())]
         );
         assert_eq!(parse_rpm("gridcraft|0.3.0\n"), [("gridcraft".into(), "0.3.0".into())]);
-        assert_eq!(parse_pacman("photocraft-bin 0.5.0-1\nlinux 6.11.1.arch1-1\n").len(), 2);
+        assert_eq!(parse_pacman("photoncraft-bin 0.5.0-1\nlinux 6.11.1.arch1-1\n").len(), 2);
         assert_eq!(
             parse_flatpak_list("ai.storyteller.wordcraft\t\nai.storyteller.cadcraft\t0.3.0\n"),
             [("ai.storyteller.wordcraft".into(), String::new()), ("ai.storyteller.cadcraft".into(), "0.3.0".into())]
@@ -271,40 +271,40 @@ mod tests {
 
     #[test]
     fn candidate_names_cover_bundle_ids_for_deb_rpm_and_pacman() {
-        let photo = CraftApp::by_id("photocraft").unwrap();
+        let photo = CraftApp::by_id("photoncraft").unwrap();
         let deb_names = candidate_names(photo, InstallSource::Deb);
-        assert!(deb_names.contains(&"photocraft".to_string()));
-        assert!(deb_names.contains(&"ai.storyteller.photocraft".to_string()));
+        assert!(deb_names.contains(&"photoncraft".to_string()));
+        assert!(deb_names.contains(&"ai.storyteller.photoncraft".to_string()));
 
         let rpm_names = candidate_names(photo, InstallSource::Rpm);
-        assert!(rpm_names.contains(&"photocraft".to_string()));
-        assert!(rpm_names.contains(&"ai.storyteller.photocraft".to_string()));
+        assert!(rpm_names.contains(&"photoncraft".to_string()));
+        assert!(rpm_names.contains(&"ai.storyteller.photoncraft".to_string()));
 
         let pacman_names = candidate_names(photo, InstallSource::Pacman);
-        assert!(pacman_names.contains(&"photocraft".to_string()));
-        assert!(pacman_names.contains(&"photocraft-bin".to_string()));
-        assert!(pacman_names.contains(&"ai.storyteller.photocraft".to_string()));
+        assert!(pacman_names.contains(&"photoncraft".to_string()));
+        assert!(pacman_names.contains(&"photoncraft-bin".to_string()));
+        assert!(pacman_names.contains(&"ai.storyteller.photoncraft".to_string()));
     }
 
     #[test]
     fn finds_aur_packages_in_every_flavour() {
-        let photo = CraftApp::by_id("photocraft").unwrap();
-        let pdf = CraftApp::by_id("pdfcraft").unwrap();
+        let photo = CraftApp::by_id("photoncraft").unwrap();
+        let pdf = CraftApp::by_id("petricraft").unwrap();
         let installed =
-            pkgs(InstallSource::Pacman, parse_pacman("linux 6.11.1.arch1-1\nphotocraft-git 0.3.0.r47.g47f9306-1\nprintcraft-bin 0.2.1-1\n"));
+            pkgs(InstallSource::Pacman, parse_pacman("linux 6.11.1.arch1-1\nphotoncraft-git 0.3.0.r47.g47f9306-1\nprismcraft-bin 0.2.1-1\n"));
         let hit = find(photo, &installed, &[InstallSource::Pacman]).unwrap();
-        assert_eq!(hit.name, "photocraft-git");
+        assert_eq!(hit.name, "photoncraft-git");
         assert_eq!(version_of(hit).unwrap().to_string(), "0.3.0");
-        // PdfCraft under its old name.
-        assert_eq!(find(pdf, &installed, &[InstallSource::Pacman]).unwrap().name, "printcraft-bin");
+        // PetriCraft under its old name.
+        assert_eq!(find(pdf, &installed, &[InstallSource::Pacman]).unwrap().name, "prismcraft-bin");
         assert!(find(CraftApp::by_id("wordcraft").unwrap(), &installed, &[InstallSource::Pacman]).is_none());
     }
 
     #[test]
     fn prefers_managers_in_order_and_reads_revisions() {
-        let photo = CraftApp::by_id("photocraft").unwrap();
-        let mut installed = pkgs(InstallSource::Deb, parse_dpkg("photocraft|installed|0.5.0-1\n"));
-        installed.extend(pkgs(InstallSource::Flatpak, parse_flatpak_list("ai.storyteller.photocraft\t0.4.0\n")));
+        let photo = CraftApp::by_id("photoncraft").unwrap();
+        let mut installed = pkgs(InstallSource::Deb, parse_dpkg("photoncraft|installed|0.5.0-1\n"));
+        installed.extend(pkgs(InstallSource::Flatpak, parse_flatpak_list("ai.storyteller.photoncraft\t0.4.0\n")));
         let hit = find(photo, &installed, &[InstallSource::Deb, InstallSource::Flatpak]).unwrap();
         assert_eq!(hit.manager, InstallSource::Deb);
         // 0.5.0-1 is the 0.5.0 release, not a pre-release of it.
@@ -314,15 +314,15 @@ mod tests {
 
     #[test]
     fn parses_flatpak_list_with_origin_and_spots_flatpark() {
-        let text = "ai.storyteller.photocraft\t0.19.0\tflatpark\tuser\nai.storyteller.cadcraft\t0.16.0\tcadcraft-origin\tsystem\nai.storyteller.wordcraft\t0.14.0\t\t\nai.storyteller.filmcraft\t0.3.0\tflatpark\tsystem (extra)\n";
+        let text = "ai.storyteller.photoncraft\t0.19.0\tflatpark\tuser\nai.storyteller.cadcraft\t0.16.0\tcadcraft-origin\tsystem\nai.storyteller.wordcraft\t0.14.0\t\t\nai.storyteller.flowcraft\t0.3.0\tflatpark\tsystem (extra)\n";
         let list = parse_flatpak_list_with_origin(text);
         assert_eq!(
             list,
             [
-                ("ai.storyteller.photocraft".into(), "0.19.0".into(), Some("flatpark".into()), Some("user".into())),
+                ("ai.storyteller.photoncraft".into(), "0.19.0".into(), Some("flatpark".into()), Some("user".into())),
                 ("ai.storyteller.cadcraft".into(), "0.16.0".into(), Some("cadcraft-origin".into()), Some("system".into())),
                 ("ai.storyteller.wordcraft".into(), "0.14.0".into(), None, None),
-                ("ai.storyteller.filmcraft".into(), "0.3.0".into(), Some("flatpark".into()), Some("extra".into())),
+                ("ai.storyteller.flowcraft".into(), "0.3.0".into(), Some("flatpark".into()), Some("extra".into())),
             ]
         );
         assert_eq!(flatpak_scope(Some("extra")), "--installation=extra");
@@ -380,14 +380,14 @@ mod remote_url_tests {
     #[test]
     fn only_an_artcraft_origin_missing_its_signatures_gets_the_lookaside() {
         // Flatpak 1.18's error for a verified OCI remote with no lookaside.
-        let stderr = "error: Failed to update ai.storyteller.photocraft: photocraft-origin: no valid signatures for \
-                      ghcr.io/storytold/photocraft@sha256:968d75c9d16d5f7d089775f14a3b418d72a4c70d86986811ee2dd818da956b92";
-        let remotes = "photocraft-origin\toci+https://getartcraft.com\nflathub\thttps://dl.flathub.org/repo/\n";
-        assert!(needs_signature_lookaside(stderr, "photocraft-origin", remotes));
+        let stderr = "error: Failed to update ai.storyteller.photoncraft: photoncraft-origin: no valid signatures for \
+                      ghcr.io/storytold/photoncraft@sha256:968d75c9d16d5f7d089775f14a3b418d72a4c70d86986811ee2dd818da956b92";
+        let remotes = "photoncraft-origin\toci+https://getartcraft.com\nflathub\thttps://dl.flathub.org/repo/\n";
+        assert!(needs_signature_lookaside(stderr, "photoncraft-origin", remotes));
         // Another remote, another origin's failure, or another error: leave the remote alone.
-        assert!(!needs_signature_lookaside(stderr, "photocraft-origin", "photocraft-origin\thttps://example.org\n"));
+        assert!(!needs_signature_lookaside(stderr, "photoncraft-origin", "photoncraft-origin\thttps://example.org\n"));
         assert!(!needs_signature_lookaside(stderr, "flathub", remotes));
-        assert!(!needs_signature_lookaside("error: Server returned status 404", "photocraft-origin", remotes));
+        assert!(!needs_signature_lookaside("error: Server returned status 404", "photoncraft-origin", remotes));
     }
 }
 
@@ -425,8 +425,8 @@ mod remote_ownership_tests {
     #[test]
     fn flatpak_location_and_size_parsers_reject_relative_and_invalid_output() {
         assert_eq!(
-            parse_flatpak_location("/var/lib/flatpak/app/ai.storyteller.photocraft/x86_64/stable/abc\n"),
-            Some(std::path::PathBuf::from("/var/lib/flatpak/app/ai.storyteller.photocraft/x86_64/stable/abc"))
+            parse_flatpak_location("/var/lib/flatpak/app/ai.storyteller.photoncraft/x86_64/stable/abc\n"),
+            Some(std::path::PathBuf::from("/var/lib/flatpak/app/ai.storyteller.photoncraft/x86_64/stable/abc"))
         );
         assert_eq!(parse_flatpak_location(r"C:\not-a-flatpak-path"), None);
         assert_eq!(parse_flatpak_location("/first\n/second"), None);

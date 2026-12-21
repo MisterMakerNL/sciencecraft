@@ -280,16 +280,16 @@ mod tests {
             serde_json::from_str(r#"{"name":"a","summary":"","namespace":{"handle":"studio","display_name":""},"path_slug":"a"}"#).unwrap();
         assert_eq!(listing.thumbnail_url(), None, "no picture named");
         for (named, fetched) in [
-            ("/craft-apps/photocraft.webp", Some("https://craft.ing/craft-apps/photocraft.webp")),
+            ("/craft-apps/photoncraft.webp", Some("https://craft.ing/craft-apps/photoncraft.webp")),
             ("https://craft.ing/craft-apps/a.PNG", Some("https://craft.ing/craft-apps/a.PNG")),
-            ("https://notecraft.cloud/assets/icon-256.png", None),
+            ("https://notebookcraft.cloud/assets/icon-256.png", None),
             ("https://craft.ing.example.org/a.png", None),
             ("https://craft.ing@example.org/a.png", None),
             ("//example.org/a.png", None),
             ("/a/../b.png", None),
             ("/a.png?next=https://example.org", None),
             ("/craft-apps/artcraft.svg", None),
-            ("/craft-apps/photocraft", None),
+            ("/craft-apps/photoncraft", None),
             ("/api/v1/project-images/image_1", Some("https://craft.ing/api/v1/project-images/image_1")),
             ("https://example.org/api/v1/project-images/image_1", None),
             ("/api/v1/project-images/", None),

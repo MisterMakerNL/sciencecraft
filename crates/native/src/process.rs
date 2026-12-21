@@ -1016,9 +1016,9 @@ mod desktop_shortcut_tests {
     fn refuses_to_overwrite_existing_shortcut() {
         let desktop = tempfile::tempdir().unwrap();
         let target = write_fake_exe(desktop.path(), "app.exe");
-        let lnk = desktop.path().join("PhotoCraft.lnk");
+        let lnk = desktop.path().join("PhotonCraft.lnk");
         fs::write(&lnk, b"existing-user-shortcut").unwrap();
-        let err = create_desktop_shortcut_in(desktop.path(), "PhotoCraft", &target).unwrap_err();
+        let err = create_desktop_shortcut_in(desktop.path(), "PhotonCraft", &target).unwrap_err();
         assert!(err.contains("already exists"), "{err}");
         assert_eq!(fs::read(&lnk).unwrap(), b"existing-user-shortcut");
     }
@@ -1270,10 +1270,10 @@ mod tests {
     fn running_paths_are_matched_literally() {
         let root = format!("/tmp/sciencecraft-launcher-process-{}", std::process::id());
         for (actual, requested, expected) in [
-            ("plain/PhotoCraft.app", "plain/PhotoCraft.app", true),
-            ("Apps (work)/PhotoCraft.app", "Apps (work)/PhotoCraft.app", true),
-            ("Apps [work]/PhotoCraft.app", "Apps [work]/PhotoCraft.app", true),
-            ("other/PhotoCraftXapp", "other/PhotoCraft.app", false),
+            ("plain/PhotonCraft.app", "plain/PhotonCraft.app", true),
+            ("Apps (work)/PhotonCraft.app", "Apps (work)/PhotonCraft.app", true),
+            ("Apps [work]/PhotonCraft.app", "Apps [work]/PhotonCraft.app", true),
+            ("other/PhotonCraftXapp", "other/PhotonCraft.app", false),
             ("symbols/应用.^$*+?()[]{}|\\.app", "symbols/应用.^$*+?()[]{}|\\.app", true),
             ("dotless/WordCraft", "dotless/WordCraft", true),
         ] {
@@ -1392,21 +1392,21 @@ mod explorer_tests {
 
     #[test]
     fn explorer_select_quotes_only_the_path() {
-        let arg = explorer_select_arg(Path::new(r"C:\Program Files\PhotoCraft\photocraft.exe"));
-        assert_eq!(arg.unwrap(), r#"/select,"C:\Program Files\PhotoCraft\photocraft.exe""#);
+        let arg = explorer_select_arg(Path::new(r"C:\Program Files\PhotonCraft\photoncraft.exe"));
+        assert_eq!(arg.unwrap(), r#"/select,"C:\Program Files\PhotonCraft\photoncraft.exe""#);
     }
 
     #[test]
     fn explorer_select_without_spaces() {
-        let arg = explorer_select_arg(Path::new(r"C:\Apps\photocraft.exe"));
-        assert_eq!(arg.unwrap(), r#"/select,"C:\Apps\photocraft.exe""#);
+        let arg = explorer_select_arg(Path::new(r"C:\Apps\photoncraft.exe"));
+        assert_eq!(arg.unwrap(), r#"/select,"C:\Apps\photoncraft.exe""#);
         assert_eq!(explorer_select_arg(Path::new(r#"C:\Apps" /root,C:\x.exe"#)), None);
     }
 
     #[test]
     fn explorer_select_uses_backslashes() {
-        let arg = explorer_select_arg(Path::new("C:/Users/A B/AppData/Local/ScienceCraft/apps/photocraft.exe"));
-        assert_eq!(arg.unwrap(), r#"/select,"C:\Users\A B\AppData\Local\ScienceCraft\apps\photocraft.exe""#);
+        let arg = explorer_select_arg(Path::new("C:/Users/A B/AppData/Local/ScienceCraft/apps/photoncraft.exe"));
+        assert_eq!(arg.unwrap(), r#"/select,"C:\Users\A B\AppData\Local\ScienceCraft\apps\photoncraft.exe""#);
     }
 }
 
@@ -1613,14 +1613,14 @@ mod update_cancel_tests {
 
     #[test]
     fn flatpak_capture_forces_c_locale_on_host_and_in_sandbox() {
-        let (host_cmd, host_prog) = flatpak_capture_command(&["info", "--user", "ai.storyteller.anicraft"], false);
+        let (host_cmd, host_prog) = flatpak_capture_command(&["info", "--user", "ai.storyteller.analysiscraft"], false);
         assert_eq!(host_prog, "flatpak");
         assert!(host_cmd.get_envs().any(|(k, v)| k == "LC_ALL" && v == Some(std::ffi::OsStr::new("C"))), "host flatpak capture must force LC_ALL=C");
 
-        let (sandbox_cmd, sandbox_prog) = flatpak_capture_command(&["info", "--user", "ai.storyteller.anicraft"], true);
+        let (sandbox_cmd, sandbox_prog) = flatpak_capture_command(&["info", "--user", "ai.storyteller.analysiscraft"], true);
         assert_eq!(sandbox_prog, "flatpak-spawn");
         let args: Vec<_> = sandbox_cmd.get_args().collect();
-        assert_eq!(args, ["--host", "--env=LC_ALL=C", "flatpak", "info", "--user", "ai.storyteller.anicraft"]);
+        assert_eq!(args, ["--host", "--env=LC_ALL=C", "flatpak", "info", "--user", "ai.storyteller.analysiscraft"]);
     }
 
     #[test]

@@ -70,33 +70,33 @@ mod tests {
 
     #[test]
     fn a_table_column_sort_orders_by_name_instead_of_leaving_catalogue_order() {
-        let (photo, film, grid) = (entry("photocraft", None), entry("filmcraft", None), entry("gridcraft", None));
+        let (photo, film, grid) = (entry("photoncraft", None), entry("flowcraft", None), entry("gridcraft", None));
         for sort in [SortKey::Description, SortKey::Publisher, SortKey::Status] {
             let settings = crate::settings::Settings { view: crate::settings::ViewMode::Table, sort, sort_descending: true, ..Default::default() };
             let mut list = vec![&photo, &grid, &film];
             order(&mut list, choice(&settings), &BTreeMap::new());
-            assert_eq!(list.iter().map(|e| e.app.id).collect::<Vec<_>>(), ["filmcraft", "gridcraft", "photocraft"], "{sort:?}");
+            assert_eq!(list.iter().map(|e| e.app.id).collect::<Vec<_>>(), ["flowcraft", "gridcraft", "photoncraft"], "{sort:?}");
         }
     }
 
     #[test]
     fn the_custom_choice_follows_the_saved_card_order_and_puts_unlisted_apps_last() {
-        let (photo, film, grid) = (entry("photocraft", None), entry("filmcraft", None), entry("gridcraft", None));
-        let card_order = vec!["gridcraft".to_string(), "photocraft".to_string()];
+        let (photo, film, grid) = (entry("photoncraft", None), entry("flowcraft", None), entry("gridcraft", None));
+        let card_order = vec!["gridcraft".to_string(), "photoncraft".to_string()];
         let settings = crate::settings::Settings { sort: SortKey::Custom, card_order, ..Default::default() };
         let mut list = vec![&photo, &film, &grid];
         apply(&mut list, &settings);
-        assert_eq!(list.iter().map(|e| e.app.id).collect::<Vec<_>>(), ["gridcraft", "photocraft", "filmcraft"]);
+        assert_eq!(list.iter().map(|e| e.app.id).collect::<Vec<_>>(), ["gridcraft", "photoncraft", "flowcraft"]);
     }
 
     #[test]
     fn newest_build_first_and_undated_builds_last_both_ways() {
-        let (old, new, none) = (entry("photocraft", Some(1)), entry("filmcraft", Some(2)), entry("gridcraft", None));
+        let (old, new, none) = (entry("photoncraft", Some(1)), entry("flowcraft", Some(2)), entry("gridcraft", None));
         for descending in [true, false] {
             let mut list = vec![&none, &old, &new];
             order(&mut list, (SortKey::Released, descending), &BTreeMap::new());
             assert_eq!(list.last().map(|e| e.app.id), Some("gridcraft"), "undated stays last when descending={descending}");
-            let first = if descending { "filmcraft" } else { "photocraft" };
+            let first = if descending { "flowcraft" } else { "photoncraft" };
             assert_eq!(list[0].app.id, first);
         }
     }

@@ -24,15 +24,15 @@ fn isolated_probe(name: &str) -> bool {
     true
 }
 
-const APP: &str = "photocraft";
-const ADAPTER: Adapter = Adapter::PhotoCraftLinuxV1;
+const APP: &str = "photoncraft";
+const ADAPTER: Adapter = Adapter::PhotonCraftLinuxV1;
 
 fn baseline(root: &Path) -> (Paths, crate::manifest::Record) {
     let paths = paths(root);
     let file = root.join("payload.tar.gz");
     let mut old = program();
     old.extend_from_slice(b"old owned program bytes");
-    archive(&file, &[("photocraft", &old, 0o700)]);
+    archive(&file, &[("photoncraft", &old, 0o700)]);
     let record = nightly_unix::install(package(&file, &paths, None), &mut |record| {
         let mut manifest = Manifest::default();
         manifest.apps.insert(APP.into(), record.clone());
@@ -97,7 +97,7 @@ fn review_probe_abrupt_replace_can_restart_with_old_record() {
         let paths = paths(&root);
         let previous = Manifest::load(&paths.manifest()).apps.remove(APP).unwrap();
         let file = root.join("payload.tar.gz");
-        archive(&file, &[("photocraft", &program(), 0o755)]);
+        archive(&file, &[("photoncraft", &program(), 0o755)]);
         let mut update = package(&file, &paths, Some(&previous));
         update.version = "1.0.0-nightly.20261122.123456.1.gabcdefabcdef";
         let _ = nightly_unix::install_with_checkpoints(update, &mut |_| Ok(()), &mut |point| {
@@ -134,7 +134,7 @@ fn review_probe_parent_swap_never_creates_in_arriving_foreign_tree() {
     let temp = tempfile::tempdir().unwrap();
     let paths = paths(temp.path());
     let file = temp.path().join("payload.tar.gz");
-    archive(&file, &[("photocraft", &program(), 0o755)]);
+    archive(&file, &[("photoncraft", &program(), 0o755)]);
     let root = paths.apps().join(APP);
     let moved = temp.path().join("original-owned-root");
     let foreign = temp.path().join("foreign-directory");
@@ -267,7 +267,7 @@ fn review_probe_preplan_interruptions_keep_one_preparation_and_restart() {
         let paths = paths(&root);
         let backend = fresh_backend(&paths);
         let file = root.join("payload.tar.gz");
-        archive(&file, &[("photocraft", &program(), 0o755)]);
+        archive(&file, &[("photoncraft", &program(), 0o755)]);
         let _ = synthetic_update(&backend, &file, &mut |point| {
             if point == Checkpoint::ArchiveExtracted {
                 std::process::exit(47);
@@ -306,7 +306,7 @@ fn review_probe_after_commit_and_cleanup_exit_keep_committed_authority() {
         let file = root.join("payload.tar.gz");
         let mut new = program();
         new.extend_from_slice(b"committed new program");
-        archive(&file, &[("photocraft", &new, 0o755), ("NOTICE", b"new notice", 0o644)]);
+        archive(&file, &[("photoncraft", &new, 0o755), ("NOTICE", b"new notice", 0o644)]);
         let _ = synthetic_update(&backend, &file, &mut |point| {
             if phase == "committed" && point == Checkpoint::AfterCommit {
                 std::process::exit(47);
@@ -325,7 +325,7 @@ fn review_probe_after_commit_and_cleanup_exit_keep_committed_authority() {
         assert_eq!(restarted.shared.manifest.lock().unwrap().apps.get(APP), Some(&committed));
         assert!(std::fs::read(&committed.path).unwrap().ends_with(b"committed new program"));
         assert_eq!(pending_preparations(&paths), 0, "phase {phase}; events: {:?}", restarted.shared.events.lock().unwrap());
-        assert!(!paths.data.join(".nightly-photocraft-journal-v1.jsonl").exists());
+        assert!(!paths.data.join(".nightly-photoncraft-journal-v1.jsonl").exists());
         assert_retained(&paths);
     }
 }
@@ -380,7 +380,7 @@ fn review_probe_preexisting_backend_reloads_new_record_and_preserves_other_apps(
     persisted.apps.insert("other-app".into(), other.clone());
     persisted.save(&paths.manifest()).unwrap();
     let file = temp.path().join("payload.tar.gz");
-    archive(&file, &[("photocraft", &program(), 0o755), ("NOTICE", b"new owned file", 0o644)]);
+    archive(&file, &[("photoncraft", &program(), 0o755), ("NOTICE", b"new owned file", 0o644)]);
     let new = synthetic_update(&first, &file, &mut |_| Ok(())).unwrap();
     assert_ne!(new, old);
     assert_eq!(second.shared.manifest.lock().unwrap().apps.get(APP), Some(&old), "second backend really predates the commit");
@@ -505,8 +505,8 @@ fn review_probe_unregistered_manifest_scratch_exit_is_preserved_and_retry_is_act
     let temp = tempfile::tempdir().unwrap();
     let (paths, old) = baseline(temp.path());
     run_review_child(TEST, temp.path(), "scratch-unregistered");
-    let scratch = paths.data.join(".nightly-photocraft-manifest-v1.pending");
-    let journal = paths.data.join(".nightly-photocraft-journal-v1.jsonl");
+    let scratch = paths.data.join(".nightly-photoncraft-manifest-v1.pending");
+    let journal = paths.data.join(".nightly-photoncraft-journal-v1.jsonl");
     assert_eq!(std::fs::read(&scratch).unwrap(), b"");
     assert!(!std::fs::read_to_string(&journal).unwrap().contains("Metadata"));
     let scratch_identity = std::fs::metadata(&scratch).unwrap();
@@ -551,16 +551,16 @@ fn nested_install_with_action(
     mut action: Option<&mut dyn FnMut(&Path)>,
 ) -> Result<crate::manifest::Record, String> {
     use std::io::Write;
-    let lease = crate::nightly_transaction::Lease::acquire(paths, Adapter::PhotoCraftMacV1)?;
+    let lease = crate::nightly_transaction::Lease::acquire(paths, Adapter::PhotonCraftMacV1)?;
     let previous = lease.manifest()?.apps.get(APP).cloned();
     let root = paths.apps().join(APP);
-    let executable = "PhotoCraft Nightly.app/Contents/MacOS/PhotoCraft";
+    let executable = "PhotonCraft Nightly.app/Contents/MacOS/PhotonCraft";
     let mut payload = vec![
         (executable, b"synthetic nested program".as_slice()),
-        ("PhotoCraft Nightly.app/Contents/Resources/photocraft-nightly.icns", b"synthetic badge".as_slice()),
+        ("PhotonCraft Nightly.app/Contents/Resources/photoncraft-nightly.icns", b"synthetic badge".as_slice()),
     ];
     if docs {
-        payload.push(("PhotoCraft Nightly.app/Contents/Resources/docs/NOTICE", b"synthetic nested notice"));
+        payload.push(("PhotonCraft Nightly.app/Contents/Resources/docs/NOTICE", b"synthetic nested notice"));
     }
     let next = crate::manifest::Record {
         path: root.join(executable),
@@ -587,7 +587,7 @@ fn nested_install_with_action(
                 action(&root);
             }
             if foreign {
-                std::fs::write(root.join("PhotoCraft Nightly.app/Contents/Resources/docs/foreign.txt"), b"arriving foreign bytes").unwrap();
+                std::fs::write(root.join("PhotonCraft Nightly.app/Contents/Resources/docs/foreign.txt"), b"arriving foreign bytes").unwrap();
             }
             if abrupt {
                 std::process::exit(47);
@@ -623,7 +623,7 @@ fn review_probe_nested_unmoved_parents_restore_fresh_and_update_after_real_exit(
         let paths = paths(temp.path());
         let old = (!fresh).then(|| nested_install(&paths, false, None, false, false).unwrap());
         run_review_child(TEST, temp.path(), if fresh { "fresh-root" } else { "update-backups" });
-        let recovered = crate::nightly_transaction::Lease::acquire(&paths, Adapter::PhotoCraftMacV1);
+        let recovered = crate::nightly_transaction::Lease::acquire(&paths, Adapter::PhotonCraftMacV1);
         assert!(recovered.is_ok(), "known unmoved new parents must not block nested rollback: {:?}", recovered.err());
         drop(recovered);
         if let Some(old) = &old {
@@ -632,8 +632,8 @@ fn review_probe_nested_unmoved_parents_restore_fresh_and_update_after_real_exit(
         } else {
             assert!(!paths.apps().join(APP).exists());
         }
-        assert!(!paths.apps().join(APP).join("PhotoCraft Nightly.app/Contents/Resources/docs").exists());
-        assert!(!paths.data.join(".nightly-photocraft-journal-v1.jsonl").exists());
+        assert!(!paths.apps().join(APP).join("PhotonCraft Nightly.app/Contents/Resources/docs").exists());
+        assert!(!paths.data.join(".nightly-photoncraft-journal-v1.jsonl").exists());
         nested_install(&paths, true, None, false, false).unwrap();
     }
 }
@@ -651,7 +651,7 @@ fn review_probe_nested_precommit_rollback_prunes_only_known_empty_new_directorie
         let result = nested_install(&paths, true, Some(Checkpoint::BeforeCommit), false, false);
         assert!(result.is_err());
         assert!(
-            !paths.apps().join(APP).join("PhotoCraft Nightly.app/Contents/Resources/docs").exists(),
+            !paths.apps().join(APP).join("PhotonCraft Nightly.app/Contents/Resources/docs").exists(),
             "rollback must prune its known new docs directory: {result:?}"
         );
         if let Some(old) = &old {
@@ -659,14 +659,14 @@ fn review_probe_nested_precommit_rollback_prunes_only_known_empty_new_directorie
         } else {
             assert!(!paths.apps().join(APP).exists(), "fresh rollback must release its own empty nested root");
         }
-        assert!(!paths.data.join(".nightly-photocraft-journal-v1.jsonl").exists());
+        assert!(!paths.data.join(".nightly-photoncraft-journal-v1.jsonl").exists());
         nested_install(&paths, true, None, false, false).unwrap();
     }
     let temp = tempfile::tempdir().unwrap();
     let paths = paths(temp.path());
     assert!(nested_install(&paths, true, Some(Checkpoint::BeforeCommit), false, true).is_err());
     assert_eq!(
-        std::fs::read(paths.apps().join(APP).join("PhotoCraft Nightly.app/Contents/Resources/docs/foreign.txt")).unwrap(),
+        std::fs::read(paths.apps().join(APP).join("PhotonCraft Nightly.app/Contents/Resources/docs/foreign.txt")).unwrap(),
         b"arriving foreign bytes"
     );
 }
@@ -683,7 +683,7 @@ fn review_probe_nested_rollback_refuses_missing_original_or_arriving_parent() {
         let old = nested_install(&paths, false, None, false, false).unwrap();
         let held_parent = temp.path().join("original-parent");
         let mut interleave = |root: &Path| {
-            let original = root.join("PhotoCraft Nightly.app/Contents/MacOS");
+            let original = root.join("PhotonCraft Nightly.app/Contents/MacOS");
             std::fs::rename(&original, &held_parent).unwrap();
             if replacement {
                 std::fs::create_dir(&original).unwrap();
@@ -695,15 +695,16 @@ fn review_probe_nested_rollback_refuses_missing_original_or_arriving_parent() {
             result.as_ref().is_err_and(|error| error.contains("recovery is pending")),
             "original parent absence/replacement must not be skipped: {result:?}"
         );
-        assert!(paths.data.join(".nightly-photocraft-journal-v1.jsonl").exists());
+        assert!(paths.data.join(".nightly-photoncraft-journal-v1.jsonl").exists());
         assert_eq!(Manifest::load(&paths.manifest()).apps.get(APP), Some(&old));
         assert_eq!(
-            std::fs::read(paths.apps().join(".nightly-photocraft-preparation-v1/backup/PhotoCraft Nightly.app/Contents/MacOS/PhotoCraft")).unwrap(),
+            std::fs::read(paths.apps().join(".nightly-photoncraft-preparation-v1/backup/PhotonCraft Nightly.app/Contents/MacOS/PhotonCraft"))
+                .unwrap(),
             b"synthetic nested program"
         );
         if replacement {
             assert_eq!(
-                std::fs::read(paths.apps().join(APP).join("PhotoCraft Nightly.app/Contents/MacOS/foreign.txt")).unwrap(),
+                std::fs::read(paths.apps().join(APP).join("PhotonCraft Nightly.app/Contents/MacOS/foreign.txt")).unwrap(),
                 b"foreign parent identity"
             );
         }
@@ -718,7 +719,7 @@ fn review_probe_unjournaled_metadata_orphan_refuses_before_program_mutation() {
     }
     let temp = tempfile::tempdir().unwrap();
     let (paths, old) = baseline(temp.path());
-    let scratch = paths.data.join(".nightly-photocraft-manifest-v1.pending");
+    let scratch = paths.data.join(".nightly-photoncraft-manifest-v1.pending");
     std::fs::write(&scratch, b"unknown preserved metadata").unwrap();
     let before = std::fs::metadata(&old.path).unwrap().ino();
     let backend = fresh_backend(&paths);
@@ -727,7 +728,7 @@ fn review_probe_unjournaled_metadata_orphan_refuses_before_program_mutation() {
     assert!(events.iter().any(|event| matches!(event, Event::NightlyJobFinished { result: Err(error), .. } if error.contains("unregistered Nightly metadata") && error.contains(scratch.to_str().unwrap()))));
     assert_eq!(std::fs::metadata(&old.path).unwrap().ino(), before);
     assert_eq!(std::fs::read(&scratch).unwrap(), b"unknown preserved metadata");
-    assert!(!paths.data.join(".nightly-photocraft-journal-v1.jsonl").exists());
+    assert!(!paths.data.join(".nightly-photoncraft-journal-v1.jsonl").exists());
     assert_retained(&paths);
 }
 
@@ -792,7 +793,7 @@ fn review_lifecycle_real_detector_cannot_hide_same_record_restored_by_failed_rem
 }
 
 /// Startup recovery covers every app with its own channel: an unreadable record is reported
-/// once per app, under that app's own name, not as one PhotoCraft notice.
+/// once per app, under that app's own name, not as one PhotonCraft notice.
 #[test]
 fn review_startup_refresh_reports_each_apps_own_failure() {
     let temp = tempfile::tempdir().unwrap();
@@ -807,7 +808,7 @@ fn review_startup_refresh_reports_each_apps_own_failure() {
         .filter(|app| crate::nightly_profile::for_app(app, platform).is_ok())
         .map(|app| app.id)
         .collect();
-    assert!(expected.len() > 1, "the sweep covers more than PhotoCraft: {expected:?}");
+    assert!(expected.len() > 1, "the sweep covers more than PhotonCraft: {expected:?}");
     let events = backend.shared.events.lock().unwrap();
     let mut noticed: Vec<&str> = events
         .iter()

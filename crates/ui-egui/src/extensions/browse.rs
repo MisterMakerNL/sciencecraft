@@ -116,7 +116,7 @@ mod tests {
         let of = |name: &str, kind: &str| {
             let mut item = super::super::tests::listing(name, name);
             item.details.kind = kind.into();
-            item.compatibility = vec![Compatibility { host: "PhotoCraft".into() }];
+            item.compatibility = vec![Compatibility { host: "PhotonCraft".into() }];
             item
         };
         let items = [of("plugin", "plugin"), of("theme", "theme")];

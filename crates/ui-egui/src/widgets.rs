@@ -1758,17 +1758,17 @@ mod tests {
     #[test]
     fn external_openers_refuse_hostile_urls() {
         let ctx = egui::Context::default();
-        let release_asset = "https://github.com/storytold/photocraft/releases/download/v0.5.0/photocraft-0.5.0-macos-universal.dmg";
+        let release_asset = "https://github.com/storytold/photoncraft/releases/download/v0.5.0/photoncraft-0.5.0-macos-universal.dmg";
         open_external_link(&ctx, release_asset);
         assert_eq!(opened_urls(&ctx), vec![release_asset.to_string()]);
 
         ctx.output_mut(|out| out.commands.clear());
         for hostile in [
-            "https://github.com/storytold/photocraft/releases/download/v0.5.0/photocraft.dmg|calc.exe",
-            "https://github.com/storytold/photocraft/releases/download/v0.5.0/photocraft.dmg&whoami",
-            "https://github.com/storytold/photocraft/releases/download/v0.5.0/photocraft.dmg`id`",
-            "https://github.com/storytold/photocraft/releases/download/v0.5.0/photocraft.dmg\nnext",
-            "https://user@evil.example/photocraft.dmg",
+            "https://github.com/storytold/photoncraft/releases/download/v0.5.0/photoncraft.dmg|calc.exe",
+            "https://github.com/storytold/photoncraft/releases/download/v0.5.0/photoncraft.dmg&whoami",
+            "https://github.com/storytold/photoncraft/releases/download/v0.5.0/photoncraft.dmg`id`",
+            "https://github.com/storytold/photoncraft/releases/download/v0.5.0/photoncraft.dmg\nnext",
+            "https://user@evil.example/photoncraft.dmg",
             "https:///path",
             "javascript:alert(1)",
             "file:///C:/Windows/System32/calc.exe",

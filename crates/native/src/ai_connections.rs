@@ -106,9 +106,9 @@ mod tests {
     fn an_app_is_listed_with_each_connection_it_chose_once() {
         let mut store = StoreFile { connections: vec![connection("a", None, Auth::None), connection("b", None, Auth::None)], ..StoreFile::default() };
         let overrides = vec![binding("draw", "b"), binding("write", "b"), binding("cut", "a"), binding("old", "removed")];
-        store.apps.insert(AppId::new("photocraft").unwrap(), AppSettings { overrides });
+        store.apps.insert(AppId::new("photoncraft").unwrap(), AppSettings { overrides });
         store.apps.insert(AppId::new("wordcraft").unwrap(), AppSettings::default());
         let shown = from_store(&store);
-        assert_eq!(shown.apps, vec![AiAppUse { app: "photocraft".into(), connections: vec!["B".into(), "A".into()] }]);
+        assert_eq!(shown.apps, vec![AiAppUse { app: "photoncraft".into(), connections: vec!["B".into(), "A".into()] }]);
     }
 }

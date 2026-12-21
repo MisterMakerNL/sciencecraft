@@ -1,7 +1,7 @@
 //! Platforms, package formats, and choosing the right release asset.
 //!
 //! Every Craft App release names its files `<app>-<version>-<os>-<arch>[-portable].<ext>`, for
-//! example `photocraft-0.5.0-windows-x64.msi` or `photocraft-0.5.0-linux-aarch64.AppImage`.
+//! example `photoncraft-0.5.0-windows-x64.msi` or `photoncraft-0.5.0-linux-aarch64.AppImage`.
 //!
 //! Labels are English. The UI translates [`PackageKind::label`]; OS and architecture names are
 //! shown as they are.
@@ -519,19 +519,19 @@ mod tests {
     }
 
     const PHOTO: &[&str] = &[
-        "photocraft-0.5.0-freebsd-x86_64.tar.gz",
-        "photocraft-0.5.0-linux-aarch64.AppImage",
-        "photocraft-0.5.0-linux-aarch64.AppImage.zsync",
-        "photocraft-0.5.0-linux-aarch64.deb",
-        "photocraft-0.5.0-linux-riscv64.tar.gz",
-        "photocraft-0.5.0-linux-x86_64.AppImage",
-        "photocraft-0.5.0-linux-x86_64.tar.gz",
-        "photocraft-0.5.0-macos-universal.dmg",
-        "photocraft-0.5.0-windows-x64-portable.zip",
-        "photocraft-0.5.0-windows-x64.msi",
-        "photocraft-0.5.0-windows-x86.msi",
-        "photocraft-cli-0.5.0-macos-universal.zip",
-        "photocraft-web-0.5.0.zip",
+        "photoncraft-0.5.0-freebsd-x86_64.tar.gz",
+        "photoncraft-0.5.0-linux-aarch64.AppImage",
+        "photoncraft-0.5.0-linux-aarch64.AppImage.zsync",
+        "photoncraft-0.5.0-linux-aarch64.deb",
+        "photoncraft-0.5.0-linux-riscv64.tar.gz",
+        "photoncraft-0.5.0-linux-x86_64.AppImage",
+        "photoncraft-0.5.0-linux-x86_64.tar.gz",
+        "photoncraft-0.5.0-macos-universal.dmg",
+        "photoncraft-0.5.0-windows-x64-portable.zip",
+        "photoncraft-0.5.0-windows-x64.msi",
+        "photoncraft-0.5.0-windows-x86.msi",
+        "photoncraft-cli-0.5.0-macos-universal.zip",
+        "photoncraft-web-0.5.0.zip",
         "SHA256SUMS.txt",
     ];
 
@@ -593,32 +593,33 @@ mod tests {
 
     #[test]
     fn macos_prefers_native_builds_over_universal_and_keeps_fallback() {
-        // PhotoCraft v0.9.0's GitHub metadata ships only a universal DMG; both macOS arches fall back to it.
-        let mut r = crate::release::parse_github_release(include_str!("../tests/fixtures/photocraft-release.json"), "storytold/photocraft").unwrap();
+        // PhotonCraft v0.9.0's GitHub metadata ships only a universal DMG; both macOS arches fall back to it.
+        let mut r =
+            crate::release::parse_github_release(include_str!("../tests/fixtures/photoncraft-release.json"), "storytold/photoncraft").unwrap();
         for arch in [Arch::X64, Arch::Arm64] {
-            let (asset, kind) = pick_asset(&r, &["photocraft"], Platform { os: Os::MacOs, arch }, &[PackageKind::Dmg]).unwrap();
-            assert_eq!(asset.name, "photocraft-0.9.0-macos-universal.dmg");
+            let (asset, kind) = pick_asset(&r, &["photoncraft"], Platform { os: Os::MacOs, arch }, &[PackageKind::Dmg]).unwrap();
+            assert_eq!(asset.name, "photoncraft-0.9.0-macos-universal.dmg");
             assert_eq!(kind, PackageKind::Dmg);
         }
 
         // Bridge release: native per-arch DMGs outrank universal even when universal is listed first.
-        r.assets.extend(release(&["photocraft-0.9.0-macos-aarch64.dmg", "photocraft-0.9.0-macos-x86_64.dmg"]).assets);
-        for (arch, expected) in [(Arch::Arm64, "photocraft-0.9.0-macos-aarch64.dmg"), (Arch::X64, "photocraft-0.9.0-macos-x86_64.dmg")] {
-            let (asset, kind) = pick_asset(&r, &["photocraft"], Platform { os: Os::MacOs, arch }, &[PackageKind::Dmg]).unwrap();
+        r.assets.extend(release(&["photoncraft-0.9.0-macos-aarch64.dmg", "photoncraft-0.9.0-macos-x86_64.dmg"]).assets);
+        for (arch, expected) in [(Arch::Arm64, "photoncraft-0.9.0-macos-aarch64.dmg"), (Arch::X64, "photoncraft-0.9.0-macos-x86_64.dmg")] {
+            let (asset, kind) = pick_asset(&r, &["photoncraft"], Platform { os: Os::MacOs, arch }, &[PackageKind::Dmg]).unwrap();
             assert_eq!(asset.name, expected);
             assert_eq!(kind, PackageKind::Dmg);
         }
 
         // Per-arch only suite release (post-universal) with the aarch64 spelling, plus CLI zips and checksums.
         let split_suite = release(&[
-            "photocraft-0.10.0-macos-aarch64.dmg",
-            "photocraft-0.10.0-macos-x86_64.dmg",
-            "photocraft-cli-0.10.0-macos-aarch64.zip",
-            "photocraft-cli-0.10.0-macos-x86_64.zip",
+            "photoncraft-0.10.0-macos-aarch64.dmg",
+            "photoncraft-0.10.0-macos-x86_64.dmg",
+            "photoncraft-cli-0.10.0-macos-aarch64.zip",
+            "photoncraft-cli-0.10.0-macos-x86_64.zip",
             "SHA256SUMS.txt",
         ]);
-        for (arch, expected) in [(Arch::Arm64, "photocraft-0.10.0-macos-aarch64.dmg"), (Arch::X64, "photocraft-0.10.0-macos-x86_64.dmg")] {
-            let (asset, kind) = pick_asset(&split_suite, &["photocraft"], Platform { os: Os::MacOs, arch }, &[PackageKind::Dmg]).unwrap();
+        for (arch, expected) in [(Arch::Arm64, "photoncraft-0.10.0-macos-aarch64.dmg"), (Arch::X64, "photoncraft-0.10.0-macos-x86_64.dmg")] {
+            let (asset, kind) = pick_asset(&split_suite, &["photoncraft"], Platform { os: Os::MacOs, arch }, &[PackageKind::Dmg]).unwrap();
             assert_eq!(asset.name, expected);
             assert_eq!(kind, PackageKind::Dmg);
         }
@@ -640,35 +641,35 @@ mod tests {
         }
 
         // Legacy macos-arm64 token also outranks universal on Apple Silicon while Intel falls back to universal.
-        let arm64_bridge = release(&["photocraft-0.9.0-macos-universal.dmg", "photocraft-0.9.0-macos-arm64.dmg"]);
+        let arm64_bridge = release(&["photoncraft-0.9.0-macos-universal.dmg", "photoncraft-0.9.0-macos-arm64.dmg"]);
         assert_eq!(
-            pick_asset(&arm64_bridge, &["photocraft"], Platform { os: Os::MacOs, arch: Arch::Arm64 }, &[PackageKind::Dmg])
+            pick_asset(&arm64_bridge, &["photoncraft"], Platform { os: Os::MacOs, arch: Arch::Arm64 }, &[PackageKind::Dmg])
                 .map(|(a, _)| a.name.as_str()),
-            Some("photocraft-0.9.0-macos-arm64.dmg")
+            Some("photoncraft-0.9.0-macos-arm64.dmg")
         );
         assert_eq!(
-            pick_asset(&arm64_bridge, &["photocraft"], Platform { os: Os::MacOs, arch: Arch::X64 }, &[PackageKind::Dmg])
+            pick_asset(&arm64_bridge, &["photoncraft"], Platform { os: Os::MacOs, arch: Arch::X64 }, &[PackageKind::Dmg])
                 .map(|(a, _)| a.name.as_str()),
-            Some("photocraft-0.9.0-macos-universal.dmg")
+            Some("photoncraft-0.9.0-macos-universal.dmg")
         );
 
         // Pin Apple Silicon precedence: aarch64 > arm64 > universal > x86_64.
-        let arm_spelling = release(&["photocraft-0.9.0-macos-arm64.dmg", "photocraft-0.9.0-macos-aarch64.dmg"]);
+        let arm_spelling = release(&["photoncraft-0.9.0-macos-arm64.dmg", "photoncraft-0.9.0-macos-aarch64.dmg"]);
         assert_eq!(
-            pick_asset(&arm_spelling, &["photocraft"], Platform { os: Os::MacOs, arch: Arch::Arm64 }, &[PackageKind::Dmg])
+            pick_asset(&arm_spelling, &["photoncraft"], Platform { os: Os::MacOs, arch: Arch::Arm64 }, &[PackageKind::Dmg])
                 .map(|(a, _)| a.name.as_str()),
-            Some("photocraft-0.9.0-macos-aarch64.dmg")
+            Some("photoncraft-0.9.0-macos-aarch64.dmg")
         );
-        let universal_over_intel = release(&["photocraft-0.9.0-macos-x86_64.dmg", "photocraft-0.9.0-macos-universal.dmg"]);
+        let universal_over_intel = release(&["photoncraft-0.9.0-macos-x86_64.dmg", "photoncraft-0.9.0-macos-universal.dmg"]);
         assert_eq!(
-            pick_asset(&universal_over_intel, &["photocraft"], Platform { os: Os::MacOs, arch: Arch::Arm64 }, &[PackageKind::Dmg])
+            pick_asset(&universal_over_intel, &["photoncraft"], Platform { os: Os::MacOs, arch: Arch::Arm64 }, &[PackageKind::Dmg])
                 .map(|(a, _)| a.name.as_str()),
-            Some("photocraft-0.9.0-macos-universal.dmg")
+            Some("photoncraft-0.9.0-macos-universal.dmg")
         );
         assert_eq!(
-            pick_asset(&universal_over_intel, &["photocraft"], Platform { os: Os::MacOs, arch: Arch::X64 }, &[PackageKind::Dmg])
+            pick_asset(&universal_over_intel, &["photoncraft"], Platform { os: Os::MacOs, arch: Arch::X64 }, &[PackageKind::Dmg])
                 .map(|(a, _)| a.name.as_str()),
-            Some("photocraft-0.9.0-macos-x86_64.dmg")
+            Some("photoncraft-0.9.0-macos-x86_64.dmg")
         );
 
         // macOS platform labels distinguish Apple Silicon from Intel.
@@ -699,16 +700,16 @@ mod tests {
     }
 
     #[test]
-    fn texturecraft_selects_published_desktop_assets() {
+    fn thermocraft_selects_published_desktop_assets() {
         let release =
-            crate::release::parse_github_release(include_str!("../tests/fixtures/texturecraft-release.json"), "storytold/texturecraft").unwrap();
+            crate::release::parse_github_release(include_str!("../tests/fixtures/thermocraft-release.json"), "storytold/thermocraft").unwrap();
         for (os, kind, expected) in [
-            (Os::Windows, PackageKind::Msi, "texturecraft-0.1.0-windows-x64.msi"),
-            (Os::MacOs, PackageKind::Dmg, "texturecraft-0.1.0-macos-universal.dmg"),
-            (Os::Linux, PackageKind::Flatpak, "texturecraft-0.1.0-linux-x86_64.flatpak"),
+            (Os::Windows, PackageKind::Msi, "thermocraft-0.1.0-windows-x64.msi"),
+            (Os::MacOs, PackageKind::Dmg, "thermocraft-0.1.0-macos-universal.dmg"),
+            (Os::Linux, PackageKind::Flatpak, "thermocraft-0.1.0-linux-x86_64.flatpak"),
         ] {
             let platform = Platform { os, arch: Arch::X64 };
-            let (asset, selected) = pick_asset(&release, &["texturecraft"], platform, &[kind]).unwrap();
+            let (asset, selected) = pick_asset(&release, &["thermocraft"], platform, &[kind]).unwrap();
             assert_eq!(asset.name, expected);
             assert_eq!(selected, kind);
         }
@@ -748,40 +749,41 @@ mod tests {
 
     #[test]
     fn freebsd_picks_the_tarball_for_the_processor() {
-        // SoundCraft v0.10.0's GitHub metadata, trimmed to its FreeBSD tarballs.
-        let r = crate::release::parse_github_release(include_str!("../tests/fixtures/soundcraft-release.json"), "storytold/soundcraft").unwrap();
+        // SpectrumCraft v0.10.0's GitHub metadata, trimmed to its FreeBSD tarballs.
+        let r =
+            crate::release::parse_github_release(include_str!("../tests/fixtures/spectrumcraft-release.json"), "storytold/spectrumcraft").unwrap();
         let pick = |arch| {
             let platform = Platform { os: Os::FreeBsd, arch };
-            pick_asset(&r, &["soundcraft"], platform, platform.default_kinds()).map(|(a, k)| (a.name.as_str(), k))
+            pick_asset(&r, &["spectrumcraft"], platform, platform.default_kinds()).map(|(a, k)| (a.name.as_str(), k))
         };
-        assert_eq!(pick(Arch::X64), Some(("soundcraft-0.10.0-freebsd-x86_64.tar.gz", PackageKind::TarGz)));
-        assert_eq!(pick(Arch::Arm64), Some(("soundcraft-0.10.0-freebsd-aarch64.tar.gz", PackageKind::TarGz)));
+        assert_eq!(pick(Arch::X64), Some(("spectrumcraft-0.10.0-freebsd-x86_64.tar.gz", PackageKind::TarGz)));
+        assert_eq!(pick(Arch::Arm64), Some(("spectrumcraft-0.10.0-freebsd-aarch64.tar.gz", PackageKind::TarGz)));
         for arch in [Arch::X86, Arch::Riscv64] {
             assert_eq!(pick(arch), None);
         }
         // An x86_64 machine never takes the ARM tarball, nor an ARM machine the x86_64 one.
-        let only_arm = release(&["soundcraft-0.10.0-freebsd-aarch64.tar.gz"]);
-        assert_eq!(pick_asset(&only_arm, &["soundcraft"], Platform { os: Os::FreeBsd, arch: Arch::X64 }, &[PackageKind::TarGz]), None);
-        let only_x64 = release(&["soundcraft-0.10.0-freebsd-x86_64.tar.gz"]);
-        assert_eq!(pick_asset(&only_x64, &["soundcraft"], Platform { os: Os::FreeBsd, arch: Arch::Arm64 }, &[PackageKind::TarGz]), None);
+        let only_arm = release(&["spectrumcraft-0.10.0-freebsd-aarch64.tar.gz"]);
+        assert_eq!(pick_asset(&only_arm, &["spectrumcraft"], Platform { os: Os::FreeBsd, arch: Arch::X64 }, &[PackageKind::TarGz]), None);
+        let only_x64 = release(&["spectrumcraft-0.10.0-freebsd-x86_64.tar.gz"]);
+        assert_eq!(pick_asset(&only_x64, &["spectrumcraft"], Platform { os: Os::FreeBsd, arch: Arch::Arm64 }, &[PackageKind::TarGz]), None);
     }
 
     #[test]
     fn macos_split_builds_match_the_processor() {
-        let r = release(&["photocraft-0.5.0-macos-arm64.dmg", "photocraft-0.5.0-macos-x86_64.dmg"]);
-        let pick = |arch| pick_asset(&r, &["photocraft"], Platform { os: Os::MacOs, arch }, &[PackageKind::Dmg]).map(|(a, _)| a.name.as_str());
-        assert_eq!(pick(Arch::X64), Some("photocraft-0.5.0-macos-x86_64.dmg"));
-        assert_eq!(pick(Arch::Arm64), Some("photocraft-0.5.0-macos-arm64.dmg"));
+        let r = release(&["photoncraft-0.5.0-macos-arm64.dmg", "photoncraft-0.5.0-macos-x86_64.dmg"]);
+        let pick = |arch| pick_asset(&r, &["photoncraft"], Platform { os: Os::MacOs, arch }, &[PackageKind::Dmg]).map(|(a, _)| a.name.as_str());
+        assert_eq!(pick(Arch::X64), Some("photoncraft-0.5.0-macos-x86_64.dmg"));
+        assert_eq!(pick(Arch::Arm64), Some("photoncraft-0.5.0-macos-arm64.dmg"));
     }
 
     #[test]
     fn intel_macos_never_selects_an_arm_only_build() {
         for token in ["macos-aarch64", "macos-arm64"] {
-            let name = format!("photocraft-0.5.0-{token}.dmg");
+            let name = format!("photoncraft-0.5.0-{token}.dmg");
             let r = release(&[&name]);
-            assert_eq!(pick_asset(&r, &["photocraft"], Platform { os: Os::MacOs, arch: Arch::X64 }, &[PackageKind::Dmg]), None);
+            assert_eq!(pick_asset(&r, &["photoncraft"], Platform { os: Os::MacOs, arch: Arch::X64 }, &[PackageKind::Dmg]), None);
             assert_eq!(
-                pick_asset(&r, &["photocraft"], Platform { os: Os::MacOs, arch: Arch::Arm64 }, &[PackageKind::Dmg]).map(|(a, _)| a.name.as_str()),
+                pick_asset(&r, &["photoncraft"], Platform { os: Os::MacOs, arch: Arch::Arm64 }, &[PackageKind::Dmg]).map(|(a, _)| a.name.as_str()),
                 Some(name.as_str())
             );
         }
@@ -789,39 +791,42 @@ mod tests {
 
     #[test]
     fn apple_silicon_keeps_the_intel_fallback() {
-        let r = release(&["photocraft-0.5.0-macos-x86_64.dmg"]);
+        let r = release(&["photoncraft-0.5.0-macos-x86_64.dmg"]);
         assert_eq!(
-            pick_asset(&r, &["photocraft"], Platform { os: Os::MacOs, arch: Arch::Arm64 }, &[PackageKind::Dmg]).map(|(a, _)| a.name.as_str()),
-            Some("photocraft-0.5.0-macos-x86_64.dmg")
+            pick_asset(&r, &["photoncraft"], Platform { os: Os::MacOs, arch: Arch::Arm64 }, &[PackageKind::Dmg]).map(|(a, _)| a.name.as_str()),
+            Some("photoncraft-0.5.0-macos-x86_64.dmg")
         );
         for arch in [Arch::X86, Arch::Riscv64] {
-            assert_eq!(pick_asset(&r, &["photocraft"], Platform { os: Os::MacOs, arch }, &[PackageKind::Dmg]), None);
+            assert_eq!(pick_asset(&r, &["photoncraft"], Platform { os: Os::MacOs, arch }, &[PackageKind::Dmg]), None);
         }
     }
 
     #[test]
     fn asset_names_carry_their_architecture() {
-        let arch = |name: &str| parse_asset_name(name, &["photocraft"]).unwrap().arch();
-        assert_eq!(arch("photocraft-0.5.0-windows-x64.msi"), Some(Arch::X64));
-        assert_eq!(arch("photocraft-0.5.0-windows-x86.msi"), Some(Arch::X86));
-        assert_eq!(arch("photocraft-0.5.0-linux-aarch64.tar.gz"), Some(Arch::Arm64));
-        assert_eq!(arch("photocraft-0.5.0-macos-universal.dmg"), None);
+        let arch = |name: &str| parse_asset_name(name, &["photoncraft"]).unwrap().arch();
+        assert_eq!(arch("photoncraft-0.5.0-windows-x64.msi"), Some(Arch::X64));
+        assert_eq!(arch("photoncraft-0.5.0-windows-x86.msi"), Some(Arch::X86));
+        assert_eq!(arch("photoncraft-0.5.0-linux-aarch64.tar.gz"), Some(Arch::Arm64));
+        assert_eq!(arch("photoncraft-0.5.0-macos-universal.dmg"), None);
     }
 
     #[test]
     fn reads_asset_names() {
-        let n = parse_asset_name("photocraft-0.2.0-rc.1-windows-arm64-portable.zip", &["photocraft"]).unwrap();
+        let n = parse_asset_name("photoncraft-0.2.0-rc.1-windows-arm64-portable.zip", &["photoncraft"]).unwrap();
         assert_eq!((n.version.as_str(), n.token.as_str(), n.kind), ("0.2.0-rc.1", "windows-arm64", PackageKind::PortableZip));
-        let n = parse_asset_name("printcraft-0.2.1-linux-x86_64.tar.gz", &["pdfcraft", "printcraft"]).unwrap();
-        assert_eq!((n.stem.as_str(), n.kind), ("printcraft", PackageKind::TarGz));
-        for other in
-            ["photocraft-cli-0.5.0-macos-universal.zip", "photocraft-web-0.5.0.zip", "SHA256SUMS.txt", "photocraft-0.5.0-linux-x86_64.AppImage.zsync"]
-        {
-            assert_eq!(parse_asset_name(other, &["photocraft"]), None, "{other}");
+        let n = parse_asset_name("prismcraft-0.2.1-linux-x86_64.tar.gz", &["petricraft", "prismcraft"]).unwrap();
+        assert_eq!((n.stem.as_str(), n.kind), ("prismcraft", PackageKind::TarGz));
+        for other in [
+            "photoncraft-cli-0.5.0-macos-universal.zip",
+            "photoncraft-web-0.5.0.zip",
+            "SHA256SUMS.txt",
+            "photoncraft-0.5.0-linux-x86_64.AppImage.zsync",
+        ] {
+            assert_eq!(parse_asset_name(other, &["photoncraft"]), None, "{other}");
         }
-        // FigCraft also ships its collaboration server; that tarball is not the app.
-        assert_eq!(parse_asset_name("figcraft-server-0.5.1-linux-x86_64.tar.gz", &["figcraft"]), None);
-        assert!(parse_asset_name("figcraft-0.5.1-linux-x86_64.tar.gz", &["figcraft"]).is_some());
+        // FitCraft also ships its collaboration server; that tarball is not the app.
+        assert_eq!(parse_asset_name("fitcraft-server-0.5.1-linux-x86_64.tar.gz", &["fitcraft"]), None);
+        assert!(parse_asset_name("fitcraft-0.5.1-linux-x86_64.tar.gz", &["fitcraft"]).is_some());
     }
 
     /// Studio's underscore-form MSI and DMG names parse cleanly, including `x86_64` and non-ASCII prefixes.
@@ -851,78 +856,82 @@ mod tests {
     #[test]
     fn picks_the_native_build_first_and_falls_back_to_emulation() {
         let r = release(PHOTO);
-        let pick = |os, arch, kinds: &[PackageKind]| pick_asset(&r, &["photocraft"], Platform { os, arch }, kinds).map(|(a, _)| a.name.clone());
-        assert_eq!(pick(Os::MacOs, Arch::Arm64, &[PackageKind::Dmg]).as_deref(), Some("photocraft-0.5.0-macos-universal.dmg"));
-        assert_eq!(pick(Os::Windows, Arch::X64, &[PackageKind::Msi]).as_deref(), Some("photocraft-0.5.0-windows-x64.msi"));
+        let pick = |os, arch, kinds: &[PackageKind]| pick_asset(&r, &["photoncraft"], Platform { os, arch }, kinds).map(|(a, _)| a.name.clone());
+        assert_eq!(pick(Os::MacOs, Arch::Arm64, &[PackageKind::Dmg]).as_deref(), Some("photoncraft-0.5.0-macos-universal.dmg"));
+        assert_eq!(pick(Os::Windows, Arch::X64, &[PackageKind::Msi]).as_deref(), Some("photoncraft-0.5.0-windows-x64.msi"));
         // No arm64 MSI in this release: Windows on ARM runs the x64 build.
-        assert_eq!(pick(Os::Windows, Arch::Arm64, &[PackageKind::Msi]).as_deref(), Some("photocraft-0.5.0-windows-x64.msi"));
-        assert_eq!(pick(Os::Linux, Arch::Arm64, &[PackageKind::AppImage]).as_deref(), Some("photocraft-0.5.0-linux-aarch64.AppImage"));
+        assert_eq!(pick(Os::Windows, Arch::Arm64, &[PackageKind::Msi]).as_deref(), Some("photoncraft-0.5.0-windows-x64.msi"));
+        assert_eq!(pick(Os::Linux, Arch::Arm64, &[PackageKind::AppImage]).as_deref(), Some("photoncraft-0.5.0-linux-aarch64.AppImage"));
         assert_eq!(pick(Os::Linux, Arch::Arm64, &[PackageKind::TarGz]), None);
-        assert_eq!(pick(Os::Linux, Arch::Riscv64, &[PackageKind::TarGz]).as_deref(), Some("photocraft-0.5.0-linux-riscv64.tar.gz"));
-        assert_eq!(pick(Os::FreeBsd, Arch::X64, &[PackageKind::TarGz]).as_deref(), Some("photocraft-0.5.0-freebsd-x86_64.tar.gz"));
+        assert_eq!(pick(Os::Linux, Arch::Riscv64, &[PackageKind::TarGz]).as_deref(), Some("photoncraft-0.5.0-linux-riscv64.tar.gz"));
+        assert_eq!(pick(Os::FreeBsd, Arch::X64, &[PackageKind::TarGz]).as_deref(), Some("photoncraft-0.5.0-freebsd-x86_64.tar.gz"));
         // Preference order across kinds.
         assert_eq!(
             pick(Os::Windows, Arch::X64, &[PackageKind::PortableZip, PackageKind::Msi]).as_deref(),
-            Some("photocraft-0.5.0-windows-x64-portable.zip")
+            Some("photoncraft-0.5.0-windows-x64-portable.zip")
         );
-        assert_eq!(pick(Os::Windows, Arch::X86, &[PackageKind::PortableZip, PackageKind::Msi]).as_deref(), Some("photocraft-0.5.0-windows-x86.msi"));
+        assert_eq!(pick(Os::Windows, Arch::X86, &[PackageKind::PortableZip, PackageKind::Msi]).as_deref(), Some("photoncraft-0.5.0-windows-x86.msi"));
 
         let p_riscv = Platform { os: Os::Linux, arch: Arch::Riscv64 };
         assert_eq!(
-            pick_asset(&r, &["photocraft"], p_riscv, p_riscv.default_kinds()).map(|(a, _)| a.name.clone()).as_deref(),
-            Some("photocraft-0.5.0-linux-riscv64.tar.gz")
+            pick_asset(&r, &["photoncraft"], p_riscv, p_riscv.default_kinds()).map(|(a, _)| a.name.clone()).as_deref(),
+            Some("photoncraft-0.5.0-linux-riscv64.tar.gz")
         );
         assert_eq!(
-            pick_asset(&r, &["photocraft"], p_riscv, p_riscv.download_kinds()).map(|(a, _)| a.name.clone()).as_deref(),
-            Some("photocraft-0.5.0-linux-riscv64.tar.gz")
+            pick_asset(&r, &["photoncraft"], p_riscv, p_riscv.download_kinds()).map(|(a, _)| a.name.clone()).as_deref(),
+            Some("photoncraft-0.5.0-linux-riscv64.tar.gz")
         );
         let r_riscv_deb =
-            release(&["photocraft-0.5.0-linux-riscv64.tar.gz", "photocraft-0.5.0-linux-riscv64.deb", "photocraft-0.5.0-linux-riscv64.rpm"]);
+            release(&["photoncraft-0.5.0-linux-riscv64.tar.gz", "photoncraft-0.5.0-linux-riscv64.deb", "photoncraft-0.5.0-linux-riscv64.rpm"]);
         assert_eq!(
-            pick_asset(&r_riscv_deb, &["photocraft"], p_riscv, p_riscv.download_kinds()).map(|(a, _)| a.name.clone()).as_deref(),
-            Some("photocraft-0.5.0-linux-riscv64.deb")
+            pick_asset(&r_riscv_deb, &["photoncraft"], p_riscv, p_riscv.download_kinds()).map(|(a, _)| a.name.clone()).as_deref(),
+            Some("photoncraft-0.5.0-linux-riscv64.deb")
         );
     }
 
     #[test]
     fn strictly_matches_architecture_for_all_linux_package_formats() {
         let multi_arch_release = release(&[
-            "photocraft-0.5.0-linux-aarch64.AppImage",
-            "photocraft-0.5.0-linux-x86_64.AppImage",
-            "photocraft-0.5.0-linux-aarch64.deb",
-            "photocraft-0.5.0-linux-x86_64.deb",
-            "photocraft-0.5.0-linux-aarch64.rpm",
-            "photocraft-0.5.0-linux-x86_64.rpm",
-            "photocraft-0.5.0-linux-aarch64.pkg.tar.zst",
-            "photocraft-0.5.0-linux-x86_64.pkg.tar.zst",
-            "photocraft-0.5.0-linux-aarch64.flatpak",
-            "photocraft-0.5.0-linux-x86_64.flatpak",
-            "photocraft-0.5.0-linux-aarch64.tar.gz",
-            "photocraft-0.5.0-linux-x86_64.tar.gz",
+            "photoncraft-0.5.0-linux-aarch64.AppImage",
+            "photoncraft-0.5.0-linux-x86_64.AppImage",
+            "photoncraft-0.5.0-linux-aarch64.deb",
+            "photoncraft-0.5.0-linux-x86_64.deb",
+            "photoncraft-0.5.0-linux-aarch64.rpm",
+            "photoncraft-0.5.0-linux-x86_64.rpm",
+            "photoncraft-0.5.0-linux-aarch64.pkg.tar.zst",
+            "photoncraft-0.5.0-linux-x86_64.pkg.tar.zst",
+            "photoncraft-0.5.0-linux-aarch64.flatpak",
+            "photoncraft-0.5.0-linux-x86_64.flatpak",
+            "photoncraft-0.5.0-linux-aarch64.tar.gz",
+            "photoncraft-0.5.0-linux-x86_64.tar.gz",
         ]);
 
         let p_x64 = Platform { os: Os::Linux, arch: Arch::X64 };
         let p_arm64 = Platform { os: Os::Linux, arch: Arch::Arm64 };
 
         for kind in [PackageKind::AppImage, PackageKind::Deb, PackageKind::Rpm, PackageKind::ArchPkg, PackageKind::Flatpak, PackageKind::TarGz] {
-            let pick_x64 = pick_asset(&multi_arch_release, &["photocraft"], p_x64, &[kind]).map(|(a, _)| a.name.clone());
+            let pick_x64 = pick_asset(&multi_arch_release, &["photoncraft"], p_x64, &[kind]).map(|(a, _)| a.name.clone());
             assert!(pick_x64.as_deref().unwrap().contains("linux-x86_64"), "Expected x86_64 asset for {kind:?}, got {pick_x64:?}");
 
-            let pick_arm64 = pick_asset(&multi_arch_release, &["photocraft"], p_arm64, &[kind]).map(|(a, _)| a.name.clone());
+            let pick_arm64 = pick_asset(&multi_arch_release, &["photoncraft"], p_arm64, &[kind]).map(|(a, _)| a.name.clone());
             assert!(pick_arm64.as_deref().unwrap().contains("linux-aarch64"), "Expected aarch64 asset for {kind:?}, got {pick_arm64:?}");
         }
 
         // On x86_64 Linux, an aarch64-only asset must NEVER match or fall back
         let arm_only_release = release(&[
-            "photocraft-0.5.0-linux-aarch64.AppImage",
-            "photocraft-0.5.0-linux-aarch64.deb",
-            "photocraft-0.5.0-linux-aarch64.rpm",
-            "photocraft-0.5.0-linux-aarch64.pkg.tar.zst",
-            "photocraft-0.5.0-linux-aarch64.flatpak",
-            "photocraft-0.5.0-linux-aarch64.tar.gz",
+            "photoncraft-0.5.0-linux-aarch64.AppImage",
+            "photoncraft-0.5.0-linux-aarch64.deb",
+            "photoncraft-0.5.0-linux-aarch64.rpm",
+            "photoncraft-0.5.0-linux-aarch64.pkg.tar.zst",
+            "photoncraft-0.5.0-linux-aarch64.flatpak",
+            "photoncraft-0.5.0-linux-aarch64.tar.gz",
         ]);
         for kind in [PackageKind::AppImage, PackageKind::Deb, PackageKind::Rpm, PackageKind::ArchPkg, PackageKind::Flatpak, PackageKind::TarGz] {
-            assert_eq!(pick_asset(&arm_only_release, &["photocraft"], p_x64, &[kind]), None, "x86_64 must never match an aarch64 asset for {kind:?}");
+            assert_eq!(
+                pick_asset(&arm_only_release, &["photoncraft"], p_x64, &[kind]),
+                None,
+                "x86_64 must never match an aarch64 asset for {kind:?}"
+            );
         }
     }
     /// Real file lists from community apps' releases, which name their builds in other ways.

@@ -701,7 +701,7 @@ impl NativeBackend {
                 let snapshot = nightly_detection_snapshot(&shared, app);
                 let found = nightly_detection_result(app, &snapshot, &paths, platform);
                 #[cfg(test)]
-                if app.id == "photocraft" {
+                if app.id == "photoncraft" {
                     let hook = shared.nightly_detection_observer.lock().unwrap_or_else(PoisonError::into_inner).take();
                     if let Some(hook) = hook {
                         hook(found.as_ref().ok().and_then(Option::as_ref).is_none());
@@ -4403,7 +4403,7 @@ mod tests {
             let (gather, seen) = (gather.clone(), seen.clone());
             move || seen.lock().unwrap().push(gather.open())
         });
-        let app = CraftApp::by_id("photocraft").unwrap();
+        let app = CraftApp::by_id("photoncraft").unwrap();
         let installed = Installed {
             version: version::parse("0.5.0"),
             source: InstallSource::Flatpak,
@@ -4454,7 +4454,7 @@ mod tests {
             let seen = seen.clone();
             move || *seen.lock().unwrap() += 1
         });
-        let app = CraftApp::by_id("photocraft").unwrap();
+        let app = CraftApp::by_id("photoncraft").unwrap();
         let installed = Installed {
             version: version::parse("0.5.0"),
             source: InstallSource::Flatpak,
@@ -4477,8 +4477,8 @@ mod tests {
     /// A "Replace" answer covers the path that was shown, never a destination that changed since.
     #[test]
     fn replacing_needs_consent_for_the_exact_path_in_the_way() {
-        let shown = std::path::Path::new("/home/a/Applications/photocraft-0.5.0-linux-x86_64.AppImage");
-        let moved = std::path::Path::new("/home/a/Applications/photocraft-0.6.0-linux-x86_64.AppImage");
+        let shown = std::path::Path::new("/home/a/Applications/photoncraft-0.5.0-linux-x86_64.AppImage");
+        let moved = std::path::Path::new("/home/a/Applications/photoncraft-0.6.0-linux-x86_64.AppImage");
         let approved = shown.display().to_string();
         assert_eq!(replace_consent(None, None), Consent::Free);
         assert_eq!(replace_consent(None, Some(&approved)), Consent::Free, "nothing in the way: nothing to overwrite");
@@ -4512,7 +4512,7 @@ mod tests {
 
     #[test]
     fn only_a_version_chosen_by_name_below_the_installed_one_looks_for_a_package_to_put_back() {
-        let app = CraftApp::by_id("filmcraft").unwrap();
+        let app = CraftApp::by_id("flowcraft").unwrap();
         let installed = Installed {
             version: version::parse("0.14.0"),
             source: InstallSource::Msi,
@@ -4543,7 +4543,7 @@ mod tests {
         };
         let portable = Installed { source: InstallSource::Launcher, ..installed.clone() };
         let gone = refused(downgrade_previous(app, &pinned, &tagged("0.13.0"), Some(&portable), false, None, || Ok(vec![tagged("0.13.0")])));
-        assert!(gone.contains("FilmCraft 0.14.0 isn't published any more") && gone.contains("Nothing was changed"), "{gone}");
+        assert!(gone.contains("FlowCraft 0.14.0 isn't published any more") && gone.contains("Nothing was changed"), "{gone}");
         let offline = refused(downgrade_previous(app, &pinned, &tagged("0.13.0"), Some(&installed), false, None, || Err("offline".into())));
         assert!(offline.contains("(offline)") && offline.contains("nothing was changed"), "{offline}");
     }
@@ -4560,7 +4560,7 @@ mod tests {
     /// asks before going back with nothing to put back, and goes back once the person agreed.
     #[test]
     fn a_withdrawn_installer_copy_goes_back_without_a_way_back_only_once_the_person_agrees() {
-        let app = CraftApp::by_id("photocraft").unwrap();
+        let app = CraftApp::by_id("photoncraft").unwrap();
         let withdrawn = msi_copy("0.24.0");
         let published = || Ok(vec![tagged("0.23.1"), tagged("0.23.0")]);
         let picked = |fallback: Option<WayBack>| Chosen { tag: "v0.23.1".into(), fallback };
@@ -4608,7 +4608,7 @@ mod tests {
     /// candidate to put back, whether the latest release was picked in the dialog or pinned.
     #[test]
     fn going_back_from_an_installed_release_candidate_puts_the_candidate_back() {
-        let app = CraftApp::by_id("photocraft").unwrap();
+        let app = CraftApp::by_id("photoncraft").unwrap();
         let rc = msi_copy("0.24.0-rc.1");
         let picked = Chosen { tag: "v0.23.1".into(), fallback: None };
         let back = downgrade_previous(app, &VersionTrack::Stable, &tagged("0.23.1"), Some(&rc), false, Some(&picked), || Ok(published()));
@@ -4628,7 +4628,7 @@ mod tests {
     /// to anything but the latest release stays refused.
     #[test]
     fn a_stuck_installer_copy_goes_back_to_the_latest_release_only_once_the_person_agrees() {
-        let app = CraftApp::by_id("photocraft").unwrap();
+        let app = CraftApp::by_id("photoncraft").unwrap();
         let stuck = msi_copy("0.24.0");
         let latest = tagged("0.23.1");
         let picked = |fallback: Option<&str>| Chosen { tag: "v0.23.1".into(), fallback: fallback.map(|tag| WayBack::Release(tag.into())) };
@@ -4675,7 +4675,7 @@ mod tests {
         let mut shared = shared();
         // A different registration with the previous version's numbers is still on the machine.
         shared.host = HostDetection::Stub(Arc::new(|_| Some(Installed { package: Some(LEFTOVER.into()), ..msi_copy("0.24.0") })));
-        let app = CraftApp::by_id("photocraft").unwrap();
+        let app = CraftApp::by_id("photoncraft").unwrap();
         let previous = Release { prerelease: true, ..tagged("0.24.0-rc.1") };
         remember_put_back(app, &shared, &paths, &previous, &install::PutBack { product_code: CREATED.into() });
         let recorded = shared.manifest.lock().unwrap().releases.get(app.id).cloned();
@@ -4692,7 +4692,7 @@ mod tests {
     /// fallback is offered rather than refused.
     #[test]
     fn only_a_record_of_the_copy_itself_decides_what_going_back_may_put_back() {
-        let app = CraftApp::by_id("photocraft").unwrap();
+        let app = CraftApp::by_id("photoncraft").unwrap();
         let stuck = msi_copy("0.24.0");
         let code = stuck.package.clone().unwrap();
         let record = |tag: &str, version: &str| crate::manifest::InstalledRelease { tag: tag.into(), version: version.into(), package: code.clone() };
@@ -4767,14 +4767,14 @@ mod tests {
     #[test]
     fn an_install_cannot_use_a_stale_release_from_a_different_track() {
         let mut release = Release { tag: "v0.8.0".into(), version: version::parse("v0.8.0"), ..Default::default() };
-        assert!(!release_matches_track(CraftApp::by_id("photocraft").unwrap(), &release, &VersionTrack::Nightly, false));
-        assert!(!release_matches_track(CraftApp::by_id("photocraft").unwrap(), &release, &VersionTrack::Pinned("v0.7.0".into()), false));
-        assert!(release_matches_track(CraftApp::by_id("photocraft").unwrap(), &release, &VersionTrack::Stable, false));
+        assert!(!release_matches_track(CraftApp::by_id("photoncraft").unwrap(), &release, &VersionTrack::Nightly, false));
+        assert!(!release_matches_track(CraftApp::by_id("photoncraft").unwrap(), &release, &VersionTrack::Pinned("v0.7.0".into()), false));
+        assert!(release_matches_track(CraftApp::by_id("photoncraft").unwrap(), &release, &VersionTrack::Stable, false));
         release.tag = "v0.9.0-nightly.20261028".into();
         release.version = version::parse(&release.tag);
         release.prerelease = true;
-        assert!(release_matches_track(CraftApp::by_id("photocraft").unwrap(), &release, &VersionTrack::Nightly, false));
-        assert!(!release_matches_track(CraftApp::by_id("photocraft").unwrap(), &release, &VersionTrack::Stable, false));
+        assert!(release_matches_track(CraftApp::by_id("photoncraft").unwrap(), &release, &VersionTrack::Nightly, false));
+        assert!(!release_matches_track(CraftApp::by_id("photoncraft").unwrap(), &release, &VersionTrack::Stable, false));
     }
 
     /// A Nightly is never the Stable track's copy: not for an app with its own Nightly
@@ -4911,7 +4911,7 @@ mod tests {
     fn nightly_track_prefers_a_fresh_catalog_answer_without_requesting_github() {
         let github = CountingGitHub::default();
         let shared = shared();
-        let photo = CraftApp::by_id("photocraft").unwrap();
+        let photo = CraftApp::by_id("photoncraft").unwrap();
         let tag = "v0.24.0-nightly.20261009.1.1";
         let mut feed = feed();
         feed.apps.get_mut(photo.id).unwrap().nightly = Some(sciencecraft_launcher_core::feed::FeedRelease {
@@ -4997,7 +4997,7 @@ mod tests {
     fn feed() -> Feed {
         Feed::parse(
             r#"{"release_info": {"apps": {
-            "photocraft": {"repo": "storytold/photocraft", "latest_release": {"tag": "v0.6.0"}, "app_last_fetched": "2026-10-09T13:00:00Z"}
+            "photoncraft": {"repo": "storytold/photoncraft", "latest_release": {"tag": "v0.6.0"}, "app_last_fetched": "2026-10-09T13:00:00Z"}
         }}}"#,
         )
         .unwrap()
@@ -5047,7 +5047,7 @@ mod tests {
 
     #[test]
     fn a_local_mirror_answers_for_every_app_on_its_own() {
-        let photo = CraftApp::by_id("photocraft").unwrap();
+        let photo = CraftApp::by_id("photoncraft").unwrap();
         let word = CraftApp::by_id("wordcraft").unwrap();
         let feed = feed().with_mirror("http://127.0.0.1:8787/");
         // Listed: found, even long after the sync.
@@ -5068,11 +5068,11 @@ mod tests {
     fn github_is_only_the_fallback_and_is_asked_rarely() {
         let github = CountingGitHub::default();
         let shared = shared();
-        let photo = CraftApp::by_id("photocraft").unwrap();
+        let photo = CraftApp::by_id("photoncraft").unwrap();
         let word = CraftApp::by_id("wordcraft").unwrap();
         let feed = feed();
 
-        // The feed vouches for PhotoCraft: GitHub isn't asked.
+        // The feed vouches for PhotonCraft: GitHub isn't asked.
         let (latest, _, used) = latest_for(photo, Some(&feed), LOADED, &github, &shared, false, false, NOW);
         assert!(matches!(latest, Some(LatestRelease::Found(ref r)) if r.tag == "v0.6.0"));
         assert_eq!(used, Some(Source::Feed));
@@ -5123,7 +5123,7 @@ mod tests {
             }
             fn save(&self) {}
         }
-        let photo = CraftApp::by_id("photocraft").unwrap();
+        let photo = CraftApp::by_id("photoncraft").unwrap();
         let (feed, shared) = (feed(), shared());
         let pre = Fallback { trust_feed: false, ..LOADED };
         let github = SavedRc(AtomicUsize::new(0), Mutex::new(Some("v0.6.0-rc.1")));
@@ -5170,7 +5170,7 @@ mod tests {
     /// everything has loaded: checks every 12 minutes ask about an app once in the hour (#713).
     #[test]
     fn with_pre_releases_the_check_plan_keeps_github_to_the_hourly_pace() {
-        let photo = CraftApp::by_id("photocraft").unwrap();
+        let photo = CraftApp::by_id("photoncraft").unwrap();
         let (feed, plan) = remote_plan(true, (Some(feed()), LOADED));
         assert!(!plan.trust_feed, "the feed can't settle a beta or RC");
         let (github, shared) = (CountedAsks(AtomicUsize::new(0)), shared());
@@ -5184,12 +5184,12 @@ mod tests {
 
     #[test]
     fn signed_channel_aware_plan_uses_rc_and_keeps_it_on_github_failure() {
-        let photo = CraftApp::by_id("photocraft").unwrap();
+        let photo = CraftApp::by_id("photoncraft").unwrap();
         let catalog = Feed::parse_catalog_toml(
             r#"generated_at = "2026-10-09T13:00:00Z"
 [[apps]]
-id = "photocraft"
-repo = "storytold/photocraft"
+id = "photoncraft"
+repo = "storytold/photoncraft"
 [apps.releases.stable]
 tag = "v0.23.1"
 [apps.releases.prerelease]
@@ -5214,7 +5214,7 @@ prerelease = true
     /// on asks again at once, not after the hour.
     #[test]
     fn turning_pre_releases_on_asks_github_again_within_the_hour() {
-        let photo = CraftApp::by_id("photocraft").unwrap();
+        let photo = CraftApp::by_id("photoncraft").unwrap();
         let (feed, shared) = (feed(), shared());
         let plan = Fallback { trust_feed: false, ..LOADED };
         let github = CountedAsks(AtomicUsize::new(0));
@@ -5414,9 +5414,9 @@ prerelease = true
     #[test]
     fn a_reused_forced_check_keeps_the_users_priority() {
         let shared = shared();
-        assert_eq!(github_priority(CraftApp::by_id("photocraft").unwrap(), &VersionTrack::Stable, &shared, false), Priority::NotInstalled);
+        assert_eq!(github_priority(CraftApp::by_id("photoncraft").unwrap(), &VersionTrack::Stable, &shared, false), Priority::NotInstalled);
         shared.reusing_forced.store(true, Ordering::SeqCst);
-        assert_eq!(github_priority(CraftApp::by_id("photocraft").unwrap(), &VersionTrack::Stable, &shared, false), Priority::User);
+        assert_eq!(github_priority(CraftApp::by_id("photoncraft").unwrap(), &VersionTrack::Stable, &shared, false), Priority::User);
     }
 
     /// With pre-releases on, GitHub's turn refused (by the budget, say) with nothing saved leaves
@@ -5436,7 +5436,7 @@ prerelease = true
             }
             fn save(&self) {}
         }
-        let photo = CraftApp::by_id("photocraft").unwrap();
+        let photo = CraftApp::by_id("photoncraft").unwrap();
         let plan = remote_plan(true, (None, LOADED)).1;
         let (latest, _, used) = latest_for(photo, Some(&feed()), plan, &Refused, &shared(), true, false, NOW);
         assert!(matches!(latest, Some(LatestRelease::Found(ref r)) if r.tag == "v0.6.0"), "{latest:?}");
@@ -5469,7 +5469,7 @@ prerelease = true
                 Some("v0.8.0".into())
             }
         }
-        let photo = CraftApp::by_id("photocraft").unwrap();
+        let photo = CraftApp::by_id("photoncraft").unwrap();
         let tag = |latest: Option<LatestRelease>| match latest {
             Some(LatestRelease::Found(r)) => r.tag,
             other => format!("{other:?}"),
@@ -5508,7 +5508,7 @@ prerelease = true
                 Some("v0.7.0".into())
             }
         }
-        let photo = CraftApp::by_id("photocraft").unwrap();
+        let photo = CraftApp::by_id("photoncraft").unwrap();
         let shared = shared();
         // The forced check a minute ago asked GitHub; this press reuses it.
         shared.github_asked.lock().unwrap().insert(asked_key(photo, false), NOW - 60);
@@ -5547,7 +5547,7 @@ prerelease = true
         crate::paths::write_atomic(&paths.feed_cache(), &serde_json::to_vec(&saved).unwrap()).unwrap();
         let feed = load_feed(&paths).unwrap();
         let now = feed.last_fetched.unwrap();
-        let app = CraftApp::by_id("photocraft").unwrap();
+        let app = CraftApp::by_id("photoncraft").unwrap();
         assert!(matches!(feed.answer(app, now), FeedAnswer::Fresh(Some(_))), "the saved catalog vouches for a release");
 
         let asked = |force| {
@@ -5586,8 +5586,8 @@ prerelease = true
                 self.newest.map(str::to_string)
             }
         }
-        let photo = CraftApp::by_id("photocraft").unwrap();
-        let feed = feed(); // vouches for PhotoCraft v0.6.0
+        let photo = CraftApp::by_id("photoncraft").unwrap();
+        let feed = feed(); // vouches for PhotonCraft v0.6.0
         let github = |newest| Ahead { newest, asked: AtomicUsize::new(0) };
 
         // GitHub names the release the feed has: Refresh takes the feed's answer, asking nothing more.
@@ -5613,7 +5613,7 @@ prerelease = true
         }
     }
 
-    const APP: &str = "photocraft";
+    const APP: &str = "photoncraft";
 
     #[test]
     fn a_detection_is_dropped_once_the_apps_record_changed_under_it() {
@@ -5628,7 +5628,7 @@ prerelease = true
         let moved = crate::manifest::Record {
             version: "0.4.0".into(),
             kind: PackageKind::PortableZip,
-            path: root.path().join("moved").join("photocraft.exe"),
+            path: root.path().join("moved").join("photoncraft.exe"),
             installed_at: 1,
             files: vec![],
             needs_root: false,
@@ -5647,12 +5647,12 @@ prerelease = true
         let root = tempfile::tempdir().unwrap();
         let backend = backend(root.path(), Platform { os: Os::Windows, arch: Arch::X64 }, None);
         let (shared, paths) = (&backend.shared, &backend.paths);
-        let own = root.path().join("apps").join("photocraft");
+        let own = root.path().join("apps").join("photoncraft");
         std::fs::create_dir_all(own.join("data")).unwrap();
         let record = crate::manifest::Record {
             version: "0.4.0".into(),
             kind: PackageKind::PortableZip,
-            path: own.join("photocraft.exe"),
+            path: own.join("photoncraft.exe"),
             installed_at: 1,
             files: vec![],
             needs_root: false,
@@ -5660,7 +5660,7 @@ prerelease = true
         let inside = own.join("data");
         let taken = || {
             let restarted = Manifest::load(&paths.manifest());
-            crate::relocate::taken(&restarted, "filmcraft", &inside, |_, record| record.path.is_file())
+            crate::relocate::taken(&restarted, "flowcraft", &inside, |_, record| record.path.is_file())
         };
         assert_eq!(guard_folder(shared, paths, Some(&record)), Ok(None), "the program was gone before the update");
         assert_eq!(taken(), None);
@@ -5700,7 +5700,7 @@ prerelease = true
         assert!(overtaken(&backend.shared, APP, during, read.as_ref()), "what was read inside the job must not follow the job's report");
     }
 
-    /// A PhotoCraft release with one file per platform and format, so whichever this machine
+    /// A PhotonCraft release with one file per platform and format, so whichever this machine
     /// installs is there.
     fn release(version: &str) -> Release {
         let suffixes = ["-portable.zip", ".tar.gz", ".msi", ".dmg", ".AppImage", ".deb", ".rpm", ".flatpak"];
@@ -5745,7 +5745,7 @@ prerelease = true
         let msi = Installed {
             version: None,
             source: sciencecraft_launcher_core::InstallSource::Msi,
-            location: r"C:\Apps\PhotoCraft\photocraft.exe".into(),
+            location: r"C:\Apps\PhotonCraft\photoncraft.exe".into(),
             package: None,
             externally_managed: false,
             origin: None,
@@ -5770,7 +5770,7 @@ prerelease = true
         let msi = Installed {
             version: None,
             source: sciencecraft_launcher_core::InstallSource::Msi,
-            location: r"C:\Apps\PhotoCraft\photocraft.exe".into(),
+            location: r"C:\Apps\PhotonCraft\photoncraft.exe".into(),
             package: None,
             externally_managed: false,
             origin: None,
@@ -5780,7 +5780,7 @@ prerelease = true
         let launcher = Installed {
             version: None,
             source: sciencecraft_launcher_core::InstallSource::Launcher,
-            location: r"D:\Craft Apps\PhotoCraft\photocraft.exe".into(),
+            location: r"D:\Craft Apps\PhotonCraft\photoncraft.exe".into(),
             package: None,
             externally_managed: false,
             origin: None,
@@ -5819,7 +5819,7 @@ prerelease = true
         let existing = Installed {
             version: None,
             source: sciencecraft_launcher_core::InstallSource::Deb,
-            location: "/usr/bin/photocraft".into(),
+            location: "/usr/bin/photoncraft".into(),
             package: None,
             externally_managed: false,
             origin: None,
@@ -6026,7 +6026,7 @@ prerelease = true
         let paths = Paths::under(dir.path());
         let cache = paths.download_counts();
         std::fs::create_dir_all(cache.parent().unwrap()).unwrap();
-        let saved = br#"{"repos":{"storytold/photocraft":{"asked_at":1,"total":10}}}"#;
+        let saved = br#"{"repos":{"storytold/photoncraft":{"asked_at":1,"total":10}}}"#;
         std::fs::write(&cache, saved).unwrap();
         let requests = Arc::new(Mutex::new(Vec::new()));
         let http = Http::new().unwrap().without_token().with_test_transport(requests.clone(), |_, _| Ok(None));
@@ -6042,7 +6042,7 @@ prerelease = true
         let dir = tempfile::tempdir().unwrap();
         let mut backend = backend(dir.path(), Platform { os: Os::Linux, arch: Arch::X64 }, None);
         backend.spawn = Arc::new(|work| work());
-        backend.shared.installed.lock().unwrap().insert(APP.into(), copy_of("0.5.0", InstallSource::Launcher, "/nonexistent/photocraft.AppImage"));
+        backend.shared.installed.lock().unwrap().insert(APP.into(), copy_of("0.5.0", InstallSource::Launcher, "/nonexistent/photoncraft.AppImage"));
 
         backend.send(Command::Reveal { app: APP.into() });
         let events = backend.poll();
@@ -6059,7 +6059,7 @@ prerelease = true
     #[cfg(target_os = "linux")]
     #[test]
     fn reveal_installed_resolves_flatpak_deployment_folder_with_scope() {
-        let mut inst = copy_of("0.5.0", InstallSource::Flatpak, "ai.storyteller.photocraft");
+        let mut inst = copy_of("0.5.0", InstallSource::Flatpak, "ai.storyteller.photoncraft");
         inst.installation = Some("extra".into());
         let mut looked_up = None;
         let mut opened = None;
@@ -6067,7 +6067,7 @@ prerelease = true
             &inst,
             |id, installation| {
                 looked_up = Some((id.to_owned(), installation.map(str::to_owned)));
-                Some(std::path::PathBuf::from("/mnt/games/flatpak/app/ai.storyteller.photocraft/current/active"))
+                Some(std::path::PathBuf::from("/mnt/games/flatpak/app/ai.storyteller.photoncraft/current/active"))
             },
             |path| {
                 opened = Some(path.to_path_buf());
@@ -6076,8 +6076,8 @@ prerelease = true
             |_| Err("Flatpak deployment folders open directly instead of calling reveal()".into()),
         );
         assert_eq!(result, Ok(()));
-        assert_eq!(looked_up, Some(("ai.storyteller.photocraft".into(), Some("extra".into()))));
-        assert_eq!(opened, Some(std::path::PathBuf::from("/mnt/games/flatpak/app/ai.storyteller.photocraft/current/active")));
+        assert_eq!(looked_up, Some(("ai.storyteller.photoncraft".into(), Some("extra".into()))));
+        assert_eq!(opened, Some(std::path::PathBuf::from("/mnt/games/flatpak/app/ai.storyteller.photoncraft/current/active")));
     }
 
     /// Each answer tells the UI whether an install would go ahead before it says the release is
@@ -6096,7 +6096,7 @@ prerelease = true
         publish_latest(app, LatestRelease::Found(stable("0.5.0")), Origin::GitHub, &backend.shared, Some(platform));
         assert_eq!(told(backend.poll()), ["latest"], "nothing installed: no answer");
 
-        publish_detected(app, Some(copy_of("0.4.0", InstallSource::Launcher, "/Applications/PhotoCraft.app")), &backend.shared, Some(platform));
+        publish_detected(app, Some(copy_of("0.4.0", InstallSource::Launcher, "/Applications/PhotonCraft.app")), &backend.shared, Some(platform));
         assert_eq!(told(backend.poll()), ["installable true", "detected"]);
 
         let mut windows_only = stable("0.6.0");
@@ -6159,7 +6159,7 @@ prerelease = true
         let mut backend = backend(dir.path(), platform, None);
         system_installs(&backend, vec![PackageKind::Dmg]);
         backend.shared.latest.lock().unwrap().insert(APP.to_string(), stable("0.6.0"));
-        backend.shared.installed.lock().unwrap().insert(APP.to_string(), copy_of("0.4.0", InstallSource::Launcher, "/Applications/PhotoCraft.app"));
+        backend.shared.installed.lock().unwrap().insert(APP.to_string(), copy_of("0.4.0", InstallSource::Launcher, "/Applications/PhotonCraft.app"));
         let installable = |events: Vec<Event>| told(events).into_iter().filter(|t| t.starts_with("installable")).collect::<Vec<_>>();
 
         report_partial(app, &backend.shared, &backend.paths, Some(platform));
@@ -6181,7 +6181,7 @@ prerelease = true
         let asked = Instant::now().checked_sub(SYSTEM_KINDS_FOR * 2).unwrap_or_else(Instant::now);
         *backend.shared.system.lock().unwrap() = Some((asked, install::SystemKinds { available: vec![PackageKind::Dmg], can_pacman: false }));
         backend.shared.latest.lock().unwrap().insert(APP.to_string(), stable("0.6.0"));
-        backend.shared.installed.lock().unwrap().insert(APP.to_string(), copy_of("0.4.0", InstallSource::Launcher, "/Applications/PhotoCraft.app"));
+        backend.shared.installed.lock().unwrap().insert(APP.to_string(), copy_of("0.4.0", InstallSource::Launcher, "/Applications/PhotonCraft.app"));
 
         let answer = {
             let _reporting = backend.shared.reporting.lock().unwrap();
@@ -6201,7 +6201,7 @@ prerelease = true
         let dir = tempfile::tempdir().unwrap();
         let backend = backend(dir.path(), platform, None);
         system_installs(&backend, vec![PackageKind::Dmg]);
-        let installed = copy_of("0.4.0", InstallSource::Launcher, "/Applications/PhotoCraft.app");
+        let installed = copy_of("0.4.0", InstallSource::Launcher, "/Applications/PhotonCraft.app");
         publish_detected(app, Some(installed.clone()), &backend.shared, Some(platform));
         let shared = backend.shared.clone();
         let publisher = std::thread::spawn(move || {
@@ -6239,7 +6239,7 @@ prerelease = true
         let mut backend = backend(dir.path(), platform, None);
         system_installs(&backend, vec![PackageKind::Dmg]);
         backend.shared.latest.lock().unwrap().insert(APP.to_string(), stable("0.6.0"));
-        let installed = copy_of("0.4.0", InstallSource::Launcher, "/Applications/PhotoCraft.app");
+        let installed = copy_of("0.4.0", InstallSource::Launcher, "/Applications/PhotonCraft.app");
 
         publish_detected(app, Some(installed.clone()), &backend.shared, Some(platform));
         assert_eq!(told(backend.poll()), ["installable true", "detected"]);
@@ -6262,7 +6262,7 @@ prerelease = true
         // Nothing this system could download: only `flatpak update` can say yes.
         system_installs(&backend, Vec::new());
         backend.shared.latest.lock().unwrap().insert(APP.to_string(), stable("0.5.0"));
-        let flatpark = Installed { externally_managed: true, ..copy_of("0.5.0", InstallSource::Flatpak, "ai.storyteller.photocraft") };
+        let flatpark = Installed { externally_managed: true, ..copy_of("0.5.0", InstallSource::Flatpak, "ai.storyteller.photoncraft") };
         let options = BackendOptions::default();
         assert_eq!(repository_update(app, Some(&flatpark), &options).map(|u| u.is_ok()), Some(cfg!(target_os = "linux")));
 
@@ -6419,7 +6419,7 @@ prerelease = true
         assert!(!ids.iter().any(|id| backend.shared.jobs.lock().unwrap().contains_key(*id)), "and the jobs are free again");
     }
 
-    /// Wherever the tests run: with or without a PhotoCraft installed on the machine (here a
+    /// Wherever the tests run: with or without a PhotonCraft installed on the machine (here a
     /// stubbed host Flatpak, newer than any release the backend knows), JobFinished observers see
     /// the job's final busy state and download plan.
     #[test]
@@ -6430,8 +6430,8 @@ prerelease = true
         let host_flatpak = || Installed {
             version: version::parse("99.0.0"),
             source: InstallSource::Flatpak,
-            location: "ai.storyteller.photocraft".into(),
-            package: Some("ai.storyteller.photocraft".into()),
+            location: "ai.storyteller.photoncraft".into(),
+            package: Some("ai.storyteller.photoncraft".into()),
             externally_managed: false,
             origin: None,
             installation: Some("system".into()),
@@ -6567,7 +6567,7 @@ prerelease = true
             Installed {
                 version: None,
                 source: InstallSource::Msi,
-                location: r"C:\Apps\PhotoCraft\photocraft.exe".into(),
+                location: r"C:\Apps\PhotonCraft\photoncraft.exe".into(),
                 package: None,
                 externally_managed: false,
                 origin: None,
@@ -6855,13 +6855,13 @@ prerelease = true
         let dir = tempfile::tempdir().unwrap();
         let mut backend = backend(dir.path(), platform, None);
         let mut options = BackendOptions::default();
-        options.versions.insert("pdfcraft".into(), VersionTrack::Pinned("v0.13.0".into()));
+        options.versions.insert("petricraft".into(), VersionTrack::Pinned("v0.13.0".into()));
         backend.send(Command::Configure(options));
         let pins = craft_update::pins::Pins::load(&dir.path().join("versions.json"));
-        assert_eq!(pins.track("pdfcraft"), Some(craft_update::pins::VersionTrack::Pinned("v0.13.0".into())));
+        assert_eq!(pins.track("petricraft"), Some(craft_update::pins::VersionTrack::Pinned("v0.13.0".into())));
         backend.send(Command::Configure(BackendOptions::default()));
         let pins = craft_update::pins::Pins::load(&dir.path().join("versions.json"));
-        assert_eq!(pins.choice("pdfcraft"), craft_update::pins::Choice::Stable);
+        assert_eq!(pins.choice("petricraft"), craft_update::pins::Choice::Stable);
     }
 
     #[test]
@@ -6958,20 +6958,20 @@ prerelease = true
     #[test]
     fn the_launcher_gives_up_waiting_and_names_the_busy_apps() {
         let jobs = Mutex::new(HashMap::new());
-        for id in [LAUNCHER_ID, "photocraft"] {
+        for id in [LAUNCHER_ID, "photoncraft"] {
             jobs.lock().unwrap().insert(id.to_string(), Arc::new(Stop::default()));
         }
         let restarting = AtomicBool::new(false);
         let error = claim_restart(&jobs, &restarting, &Stop::default(), Duration::from_millis(300), &mut || {}).unwrap_err();
-        assert!(error.contains("PhotoCraft was still installing") && error.contains("cancel it"), "{error}");
+        assert!(error.contains("PhotonCraft was still installing") && error.contains("cancel it"), "{error}");
         assert!(!restarting.load(Ordering::SeqCst));
-        assert!(restart_blocked(vec!["WordCraft", "FilmCraft"]).contains("FilmCraft, WordCraft were still installing"));
+        assert!(restart_blocked(vec!["WordCraft", "FlowCraft"]).contains("FlowCraft, WordCraft were still installing"));
     }
 
     #[test]
     fn the_launcher_restarts_only_once_every_other_job_has_ended() {
         let jobs = Mutex::new(HashMap::new());
-        for id in [LAUNCHER_ID, "photocraft", "filmcraft"] {
+        for id in [LAUNCHER_ID, "photoncraft", "flowcraft"] {
             jobs.lock().unwrap().insert(id.to_string(), Arc::new(Stop::default()));
         }
         let restarting = AtomicBool::new(false);
@@ -6982,10 +6982,10 @@ prerelease = true
             let claim = scope.spawn(move || claim_restart(jobs, restarting, stop, RESTART_WAIT, &mut || waiting.send(()).unwrap()));
             waits.recv().unwrap();
             // One install ends; another is still running or queued.
-            jobs.lock().unwrap().remove("photocraft");
+            jobs.lock().unwrap().remove("photoncraft");
             std::thread::sleep(Duration::from_millis(250));
             assert!(!claim.is_finished() && !restarting.load(Ordering::SeqCst));
-            jobs.lock().unwrap().remove("filmcraft");
+            jobs.lock().unwrap().remove("flowcraft");
             assert_eq!(claim.join().unwrap(), Ok(()));
         });
         assert!(restarting.load(Ordering::SeqCst));
@@ -7000,7 +7000,7 @@ prerelease = true
     #[test]
     fn a_cancelled_launcher_update_stops_waiting_and_claims_nothing() {
         let jobs =
-            Mutex::new(HashMap::from([(LAUNCHER_ID.to_string(), Arc::new(Stop::default())), ("photocraft".to_string(), Arc::new(Stop::default()))]));
+            Mutex::new(HashMap::from([(LAUNCHER_ID.to_string(), Arc::new(Stop::default())), ("photoncraft".to_string(), Arc::new(Stop::default()))]));
         let restarting = AtomicBool::new(false);
         let stop = Stop::default();
         let (waiting, waits) = mpsc::channel();

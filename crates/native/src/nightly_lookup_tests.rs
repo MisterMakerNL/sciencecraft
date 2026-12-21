@@ -7,7 +7,7 @@ use std::cell::Cell;
 
 const NOW: i64 = 1_795_190_400;
 fn app() -> &'static CraftApp {
-    CraftApp::by_id("photocraft").unwrap()
+    CraftApp::by_id("photoncraft").unwrap()
 }
 fn platform() -> Platform {
     Platform { os: Os::Linux, arch: Arch::X64 }
@@ -24,7 +24,7 @@ fn api(page: usize) -> String {
 }
 
 /// `key()` is what the Nightly scheduling state is saved under, and it contains the adapter's
-/// Debug name. PhotoCraft's three keys read exactly as they did before the adapter became a table
+/// Debug name. PhotonCraft's three keys read exactly as they did before the adapter became a table
 /// row; a changed Debug name would silently drop every existing user's saved scheduling state.
 #[test]
 fn every_app_is_verified_within_six_hours_under_the_developers_budget() {
@@ -201,25 +201,25 @@ fn invalidate_forgets_a_sweeps_deferred_snapshot() {
 fn persisted_scheduling_keys_keep_each_apps_existing_identity() {
     assert_eq!(
         key(app(), Platform { os: Os::Linux, arch: Arch::X64 }),
-        "craft-nightly/v1:storytold/photocraft:photocraft:Linux:X64:PhotoCraftLinuxV1"
+        "craft-nightly/v1:storytold/photoncraft:photoncraft:Linux:X64:PhotonCraftLinuxV1"
     );
     assert_eq!(
         key(app(), Platform { os: Os::Windows, arch: Arch::X64 }),
-        "craft-nightly/v1:storytold/photocraft:photocraft:Windows:X64:PhotoCraftWindowsV1"
+        "craft-nightly/v1:storytold/photoncraft:photoncraft:Windows:X64:PhotonCraftWindowsV1"
     );
     assert_eq!(
         key(app(), Platform { os: Os::MacOs, arch: Arch::Arm64 }),
-        "craft-nightly/v1:storytold/photocraft:photocraft:MacOs:Arm64:PhotoCraftMacV1"
+        "craft-nightly/v1:storytold/photoncraft:photoncraft:MacOs:Arm64:PhotonCraftMacV1"
     );
     let cad = CraftApp::by_id("cadcraft").unwrap();
     assert_eq!(key(cad, Platform { os: Os::Linux, arch: Arch::X64 }), "craft-nightly/v1:storytold/cadcraft:cadcraft:Linux:X64:CADCraftLinuxV1");
     assert_eq!(key(cad, Platform { os: Os::Windows, arch: Arch::X64 }), "craft-nightly/v1:storytold/cadcraft:cadcraft:Windows:X64:CADCraftWindowsV1");
-    let pdf = CraftApp::by_id("pdfcraft").unwrap();
-    assert_eq!(key(pdf, Platform { os: Os::Linux, arch: Arch::X64 }), "craft-nightly/v1:storytold/pdfcraft:pdfcraft:Linux:X64:PdfCraftLinuxV1");
-    let ca = CraftApp::by_id("craft-anything").unwrap();
+    let pdf = CraftApp::by_id("petricraft").unwrap();
+    assert_eq!(key(pdf, Platform { os: Os::Linux, arch: Arch::X64 }), "craft-nightly/v1:storytold/petricraft:petricraft:Linux:X64:PetriCraftLinuxV1");
+    let ca = CraftApp::by_id("create-anything").unwrap();
     assert_eq!(
         key(ca, Platform { os: Os::Linux, arch: Arch::X64 }),
-        "craft-nightly/v1:storytold/craft-anything:craft-anything:Linux:X64:CraftAnythingLinuxV1"
+        "craft-nightly/v1:storytold/create-anything:create-anything:Linux:X64:CreateAnythingLinuxV1"
     );
     // An app with no Nightly adapter keeps its one shared unsupported identity.
     let solid = CraftApp::by_id("solidcraft").unwrap();
@@ -234,12 +234,12 @@ pub(crate) fn candidate(tag: &str, linux: bool) -> (Value, String, Vec<u8>) {
     } else {
         ("macos", "aarch64", "portable_zip", "macos-aarch64-nightly.zip")
     };
-    let name = format!("photocraft-{version}-{suffix}");
+    let name = format!("photoncraft-{version}-{suffix}");
     let prefix = format!("https://github.com/{}/releases/download/{tag}/", app().repo);
-    let mut value = json!({"schema":"craft-nightly/v2","channel":"nightly","app":"photocraft","repository":app().repo,
+    let mut value = json!({"schema":"craft-nightly/v2","channel":"nightly","app":"photoncraft","repository":app().repo,
         "tag":tag,"source_commit":"abcdefabcdefabcdefabcdefabcdefabcdefabcd","published_at":NOW,
         "artifacts":[{"target":{"os":os,"arch":arch,"format":format},"asset":{"name":name,"url":format!("{prefix}{name}"),"size":123,"sha256":"a".repeat(64)},
-            "isolation":{"package_identity":"ai.storyteller.photocraft.nightly","profile_contract":"nightly","profile_version":1,"associations":"none"}}]});
+            "isolation":{"package_identity":"ai.storyteller.photoncraft.nightly","profile_contract":"nightly","profile_version":1,"associations":"none"}}]});
     let signature_name = format!("{name}.asc");
     if linux {
         value["artifacts"][0]["signature"] =
@@ -1269,11 +1269,11 @@ fn review_omission_matches_repository_identity_and_expires_from_publication() {
     let mut feed = sciencecraft_launcher_core::feed::Feed {
         channel_aware: true,
         last_fetched: Some(NOW),
-        nightly_absences: [(app().id.into(), "Storytold/PhotoCraft".into())].into(),
+        nightly_absences: [(app().id.into(), "Storytold/PhotonCraft".into())].into(),
         ..Default::default()
     };
     assert_eq!(catalog_omission_time(&feed, app(), now), Some(NOW));
-    feed.nightly_absences.insert(app().id.into(), "another/photocraft".into());
+    feed.nightly_absences.insert(app().id.into(), "another/photoncraft".into());
     assert!(!catalog_not_listed(&feed, app(), now));
     let mut state = State::default();
     state.outcome("app", now, &Outcome::NotListed { published_at: NOW });
@@ -1377,7 +1377,7 @@ pub(crate) fn legacy_scheduling_fixture(now: i64) -> String {
     let until = now + 3600;
     format!(
         r#"{{"records":{{
-        "craft-nightly/v1:storytold/photocraft:photocraft:Linux:X64:PhotoCraftLinuxV1":{{
+        "craft-nightly/v1:storytold/photoncraft:photoncraft:Linux:X64:PhotonCraftLinuxV1":{{
             "attempted_at":{now},"verified_at":{now},"retry_at":{until},
             "tag":"v1.0.0-nightly.20261120.20.1.gabcdefabcdef","message":"Old GitHub Retry-After","complete":false
         }},
@@ -1504,7 +1504,7 @@ fn review_record_status_bounds_match_build_and_absence_freshness_without_promoti
 #[test]
 fn invalidate_rearms_activation_revalidation_without_bypassing_backoff() {
     let mut state = State::default();
-    let key = "photocraft/linux-x64".to_owned();
+    let key = "photoncraft/linux-x64".to_owned();
     let keys = vec![key.clone()];
     let installed = BTreeSet::new();
     let expiries = BTreeMap::new();

@@ -23,7 +23,7 @@ fn downgrade_to(
         }
     });
     let result = run(Steps {
-        app: "FilmCraft",
+        app: "FlowCraft",
         chosen: "0.13.0",
         previous: "0.14.0",
         remove: &mut || {
@@ -49,7 +49,7 @@ fn going_back_without_a_package_to_put_back_says_the_app_must_be_installed_again
     assert_eq!(ran, ["remove", "install chosen"]);
     let failed = result.unwrap_err();
     assert!(
-        failed.error.contains("isn't published any more") && failed.error.contains("Install FilmCraft again from the launcher"),
+        failed.error.contains("isn't published any more") && failed.error.contains("Install FlowCraft again from the launcher"),
         "{}",
         failed.error
     );
@@ -58,7 +58,7 @@ fn going_back_without_a_package_to_put_back_says_the_app_must_be_installed_again
     assert_eq!(ran, ["remove"]);
     let failed = result.unwrap_err();
     assert!(
-        failed.error.contains("couldn't be fully removed") && failed.error.contains("Install FilmCraft again from the launcher"),
+        failed.error.contains("couldn't be fully removed") && failed.error.contains("Install FlowCraft again from the launcher"),
         "{}",
         failed.error
     );
@@ -87,13 +87,13 @@ fn a_removal_that_fails_after_removing_one_copy_puts_the_previous_version_back()
     assert_eq!(ran, ["remove", "put back"]);
     let failed = result.unwrap_err();
     let message = &failed.error;
-    assert!(message.contains("FilmCraft 0.14.0 couldn't be fully removed") && message.contains("still installed"), "{message}");
+    assert!(message.contains("FlowCraft 0.14.0 couldn't be fully removed") && message.contains("still installed"), "{message}");
     assert!(!message.contains("nothing was changed"), "{message}");
     assert_eq!(failed.put_back, PutBack::AfterPartialRemoval, "part of the app may be left, so only a new code is the restore");
     let (result, _) = downgrade(Err(("error 1603", true)), Ok(()), Err("error 1603"));
     let failed = result.unwrap_err();
     let message = &failed.error;
-    assert!(message.contains("putting it back failed too") && message.contains("Install FilmCraft again from the launcher"), "{message}");
+    assert!(message.contains("putting it back failed too") && message.contains("Install FlowCraft again from the launcher"), "{message}");
     assert_eq!(failed.put_back, PutBack::Not, "nothing was put back, so there is no registration to record");
 }
 
@@ -103,8 +103,8 @@ fn a_failed_install_puts_the_previous_version_back_and_says_so() {
     assert_eq!(ran, ["remove", "install chosen", "put back"]);
     let failed = result.unwrap_err();
     let message = &failed.error;
-    assert!(message.contains("FilmCraft 0.13.0 couldn't be installed"), "{message}");
-    assert!(message.contains("FilmCraft 0.14.0 was put back"), "{message}");
+    assert!(message.contains("FlowCraft 0.13.0 couldn't be installed"), "{message}");
+    assert!(message.contains("FlowCraft 0.14.0 was put back"), "{message}");
     assert_eq!(failed.put_back, PutBack::AfterRemoval, "every registration the removal step covers is gone, so a same-code restore is recorded too");
 }
 
@@ -123,7 +123,7 @@ fn when_putting_back_fails_too_the_person_is_told_how_to_recover() {
     let failed = result.unwrap_err();
     let message = &failed.error;
     assert!(message.contains("putting 0.14.0 back failed too (permission wasn't given)"), "{message}");
-    assert!(message.contains("Install FilmCraft again from the launcher"), "{message}");
+    assert!(message.contains("Install FlowCraft again from the launcher"), "{message}");
     assert_eq!(failed.put_back, PutBack::Not);
 }
 /// Once the removal step removed every registration it covers, the checked previous package goes

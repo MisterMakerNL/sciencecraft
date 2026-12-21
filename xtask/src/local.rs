@@ -19,23 +19,23 @@ use std::time::{SystemTime, UNIX_EPOCH};
 
 /// Every Craft App: (id = folder name, display name). Keep in step with `catalog::SUITE`.
 const APPS: &[(&str, &str)] = &[
-    ("photocraft", "PhotoCraft"),
-    ("vectorcraft", "VectorCraft"),
-    ("filmcraft", "FilmCraft"),
-    ("lightcraft", "LightCraft"),
-    ("pdfcraft", "PdfCraft"),
-    ("effectcraft", "EffectCraft"),
-    ("designcraft", "DesignCraft"),
-    ("figcraft", "FigCraft"),
+    ("photoncraft", "PhotonCraft"),
+    ("velocitycraft", "VelocityCraft"),
+    ("flowcraft", "FlowCraft"),
+    ("lenscraft", "LensCraft"),
+    ("petricraft", "PetriCraft"),
+    ("elementcraft", "ElementCraft"),
+    ("diagramcraft", "DiagramCraft"),
+    ("fitcraft", "FitCraft"),
     ("wordcraft", "WordCraft"),
-    ("soundcraft", "SoundCraft"),
+    ("spectrumcraft", "SpectrumCraft"),
     ("deckcraft", "DeckCraft"),
     ("cadcraft", "CADCraft"),
     ("gridcraft", "GridCraft"),
-    ("craft-anything", "Craft Anything"),
-    ("texturecraft", "TextureCraft"),
-    ("materialcraft", "MaterialCraft"),
-    ("anicraft", "AniCraft"),
+    ("create-anything", "Create Anything"),
+    ("thermocraft", "ThermoCraft"),
+    ("mattercraft", "MatterCraft"),
+    ("analysiscraft", "AnalysisCraft"),
 ];
 
 const DEFAULT_PORT: u16 = 8787;
@@ -804,17 +804,17 @@ mod tests {
         // temp root could be pre-created by another user, with symlinks where the fixture writes.
         let tmp = tempfile::tempdir().unwrap();
         let mirror = tmp.path().to_path_buf();
-        let dir = mirror.join("photocraft").join("0.6.0");
+        let dir = mirror.join("photoncraft").join("0.6.0");
         std::fs::create_dir_all(&dir).unwrap();
-        std::fs::write(dir.join("photocraft-0.6.0-macos-aarch64.dmg"), b"dmg").unwrap();
-        std::fs::write(dir.join(SUMS), format!("{}  photocraft-0.6.0-macos-aarch64.dmg\n", "ab".repeat(32))).unwrap();
+        std::fs::write(dir.join("photoncraft-0.6.0-macos-aarch64.dmg"), b"dmg").unwrap();
+        std::fs::write(dir.join(SUMS), format!("{}  photoncraft-0.6.0-macos-aarch64.dmg\n", "ab".repeat(32))).unwrap();
         std::fs::write(dir.join(NOTES), "Built \"locally\".\n").unwrap();
         // Unfinished builds are invisible.
-        std::fs::create_dir_all(mirror.join("photocraft").join("0.7.0")).unwrap();
+        std::fs::create_dir_all(mirror.join("photoncraft").join("0.7.0")).unwrap();
         std::fs::write(dir.join(COMPLETE), "").unwrap();
         let json = feed(&mirror, "http://127.0.0.1:8787/");
         assert!(json.contains(r#""tag":"v0.6.0""#), "{json}");
-        assert!(json.contains(r#""download_url":"http://127.0.0.1:8787/photocraft/0.6.0/photocraft-0.6.0-macos-aarch64.dmg""#));
+        assert!(json.contains(r#""download_url":"http://127.0.0.1:8787/photoncraft/0.6.0/photoncraft-0.6.0-macos-aarch64.dmg""#));
         assert!(json.contains(r#""size_bytes":3"#) && json.contains(&"ab".repeat(32)));
         assert!(json.contains(r#"Built \"locally\".\n"#));
         assert!(!json.contains("0.7.0"));
@@ -846,7 +846,7 @@ mod tests {
 
     #[test]
     fn only_plain_names_are_served() {
-        assert!(safe_name("photocraft-0.6.0-macos-universal.dmg"));
+        assert!(safe_name("photoncraft-0.6.0-macos-universal.dmg"));
         for bad in ["", ".", "..", "a/b", "a\\b", "a%2e"] {
             assert!(!safe_name(bad), "{bad}");
         }

@@ -52,7 +52,7 @@ fn signed_archive(root: &Path, signer: &DisposableKey, old: bool, content: &[u8]
     let file = root.join(if old { "expired.tar.gz" } else { "synthetic.tar.gz" });
     let encoder = flate2::write::GzEncoder::new(std::fs::File::create(&file).unwrap(), flate2::Compression::default());
     let mut archive = tar::Builder::new(encoder);
-    for (name, bytes, mode) in [("photocraft", content, 0o755), ("photocraft-nightly.png", b"synthetic badge".as_slice(), 0o644)] {
+    for (name, bytes, mode) in [("photoncraft", content, 0o755), ("photoncraft-nightly.png", b"synthetic badge".as_slice(), 0o644)] {
         let mut header = tar::Header::new_gnu();
         header.set_size(bytes.len() as u64);
         header.set_mode(mode);
@@ -100,7 +100,7 @@ fn signed_archive_test_key_passes_exact_bytes_and_bad_missing_wrong_key_tool_fai
     let trusted = LinuxSigner { public_key: &public, primary_fingerprint: &signer.fingerprint };
     let (asset, signature, bytes, file) = signed_archive(root.path(), &signer, false, &elf());
     let verified = prepare_with(&file, &asset, &signature, &bytes, &paths, &trusted, GPG).unwrap();
-    let adapter = crate::nightly_profile::Adapter::PhotoCraftLinuxV1;
+    let adapter = crate::nightly_profile::Adapter::PhotonCraftLinuxV1;
     let version = "1.0.0-nightly.20261121.987654.1.gabcdefabcdef";
     let mut commits = 0;
     let initial = crate::nightly_unix::install(
@@ -265,7 +265,7 @@ fn machine_status_never_accepts_error_multiple_signer_or_expiry_even_with_valids
     assert!(status(&crate::process::RunOutput::success(&valid), &"B".repeat(40), crate::now()).is_err());
 }
 
-// A real PhotoCraft v0.23.1 stable release file and its published detached signature, made by the
+// A real PhotonCraft v0.23.1 stable release file and its published detached signature, made by the
 // production Linux release key's signing subkey. See ATTRIBUTION.md for provenance.
 const RELEASE_SIGNED: &[u8] = include_bytes!("../tests/fixtures/linux-release-signed/SHA256SUMS.txt");
 const RELEASE_SIGNATURE: &[u8] = include_bytes!("../tests/fixtures/linux-release-signed/SHA256SUMS.txt.asc");
@@ -344,7 +344,7 @@ fn configured_signer_accepts_a_real_release_signature_only_for_its_exact_bytes_a
 #[test]
 fn an_archive_that_cannot_be_hashed_is_kept_and_only_a_different_one_is_refused() {
     let digest = "ab".repeat(32);
-    let asset = Asset { name: "photocraft.tar.gz".into(), size: 3, sha256: Some(digest.clone()), ..Asset::default() };
+    let asset = Asset { name: "photoncraft.tar.gz".into(), size: 3, sha256: Some(digest.clone()), ..Asset::default() };
     let snapshot = Path::new("unread-snapshot.tar.gz");
     assert_eq!(archive_matches(snapshot, &asset, 3, |_| Ok(digest.to_uppercase())), Ok(()));
     assert!(matches!(archive_matches(snapshot, &asset, 3, |_| Err("couldn't read it".into())), Err(PrepareError::Unavailable(_))));
@@ -368,19 +368,19 @@ fn snapshot_names_preserve_real_linux_package_extensions_and_binary_arch_sig_ver
     let signer = key(root.path(), false);
     let public = export(&signer);
     let trusted = LinuxSigner { public_key: &public, primary_fingerprint: &signer.fingerprint };
-    let pkg_file = root.path().join("photocraft-1.0.0-nightly-linux-x86_64-nightly.pkg.tar.zst");
+    let pkg_file = root.path().join("photoncraft-1.0.0-nightly-linux-x86_64-nightly.pkg.tar.zst");
     std::fs::write(&pkg_file, b"synthetic arch pkg payload").unwrap();
-    let sig_file = root.path().join("photocraft-1.0.0-nightly-linux-x86_64-nightly.pkg.tar.zst.sig");
+    let sig_file = root.path().join("photoncraft-1.0.0-nightly-linux-x86_64-nightly.pkg.tar.zst.sig");
     key_command(signer.home.path(), &["--detach-sign", "--output", sig_file.to_str().unwrap(), pkg_file.to_str().unwrap()]);
     let sig_bytes = std::fs::read(&sig_file).unwrap();
     let asset = Asset {
-        name: "photocraft-1.0.0-nightly-linux-x86_64-nightly.pkg.tar.zst".into(),
+        name: "photoncraft-1.0.0-nightly-linux-x86_64-nightly.pkg.tar.zst".into(),
         url: "unused".into(),
         size: std::fs::metadata(&pkg_file).unwrap().len(),
         sha256: Some(crate::http::sha256_file(&pkg_file).unwrap()),
     };
     let signature = Download {
-        name: "photocraft-1.0.0-nightly-linux-x86_64-nightly.pkg.tar.zst.sig".into(),
+        name: "photoncraft-1.0.0-nightly-linux-x86_64-nightly.pkg.tar.zst.sig".into(),
         url: "unused".into(),
         size: sig_bytes.len() as u64,
         sha256: format!("{:x}", Sha256::digest(&sig_bytes)),

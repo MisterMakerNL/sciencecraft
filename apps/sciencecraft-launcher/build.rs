@@ -18,8 +18,15 @@ fn main() {
     if std::env::var("CARGO_CFG_TARGET_ENV").as_deref() == Ok("msvc") {
         println!("cargo:rustc-link-arg-bins=/DEPENDENTLOADFLAG:0x800");
     }
+    // The resource compiler runs in the build's output folder and refuses a relative path, or a
+    // long one through `..` (RC2135), which left the exe without its icon: so it gets a copy there.
+    let source = std::path::Path::new(env!("CARGO_MANIFEST_DIR")).join("../../assets/app-icon/sciencecraft-launcher.ico");
+    let icon = std::path::PathBuf::from(std::env::var_os("OUT_DIR").unwrap_or_default()).join("sciencecraft-launcher.ico");
+    if let Err(e) = std::fs::copy(&source, &icon) {
+        println!("cargo:warning=couldn't copy the app icon ({e})");
+    }
     let mut res = winresource::WindowsResource::new();
-    res.set_icon("../../assets/app-icon/sciencecraft-launcher.ico")
+    res.set_icon(&icon.to_string_lossy())
         .set("ProductName", "ScienceCraft")
         .set("FileDescription", "ScienceCraft")
         .set("CompanyName", "OpenSourceCAD")

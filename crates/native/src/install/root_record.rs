@@ -351,7 +351,7 @@ mod tests {
     fn a_missing_symlinked_or_escaping_list_is_not_trusted() {
         let (dir, prefix) = installed(&["bin/wordcraft"]);
         let uid = me(dir.path());
-        assert!(owned(&prefix, "photocraft", uid).is_err(), "no list for this app");
+        assert!(owned(&prefix, "photoncraft", uid).is_err(), "no list for this app");
 
         let list = prefix.join(relative("wordcraft"));
         std::fs::write(&list, b"bin/wordcraft\n../../etc/passwd\n").unwrap();

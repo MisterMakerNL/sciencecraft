@@ -395,35 +395,35 @@ mod tests {
     use super::testing::{Parts, build, extra_kinds, kept};
     use super::*;
 
-    const EXE: &str = r"C:\Program Files\ArtCraft\PhotoCraft\photocraft.exe";
+    const EXE: &str = r"C:\Program Files\ArtCraft\PhotonCraft\photoncraft.exe";
 
     #[test]
     fn the_target_is_what_the_link_opens_not_text_found_in_it() {
         let exe = Path::new(EXE);
-        let ours = Parts { target: Some(r"C:\PROGRAM FILES\ArtCraft\PhotoCraft\PhotoCraft.exe"), ..Parts::default() };
+        let ours = Parts { target: Some(r"C:\PROGRAM FILES\ArtCraft\PhotonCraft\PhotonCraft.exe"), ..Parts::default() };
         assert!(rewritable(&build(&ours), exe), "the same file in another case");
         assert!(rewritable(&build(&Parts { ansi: true, ..ours.clone() }), exe), "strings in the code page");
 
         // Another copy of the program, started in our folder: the folder and the name are both
         // in the link, and it still opens something else.
-        let folder = Some(r"C:\Program Files\ArtCraft\PhotoCraft");
-        let other = Parts { target: Some(r"D:\Portable\photocraft.exe"), strings: [None, None, folder, None, None], ..Parts::default() };
+        let folder = Some(r"C:\Program Files\ArtCraft\PhotonCraft");
+        let other = Parts { target: Some(r"D:\Portable\photoncraft.exe"), strings: [None, None, folder, None, None], ..Parts::default() };
         assert!(!rewritable(&build(&other), exe));
         // A folder whose name starts with ours.
-        let old = Parts { target: Some(r"C:\Program Files\ArtCraft\PhotoCraft-old\photocraft.exe"), ..Parts::default() };
+        let old = Parts { target: Some(r"C:\Program Files\ArtCraft\PhotonCraft-old\photoncraft.exe"), ..Parts::default() };
         assert!(!rewritable(&build(&old), exe));
 
         // The shape the launcher writes: no LinkInfo, the program beside its working folder.
-        let made = Parts { listed: Some(EXE), show: 1, strings: [None, Some("./photocraft.exe"), folder, None, None], ..Parts::default() };
+        let made = Parts { listed: Some(EXE), show: 1, strings: [None, Some("./photoncraft.exe"), folder, None, None], ..Parts::default() };
         assert!(rewritable(&build(&made), exe) && launcher_made(&build(&made), exe));
         // The same working folder and name, and a list that opens another copy or says nothing.
-        let another = Parts { listed: Some(r"D:\Portable\photocraft.exe"), ..made.clone() };
+        let another = Parts { listed: Some(r"D:\Portable\photoncraft.exe"), ..made.clone() };
         assert!(!rewritable(&build(&another), exe), "Windows opens what the id list names");
         assert!(!rewritable(&build(&Parts { listed: None, ..made.clone() }), exe), "a target that cannot be confirmed");
         // Made again, it would lose its hotkey or its window mode.
         assert!(!launcher_made(&build(&Parts { hotkey: 0x0641, ..made.clone() }), exe));
         assert!(!launcher_made(&build(&Parts { show: 7, ..made.clone() }), exe));
-        let elsewhere = Parts { listed: Some(EXE), strings: [None, Some("./photocraft.exe"), Some(r"D:\Work"), None, None], ..Parts::default() };
+        let elsewhere = Parts { listed: Some(EXE), strings: [None, Some("./photoncraft.exe"), Some(r"D:\Work"), None, None], ..Parts::default() };
         assert!(!rewritable(&build(&elsewhere), exe), "with no LinkInfo, a changed working folder leaves the target unknown");
 
         assert!(!rewritable(&build(&Parts { more_flags: HAS_DARWIN_ID, ..ours }), exe), "advertised by the installer");
@@ -435,7 +435,7 @@ mod tests {
 
     #[test]
     fn a_target_outside_ascii_is_read_from_its_utf16_copy_only() {
-        let path = r"C:\Users\Zoë\Apps\photocraft.exe";
+        let path = r"C:\Users\Zoë\Apps\photoncraft.exe";
         let wide = build(&Parts { target: Some(path), wide_target: true, ..Parts::default() });
         assert_eq!(target(&wide).as_deref(), Some(path));
         let narrow = build(&Parts { target: Some(path), ..Parts::default() });
@@ -444,7 +444,7 @@ mod tests {
 
     #[test]
     fn a_new_icon_changes_the_icon_and_keeps_every_other_property() {
-        let strings = [Some("My editor"), Some(r"..\photocraft.exe"), Some(r"D:\Work"), Some("--safe-mode \"a b\""), Some(r"C:\old.ico")];
+        let strings = [Some("My editor"), Some(r"..\photoncraft.exe"), Some(r"D:\Work"), Some("--safe-mode \"a b\""), Some(r"C:\old.ico")];
         let tracker = (0xA000_0003, vec![7_u8; 20]);
         for ansi in [false, true] {
             let parts = Parts {
@@ -459,14 +459,14 @@ mod tests {
                 ..Parts::default()
             };
             let before = build(&parts);
-            let after = with_icon(&before, r"C:\Profile\photocraft-1.ico").unwrap();
+            let after = with_icon(&before, r"C:\Profile\photoncraft-1.ico").unwrap();
 
-            assert_eq!(icon(&after).as_deref(), Some(r"C:\Profile\photocraft-1.ico"));
+            assert_eq!(icon(&after).as_deref(), Some(r"C:\Profile\photoncraft-1.ico"));
             assert_eq!(kept(&after), kept(&before), "name, paths, arguments, window and hotkey");
             assert_eq!(target(&after).as_deref(), Some(EXE));
             assert_eq!(extra_kinds(&after), vec![tracker.0], "the block that repeats the old icon is gone, the rest stay");
             assert_eq!(u32_at(&after, ICON_INDEX_AT), Some(0), "the first picture in the new file");
-            assert_eq!(with_icon(&after, r"C:\Profile\photocraft-1.ico").as_ref(), Some(&after), "setting it again changes nothing");
+            assert_eq!(with_icon(&after, r"C:\Profile\photoncraft-1.ico").as_ref(), Some(&after), "setting it again changes nothing");
 
             // A link that had no icon gets one, and nothing else moves.
             let bare = build(&Parts { strings: [strings[0], strings[1], strings[2], strings[3], None], more_flags: 0, ..parts });

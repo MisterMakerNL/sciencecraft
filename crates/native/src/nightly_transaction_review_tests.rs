@@ -87,11 +87,11 @@ fn paths(root: &Path) -> Paths {
 fn adapter() -> Adapter {
     #[cfg(windows)]
     {
-        Adapter::PhotoCraftWindowsV1
+        Adapter::PhotonCraftWindowsV1
     }
     #[cfg(not(windows))]
     {
-        Adapter::PhotoCraftLinuxV1
+        Adapter::PhotonCraftLinuxV1
     }
 }
 fn fixture(root: &Path) -> (Paths, Record) {
@@ -101,7 +101,7 @@ fn fixture(root: &Path) -> (Paths, Record) {
     std::fs::create_dir_all(&program).unwrap();
     let mut files = vec![adapter.executable(), PathBuf::from("NOTICE")];
     if !cfg!(windows) {
-        files.push(PathBuf::from("photocraft-nightly.png"));
+        files.push(PathBuf::from("photoncraft-nightly.png"));
     }
     for file in &files {
         std::fs::write(program.join(file), b"nonexecuted synthetic owned mechanics bytes").unwrap();
@@ -614,7 +614,7 @@ pub(super) fn diagnose_lock_attempt(path: &Path, file: &File, acquired: bool) {
     use std::os::fd::AsRawFd;
     use std::os::unix::fs::MetadataExt;
     let Some(root) = std::env::var_os("SCIENCECRAFT_NIGHTLY_LOCK_DIAG") else { return };
-    if path.file_name().unwrap() != ".nightly-photocraft-mutation-v1.lock" {
+    if path.file_name().unwrap() != ".nightly-photoncraft-mutation-v1.lock" {
         return;
     }
     let root = PathBuf::from(root);
@@ -693,8 +693,8 @@ fn review_lock_guard_retirement_releases_mutation_and_manifest_with_retained_des
 fn an_empty_journal_left_before_its_header_does_not_lock_out_later_leases() {
     let temp = tempfile::tempdir().unwrap();
     let (paths, record) = fixture(temp.path());
-    let journal = paths.data.join(".nightly-photocraft-journal-v1.jsonl");
-    let stage = paths.apps().join(".nightly-photocraft-preparation-v1");
+    let journal = paths.data.join(".nightly-photoncraft-journal-v1.jsonl");
+    let stage = paths.apps().join(".nightly-photoncraft-preparation-v1");
     // Crash after creating the journal, before the stage.
     std::fs::write(&journal, b"").unwrap();
     drop(Lease::acquire(&paths, adapter()).unwrap());
@@ -723,10 +723,10 @@ fn an_empty_journal_left_before_its_header_does_not_lock_out_later_leases() {
 fn record_paths_are_made_relative_to_the_records_own_proven_root() {
     // Windows records the installer's `\\?\C:\…` spelling while Paths keeps `C:\…`; this models
     // that with a case difference the injected comparator treats as the same folder.
-    let owned = Path::new("/data/apps/photocraft");
+    let owned = Path::new("/data/apps/photoncraft");
     let record = Record {
-        path: "/DATA/APPS/photocraft/photocraft".into(),
-        files: vec!["/DATA/APPS/photocraft/photocraft".into(), "/DATA/APPS/photocraft/docs/NOTICE".into()],
+        path: "/DATA/APPS/photoncraft/photoncraft".into(),
+        files: vec!["/DATA/APPS/photoncraft/photoncraft".into(), "/DATA/APPS/photoncraft/docs/NOTICE".into()],
         version: "synthetic".into(),
         kind: PackageKind::TarGz,
         installed_at: 1,
@@ -734,9 +734,9 @@ fn record_paths_are_made_relative_to_the_records_own_proven_root() {
     };
     let same = |left: &Path, right: &Path| Ok(left.to_string_lossy().to_lowercase() == right.to_string_lossy().to_lowercase());
     assert!(record.files[0].strip_prefix(owned).is_err(), "the fixture reproduces the reported spelling mismatch");
-    let root = record_root_with(&record, owned, Path::new("photocraft"), same).unwrap();
+    let root = record_root_with(&record, owned, Path::new("photoncraft"), same).unwrap();
     let relative: Vec<_> = record.files.iter().map(|file| file.strip_prefix(root).unwrap().to_path_buf()).collect();
-    assert_eq!(relative, [PathBuf::from("photocraft"), PathBuf::from("docs/NOTICE")]);
-    let elsewhere = Record { path: "/data/apps/other/photocraft".into(), ..record.clone() };
-    assert!(record_root_with(&elsewhere, owned, Path::new("photocraft"), same).is_err(), "a record outside the owned folder is still refused");
+    assert_eq!(relative, [PathBuf::from("photoncraft"), PathBuf::from("docs/NOTICE")]);
+    let elsewhere = Record { path: "/data/apps/other/photoncraft".into(), ..record.clone() };
+    assert!(record_root_with(&elsewhere, owned, Path::new("photoncraft"), same).is_err(), "a record outside the owned folder is still refused");
 }

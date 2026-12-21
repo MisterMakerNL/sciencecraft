@@ -654,14 +654,14 @@ impl LauncherUi {
                 self.bell_new = self.announcements.iter().filter(|n| !self.settings.read_notices.contains(&n.id)).map(|n| n.id.clone()).collect();
                 self.bell_open = true;
             }
-            "/apps?menu=photocraft" => {
-                ctx.data_mut(|d| d.insert_temp(egui::Id::unique("preview-menu"), "PhotoCraft".to_owned()));
+            "/apps?menu=photoncraft" => {
+                ctx.data_mut(|d| d.insert_temp(egui::Id::unique("preview-menu"), "PhotonCraft".to_owned()));
             }
-            "/apps/photocraft/overview" | "/apps/photocraft/downloading" => {
+            "/apps/photoncraft/overview" | "/apps/photoncraft/downloading" => {
                 self.detail_catalog_navigation = false;
-                self.detail = Some("photocraft".into());
+                self.detail = Some("photoncraft".into());
                 if route.ends_with("/downloading")
-                    && let Some(entry) = self.entry_mut("photocraft")
+                    && let Some(entry) = self.entry_mut("photoncraft")
                 {
                     entry.job = Some(sciencecraft_launcher_core::protocol::JobPhase::Downloading { done: 127_926_272, total: 327_155_712 });
                 }
@@ -2251,7 +2251,7 @@ mod tests {
 
     #[test]
     fn an_app_found_in_another_place_has_its_shortcut_icon_looked_at_again() {
-        let id = "photocraft";
+        let id = "photoncraft";
         let (mut launcher, _, _) = launcher();
         let found = |location: &str| Event::Detected {
             app: id.to_owned(),
@@ -2265,20 +2265,20 @@ mod tests {
                 installation: None,
             }),
         };
-        launcher.handle(found("/apps/old/photocraft"));
+        launcher.handle(found("/apps/old/photoncraft"));
         launcher.shortcut_icons.insert(id, crate::ShortcutIcon::Updated);
-        launcher.handle(found("/apps/old/photocraft"));
+        launcher.handle(found("/apps/old/photoncraft"));
         assert!(launcher.shortcut_icons.contains_key(id), "the same place again changes nothing");
-        launcher.handle(found("/apps/new/photocraft"));
+        launcher.handle(found("/apps/new/photoncraft"));
         assert!(!launcher.shortcut_icons.contains_key(id), "after a move the row no longer says its shortcuts are updated");
         // An icon that could not be put on is tried again in the new place.
         launcher.shortcut_icons.insert(id, crate::ShortcutIcon::Failed);
-        launcher.handle(found("/apps/old/photocraft"));
+        launcher.handle(found("/apps/old/photoncraft"));
         assert!(!launcher.shortcut_icons.contains_key(id));
         // A Reset that failed part way is remembered over a move, so the icon is not put back.
         launcher.shortcut_icons.insert(id, crate::ShortcutIcon::Failed);
         launcher.shortcut_resets_unfinished.insert(id);
-        launcher.handle(found("/apps/new/photocraft"));
+        launcher.handle(found("/apps/new/photoncraft"));
         assert!(launcher.shortcut_icons.contains_key(id));
     }
 
@@ -2287,7 +2287,7 @@ mod tests {
         use crate::model::TransferState::*;
         use sciencecraft_launcher_core::protocol::{PAUSED_BY_CONNECTION, PausedDownload};
         let (mut launcher, _, _) = launcher();
-        let id = "photocraft";
+        let id = "photoncraft";
         let app = || id.to_owned();
         let downloading = || Event::Progress { app: app(), phase: JobPhase::Downloading { done: 25, total: 100 } };
         let paused = || Event::Paused { app: app(), download: Some(PausedDownload { done: 25, total: 100 }) };
@@ -2390,23 +2390,23 @@ mod tests {
     /// screen, in suite order.
     fn the_download_order_leaves_out_hidden_apps() {
         let (mut launcher, sent, _ctx) = launcher();
-        launcher.settings.hidden.extend(["wordcraft".to_string(), "filmcraft".to_string()]);
+        launcher.settings.hidden.extend(["wordcraft".to_string(), "flowcraft".to_string()]);
         launcher.configure();
         let order = last_order(&sent).expect("an order is sent");
         assert_eq!(order, launcher.visible_ids());
         // Only this page's apps: a tool (Dutchman) is on the Tools page.
         let on_page = launcher.entries.iter().filter(|e| launcher.on_this_page(e.app)).count();
         assert_eq!(order.len(), on_page - 2);
-        assert!(!order.iter().any(|id| id == "wordcraft" || id == "filmcraft"), "{order:?}");
+        assert!(!order.iter().any(|id| id == "wordcraft" || id == "flowcraft"), "{order:?}");
     }
 
     #[test]
     /// Apps a search hides are left out of the download order, and come back once it is cleared.
     fn the_download_order_follows_the_search() {
         let (mut launcher, sent, _ctx) = launcher();
-        launcher.search = "photocraft".into();
+        launcher.search = "photoncraft".into();
         launcher.configure();
-        assert_eq!(last_order(&sent).expect("an order is sent"), ["photocraft"]);
+        assert_eq!(last_order(&sent).expect("an order is sent"), ["photoncraft"]);
         launcher.search.clear();
         launcher.configure();
         assert_eq!(last_order(&sent).expect("an order is sent"), launcher.visible_ids());
@@ -2457,8 +2457,8 @@ mod tests {
         launcher.frame = Some(1);
         // Two different controls in one pass can ask for the same command (the card's Update and
         // the banner's Update, say). Their payload is equal, but they are not one gesture.
-        launcher.act_command(Command::Install { app: "photocraft".into() });
-        launcher.act_command(Command::Install { app: "photocraft".into() });
+        launcher.act_command(Command::Install { app: "photoncraft".into() });
+        launcher.act_command(Command::Install { app: "photoncraft".into() });
         launcher.flush_actions();
         assert_eq!(installs(&sent), 2, "both intents must reach the backend: {:?}", sent.borrow());
     }
@@ -2469,18 +2469,18 @@ mod tests {
     fn distinct_actions_in_a_later_pass_are_both_delivered() {
         let (mut launcher, sent, _ctx) = launcher();
         launcher.frame = Some(1);
-        launcher.act_command(Command::Install { app: "photocraft".into() });
+        launcher.act_command(Command::Install { app: "photoncraft".into() });
         launcher.flush_actions();
         // A second pass that finds two genuinely different actions must not lose either.
-        launcher.act_command(Command::Install { app: "filmcraft".into() });
-        launcher.act_command(Command::Cancel { app: "lightcraft".into() });
+        launcher.act_command(Command::Install { app: "flowcraft".into() });
+        launcher.act_command(Command::Cancel { app: "lenscraft".into() });
         launcher.flush_actions();
         assert_eq!(
             *sent.borrow(),
             [
-                Command::Install { app: "photocraft".into() },
-                Command::Install { app: "filmcraft".into() },
-                Command::Cancel { app: "lightcraft".into() },
+                Command::Install { app: "photoncraft".into() },
+                Command::Install { app: "flowcraft".into() },
+                Command::Cancel { app: "lenscraft".into() },
             ]
         );
     }
@@ -2491,16 +2491,16 @@ mod tests {
     fn a_repeated_pass_sends_nothing_but_a_new_frame_sends_again() {
         let (mut launcher, sent, _ctx) = launcher();
         launcher.frame = Some(1);
-        launcher.act_command(Command::Install { app: "photocraft".into() });
+        launcher.act_command(Command::Install { app: "photoncraft".into() });
         launcher.flush_actions();
         // The discarded second pass redraws the same clicked widget.
-        launcher.act_command(Command::Install { app: "photocraft".into() });
+        launcher.act_command(Command::Install { app: "photoncraft".into() });
         launcher.flush_actions();
         assert_eq!(installs(&sent), 1, "a second pass over the same gesture must not repeat it: {:?}", sent.borrow());
         // The next visible frame is a new gesture.
         launcher.frame = Some(2);
         launcher.flushed.clear();
-        launcher.act_command(Command::Install { app: "photocraft".into() });
+        launcher.act_command(Command::Install { app: "photoncraft".into() });
         launcher.flush_actions();
         assert_eq!(installs(&sent), 2, "the next frame must accept the action again: {:?}", sent.borrow());
     }
@@ -2511,11 +2511,11 @@ mod tests {
     fn a_launch_count_is_incremented_once_per_visible_frame() {
         let (mut launcher, sent, _ctx) = launcher();
         launcher.frame = Some(1);
-        launcher.act(UiAction::Launch("photocraft".into()));
+        launcher.act(UiAction::Launch("photoncraft".into()));
         launcher.flush_actions();
-        launcher.act(UiAction::Launch("photocraft".into()));
+        launcher.act(UiAction::Launch("photoncraft".into()));
         launcher.flush_actions();
-        assert_eq!(launcher.settings.launches.get("photocraft"), Some(&1));
+        assert_eq!(launcher.settings.launches.get("photoncraft"), Some(&1));
         let launches = sent.borrow().iter().filter(|command| matches!(command, Command::Launch { .. })).count();
         assert_eq!(launches, 1, "one gesture, one launch command: {:?}", sent.borrow());
     }
@@ -2525,10 +2525,10 @@ mod tests {
     fn a_nightly_launch_counts_as_an_opening() {
         let (mut launcher, _sent, _ctx) = launcher();
         launcher.frame = Some(1);
-        launcher.act(UiAction::NightlyCommand(Command::Launch { app: "photocraft".into(), args: Vec::new() }));
-        launcher.act(UiAction::NightlyCommand(Command::Reveal { app: "photocraft".into() }));
+        launcher.act(UiAction::NightlyCommand(Command::Launch { app: "photoncraft".into(), args: Vec::new() }));
+        launcher.act(UiAction::NightlyCommand(Command::Reveal { app: "photoncraft".into() }));
         launcher.flush_actions();
-        assert_eq!(launcher.settings.launches.get("photocraft"), Some(&1), "only the launch counts");
+        assert_eq!(launcher.settings.launches.get("photoncraft"), Some(&1), "only the launch counts");
     }
 
     #[test]
@@ -2538,7 +2538,7 @@ mod tests {
         let (mut launcher, sent, ctx) = launcher();
         // `new` installed the fonts but the first pass cannot draw with them yet.
         assert!(!launcher.fonts_ready);
-        launcher.act_command(Command::Install { app: "photocraft".into() });
+        launcher.act_command(Command::Install { app: "photoncraft".into() });
         frame(&mut launcher, &ctx, 0.0);
         assert_eq!(installs(&sent), 1, "the early return must flush what was already pending: {:?}", sent.borrow());
         frame(&mut launcher, &ctx, 0.25);
@@ -2575,7 +2575,7 @@ mod tests {
         // The fonts gate pass draws nothing and shows no toast.
         frame(&mut launcher, &ctx, 0.0);
         // A job finished while the window was hidden, when `logic`'s input time was old (0).
-        launcher.toast("PhotoCraft updated", false);
+        launcher.toast("PhotonCraft updated", false);
         frame(&mut launcher, &ctx, 1000.0);
         let toast = launcher.toasts.first().expect("the first drawing pass shows the pending toast");
         assert_eq!(toast.until, 1004.5, "expiry must be relative to the drawing pass, not the old logic time");
@@ -2588,7 +2588,7 @@ mod tests {
     /// Moving to a new window preserves a queued toast that has not yet been shown.
     fn attaching_a_window_keeps_messages_still_waiting_to_be_shown() {
         let (mut launcher, _sent, ctx) = launcher();
-        launcher.toast("PhotoCraft updated", false);
+        launcher.toast("PhotonCraft updated", false);
         launcher.attach(&ctx);
         assert_eq!(launcher.pending_toasts.len(), 1, "a message from logic is not tied to the old window");
     }
@@ -2788,21 +2788,21 @@ mod tests {
     fn nightly_only_app_is_hidden_from_stable_even_when_developer_builds_are_enabled() {
         let (mut ui, sent, _ctx) = launcher();
         ui.handle(Event::Latest {
-            app: "soundcraft".into(),
+            app: "spectrumcraft".into(),
             latest: LatestRelease::None,
             from: sciencecraft_launcher_core::protocol::Origin::ArtCraftApi,
         });
         assert!(!ui.settings.nightly_enabled);
-        assert!(!ui.visible_ids().contains(&"soundcraft"), "nightly-only app should be hidden while Developer Builds are off");
+        assert!(!ui.visible_ids().contains(&"spectrumcraft"), "nightly-only app should be hidden while Developer Builds are off");
         ui.configure();
         let order = last_order(&sent).expect("an order is sent");
-        assert!(!order.iter().any(|id| id == "soundcraft"), "nightly-only app should be left out of download order: {order:?}");
+        assert!(!order.iter().any(|id| id == "spectrumcraft"), "nightly-only app should be left out of download order: {order:?}");
 
         ui.settings.nightly_enabled = true;
-        assert!(!ui.visible_ids().contains(&"soundcraft"), "nightly-only app should stay hidden from Stable when Developer Builds are enabled");
+        assert!(!ui.visible_ids().contains(&"spectrumcraft"), "nightly-only app should stay hidden from Stable when Developer Builds are enabled");
         ui.configure();
         let order = last_order(&sent).expect("an order is sent");
-        assert!(!order.iter().any(|id| id == "soundcraft"), "nightly-only app should stay out of Stable download order: {order:?}");
+        assert!(!order.iter().any(|id| id == "spectrumcraft"), "nightly-only app should stay out of Stable download order: {order:?}");
     }
 
     #[test]
@@ -2813,19 +2813,19 @@ mod tests {
         assert!(!ui.settings.nightly_enabled);
 
         // Unchecked (latest == None) stays visible.
-        assert!(ui.visible_ids().contains(&"soundcraft"));
+        assert!(ui.visible_ids().contains(&"spectrumcraft"));
 
         // Offline / failed check stays visible.
         ui.handle(Event::Latest {
-            app: "soundcraft".into(),
+            app: "spectrumcraft".into(),
             latest: LatestRelease::Failed("offline".into()),
             from: sciencecraft_launcher_core::protocol::Origin::GitHub,
         });
-        assert!(ui.visible_ids().contains(&"soundcraft"));
+        assert!(ui.visible_ids().contains(&"spectrumcraft"));
 
         // Confirmed no stable release, but already installed on Stable -> stays visible.
         ui.handle(Event::Detected {
-            app: "soundcraft".into(),
+            app: "spectrumcraft".into(),
             installed: Some(sciencecraft_launcher_core::Installed {
                 version: sciencecraft_launcher_core::version::parse("0.1.0"),
                 source: sciencecraft_launcher_core::InstallSource::Launcher,
@@ -2837,13 +2837,13 @@ mod tests {
             }),
         });
         ui.handle(Event::Latest {
-            app: "soundcraft".into(),
+            app: "spectrumcraft".into(),
             latest: LatestRelease::None,
             from: sciencecraft_launcher_core::protocol::Origin::ArtCraftApi,
         });
-        assert!(ui.visible_ids().contains(&"soundcraft"));
+        assert!(ui.visible_ids().contains(&"spectrumcraft"));
 
-        let local = ui.entry("soundcraft").expect("installed app");
+        let local = ui.entry("spectrumcraft").expect("installed app");
         assert_eq!(crate::card_parts::strip_version(local, &AppStatus::Installed, None), vec![("No stable release".into(), false)]);
         assert_eq!(local.installed_label().as_deref(), Some("0.1.0"));
 
@@ -2861,7 +2861,7 @@ mod tests {
     /// "Coming soon".
     fn nightly_only_status_text_distinguishes_official_from_community() {
         set_current(crate::i18n::Lang::EN);
-        let official = AppEntry::new(sciencecraft_launcher_core::CraftApp::by_id("soundcraft").unwrap());
+        let official = AppEntry::new(sciencecraft_launcher_core::CraftApp::by_id("spectrumcraft").unwrap());
         let community = AppEntry::new(sciencecraft_launcher_core::CraftApp::by_id("solidcraft").unwrap());
         assert_eq!(crate::model::entry_status_text(&official, &AppStatus::NoRelease, true), ("Nightly only".into(), crate::model::Tone::Info));
         assert_eq!(crate::model::entry_status_text(&community, &AppStatus::NoRelease, true), ("Coming soon".into(), crate::model::Tone::Faint));

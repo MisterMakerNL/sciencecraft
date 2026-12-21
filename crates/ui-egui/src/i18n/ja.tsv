@@ -13,8 +13,8 @@
 # Coverage: the whole interface — every menu string and tl! literal (complete_menus = true).
 # Left in English on purpose: product name "ScienceCraft" (and its "Launcher" tag), suite
 # name "Craft App Suite",
-# app names (PhotoCraft, LightCraft, FilmCraft, DesignCraft, VectorCraft, PdfCraft, EffectCraft,
-# WordCraft, DeckCraft, GridCraft, CADCraft, SoundCraft, FigCraft), "GitHub", "Discord".
+# app names (PhotonCraft, LensCraft, FlowCraft, DiagramCraft, VelocityCraft, PetriCraft, ElementCraft,
+# WordCraft, DeckCraft, GridCraft, CADCraft, SpectrumCraft, FitCraft), "GitHub", "Discord".
 # Shortcut keys keep their key-cap names (Shift, Alt, Ctrl, Cmd, Esc).
 # Trailing "…" (U+2026) must be preserved. Placeholders {name}, {n}, {version}, {count}, {v},
 # {what}, {unit}, {real}, {e} must appear in translation.
@@ -195,17 +195,17 @@
 
 # Contextual: each app's tagline, keyed by app id
 artcraft	AI image and video creation	AI画像・動画生成
-photocraft	Image editing	画像編集
-vectorcraft	Vector illustration	ベクターイラスト
-filmcraft	Video editing, color and sound	動画編集、カラー、サウンド
-lightcraft	Photo library and raw development	フォトライブラリと RAW 現像
-pdfcraft	Reading, organizing and protecting PDFs	PDF の閲覧、整理、保護
-effectcraft	Motion graphics and visual effects	モーショングラフィックスと視覚効果
-designcraft	Page layout and publishing	ページレイアウトと出版
+photoncraft	Image editing	画像編集
+velocitycraft	Vector illustration	ベクターイラスト
+flowcraft	Video editing, color and sound	動画編集、カラー、サウンド
+lenscraft	Photo library and raw development	フォトライブラリと RAW 現像
+petricraft	Reading, organizing and protecting PDFs	PDF の閲覧、整理、保護
+elementcraft	Motion graphics and visual effects	モーショングラフィックスと視覚効果
+diagramcraft	Page layout and publishing	ページレイアウトと出版
 wordcraft	Writing and document design	文書作成とデザイン
 deckcraft	Presentations and slide shows	プレゼンテーションとスライドショー
 gridcraft	Spreadsheets and data	表計算とデータ
-craft-anything	Find out how any software works, then craft your own	あらゆるソフトウェアの仕組みを知り、自分だけのものを作る
+create-anything	Find out how any software works, then craft your own	あらゆるソフトウェアの仕組みを知り、自分だけのものを作る
 solidcraft	Parametric 3D CAD	パラメトリック3D CAD
 fieldcraft	Structural, heat and fluid simulation	構造・熱・流体シミュレーション
 pcbcraft	Electronics and circuit board design	電子回路とプリント基板の設計
@@ -216,12 +216,12 @@ ingetrazo	3D modelling for architecture and engineering	建築とエンジニア
 opencadstudio	2D and 3D drafting with DWG and DXF	DWG と DXF に対応した 2D・3D 製図
 kopercad	Electrical cabinet design (beta)	制御盤の電気設計（ベータ版）
 cadrs	Feature-based parametric CAD	フィーチャーベースのパラメトリック CAD
-mailcraft	Mail, calendar and contacts	メール、カレンダー、連絡先
-notecraft	Notes, notebooks and canvas pages	ノート、ノートブック、キャンバスページ
+magnetcraft	Mail, calendar and contacts	メール、カレンダー、連絡先
+notebookcraft	Notes, notebooks and canvas pages	ノート、ノートブック、キャンバスページ
 cadcraft	Computer-aided design and drafting	コンピューター支援設計と製図
-soundcraft	Recording, editing and mixing audio	オーディオの録音、編集、ミックス
-loopcraft	Pattern-based music workstation	パターンを組み合わせて作曲する音楽制作ワークステーション
-figcraft	Interface design and prototyping	インターフェースデザインとプロトタイピング
+spectrumcraft	Recording, editing and mixing audio	オーディオの録音、編集、ミックス
+logcraft	Pattern-based music workstation	パターンを組み合わせて作曲する音楽制作ワークステーション
+fitcraft	Interface design and prototyping	インターフェースデザインとプロトタイピング
 
 # Contextual: month abbreviations for date rendering
 month	Jan	1月
@@ -447,31 +447,31 @@ column	Author	作者
 	Older launcher versions require a manual reinstall.	古いランチャーに戻すには手動で再インストールする必要があります。
 	Your files may not open in older versions.	古いバージョンではファイルを開けない場合があります。
 	Enable automatic installs in Settings to follow new nightly builds.	新しいナイトリービルドを自動的に受け取るには、設定で自動インストールを有効にしてください。
-texturecraft	3D texture painting	3Dテクスチャペイント
-texturecraft	Paint materials on 3D models and export textures.	3Dモデルにマテリアルを塗り、テクスチャを書き出します。
-texturecraft	Materials	マテリアル
-texturecraft	Mesh maps	メッシュマップ
-texturecraft	Bake mesh maps and use smart materials.	メッシュマップをベイクし、スマートマテリアルを使用します。
-texturecraft	Paint textures on 3D models.	3Dモデルにテクスチャを描きます。
+thermocraft	3D texture painting	3Dテクスチャペイント
+thermocraft	Paint materials on 3D models and export textures.	3Dモデルにマテリアルを塗り、テクスチャを書き出します。
+thermocraft	Materials	マテリアル
+thermocraft	Mesh maps	メッシュマップ
+thermocraft	Bake mesh maps and use smart materials.	メッシュマップをベイクし、スマートマテリアルを使用します。
+thermocraft	Paint textures on 3D models.	3Dモデルにテクスチャを描きます。
 	Hide community apps	コミュニティアプリを非表示
-materialcraft	Procedural material design	プロシージャルマテリアルの作成
-materialcraft	Build materials with node graphs.	ノードグラフでマテリアルを作成します。
-materialcraft	Create tileable PBR materials and export texture maps.	継ぎ目なく繰り返せるPBRマテリアルを作成し、テクスチャマップを書き出します。
-materialcraft	Node graphs	ノードグラフ
-materialcraft	Combine noises, patterns and filters.	ノイズ、パターン、フィルターを組み合わせます。
-materialcraft	Live previews	リアルタイムプレビュー
-materialcraft	Preview materials in 2D and on 3D models.	マテリアルを2Dと3Dモデル上でプレビューします。
+mattercraft	Procedural material design	プロシージャルマテリアルの作成
+mattercraft	Build materials with node graphs.	ノードグラフでマテリアルを作成します。
+mattercraft	Create tileable PBR materials and export texture maps.	継ぎ目なく繰り返せるPBRマテリアルを作成し、テクスチャマップを書き出します。
+mattercraft	Node graphs	ノードグラフ
+mattercraft	Combine noises, patterns and filters.	ノイズ、パターン、フィルターを組み合わせます。
+mattercraft	Live previews	リアルタイムプレビュー
+mattercraft	Preview materials in 2D and on 3D models.	マテリアルを2Dと3Dモデル上でプレビューします。
 	Advanced	詳細設定
 	Migrate Flatpak bundles to ArtCraft OCI (experimental)	Flatpak バンドルを ArtCraft OCI に移行する（実験的）
 	On update, switch first party apps when the matching package is available. Otherwise, keep using bundles.	更新時に対応するパッケージがあれば ArtCraft 公式アプリを移行します。なければ引き続きバンドルを使用します。
 	The OCI repository is a preview with GPG verification disabled.	OCI リポジトリはプレビュー版で、GPG 検証は無効になっています。
-anicraft	2D vector animation	2Dベクターアニメーション
-anicraft	Vector animation on a timeline you know.	慣れ親しんだタイムラインでのベクターアニメーション。
-anicraft	Open-source 2D vector animation, built in pure Rust.	ピュアRustで構築されたオープンソースの2Dベクターアニメーション。
-anicraft	Familiar by design	直感的なデザイン
-anicraft	Stage, tools, timeline, layers, keyframes, Properties and Library sit where animators expect them, with onion skinning for in-betweening.	ステージ、ツール、タイムライン、レイヤー、キーフレーム、プロパティ、ライブラリが期待通りの場所に配置され、オニオンスキンも備えています。
-anicraft	Tweens that ease	滑らかなトゥイーン
-anicraft	Classic tweens with eight easing presets and custom ease curves, plus shape tweens that morph one vector contour into another.	8つのイージングプリセットとカスタム曲線を持つクラシックトゥイーン、そしてシェイプトゥイーンに対応。
+analysiscraft	2D vector animation	2Dベクターアニメーション
+analysiscraft	Vector animation on a timeline you know.	慣れ親しんだタイムラインでのベクターアニメーション。
+analysiscraft	Open-source 2D vector animation, built in pure Rust.	ピュアRustで構築されたオープンソースの2Dベクターアニメーション。
+analysiscraft	Familiar by design	直感的なデザイン
+analysiscraft	Stage, tools, timeline, layers, keyframes, Properties and Library sit where animators expect them, with onion skinning for in-betweening.	ステージ、ツール、タイムライン、レイヤー、キーフレーム、プロパティ、ライブラリが期待通りの場所に配置され、オニオンスキンも備えています。
+analysiscraft	Tweens that ease	滑らかなトゥイーン
+analysiscraft	Classic tweens with eight easing presets and custom ease curves, plus shape tweens that morph one vector contour into another.	8つのイージングプリセットとカスタム曲線を持つクラシックトゥイーン、そしてシェイプトゥイーンに対応。
 	Version pinned to {version}. Click to unlock.	バージョンは {version} に固定されています。クリックすると固定を解除します。
 	Unlock version?	バージョンの固定を解除しますか？
 	{app} is pinned to {version}. Follow the latest release instead?	{app} は {version} に固定されています。代わりに最新リリースを使用しますか？
@@ -615,7 +615,7 @@ anicraft	Classic tweens with eight easing presets and custom ease curves, plus s
 	Try checking again.	Try checking again.
 	Nightly only	ナイトリーのみ
 	Available in Developer Builds	Developer Builds で利用可能
-stencilcraft	Vinyl, stencil and laser cut studio	ビニール・ステンシル・レーザーカットスタジオ
+straincraft	Vinyl, stencil and laser cut studio	ビニール・ステンシル・レーザーカットスタジオ
 	Icon size	アイコンのサイズ
 	Small	小
 	Medium	中

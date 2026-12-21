@@ -622,7 +622,7 @@ mod tests {
     fn shared_selection_legacy_picker_really_follows_and_pins_main_supported_nightlies() {
         use egui_kittest::kittest::Queryable;
         // Apps without their own Nightly channel keep main's ordinary picker behaviour.
-        for id in ["solidcraft", "mailcraft"] {
+        for id in ["solidcraft", "magnetcraft"] {
             assert!(!CraftApp::by_id(id).unwrap().has_separate_nightly_channel(), "{id} must stay an app without its own Nightly channel");
             let (mut harness, sent) = picker(id, VersionTrack::Stable);
             harness.get_by_value("v0.9.0 (latest release)").click();
@@ -649,8 +649,8 @@ mod tests {
     fn shared_selection_saved_photo_nightly_is_reconciled_before_the_ordinary_picker_draws() {
         use egui_kittest::kittest::Queryable;
         for saved in [VersionTrack::Nightly, VersionTrack::Pinned("v1.0.0-dev.nightly.1".into())] {
-            let (mut harness, _) = picker("photocraft", saved);
-            assert!(!harness.state().as_ref().unwrap().settings.versions.contains_key("photocraft"));
+            let (mut harness, _) = picker("photoncraft", saved);
+            assert!(!harness.state().as_ref().unwrap().settings.versions.contains_key("photoncraft"));
             harness.get_by_value("v0.9.0 (latest release)").click();
             harness.run_steps(3);
             assert!(harness.query_by_label("Nightly").is_none());

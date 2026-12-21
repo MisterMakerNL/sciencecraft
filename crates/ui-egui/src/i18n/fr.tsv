@@ -11,8 +11,8 @@
 #
 # Coverage: the whole interface: every menu string and tl! literal (complete_menus = true).
 # Left in English on purpose: product name "ScienceCraft" (and its "Launcher" tag), suite
-# name "Craft App Suite", app names (PhotoCraft, LightCraft, FilmCraft, DesignCraft, VectorCraft,
-# PdfCraft, EffectCraft, WordCraft, DeckCraft, GridCraft, CADCraft, SoundCraft, FigCraft), "GitHub",
+# name "Craft App Suite", app names (PhotonCraft, LensCraft, FlowCraft, DiagramCraft, VelocityCraft,
+# PetriCraft, ElementCraft, WordCraft, DeckCraft, GridCraft, CADCraft, SpectrumCraft, FitCraft), "GitHub",
 # "Discord".
 # Trailing "…" (U+2026) must be preserved. Placeholders {name}, {n}, {version}, {count}, {v},
 # {what}, {unit}, {real}, {e} must appear in translation.
@@ -191,17 +191,17 @@
 
 # Contextual: each app's tagline, keyed by app id
 artcraft	AI image and video creation	Création d'images et de vidéos par IA
-photocraft	Image editing	Retouche d'images
-vectorcraft	Vector illustration	Illustration vectorielle
-filmcraft	Video editing, color and sound	Montage vidéo, étalonnage et son
-lightcraft	Photo library and raw development	Photothèque et développement RAW
-pdfcraft	Reading, organizing and protecting PDFs	Lecture, organisation et protection de PDF
-effectcraft	Motion graphics and visual effects	Motion design et effets visuels
-designcraft	Page layout and publishing	Mise en page et édition
+photoncraft	Image editing	Retouche d'images
+velocitycraft	Vector illustration	Illustration vectorielle
+flowcraft	Video editing, color and sound	Montage vidéo, étalonnage et son
+lenscraft	Photo library and raw development	Photothèque et développement RAW
+petricraft	Reading, organizing and protecting PDFs	Lecture, organisation et protection de PDF
+elementcraft	Motion graphics and visual effects	Motion design et effets visuels
+diagramcraft	Page layout and publishing	Mise en page et édition
 wordcraft	Writing and document design	Rédaction et mise en forme de documents
 deckcraft	Presentations and slide shows	Présentations et diaporamas
 gridcraft	Spreadsheets and data	Tableurs et données
-craft-anything	Find out how any software works, then craft your own	Découvrez comment fonctionne n'importe quel logiciel, puis créez le vôtre
+create-anything	Find out how any software works, then craft your own	Découvrez comment fonctionne n'importe quel logiciel, puis créez le vôtre
 solidcraft	Parametric 3D CAD	CAO paramétrique 3D
 fieldcraft	Structural, heat and fluid simulation	Simulation structurelle, thermique et fluidique
 pcbcraft	Electronics and circuit board design	Conception électronique et de circuits imprimés
@@ -212,12 +212,12 @@ ingetrazo	3D modelling for architecture and engineering	Modélisation 3D pour l'
 opencadstudio	2D and 3D drafting with DWG and DXF	Dessin 2D et 3D avec DWG et DXF
 kopercad	Electrical cabinet design (beta)	Conception d'armoires électriques (bêta)
 cadrs	Feature-based parametric CAD	CAO paramétrique à base de fonctions
-mailcraft	Mail, calendar and contacts	Courrier, calendrier et contacts
-notecraft	Notes, notebooks and canvas pages	Notes, carnets et pages de canevas
+magnetcraft	Mail, calendar and contacts	Courrier, calendrier et contacts
+notebookcraft	Notes, notebooks and canvas pages	Notes, carnets et pages de canevas
 cadcraft	Computer-aided design and drafting	Conception et dessin assistés par ordinateur
-soundcraft	Recording, editing and mixing audio	Enregistrement, édition et mixage audio
-loopcraft	Pattern-based music workstation	Station de travail musicale basée sur des motifs
-figcraft	Interface design and prototyping	Design d'interfaces et prototypage
+spectrumcraft	Recording, editing and mixing audio	Enregistrement, édition et mixage audio
+logcraft	Pattern-based music workstation	Station de travail musicale basée sur des motifs
+fitcraft	Interface design and prototyping	Design d'interfaces et prototypage
 
 # Contextual: month abbreviations for date rendering
 month	Jan	janv.
@@ -442,31 +442,31 @@ column	Author	Auteur
 	Older launcher versions require a manual reinstall.	Les anciennes versions du lanceur nécessitent une réinstallation manuelle.
 	Your files may not open in older versions.	Tes fichiers pourraient ne pas s’ouvrir avec une ancienne version.
 	Enable automatic installs in Settings to follow new nightly builds.	Active les installations automatiques dans les paramètres pour recevoir les nouvelles versions nocturnes.
-texturecraft	3D texture painting	Peinture de textures 3D
-texturecraft	Paint materials on 3D models and export textures.	Peignez des matériaux sur des modèles 3D et exportez les textures.
-texturecraft	Materials	Matériaux
-texturecraft	Mesh maps	Cartes de maillage
-texturecraft	Bake mesh maps and use smart materials.	Calculez des cartes de maillage et utilisez des matériaux intelligents.
-texturecraft	Paint textures on 3D models.	Peignez des textures sur des modèles 3D.
+thermocraft	3D texture painting	Peinture de textures 3D
+thermocraft	Paint materials on 3D models and export textures.	Peignez des matériaux sur des modèles 3D et exportez les textures.
+thermocraft	Materials	Matériaux
+thermocraft	Mesh maps	Cartes de maillage
+thermocraft	Bake mesh maps and use smart materials.	Calculez des cartes de maillage et utilisez des matériaux intelligents.
+thermocraft	Paint textures on 3D models.	Peignez des textures sur des modèles 3D.
 	Hide community apps	Masquer les applications communautaires
-materialcraft	Procedural material design	Conception de matériaux procéduraux
-materialcraft	Build materials with node graphs.	Créez des matériaux avec des graphes de nœuds.
-materialcraft	Create tileable PBR materials and export texture maps.	Créez des matériaux PBR répétables sans raccord et exportez des cartes de textures.
-materialcraft	Node graphs	Graphes de nœuds
-materialcraft	Combine noises, patterns and filters.	Combinez bruits, motifs et filtres.
-materialcraft	Live previews	Aperçus en direct
-materialcraft	Preview materials in 2D and on 3D models.	Visualisez les matériaux en 2D et sur des modèles 3D.
+mattercraft	Procedural material design	Conception de matériaux procéduraux
+mattercraft	Build materials with node graphs.	Créez des matériaux avec des graphes de nœuds.
+mattercraft	Create tileable PBR materials and export texture maps.	Créez des matériaux PBR répétables sans raccord et exportez des cartes de textures.
+mattercraft	Node graphs	Graphes de nœuds
+mattercraft	Combine noises, patterns and filters.	Combinez bruits, motifs et filtres.
+mattercraft	Live previews	Aperçus en direct
+mattercraft	Preview materials in 2D and on 3D models.	Visualisez les matériaux en 2D et sur des modèles 3D.
 	Advanced	Avancé
 	Migrate Flatpak bundles to ArtCraft OCI (experimental)	Migrer les paquets Flatpak vers ArtCraft OCI (expérimental)
 	On update, switch first party apps when the matching package is available. Otherwise, keep using bundles.	Lors des mises à jour, migrer les applications ArtCraft si le paquet correspondant est disponible. Sinon, continuer à utiliser les paquets autonomes.
 	The OCI repository is a preview with GPG verification disabled.	Le dépôt OCI est une version préliminaire avec la vérification GPG désactivée.
-anicraft	2D vector animation	Animation vectorielle 2D
-anicraft	Vector animation on a timeline you know.	Animation vectorielle sur une chronologie familière.
-anicraft	Open-source 2D vector animation, built in pure Rust.	Animation vectorielle 2D open source, conçue en pur Rust.
-anicraft	Familiar by design	Conception familière
-anicraft	Stage, tools, timeline, layers, keyframes, Properties and Library sit where animators expect them, with onion skinning for in-betweening.	Scène, outils, chronologie, calques, images clés, Propriétés et Bibliothèque là où les animateurs les attendent, avec pelure d'oignon.
-anicraft	Tweens that ease	Interpolations fluides
-anicraft	Classic tweens with eight easing presets and custom ease curves, plus shape tweens that morph one vector contour into another.	Interpolations classiques avec huit préréglages d'accélération et courbes personnalisées, plus interpolations de forme.
+analysiscraft	2D vector animation	Animation vectorielle 2D
+analysiscraft	Vector animation on a timeline you know.	Animation vectorielle sur une chronologie familière.
+analysiscraft	Open-source 2D vector animation, built in pure Rust.	Animation vectorielle 2D open source, conçue en pur Rust.
+analysiscraft	Familiar by design	Conception familière
+analysiscraft	Stage, tools, timeline, layers, keyframes, Properties and Library sit where animators expect them, with onion skinning for in-betweening.	Scène, outils, chronologie, calques, images clés, Propriétés et Bibliothèque là où les animateurs les attendent, avec pelure d'oignon.
+analysiscraft	Tweens that ease	Interpolations fluides
+analysiscraft	Classic tweens with eight easing presets and custom ease curves, plus shape tweens that morph one vector contour into another.	Interpolations classiques avec huit préréglages d'accélération et courbes personnalisées, plus interpolations de forme.
 	Version pinned to {version}. Click to unlock.	Version fixée à {version}. Cliquez pour la déverrouiller.
 	Unlock version?	Déverrouiller la version ?
 	{app} is pinned to {version}. Follow the latest release instead?	{app} est fixé à la version {version}. Suivre plutôt la dernière version ?
@@ -610,7 +610,7 @@ anicraft	Classic tweens with eight easing presets and custom ease curves, plus s
 	Try checking again.	Try checking again.
 	Nightly only	Nocturne uniquement
 	Available in Developer Builds	Disponible dans Developer Builds
-stencilcraft	Vinyl, stencil and laser cut studio	Studio de vinyle, pochoirs et découpe laser
+straincraft	Vinyl, stencil and laser cut studio	Studio de vinyle, pochoirs et découpe laser
 	Icon size	Taille des icônes
 	Small	Petite
 	Medium	Moyenne

@@ -181,13 +181,13 @@ fn release(id: &str, v: &str, at: i64) -> Release {
 fn events() -> Vec<Event> {
     let mut ev = Vec::new();
     let versions = [
-        ("photocraft", "0.5.0"),
-        ("vectorcraft", "0.7.0"),
-        ("filmcraft", "0.4.0"),
-        ("lightcraft", "0.4.0"),
-        ("pdfcraft", "0.4.0"),
-        ("effectcraft", "0.6.0"),
-        ("designcraft", "0.4.0"),
+        ("photoncraft", "0.5.0"),
+        ("velocitycraft", "0.7.0"),
+        ("flowcraft", "0.4.0"),
+        ("lenscraft", "0.4.0"),
+        ("petricraft", "0.4.0"),
+        ("elementcraft", "0.6.0"),
+        ("diagramcraft", "0.4.0"),
         ("wordcraft", "0.3.0"),
         ("deckcraft", "0.3.0"),
         ("gridcraft", "0.3.0"),
@@ -200,9 +200,9 @@ fn events() -> Vec<Event> {
             from: Origin::ArtCraftApi,
         });
     }
-    ev.push(Event::Latest { app: "soundcraft".into(), latest: LatestRelease::None, from: Origin::ArtCraftApi });
+    ev.push(Event::Latest { app: "spectrumcraft".into(), latest: LatestRelease::None, from: Origin::ArtCraftApi });
     ev.push(Event::Latest { app: "solidcraft".into(), latest: LatestRelease::None, from: Origin::ArtCraftApi });
-    let installed = [("photocraft", "0.4.1"), ("lightcraft", "0.4.0"), ("wordcraft", "0.3.0"), ("effectcraft", "0.5.0")];
+    let installed = [("photoncraft", "0.4.1"), ("lenscraft", "0.4.0"), ("wordcraft", "0.3.0"), ("elementcraft", "0.5.0")];
     for app in &SUITE {
         let inst = installed.iter().find(|(id, _)| *id == app.id).map(|(_, v)| Installed {
             version: version::parse(v),
@@ -215,7 +215,7 @@ fn events() -> Vec<Event> {
         });
         ev.push(Event::Detected { app: app.id.into(), installed: inst });
     }
-    ev.push(Event::Progress { app: "filmcraft".into(), phase: JobPhase::Downloading { done: 48 << 20, total: 131 << 20 } });
+    ev.push(Event::Progress { app: "flowcraft".into(), phase: JobPhase::Downloading { done: 48 << 20, total: 131 << 20 } });
     ev.push(Event::Paused { app: "deckcraft".into(), download: Some(PausedDownload { done: 30 << 20, total: 120 << 20 }) });
     ev.push(Event::Progress { app: "gridcraft".into(), phase: JobPhase::Reconnecting { done: 10 << 20, total: 90 << 20 } });
     ev.push(Event::ReadyToInstall { app: "cadcraft".into(), ready: true });
@@ -370,7 +370,7 @@ fn snapshot(h: &mut Harness<'_, Option<LauncherUi>>, name: &str) {
     img.save(std::path::Path::new(&dir).join(format!("{name}.png"))).unwrap();
 }
 
-/// A managing macOS fixture with a fresh PhotoCraft release and a scripted folder picker, for
+/// A managing macOS fixture with a fresh PhotonCraft release and a scripted folder picker, for
 /// the install-folder flow.
 fn folder_harness(picked: Rc<RefCell<Option<String>>>) -> (Harness<'static, Option<LauncherUi>>, Rc<RefCell<Vec<Command>>>) {
     struct Picker(Rc<RefCell<Option<String>>>);
@@ -383,8 +383,8 @@ fn folder_harness(picked: Rc<RefCell<Option<String>>>) -> (Harness<'static, Opti
     let sent = Rc::new(RefCell::new(Vec::new()));
     let mut backend = Some(Fake {
         events: vec![
-            Event::Latest { app: "photocraft".into(), latest: LatestRelease::Found(release("photocraft", "0.6.0", NOW)), from: Origin::GitHub },
-            Event::Detected { app: "photocraft".into(), installed: None },
+            Event::Latest { app: "photoncraft".into(), latest: LatestRelease::Found(release("photoncraft", "0.6.0", NOW)), from: Origin::GitHub },
+            Event::Detected { app: "photoncraft".into(), installed: None },
         ],
         sent: sent.clone(),
         manage: true,
@@ -442,12 +442,12 @@ fn settings_menu_tile<'a>(h: &'a Harness<'_, Option<LauncherUi>>, label: &'a str
 fn app_and_launcher_offer_version_choices_without_starting_an_install() {
     let (mut h, sent) = harness(ViewMode::Grid, egui::Theme::Dark, true);
     h.run_steps(6);
-    h.get_by_label("More actions for PhotoCraft").click();
+    h.get_by_label("More actions for PhotonCraft").click();
     h.run_steps(3);
     h.get_by_label("Choose version").click();
     h.run_steps(3);
     h.get_by_role_and_label(egui::accesskit::Role::ComboBox, "Version");
-    assert!(sent.borrow().iter().any(|c| matches!(c, Command::ListVersions { app } if app == "photocraft")));
+    assert!(sent.borrow().iter().any(|c| matches!(c, Command::ListVersions { app } if app == "photoncraft")));
     assert!(!sent.borrow().iter().any(|c| matches!(c, Command::Install { .. })));
     h.get_by_label("Close").click();
     h.run_steps(3);
@@ -532,9 +532,9 @@ impl Backend for VersionsFake {
     }
 }
 
-/// A PhotoCraft release with a published checksum, so the selector offers it.
-fn signed_photocraft(v: &str) -> Release {
-    let mut r = release("photocraft", v, NOW);
+/// A PhotonCraft release with a published checksum, so the selector offers it.
+fn signed_photoncraft(v: &str) -> Release {
+    let mut r = release("photoncraft", v, NOW);
     r.assets[0].sha256 = Some("0".repeat(64));
     r
 }
@@ -546,7 +546,7 @@ struct Machine {
     platform: Platform,
     theme: egui::Theme,
     preferred: Vec<sciencecraft_launcher_core::PackageKind>,
-    /// Events after the suite's (such as how PhotoCraft is installed).
+    /// Events after the suite's (such as how PhotonCraft is installed).
     more: Vec<Event>,
     /// What the backend says the running launcher was installed as.
     launcher_kind: Option<sciencecraft_launcher_core::PackageKind>,
@@ -564,7 +564,7 @@ impl Default for Machine {
     }
 }
 
-/// The suite on `machine` with `latest` as PhotoCraft's checked release (if any) and `answer` as
+/// The suite on `machine` with `latest` as PhotonCraft's checked release (if any) and `answer` as
 /// every version list.
 fn versions_harness(machine: Machine, latest: Option<Release>, answer: Vec<Release>) -> VersionsHarness {
     struct DummyHost;
@@ -573,7 +573,7 @@ fn versions_harness(machine: Machine, latest: Option<Release>, answer: Vec<Relea
     let mut ev = events();
     ev.extend(more);
     if let Some(latest) = latest {
-        ev.push(Event::Latest { app: "photocraft".into(), latest: LatestRelease::Found(latest), from: Origin::GitHub });
+        ev.push(Event::Latest { app: "photoncraft".into(), latest: LatestRelease::Found(latest), from: Origin::GitHub });
     }
     let sent = Rc::new(RefCell::new(Vec::new()));
     let queue = Rc::new(RefCell::new(ev));
@@ -595,8 +595,8 @@ fn versions_harness(machine: Machine, latest: Option<Release>, answer: Vec<Relea
     (h, sent, queue)
 }
 
-/// The suite (PhotoCraft 0.4.1 installed) with `latest` as PhotoCraft's checked release and
-/// `answer` as its published versions, opened on PhotoCraft's expanded version menu.
+/// The suite (PhotonCraft 0.4.1 installed) with `latest` as PhotonCraft's checked release and
+/// `answer` as its published versions, opened on PhotonCraft's expanded version menu.
 fn version_menu(latest: Release, answer: Vec<Release>) -> VersionsHarness {
     version_menu_on(Machine::default(), latest, answer)
 }
@@ -604,10 +604,10 @@ fn version_menu(latest: Release, answer: Vec<Release>) -> VersionsHarness {
 /// [`version_menu`] on `machine`.
 fn version_menu_on(machine: Machine, latest: Release, answer: Vec<Release>) -> VersionsHarness {
     let (mut h, sent, queue) = versions_harness(machine, Some(latest), answer);
-    // Not installed, PhotoCraft's card is further down.
-    h.get_by_label("More actions for PhotoCraft").scroll_to_me();
+    // Not installed, PhotonCraft's card is further down.
+    h.get_by_label("More actions for PhotonCraft").scroll_to_me();
     h.run_steps(3);
-    h.get_by_label("More actions for PhotoCraft").click();
+    h.get_by_label("More actions for PhotonCraft").click();
     h.run_steps(3);
     h.get_by_label("Choose version").click();
     h.run_steps(4);
@@ -625,16 +625,16 @@ fn launcher_menu_on(machine: Machine, answer: Vec<Release>) -> VersionsHarness {
     (h, sent, queue)
 }
 
-/// The suite with `latest` and `answer` as in [`versions_harness`], opened on PhotoCraft's details
+/// The suite with `latest` and `answer` as in [`versions_harness`], opened on PhotonCraft's details
 /// card with its compact version list expanded.
 fn details_version_list(latest: Option<Release>, answer: Vec<Release>) -> VersionsHarness {
     let (mut h, sent, queue) = versions_harness(Machine::default(), latest, answer);
     // The compact list is on the wide details page.
     h.set_size(egui::vec2(1600.0, 1000.0));
     h.run_steps(8);
-    h.get_by_label("PhotoCraft details").scroll_to_me();
+    h.get_by_label("PhotonCraft details").scroll_to_me();
     h.run_steps(3);
-    h.get_by_label("PhotoCraft details").click();
+    h.get_by_label("PhotonCraft details").click();
     h.run_steps(30);
     h.get_by_role_and_label(egui::accesskit::Role::ComboBox, "Choose version").scroll_to_me();
     h.run_steps(4);
@@ -643,17 +643,17 @@ fn details_version_list(latest: Option<Release>, answer: Vec<Release>) -> Versio
     (h, sent, queue)
 }
 
-/// What the last `Configure` said PhotoCraft follows: `Some(None)` is the latest release.
-fn configured_photocraft(sent: &Rc<RefCell<Vec<Command>>>) -> Option<Option<sciencecraft_launcher_core::protocol::VersionTrack>> {
+/// What the last `Configure` said PhotonCraft follows: `Some(None)` is the latest release.
+fn configured_photoncraft(sent: &Rc<RefCell<Vec<Command>>>) -> Option<Option<sciencecraft_launcher_core::protocol::VersionTrack>> {
     sent.borrow().iter().rev().find_map(|c| match c {
-        Command::Configure(o) => Some(o.versions.get("photocraft").cloned()),
+        Command::Configure(o) => Some(o.versions.get("photoncraft").cloned()),
         _ => None,
     })
 }
 
 #[test]
 fn the_details_version_list_installs_from_the_row_under_the_pointer() {
-    let (mut h, sent, _) = details_version_list(Some(signed_photocraft("0.5.0")), vec![signed_photocraft("0.5.0"), signed_photocraft("0.4.0")]);
+    let (mut h, sent, _) = details_version_list(Some(signed_photoncraft("0.5.0")), vec![signed_photoncraft("0.5.0"), signed_photoncraft("0.4.0")]);
     assert!(h.query_all_by_role(egui::accesskit::Role::ListBox).next().is_some(), "the open list reads as a list box");
     assert!(h.query_all_by_role_and_label(egui::accesskit::Role::Button, "0.5.0 (latest release)").next().is_some());
     assert!(h.query_by_label("Install version 0.4.0").is_none(), "Install shows only on the row in use");
@@ -662,49 +662,49 @@ fn the_details_version_list_installs_from_the_row_under_the_pointer() {
     h.run_steps(4);
     h.get_by_label("Install version 0.4.0").click();
     h.run_steps(4);
-    let asked = sent.borrow().iter().any(|c| matches!(c, Command::InstallChosen { app, tag, .. } if app == "photocraft" && tag.contains("0.4.0")));
+    let asked = sent.borrow().iter().any(|c| matches!(c, Command::InstallChosen { app, tag, .. } if app == "photoncraft" && tag.contains("0.4.0")));
     assert!(asked, "Install on a row asks for that release by name: {:?}", sent.borrow());
-    assert!(matches!(configured_photocraft(&sent), Some(Some(_))), "and keeps that version chosen");
+    assert!(matches!(configured_photoncraft(&sent), Some(Some(_))), "and keeps that version chosen");
 }
 
 #[test]
 fn a_version_only_looked_at_in_the_details_card_comes_back_when_the_card_closes() {
-    let (mut h, sent, _) = details_version_list(Some(signed_photocraft("0.5.0")), vec![signed_photocraft("0.5.0"), signed_photocraft("0.4.0")]);
+    let (mut h, sent, _) = details_version_list(Some(signed_photoncraft("0.5.0")), vec![signed_photoncraft("0.5.0"), signed_photoncraft("0.4.0")]);
     sent.borrow_mut().clear();
     h.query_all_by_role_and_label(egui::accesskit::Role::Button, "0.4.0").next().unwrap().click();
     h.run_steps(4);
-    assert!(matches!(configured_photocraft(&sent), Some(Some(_))), "the row chooses its version");
+    assert!(matches!(configured_photoncraft(&sent), Some(Some(_))), "the row chooses its version");
     assert!(!sent.borrow().iter().any(|c| matches!(c, Command::Install { .. } | Command::InstallChosen { .. })), "choosing does not install");
     h.get_by_label("Close (Esc)").click();
     h.run_steps(30);
-    assert_eq!(configured_photocraft(&sent), Some(None), "closing the card puts the latest release back");
+    assert_eq!(configured_photoncraft(&sent), Some(None), "closing the card puts the latest release back");
 }
 
-/// PhotoCraft's details card on a machine that keeps 0.4.1 (installed) with automatic updates
+/// PhotonCraft's details card on a machine that keeps 0.4.1 (installed) with automatic updates
 /// on, its version list open, and 0.5.0 published as the latest release.
 fn details_version_list_keeping_0_4_1() -> (VersionsHarness, sciencecraft_launcher_core::protocol::VersionTrack) {
-    let kept = signed_photocraft("0.4.1");
+    let kept = signed_photoncraft("0.4.1");
     let pin = sciencecraft_launcher_core::protocol::VersionTrack::Pinned(kept.tag.clone());
-    let (mut h, sent, queue) = versions_harness(Machine::default(), Some(kept.clone()), vec![signed_photocraft("0.5.0"), kept]);
+    let (mut h, sent, queue) = versions_harness(Machine::default(), Some(kept.clone()), vec![signed_photoncraft("0.5.0"), kept]);
     let settings = &mut h.state_mut().as_mut().unwrap().settings;
     settings.auto_update = true;
-    settings.versions.insert("photocraft".into(), pin.clone());
+    settings.versions.insert("photoncraft".into(), pin.clone());
     h.set_size(egui::vec2(1600.0, 1000.0));
     h.run_steps(8);
-    h.get_by_label("PhotoCraft details").scroll_to_me();
+    h.get_by_label("PhotonCraft details").scroll_to_me();
     h.run_steps(3);
-    h.get_by_label("PhotoCraft details").click();
+    h.get_by_label("PhotonCraft details").click();
     h.run_steps(30);
     h.get_by_role_and_label(egui::accesskit::Role::ComboBox, "Choose version").click();
     h.run_steps(4);
     ((h, sent, queue), pin)
 }
 
-/// Whether anything sent installs PhotoCraft. Other apps may update on their own meanwhile.
-fn asks_to_install_photocraft(sent: &Rc<RefCell<Vec<Command>>>) -> bool {
+/// Whether anything sent installs PhotonCraft. Other apps may update on their own meanwhile.
+fn asks_to_install_photoncraft(sent: &Rc<RefCell<Vec<Command>>>) -> bool {
     sent.borrow().iter().any(|c| match c {
-        Command::Install { app } | Command::InstallChosen { app, .. } => app == "photocraft",
-        Command::InstallAll { apps } => apps.iter().any(|app| app == "photocraft"),
+        Command::Install { app } | Command::InstallChosen { app, .. } => app == "photoncraft",
+        Command::InstallAll { apps } => apps.iter().any(|app| app == "photoncraft"),
         _ => false,
     })
 }
@@ -717,25 +717,25 @@ fn a_version_only_looked_at_is_not_installed_by_automatic_updates_or_saved() {
     sent.borrow_mut().clear();
     h.query_all_by_role_and_label(egui::accesskit::Role::Button, "0.5.0 (latest release)").next().unwrap().click();
     h.run_steps(4);
-    assert_eq!(configured_photocraft(&sent), Some(None), "the backend checks the release looked at");
+    assert_eq!(configured_photoncraft(&sent), Some(None), "the backend checks the release looked at");
     // The backend answers that check: the release on screen is now a newer one than the installed copy.
     queue.borrow_mut().push(Event::Latest {
-        app: "photocraft".into(),
-        latest: LatestRelease::Found(signed_photocraft("0.5.0")),
+        app: "photoncraft".into(),
+        latest: LatestRelease::Found(signed_photoncraft("0.5.0")),
         from: Origin::GitHub,
     });
     h.run_steps(6);
-    assert!(!asks_to_install_photocraft(&sent), "a look is not an update to install unasked: {:?}", sent.borrow());
-    assert_eq!(h.state().as_ref().unwrap().settings.versions.get("photocraft"), Some(&pin), "the saved choice is untouched");
+    assert!(!asks_to_install_photoncraft(&sent), "a look is not an update to install unasked: {:?}", sent.borrow());
+    assert_eq!(h.state().as_ref().unwrap().settings.versions.get("photoncraft"), Some(&pin), "the saved choice is untouched");
     h.get_by_label("Close (Esc)").click();
     h.run_steps(30);
-    assert_eq!(configured_photocraft(&sent), Some(Some(pin.clone())), "closing the card checks the kept version again");
-    assert_eq!(h.state().as_ref().unwrap().settings.versions.get("photocraft"), Some(&pin));
+    assert_eq!(configured_photoncraft(&sent), Some(Some(pin.clone())), "closing the card checks the kept version again");
+    assert_eq!(h.state().as_ref().unwrap().settings.versions.get("photoncraft"), Some(&pin));
     // Opened again, the card starts from the saved choice, not from the look.
-    h.get_by_label("PhotoCraft details").click();
+    h.get_by_label("PhotonCraft details").click();
     h.run_steps(30);
-    assert_eq!(configured_photocraft(&sent), Some(Some(pin)), "reopening does not bring the look back");
-    assert!(!asks_to_install_photocraft(&sent));
+    assert_eq!(configured_photoncraft(&sent), Some(Some(pin)), "reopening does not bring the look back");
+    assert!(!asks_to_install_photoncraft(&sent));
 }
 
 /// Install on the version looked at is what makes it the choice.
@@ -745,14 +745,14 @@ fn installing_the_version_looked_at_keeps_it_as_the_choice() {
     sent.borrow_mut().clear();
     h.query_all_by_role_and_label(egui::accesskit::Role::Button, "0.5.0 (latest release)").next().unwrap().hover();
     h.run_steps(4);
-    assert_eq!(h.state().as_ref().unwrap().settings.versions.get("photocraft"), Some(&pin), "pointing at a row chooses nothing");
+    assert_eq!(h.state().as_ref().unwrap().settings.versions.get("photoncraft"), Some(&pin), "pointing at a row chooses nothing");
     h.get_by_label("Install version 0.5.0").click();
     h.run_steps(4);
-    assert!(sent.borrow().iter().any(|c| matches!(c, Command::InstallChosen { app, tag, .. } if app == "photocraft" && tag.contains("0.5.0"))));
-    assert_eq!(h.state().as_ref().unwrap().settings.versions.get("photocraft"), None, "the latest release is now the saved choice");
+    assert!(sent.borrow().iter().any(|c| matches!(c, Command::InstallChosen { app, tag, .. } if app == "photoncraft" && tag.contains("0.5.0"))));
+    assert_eq!(h.state().as_ref().unwrap().settings.versions.get("photoncraft"), None, "the latest release is now the saved choice");
     h.get_by_label("Close (Esc)").click();
     h.run_steps(30);
-    assert_eq!(configured_photocraft(&sent), Some(None), "closing the card keeps an installed choice");
+    assert_eq!(configured_photoncraft(&sent), Some(None), "closing the card keeps an installed choice");
 }
 
 #[test]
@@ -765,7 +765,7 @@ fn the_details_version_list_says_when_no_release_is_published() {
 #[test]
 fn closing_the_dialog_without_installing_drops_the_chosen_version() {
     // As on a real machine: the checked release is still the newest when the older one is picked.
-    let (mut h, sent, _) = version_menu(signed_photocraft("0.5.0"), vec![signed_photocraft("0.5.0"), signed_photocraft("0.4.0")]);
+    let (mut h, sent, _) = version_menu(signed_photoncraft("0.5.0"), vec![signed_photoncraft("0.5.0"), signed_photoncraft("0.4.0")]);
     h.query_all_by_role_and_label(egui::accesskit::Role::Button, "v0.4.0").next().unwrap().click();
     h.run_steps(4);
     assert!(h.query_all_by_label("Install version v0.4.0").count() > 0, "the dialog offers the chosen version");
@@ -775,7 +775,7 @@ fn closing_the_dialog_without_installing_drops_the_chosen_version() {
     assert!(h.query_by_label("Version").is_none(), "Close closes the dialog");
     assert!(h.query_by_label("Install version v0.4.0").is_none(), "the card goes back to its own action");
     let configured = sent.borrow().iter().rev().find_map(|c| match c {
-        Command::Configure(o) => Some(o.versions.get("photocraft").cloned()),
+        Command::Configure(o) => Some(o.versions.get("photoncraft").cloned()),
         _ => None,
     });
     assert_eq!(configured, Some(None), "the choice from before (latest release) is restored");
@@ -785,8 +785,8 @@ fn closing_the_dialog_without_installing_drops_the_chosen_version() {
 #[test]
 fn choosing_an_app_version_turns_its_main_action_into_install() {
     // A newer release takes the "latest release" label, so v0.4.0 is a plain pin.
-    let pin = signed_photocraft("0.4.0");
-    let (mut h, sent, queue) = version_menu(pin.clone(), vec![signed_photocraft("0.5.0"), pin]);
+    let pin = signed_photoncraft("0.4.0");
+    let (mut h, sent, queue) = version_menu(pin.clone(), vec![signed_photoncraft("0.5.0"), pin]);
     assert!(h.query_all_by_role_and_label(egui::accesskit::Role::Button, "v0.5.0 (latest release)").next().is_some());
     sent.borrow_mut().clear();
     h.query_all_by_role_and_label(egui::accesskit::Role::Button, "v0.4.0").next().unwrap().click();
@@ -805,18 +805,18 @@ fn choosing_an_app_version_turns_its_main_action_into_install() {
         .expect("the dialog offers Install for the chosen version")
         .click();
     h.run_steps(4);
-    assert!(sent.borrow().iter().any(|c| matches!(c, Command::Install { app } if app == "photocraft")));
-    assert!(!sent.borrow().iter().any(|c| matches!(c, Command::Launch { app, .. } if app == "photocraft")));
+    assert!(sent.borrow().iter().any(|c| matches!(c, Command::Install { app } if app == "photoncraft")));
+    assert!(!sent.borrow().iter().any(|c| matches!(c, Command::Launch { app, .. } if app == "photoncraft")));
     assert!(h.query_by_label("Version").is_none(), "installing closes the dialog");
     assert!(h.query_by_label("Install version v0.4.0").is_some(), "installing from the dialog keeps the chosen version");
     // Once the pinned version is the installed copy, the card opens it again.
     let opens = h.query_all_by_label("Open").count();
     queue.borrow_mut().push(Event::Detected {
-        app: "photocraft".into(),
+        app: "photoncraft".into(),
         installed: Some(Installed {
             version: version::parse("0.4.0"),
             source: InstallSource::MacApp,
-            location: "/Applications/PhotoCraft.app".into(),
+            location: "/Applications/PhotonCraft.app".into(),
             package: None,
             externally_managed: false,
             origin: None,
@@ -825,7 +825,7 @@ fn choosing_an_app_version_turns_its_main_action_into_install() {
     });
     h.run_steps(4);
     assert!(h.query_by_label("Install version v0.4.0").is_none(), "an installed pin is not offered again");
-    assert_eq!(h.query_all_by_label("Open").count(), opens + 1, "PhotoCraft shows Open");
+    assert_eq!(h.query_all_by_label("Open").count(), opens + 1, "PhotonCraft shows Open");
 }
 
 /// The date and size painted beside the version row named `label`, and their colour. `None` when
@@ -868,12 +868,12 @@ fn contrast(a: egui::Color32, b: egui::Color32) -> f32 {
 #[test]
 fn version_rows_show_the_release_date_and_download_size() {
     // A release that publishes neither a date nor its size keeps a plain row.
-    let mut undated = signed_photocraft("0.4.0");
+    let mut undated = signed_photoncraft("0.4.0");
     undated.published_at = None;
     undated.assets[0].size = 0;
     for theme in [egui::Theme::Dark, egui::Theme::Light] {
-        let answer = vec![signed_photocraft("0.5.0"), undated.clone(), signed_photocraft("0.3.0")];
-        let (mut h, _, _) = version_menu_on(Machine { theme, ..Machine::default() }, signed_photocraft("0.5.0"), answer);
+        let answer = vec![signed_photoncraft("0.5.0"), undated.clone(), signed_photoncraft("0.3.0")];
+        let (mut h, _, _) = version_menu_on(Machine { theme, ..Machine::default() }, signed_photoncraft("0.5.0"), answer);
         // The row's name stays the version; its date and the size of this Mac's download ride beside
         // it, drawn and as its description. The day itself depends on the zone the test runs in.
         let facts = row_facts(&h, "v0.5.0 (latest release)").unwrap_or_default();
@@ -911,26 +911,26 @@ fn release_with(stem: &str, v: &str, assets: &[(&str, u64)]) -> Release {
     r
 }
 
-/// A PhotoCraft release for Windows with an MSI of 120 MB and a portable ZIP of 90 MB.
-fn windows_photocraft(v: &str) -> Release {
-    release_with("photocraft", v, &[("windows-x64.msi", 120), ("windows-x64-portable.zip", 90)])
+/// A PhotonCraft release for Windows with an MSI of 120 MB and a portable ZIP of 90 MB.
+fn windows_photoncraft(v: &str) -> Release {
+    release_with("photoncraft", v, &[("windows-x64.msi", 120), ("windows-x64-portable.zip", 90)])
 }
 
-fn photocraft_installed(source: InstallSource) -> Event {
+fn photoncraft_installed(source: InstallSource) -> Event {
     let installed = Installed {
         version: version::parse("0.4.1"),
         source,
-        location: "C:/Users/me/PhotoCraft".into(),
+        location: "C:/Users/me/PhotonCraft".into(),
         package: None,
         externally_managed: false,
         origin: None,
         installation: None,
     };
-    Event::Detected { app: "photocraft".into(), installed: Some(installed) }
+    Event::Detected { app: "photoncraft".into(), installed: Some(installed) }
 }
 
-fn photocraft_not_installed() -> Event {
-    Event::Detected { app: "photocraft".into(), installed: None }
+fn photoncraft_not_installed() -> Event {
+    Event::Detected { app: "photoncraft".into(), installed: None }
 }
 
 /// The size is that of the package the backend would install: the installed copy's format first,
@@ -946,9 +946,9 @@ fn a_version_row_sizes_the_package_this_install_would_use() {
         (None, vec![], "120 MB", "a fresh install takes the MSI by default"),
     ];
     for (source, preferred, size, why) in cases {
-        let more = vec![source.map_or_else(photocraft_not_installed, photocraft_installed)];
+        let more = vec![source.map_or_else(photoncraft_not_installed, photoncraft_installed)];
         let machine = Machine { platform: windows, preferred, more, ..Machine::default() };
-        let (h, _, _) = version_menu_on(machine, windows_photocraft("0.5.0"), vec![windows_photocraft("0.5.0")]);
+        let (h, _, _) = version_menu_on(machine, windows_photoncraft("0.5.0"), vec![windows_photoncraft("0.5.0")]);
         let facts = row_facts(&h, "v0.5.0 (latest release)").unwrap_or_default();
         assert!(facts.ends_with(&format!(" · {size}")), "{why}: {facts:?}");
         assert_eq!(painted_facts(&h, "v0.5.0 (latest release)").map(|(text, _)| text), Some(facts), "{why}");
@@ -961,11 +961,11 @@ fn a_version_row_sizes_the_package_this_install_would_use() {
 #[test]
 fn a_linux_version_row_sizes_only_a_certain_package() {
     let linux = Platform { os: Os::Linux, arch: Arch::X64 };
-    let r = release_with("photocraft", "0.5.0", &[("linux-x86_64.AppImage", 150), ("linux-x86_64.deb", 100)]);
+    let r = release_with("photoncraft", "0.5.0", &[("linux-x86_64.AppImage", 150), ("linux-x86_64.deb", 100)]);
     let cases = [
-        (photocraft_not_installed(), None, "a fresh install depends on the package managers"),
-        (photocraft_installed(InstallSource::Deb), None, "a package depends on the package managers"),
-        (photocraft_installed(InstallSource::AppImage), Some("150 MB"), "an AppImage updates as an AppImage"),
+        (photoncraft_not_installed(), None, "a fresh install depends on the package managers"),
+        (photoncraft_installed(InstallSource::Deb), None, "a package depends on the package managers"),
+        (photoncraft_installed(InstallSource::AppImage), Some("150 MB"), "an AppImage updates as an AppImage"),
     ];
     for (detected, size, why) in cases {
         let machine = Machine { platform: linux, more: vec![detected], ..Machine::default() };
@@ -980,8 +980,8 @@ fn a_linux_version_row_sizes_only_a_certain_package() {
 #[test]
 fn a_freebsd_version_row_sizes_the_tarball() {
     let freebsd = Platform { os: Os::FreeBsd, arch: Arch::X64 };
-    let r = release_with("photocraft", "0.5.0", &[("freebsd-x86_64.tar.gz", 140)]);
-    let machine = Machine { platform: freebsd, more: vec![photocraft_not_installed()], ..Machine::default() };
+    let r = release_with("photoncraft", "0.5.0", &[("freebsd-x86_64.tar.gz", 140)]);
+    let machine = Machine { platform: freebsd, more: vec![photoncraft_not_installed()], ..Machine::default() };
     let (h, _, _) = version_menu_on(machine, r.clone(), vec![r]);
     let facts = row_facts(&h, "v0.5.0 (latest release)").unwrap_or_default();
     assert!(facts.ends_with(", 2026 · 140 MB"), "{facts:?}");
@@ -1032,9 +1032,9 @@ fn the_launcher_version_list_sizes_what_its_self_update_downloads() {
 /// copy the backend can't replace with the chosen version (installed outside the launcher, say),
 /// it is greyed out, says why on hover, and clicking it sends no install.
 fn the_version_dialog_wont_install_a_version_the_install_would_refuse() {
-    let pin = signed_photocraft("0.4.0");
-    let (mut h, sent, queue) = version_menu(pin.clone(), vec![signed_photocraft("0.5.0"), pin]);
-    queue.borrow_mut().push(Event::Installable { app: "photocraft".into(), installable: false });
+    let pin = signed_photoncraft("0.4.0");
+    let (mut h, sent, queue) = version_menu(pin.clone(), vec![signed_photoncraft("0.5.0"), pin]);
+    queue.borrow_mut().push(Event::Installable { app: "photoncraft".into(), installable: false });
     h.query_all_by_role_and_label(egui::accesskit::Role::Button, "v0.4.0").next().unwrap().click();
     h.run_steps(8);
     sent.borrow_mut().clear();
@@ -1052,12 +1052,12 @@ fn the_version_dialog_wont_install_a_version_the_install_would_refuse() {
     assert!(!sent.borrow().iter().any(|c| matches!(c, Command::Install { .. })), "{:?}", sent.borrow());
 }
 
-/// Windows, with PhotoCraft as Windows Installer registered it: `v` holds only what the registry has.
-fn windows_with_msi_photocraft(v: &str) -> Machine {
+/// Windows, with PhotonCraft as Windows Installer registered it: `v` holds only what the registry has.
+fn windows_with_msi_photoncraft(v: &str) -> Machine {
     let installed = Installed {
         version: version::parse(v),
         source: InstallSource::Msi,
-        location: r"C:\Program Files\ArtCraft\PhotoCraft\photocraft.exe".into(),
+        location: r"C:\Program Files\ArtCraft\PhotonCraft\photoncraft.exe".into(),
         package: Some("{6B1C1C1E-0E0B-4B6B-9C59-2C1D2E3F4A5B}".into()),
         externally_managed: false,
         origin: None,
@@ -1065,16 +1065,16 @@ fn windows_with_msi_photocraft(v: &str) -> Machine {
     };
     Machine {
         platform: Platform { os: Os::Windows, arch: Arch::X64 },
-        more: vec![Event::Detected { app: "photocraft".into(), installed: Some(installed) }],
+        more: vec![Event::Detected { app: "photoncraft".into(), installed: Some(installed) }],
         ..Default::default()
     }
 }
 
-/// PhotoCraft's published releases in #1617: a release candidate and the latest release.
+/// PhotonCraft's published releases in #1617: a release candidate and the latest release.
 fn rc_and_latest() -> (Release, Release) {
-    let mut rc = windows_photocraft("0.24.0-rc.1");
+    let mut rc = windows_photoncraft("0.24.0-rc.1");
     rc.prerelease = true;
-    (rc, windows_photocraft("0.23.1"))
+    (rc, windows_photoncraft("0.23.1"))
 }
 
 /// The installs `sent` asked for.
@@ -1097,8 +1097,8 @@ fn dialog_button<'h>(h: &'h Harness<'static, Option<LauncherUi>>, label: &'h str
 /// (#1738): Install is offered, the backend asks first, and the question says that a failure
 /// leaves the app uninstalled. Going ahead sends the same release with that answer.
 fn a_withdrawn_copy_goes_back_once_the_person_agrees_to_no_way_back() {
-    let latest = windows_photocraft("0.23.1");
-    let (mut h, sent, queue) = version_menu_on(windows_with_msi_photocraft("0.24.0"), latest.clone(), vec![latest]);
+    let latest = windows_photoncraft("0.23.1");
+    let (mut h, sent, queue) = version_menu_on(windows_with_msi_photoncraft("0.24.0"), latest.clone(), vec![latest]);
     h.query_all_by_role_and_label(egui::accesskit::Role::Button, "v0.23.1 (latest release)").next().expect("the latest release is offered").click();
     h.run_steps(4);
     let install = dialog_button(&h, "Install version v0.23.1");
@@ -1106,12 +1106,12 @@ fn a_withdrawn_copy_goes_back_once_the_person_agrees_to_no_way_back() {
     sent.borrow_mut().clear();
     install.click();
     h.run_steps(4);
-    assert_eq!(installs(&sent), [Command::InstallChosen { app: "photocraft".into(), tag: "v0.23.1".into(), fallback: None }]);
+    assert_eq!(installs(&sent), [Command::InstallChosen { app: "photoncraft".into(), tag: "v0.23.1".into(), fallback: None }]);
     queue.borrow_mut().extend([
-        Event::GoBackFallback { app: "photocraft".into(), installed: "0.24.0".into(), chosen: "v0.23.1".into(), fallback: WayBack::Nothing },
+        Event::GoBackFallback { app: "photoncraft".into(), installed: "0.24.0".into(), chosen: "v0.23.1".into(), fallback: WayBack::Nothing },
         Event::JobFinished {
-            app: "photocraft".into(),
-            result: Err("PhotoCraft 0.24.0 isn't published, so going back waits for your answer.".into()),
+            app: "photoncraft".into(),
+            result: Err("PhotonCraft 0.24.0 isn't published, so going back waits for your answer.".into()),
         },
     ]);
     h.run_steps(6);
@@ -1119,7 +1119,7 @@ fn a_withdrawn_copy_goes_back_once_the_person_agrees_to_no_way_back() {
     sent.borrow_mut().clear();
     h.get_by_label("Go back").click();
     h.run_steps(4);
-    let agreed = Command::InstallChosen { app: "photocraft".into(), tag: "v0.23.1".into(), fallback: Some(WayBack::Nothing) };
+    let agreed = Command::InstallChosen { app: "photoncraft".into(), tag: "v0.23.1".into(), fallback: Some(WayBack::Nothing) };
     assert_eq!(installs(&sent), [agreed], "{:?}", sent.borrow());
 }
 
@@ -1129,18 +1129,18 @@ fn a_withdrawn_copy_goes_back_once_the_person_agrees_to_no_way_back() {
 /// next release is offered as an update again (#1617).
 fn going_back_to_the_latest_release_keeps_following_releases() {
     let (rc, latest) = rc_and_latest();
-    let (mut h, sent, queue) = version_menu_on(windows_with_msi_photocraft("0.24.0-rc.1"), latest.clone(), vec![rc, latest]);
+    let (mut h, sent, queue) = version_menu_on(windows_with_msi_photoncraft("0.24.0-rc.1"), latest.clone(), vec![rc, latest]);
     h.query_all_by_role_and_label(egui::accesskit::Role::Button, "v0.23.1 (latest release)").next().expect("the latest release is offered").click();
     h.run_steps(4);
     sent.borrow_mut().clear();
     dialog_button(&h, "Install version v0.23.1").click();
     h.run_steps(4);
-    let picked = Command::InstallChosen { app: "photocraft".into(), tag: "v0.23.1".into(), fallback: None };
+    let picked = Command::InstallChosen { app: "photoncraft".into(), tag: "v0.23.1".into(), fallback: None };
     assert_eq!(installs(&sent), [picked], "{:?}", sent.borrow());
-    assert_eq!(h.state().as_ref().unwrap().settings.versions.get("photocraft"), None, "still following the latest release");
+    assert_eq!(h.state().as_ref().unwrap().settings.versions.get("photoncraft"), None, "still following the latest release");
     // Rolled back, and a newer release comes out: it is an update again.
-    let mut back = windows_with_msi_photocraft("0.23.1").more;
-    back.push(Event::Latest { app: "photocraft".into(), latest: LatestRelease::Found(windows_photocraft("0.23.2")), from: Origin::GitHub });
+    let mut back = windows_with_msi_photoncraft("0.23.1").more;
+    back.push(Event::Latest { app: "photoncraft".into(), latest: LatestRelease::Found(windows_photoncraft("0.23.2")), from: Origin::GitHub });
     queue.borrow_mut().extend(back);
     h.run_steps(6);
     h.get_by_label_contains("Update to 0.23.2");
@@ -1151,21 +1151,21 @@ fn going_back_to_the_latest_release_keeps_following_releases() {
 /// latest release once the person agrees that a failure puts the 0.24.0 release candidate back.
 fn a_stuck_copy_goes_back_to_the_latest_release_after_a_warning() {
     let (rc, latest) = rc_and_latest();
-    let (mut h, sent, queue) = version_menu_on(windows_with_msi_photocraft("0.24.0"), latest.clone(), vec![rc, latest]);
+    let (mut h, sent, queue) = version_menu_on(windows_with_msi_photoncraft("0.24.0"), latest.clone(), vec![rc, latest]);
     h.query_all_by_role_and_label(egui::accesskit::Role::Button, "v0.23.1 (latest release)").next().expect("the latest release is offered").click();
     h.run_steps(4);
     dialog_button(&h, "Install version v0.23.1").click();
     h.run_steps(4);
     queue.borrow_mut().extend([
         Event::GoBackFallback {
-            app: "photocraft".into(),
+            app: "photoncraft".into(),
             installed: "0.24.0".into(),
             chosen: "v0.23.1".into(),
             fallback: WayBack::Release("v0.24.0-rc.1".into()),
         },
         Event::JobFinished {
-            app: "photocraft".into(),
-            result: Err("PhotoCraft 0.24.0 isn't published, so going back waits for your answer.".into()),
+            app: "photoncraft".into(),
+            result: Err("PhotonCraft 0.24.0 isn't published, so going back waits for your answer.".into()),
         },
     ]);
     h.run_steps(6);
@@ -1174,12 +1174,12 @@ fn a_stuck_copy_goes_back_to_the_latest_release_after_a_warning() {
     sent.borrow_mut().clear();
     h.get_by_label("Go back").click();
     h.run_steps(4);
-    let agreed = Command::InstallChosen { app: "photocraft".into(), tag: "v0.23.1".into(), fallback: Some(WayBack::Release("v0.24.0-rc.1".into())) };
+    let agreed = Command::InstallChosen { app: "photoncraft".into(), tag: "v0.23.1".into(), fallback: Some(WayBack::Release("v0.24.0-rc.1".into())) };
     assert_eq!(installs(&sent), std::slice::from_ref(&agreed), "{:?}", sent.borrow());
     // The connection drops mid-download: Resume asks for the same release by name, with the same answer.
     queue.borrow_mut().extend([
-        Event::Paused { app: "photocraft".into(), download: Some(PausedDownload { done: 10 << 20, total: 120 << 20 }) },
-        Event::JobFinished { app: "photocraft".into(), result: Err(sciencecraft_launcher_core::protocol::PAUSED.into()) },
+        Event::Paused { app: "photoncraft".into(), download: Some(PausedDownload { done: 10 << 20, total: 120 << 20 }) },
+        Event::JobFinished { app: "photoncraft".into(), result: Err(sciencecraft_launcher_core::protocol::PAUSED.into()) },
     ]);
     h.run_steps(6);
     sent.borrow_mut().clear();
@@ -1192,7 +1192,7 @@ fn a_stuck_copy_goes_back_to_the_latest_release_after_a_warning() {
         h.run_steps(3);
     }
     assert!(installs(&sent).contains(&agreed), "{:?}", sent.borrow());
-    assert!(!installs(&sent).contains(&Command::Install { app: "photocraft".into() }), "{:?}", sent.borrow());
+    assert!(!installs(&sent).contains(&Command::Install { app: "photoncraft".into() }), "{:?}", sent.borrow());
 }
 
 #[test]
@@ -1201,33 +1201,33 @@ fn a_stuck_copy_goes_back_to_the_latest_release_after_a_warning() {
 /// and the same fallback rather than a plain install (#1621).
 fn a_connection_caused_pause_keeps_the_agreed_version() {
     let (rc, latest) = rc_and_latest();
-    let (mut h, sent, queue) = version_menu_on(windows_with_msi_photocraft("0.24.0"), latest.clone(), vec![rc, latest]);
+    let (mut h, sent, queue) = version_menu_on(windows_with_msi_photoncraft("0.24.0"), latest.clone(), vec![rc, latest]);
     h.query_all_by_role_and_label(egui::accesskit::Role::Button, "v0.23.1 (latest release)").next().expect("the latest release is offered").click();
     h.run_steps(4);
     dialog_button(&h, "Install version v0.23.1").click();
     h.run_steps(4);
     queue.borrow_mut().extend([
         Event::GoBackFallback {
-            app: "photocraft".into(),
+            app: "photoncraft".into(),
             installed: "0.24.0".into(),
             chosen: "v0.23.1".into(),
             fallback: WayBack::Release("v0.24.0-rc.1".into()),
         },
         Event::JobFinished {
-            app: "photocraft".into(),
-            result: Err("PhotoCraft 0.24.0 isn't published, so going back waits for your answer.".into()),
+            app: "photoncraft".into(),
+            result: Err("PhotonCraft 0.24.0 isn't published, so going back waits for your answer.".into()),
         },
     ]);
     h.run_steps(6);
     sent.borrow_mut().clear();
     h.get_by_label("Go back").click();
     h.run_steps(4);
-    let agreed = Command::InstallChosen { app: "photocraft".into(), tag: "v0.23.1".into(), fallback: Some(WayBack::Release("v0.24.0-rc.1".into())) };
+    let agreed = Command::InstallChosen { app: "photoncraft".into(), tag: "v0.23.1".into(), fallback: Some(WayBack::Release("v0.24.0-rc.1".into())) };
     assert_eq!(installs(&sent), std::slice::from_ref(&agreed), "{:?}", sent.borrow());
     // The connection keeps dropping: the download pauses, and the job ends as a pause that says so.
     queue.borrow_mut().extend([
-        Event::Paused { app: "photocraft".into(), download: Some(PausedDownload { done: 10 << 20, total: 120 << 20 }) },
-        Event::JobFinished { app: "photocraft".into(), result: Err(sciencecraft_launcher_core::protocol::PAUSED_BY_CONNECTION.into()) },
+        Event::Paused { app: "photoncraft".into(), download: Some(PausedDownload { done: 10 << 20, total: 120 << 20 }) },
+        Event::JobFinished { app: "photoncraft".into(), result: Err(sciencecraft_launcher_core::protocol::PAUSED_BY_CONNECTION.into()) },
     ]);
     h.run_steps(6);
     h.get_by_label_contains("the connection keeps dropping");
@@ -1237,7 +1237,7 @@ fn a_connection_caused_pause_keeps_the_agreed_version() {
     h.get_by_role_and_label(egui::accesskit::Role::Button, "Retry").click();
     h.run_steps(3);
     assert!(installs(&sent).contains(&agreed), "{:?}", sent.borrow());
-    assert!(!installs(&sent).contains(&Command::Install { app: "photocraft".into() }), "{:?}", sent.borrow());
+    assert!(!installs(&sent).contains(&Command::Install { app: "photoncraft".into() }), "{:?}", sent.borrow());
 }
 
 #[test]
@@ -1245,18 +1245,18 @@ fn a_connection_caused_pause_keeps_the_agreed_version() {
 /// waits while the check still has an older release on screen.
 fn the_dialog_waits_for_the_latest_release_it_names() {
     let (rc, latest) = rc_and_latest();
-    let older = windows_photocraft("0.23.0");
-    let (mut h, sent, queue) = version_menu_on(windows_with_msi_photocraft("0.24.0-rc.1"), older.clone(), vec![rc, latest.clone(), older]);
+    let older = windows_photoncraft("0.23.0");
+    let (mut h, sent, queue) = version_menu_on(windows_with_msi_photoncraft("0.24.0-rc.1"), older.clone(), vec![rc, latest.clone(), older]);
     h.query_all_by_role_and_label(egui::accesskit::Role::Button, "v0.23.1 (latest release)").next().expect("the latest release is offered").click();
     h.run_steps(4);
     assert!(dialog_button(&h, "Install version v0.23.1").accesskit_node().is_disabled(), "v0.23.0 is still the checked release");
     assert!(h.query_by_label("Install version v0.23.0").is_none(), "the older checked release is never offered");
-    queue.borrow_mut().push(Event::Latest { app: "photocraft".into(), latest: LatestRelease::Found(latest), from: Origin::GitHub });
+    queue.borrow_mut().push(Event::Latest { app: "photoncraft".into(), latest: LatestRelease::Found(latest), from: Origin::GitHub });
     h.run_steps(4);
     sent.borrow_mut().clear();
     dialog_button(&h, "Install version v0.23.1").click();
     h.run_steps(4);
-    assert_eq!(installs(&sent), [Command::InstallChosen { app: "photocraft".into(), tag: "v0.23.1".into(), fallback: None }]);
+    assert_eq!(installs(&sent), [Command::InstallChosen { app: "photoncraft".into(), tag: "v0.23.1".into(), fallback: None }]);
 }
 
 #[test]
@@ -1265,25 +1265,25 @@ fn the_dialog_waits_for_the_latest_release_it_names() {
 fn a_system_package_cant_go_back_and_says_why() {
     let mut ev = events();
     ev.push(Event::Detected {
-        app: "photocraft".into(),
+        app: "photoncraft".into(),
         installed: Some(Installed {
             version: version::parse("0.4.1"),
             source: InstallSource::Deb,
-            location: "/usr/bin/photocraft".into(),
-            package: Some("photocraft".into()),
+            location: "/usr/bin/photoncraft".into(),
+            package: Some("photoncraft".into()),
             externally_managed: false,
             origin: None,
             installation: None,
         }),
     });
-    ev.push(Event::Latest { app: "photocraft".into(), latest: LatestRelease::Found(release("photocraft", "0.4.0", NOW)), from: Origin::GitHub });
+    ev.push(Event::Latest { app: "photoncraft".into(), latest: LatestRelease::Found(release("photoncraft", "0.4.0", NOW)), from: Origin::GitHub });
     let (mut h, sent) = harness_with(ev, ViewMode::Grid, egui::Theme::Dark, true, 1.0);
     h.state_mut()
         .as_mut()
         .expect("the harness built the launcher")
         .settings
         .versions
-        .insert("photocraft".into(), sciencecraft_launcher_core::protocol::VersionTrack::Pinned("v0.4.0".into()));
+        .insert("photoncraft".into(), sciencecraft_launcher_core::protocol::VersionTrack::Pinned("v0.4.0".into()));
     h.run_steps(8);
     let install = h.get_by_label("Install version v0.4.0");
     assert!(install.accesskit_node().is_disabled(), "a system package can't go back");
@@ -1380,8 +1380,8 @@ fn a_fresh_install_confirms_the_folder_and_configures_before_installing() {
     let commands = install_commands(&sent);
     assert!(matches!(commands.first(), Some(Command::Configure(options))
         if options.install_locations.root.as_deref() == Some("/Volumes/Craft Apps")
-        && options.install_locations.folder("photocraft") == Some("/Volumes/Typed Photo")));
-    assert_eq!(commands.get(1), Some(&Command::Install { app: "photocraft".into() }));
+        && options.install_locations.folder("photoncraft") == Some("/Volumes/Typed Photo")));
+    assert_eq!(commands.get(1), Some(&Command::Install { app: "photoncraft".into() }));
 }
 
 #[test]
@@ -1390,7 +1390,7 @@ fn use_default_removes_an_app_override_and_settings_can_reset_the_root() {
     let (mut h, sent) = folder_harness(picked);
     h.run_steps(8);
     h.state_mut().as_mut().unwrap().settings.install_locations.root = Some("/Volumes/Craft Apps".into());
-    h.state_mut().as_mut().unwrap().settings.install_locations.per_app.insert("photocraft".into(), "/Volumes/Old Photo".into());
+    h.state_mut().as_mut().unwrap().settings.install_locations.per_app.insert("photoncraft".into(), "/Volumes/Old Photo".into());
     h.run_steps(2);
     h.get_by_label("Install").scroll_to_me();
     h.run_steps(3);
@@ -1403,7 +1403,7 @@ fn use_default_removes_an_app_override_and_settings_can_reset_the_root() {
     h.run_steps(2);
     assert!(h.state().as_ref().unwrap().settings.install_locations.per_app.is_empty());
     assert!(
-        matches!(install_commands(&sent).first(), Some(Command::Configure(options)) if options.install_locations.folder("photocraft") == Some("/Volumes/Craft Apps"))
+        matches!(install_commands(&sent).first(), Some(Command::Configure(options)) if options.install_locations.folder("photoncraft") == Some("/Volumes/Craft Apps"))
     );
     open_settings_category(&mut h, "Storage");
     h.get_by_label("Use default").scroll_to_me();
@@ -1495,8 +1495,8 @@ fn the_install_folder_fields_default_to_the_hosts_answer() {
     let mut backend = Some(Fake {
         downloads: Default::default(),
         events: vec![
-            Event::Latest { app: "photocraft".into(), latest: LatestRelease::Found(release("photocraft", "0.6.0", NOW)), from: Origin::GitHub },
-            Event::Detected { app: "photocraft".into(), installed: None },
+            Event::Latest { app: "photoncraft".into(), latest: LatestRelease::Found(release("photoncraft", "0.6.0", NOW)), from: Origin::GitHub },
+            Event::Detected { app: "photoncraft".into(), installed: None },
         ],
         sent: sent.clone(),
         manage: true,
@@ -1613,8 +1613,10 @@ fn windows_package_harness(
 /// Program Files and not the launcher's `apps` folder.
 #[test]
 fn the_install_folder_default_follows_the_package_the_backend_falls_back_to() {
-    let (mut h, initial) =
-        windows_package_harness(&[("photocraft", &["photocraft-0.6.0-windows-x86.msi"])], vec![sciencecraft_launcher_core::PackageKind::PortableZip]);
+    let (mut h, initial) = windows_package_harness(
+        &[("photoncraft", &["photoncraft-0.6.0-windows-x86.msi"])],
+        vec![sciencecraft_launcher_core::PackageKind::PortableZip],
+    );
     h.run_steps(8);
     h.get_by_label("Install").scroll_to_me();
     h.run_steps(3);
@@ -1639,10 +1641,10 @@ fn settings_shows_a_default_folder_only_when_every_app_shares_it() {
         h.run_steps(3);
         initial.take()
     };
-    let x64 = ["photocraft-0.6.0-windows-x64.msi", "photocraft-0.6.0-windows-x86.msi"];
-    let shared = open_settings_browse(&[("photocraft", &x64), ("vectorcraft", &["vectorcraft-0.6.0-windows-x64.msi"])]);
+    let x64 = ["photoncraft-0.6.0-windows-x64.msi", "photoncraft-0.6.0-windows-x86.msi"];
+    let shared = open_settings_browse(&[("photoncraft", &x64), ("velocitycraft", &["velocitycraft-0.6.0-windows-x64.msi"])]);
     assert_eq!(shared, Some(Some("Msi X64".into())));
-    let mixed = open_settings_browse(&[("photocraft", &x64), ("vectorcraft", &["vectorcraft-0.6.0-windows-x86.msi"])]);
+    let mixed = open_settings_browse(&[("photoncraft", &x64), ("velocitycraft", &["velocitycraft-0.6.0-windows-x86.msi"])]);
     assert_eq!(mixed, Some(None));
 }
 
@@ -1883,8 +1885,8 @@ fn the_actual_open_button_launches_once_across_a_discarded_pass() {
     assert_eq!(launcher.settings.launches.values().copied().sum::<u32>(), before + 1, "the launch count increments once");
 }
 
-/// What the Open half beside PhotoCraft's update reads out (0.4.1 installed, 0.5.0 out).
-const KEEP_PHOTOCRAFT: &str = "Open 0.4.1 without updating. 0.5.0 stays available.";
+/// What the Open half beside PhotonCraft's update reads out (0.4.1 installed, 0.5.0 out).
+const KEEP_PHOTONCRAFT: &str = "Open 0.4.1 without updating. 0.5.0 stays available.";
 
 /// The commands `sent` holds for `app`: how many launches and how many installs, counting a
 /// batched `InstallAll` (always used on Linux) that includes it.
@@ -1910,9 +1912,9 @@ fn an_update_can_open_the_installed_copy_without_updating() {
     for view in [ViewMode::Grid, ViewMode::Table] {
         let (mut h, sent) = harness(view, egui::Theme::Dark, true);
         h.run_steps(8);
-        let open = h.get_by_label(KEEP_PHOTOCRAFT).rect();
+        let open = h.get_by_label(KEEP_PHOTONCRAFT).rect();
         let update = h.get_by_label("Update to 0.5.0").rect();
-        let menu = h.get_by_label("More actions for PhotoCraft").rect();
+        let menu = h.get_by_label("More actions for PhotonCraft").rect();
         assert!((open.center().y - update.center().y).abs() < 1.0, "{view:?}: one line: {open:?} {update:?}");
         match view {
             ViewMode::Grid => {
@@ -1926,14 +1928,14 @@ fn an_update_can_open_the_installed_copy_without_updating() {
         }
 
         sent.borrow_mut().clear();
-        h.get_by_label(KEEP_PHOTOCRAFT).click();
+        h.get_by_label(KEEP_PHOTONCRAFT).click();
         h.run_steps(2);
-        assert_eq!(launches_and_installs(&sent, "photocraft"), (1, 0), "{view:?}: Open launches and installs nothing: {:?}", sent.borrow());
+        assert_eq!(launches_and_installs(&sent, "photoncraft"), (1, 0), "{view:?}: Open launches and installs nothing: {:?}", sent.borrow());
 
         sent.borrow_mut().clear();
         h.get_by_label("Update to 0.5.0").click();
         h.run_steps(2);
-        assert_eq!(launches_and_installs(&sent, "photocraft"), (0, 1), "{view:?}: Update installs: {:?}", sent.borrow());
+        assert_eq!(launches_and_installs(&sent, "photoncraft"), (0, 1), "{view:?}: Update installs: {:?}", sent.borrow());
     }
 }
 
@@ -1942,20 +1944,20 @@ fn wide_table_keeps_update_open_and_menu_in_the_row() {
     let (mut h, sent) = harness(ViewMode::Table, egui::Theme::Dark, true);
     h.set_size(egui::vec2(1440.0, 900.0));
     h.run_steps(8);
-    let open = h.get_by_label(KEEP_PHOTOCRAFT).rect();
+    let open = h.get_by_label(KEEP_PHOTONCRAFT).rect();
     let update = h.get_by_label("Update to 0.5.0").rect();
-    let menu = h.get_by_label("More actions for PhotoCraft").rect();
-    let pin = h.get_by_label("Pin PhotoCraft to top").rect();
+    let menu = h.get_by_label("More actions for PhotonCraft").rect();
+    let pin = h.get_by_label("Pin PhotonCraft to top").rect();
     assert!(update.right() < open.left() && open.right() < pin.left() && pin.right() < menu.left());
     assert!((open.center().y - menu.center().y).abs() < 1.0);
-    h.get_by_label(KEEP_PHOTOCRAFT).click();
+    h.get_by_label(KEEP_PHOTONCRAFT).click();
     h.run_steps(2);
-    assert_eq!(launches_and_installs(&sent, "photocraft"), (1, 0));
+    assert_eq!(launches_and_installs(&sent, "photoncraft"), (1, 0));
 }
 
 fn unavailable_community_apps(view: ViewMode) -> Harness<'static, Option<LauncherUi>> {
     let mut ev = events();
-    for id in ["mailcraft", "notecraft"] {
+    for id in ["magnetcraft", "notebookcraft"] {
         let mut incompatible = release(id, "1.0", NOW);
         incompatible.assets.clear();
         ev.push(Event::Latest { app: id.into(), latest: LatestRelease::Found(incompatible), from: Origin::ArtCraftApi });
@@ -1977,7 +1979,7 @@ fn unavailable_grid_buttons_share_the_card_footer_inset() {
         h.state_mut().as_mut().unwrap().settings.icon_size = size;
         h.set_size(egui::vec2(width, 900.0));
         h.run_steps(4);
-        for app in ["MailCraft", "NoteCraft"] {
+        for app in ["MagnetCraft", "NotebookCraft"] {
             let card = h.get_by_label(&format!("{app} details")).rect();
             let action = h.get_all_by_label("Not available").find(|n| card.contains(n.rect().center())).unwrap().rect();
             let status = h.get_all_by_label("Not available here").find(|n| card.contains(n.rect().center())).unwrap().rect();
@@ -1994,7 +1996,7 @@ fn unavailable_grid_buttons_share_the_card_footer_inset() {
 fn unavailable_table_rows_keep_the_menu_inside_the_action_column() {
     let h = unavailable_community_apps(ViewMode::Table);
     let edge = h.get_all_by_label("Actions").next().unwrap().rect().right();
-    for app in ["MailCraft", "NoteCraft"] {
+    for app in ["MagnetCraft", "NotebookCraft"] {
         let menu = h.get_by_label(&format!("More actions for {app}")).rect();
         let pin = h.get_by_label(&format!("Pin {app} to top")).rect();
         let unavailable = h.get_all_by_label("Not available").find(|node| (node.rect().center().y - menu.center().y).abs() < 1.0).unwrap();
@@ -2009,52 +2011,52 @@ fn unavailable_table_rows_keep_the_menu_inside_the_action_column() {
 /// split too.
 fn only_a_waiting_update_splits_the_main_button() {
     let mut ev = events();
-    ev.push(Event::ReadyToInstall { app: "effectcraft".into(), ready: true });
+    ev.push(Event::ReadyToInstall { app: "elementcraft".into(), ready: true });
     let (mut h, sent) = harness_with(ev, ViewMode::Grid, egui::Theme::Dark, true, 1.0);
     h.run_steps(8);
     let splits: Vec<String> = h.query_all_by_label_contains("without updating").filter_map(|n| n.accesskit_node().label()).collect();
-    assert_eq!(splits.len(), 2, "PhotoCraft and EffectCraft wait for updates: {splits:?}");
+    assert_eq!(splits.len(), 2, "PhotonCraft and ElementCraft wait for updates: {splits:?}");
     assert!(splits.iter().any(|l| l == "Open 0.5.0 without updating. 0.6.0 stays available."), "{splits:?}");
-    // LightCraft and WordCraft are up to date: each still has one plain Open.
+    // LensCraft and WordCraft are up to date: each still has one plain Open.
     assert!(h.query_all_by_label("Open").count() >= 2);
     h.get_by_label("Retry install");
 
     sent.borrow_mut().clear();
     h.get_by_label("Retry update to 0.6.0").click();
     h.run_steps(2);
-    assert_eq!(launches_and_installs(&sent, "effectcraft"), (0, 1), "{:?}", sent.borrow());
+    assert_eq!(launches_and_installs(&sent, "elementcraft"), (0, 1), "{:?}", sent.borrow());
 }
 
 #[test]
 /// A newer release with nothing for this computer is no update: the app opens as it is, isn't
 /// counted in Update all, and has no Update button that would fail with "has no download".
 fn a_newer_release_without_a_download_here_is_not_offered_as_an_update() {
-    let ev = no_photocraft_download_here(events());
+    let ev = no_photoncraft_download_here(events());
     let (mut h, sent) = harness_with(ev, ViewMode::Grid, egui::Theme::Dark, true, 1.0);
     h.run_steps(8);
     assert!(h.query_by_label("Update to 0.5.0").is_none(), "nothing to install here");
-    assert!(h.query_by_label(KEEP_PHOTOCRAFT).is_none(), "no split without an update");
+    assert!(h.query_by_label(KEEP_PHOTONCRAFT).is_none(), "no split without an update");
     h.get_by_label("Update to 0.6.0");
     h.get_by_label("Update all (1)");
     h.get_by_label_contains("0.4.1 · latest 0.5.0");
-    // PhotoCraft's main button is a plain Open inside its card, which launches it.
-    let card = h.get_by_label("PhotoCraft details").rect();
+    // PhotonCraft's main button is a plain Open inside its card, which launches it.
+    let card = h.get_by_label("PhotonCraft details").rect();
     sent.borrow_mut().clear();
-    h.get_all_by_label("Open").find(|n| card.contains(n.rect().center())).expect("PhotoCraft's Open").click();
+    h.get_all_by_label("Open").find(|n| card.contains(n.rect().center())).expect("PhotonCraft's Open").click();
     h.run_steps(2);
-    assert_eq!(launches_and_installs(&sent, "photocraft"), (1, 0), "{:?}", sent.borrow());
+    assert_eq!(launches_and_installs(&sent, "photoncraft"), (1, 0), "{:?}", sent.borrow());
 }
 
 #[test]
 /// The backend's answer outranks the UI's guess: a release with a Mac download that can't replace
-/// how PhotoCraft was installed (say an AppImage when only a .deb is out) is no update either.
+/// how PhotonCraft was installed (say an AppImage when only a .deb is out) is no update either.
 fn the_backends_installability_answer_decides_an_update() {
     let mut ev = events();
-    ev.push(Event::Installable { app: "photocraft".into(), installable: false });
+    ev.push(Event::Installable { app: "photoncraft".into(), installable: false });
     let (mut h, _sent) = harness_with(ev, ViewMode::Grid, egui::Theme::Dark, true, 1.0);
     h.run_steps(8);
     assert!(h.query_by_label("Update to 0.5.0").is_none(), "the backend can't install it");
-    assert!(h.query_by_label(KEEP_PHOTOCRAFT).is_none());
+    assert!(h.query_by_label(KEEP_PHOTONCRAFT).is_none());
     h.get_by_label("Update all (1)");
     // Still a sign the release is out: a quiet note beside the installed version, saying why.
     h.get_by_label_contains("0.4.1 · latest 0.5.0").hover();
@@ -2067,7 +2069,7 @@ fn the_backends_installability_answer_decides_an_update() {
 /// meets the Gear with at most one pixel of overlap and no gap, and the Bell and Gear are the same
 /// size, so each pair reads as one control rather than two boxes side by side.
 fn joined_controls_share_one_divider() {
-    let ev = no_photocraft_download_here(events());
+    let ev = no_photoncraft_download_here(events());
     let (mut h, _) = harness_with(ev, ViewMode::Grid, egui::Theme::Dark, true, 1.0);
     h.set_size(egui::vec2(1440.0, 900.0));
     h.run_steps(8);
@@ -2110,7 +2112,7 @@ fn joined_controls_share_one_divider() {
 /// In the wide toolbar the button reads "Update all", so its accessible name starts with those
 /// words when one app has an update, and a voice-control user can say what they see.
 fn the_wide_update_all_button_is_named_by_its_visible_label() {
-    let ev = no_photocraft_download_here(events());
+    let ev = no_photoncraft_download_here(events());
     let (mut h, sent) = harness_with(ev, ViewMode::Grid, egui::Theme::Dark, true, 1.0);
     h.set_size(egui::vec2(1440.0, 900.0));
     h.run_steps(8);
@@ -2128,7 +2130,7 @@ const OUT_OF_REACH_TIP: &str = "0.5.0 is out, but ScienceCraft can't install it 
 /// The note beside a copy behind a release it can't take shows in the table too.
 fn the_table_notes_a_newer_release_that_cant_install_here() {
     let mut ev = events();
-    ev.push(Event::Installable { app: "photocraft".into(), installable: false });
+    ev.push(Event::Installable { app: "photoncraft".into(), installable: false });
     let (mut h, _) = harness_with(ev, ViewMode::Table, egui::Theme::Dark, true, 1.0);
     h.run_steps(8);
     h.get_by_label("0.4.1 · latest 0.5.0").hover();
@@ -2142,21 +2144,21 @@ fn the_table_notes_a_newer_release_that_cant_install_here() {
 fn a_repository_copy_gets_no_out_of_reach_note() {
     let mut ev = events();
     ev.push(Event::Detected {
-        app: "lightcraft".into(),
+        app: "lenscraft".into(),
         installed: Some(Installed {
             version: version::parse("0.3.0"),
             source: InstallSource::Flatpak,
-            location: "ai.storyteller.lightcraft".into(),
+            location: "ai.storyteller.lenscraft".into(),
             package: None,
             externally_managed: true,
             origin: Some("flatpark".into()),
             installation: Some("user".into()),
         }),
     });
-    ev.push(Event::Installable { app: "lightcraft".into(), installable: false });
+    ev.push(Event::Installable { app: "lenscraft".into(), installable: false });
     let (mut h, _) = harness_with(ev, ViewMode::Table, egui::Theme::Dark, true, 1.0);
     h.run_steps(8);
-    assert!(h.query_all_by_label("0.3.0").next().is_some(), "LightCraft's version shows");
+    assert!(h.query_all_by_label("0.3.0").next().is_some(), "LensCraft's version shows");
     assert!(h.query_by_label_contains("0.3.0 · latest").is_none(), "no note for a repository copy");
 }
 
@@ -2166,7 +2168,7 @@ fn a_repository_copy_gets_no_out_of_reach_note() {
 /// "Install version X" for a version that can't replace this copy is greyed out with the reason.
 fn a_kept_version_gets_no_out_of_reach_note_and_says_why_it_cant_install() {
     let mut ev = events();
-    ev.push(Event::Installable { app: "photocraft".into(), installable: false });
+    ev.push(Event::Installable { app: "photoncraft".into(), installable: false });
     let (mut h, sent) = harness_with(ev, ViewMode::Grid, egui::Theme::Dark, true, 1.0);
     h.run_steps(8);
     h.get_by_label_contains("0.4.1 · latest 0.5.0");
@@ -2175,7 +2177,7 @@ fn a_kept_version_gets_no_out_of_reach_note_and_says_why_it_cant_install() {
         .expect("the harness built the launcher")
         .settings
         .versions
-        .insert("photocraft".into(), sciencecraft_launcher_core::protocol::VersionTrack::Pinned("v0.5.0".into()));
+        .insert("photoncraft".into(), sciencecraft_launcher_core::protocol::VersionTrack::Pinned("v0.5.0".into()));
     h.run_steps(4);
     assert!(h.query_by_label_contains("latest 0.5.0").is_none(), "no note while a version is kept");
     let install = h.get_by_label("Install version v0.5.0");
@@ -2186,7 +2188,7 @@ fn a_kept_version_gets_no_out_of_reach_note_and_says_why_it_cant_install() {
     sent.borrow_mut().clear();
     h.get_by_label("Install version v0.5.0").click();
     h.run_steps(2);
-    assert_eq!(launches_and_installs(&sent, "photocraft"), (0, 0), "a greyed-out Install sends nothing: {:?}", sent.borrow());
+    assert_eq!(launches_and_installs(&sent, "photoncraft"), (0, 0), "a greyed-out Install sends nothing: {:?}", sent.borrow());
 }
 
 #[test]
@@ -2195,21 +2197,21 @@ fn a_kept_version_gets_no_out_of_reach_note_and_says_why_it_cant_install() {
 fn a_repository_flatpak_keeps_reinstall() {
     let mut ev = events();
     ev.push(Event::Detected {
-        app: "lightcraft".into(),
+        app: "lenscraft".into(),
         installed: Some(Installed {
             version: version::parse("0.4.0"),
             source: InstallSource::Flatpak,
-            location: "ai.storyteller.lightcraft".into(),
+            location: "ai.storyteller.lenscraft".into(),
             package: None,
             externally_managed: true,
             origin: Some("flatpark".into()),
             installation: Some("user".into()),
         }),
     });
-    ev.push(Event::Installable { app: "lightcraft".into(), installable: true });
+    ev.push(Event::Installable { app: "lenscraft".into(), installable: true });
     let (mut h, _) = harness_with(ev, ViewMode::Grid, egui::Theme::Dark, true, 1.0);
     h.run_steps(8);
-    h.get_by_label("More actions for LightCraft").click();
+    h.get_by_label("More actions for LensCraft").click();
     h.run_steps(3);
     h.get_by_label("Reinstall");
 }
@@ -2220,30 +2222,30 @@ fn a_repository_flatpak_keeps_reinstall() {
 fn reinstall_needs_an_install_that_would_go_ahead() {
     for installable in [true, false] {
         let mut ev = events();
-        ev.push(Event::Installable { app: "lightcraft".into(), installable });
+        ev.push(Event::Installable { app: "lenscraft".into(), installable });
         let (mut h, sent) = harness_with(ev, ViewMode::Grid, egui::Theme::Dark, true, 1.0);
         h.run_steps(8);
-        h.get_by_label("More actions for LightCraft").click();
+        h.get_by_label("More actions for LensCraft").click();
         h.run_steps(3);
         assert_eq!(h.query_by_label("Reinstall").is_some(), installable, "installable: {installable}");
         if installable {
             sent.borrow_mut().clear();
             h.get_by_label("Reinstall").click();
             h.run_steps(2);
-            assert_eq!(launches_and_installs(&sent, "lightcraft"), (0, 1), "Reinstall installs: {:?}", sent.borrow());
+            assert_eq!(launches_and_installs(&sent, "lenscraft"), (0, 1), "Reinstall installs: {:?}", sent.borrow());
         }
     }
 }
 
-/// `events`, with PhotoCraft's 0.5.0 published for Windows only: nothing the test's Mac can install.
-fn no_photocraft_download_here(mut ev: Vec<Event>) -> Vec<Event> {
+/// `events`, with PhotonCraft's 0.5.0 published for Windows only: nothing the test's Mac can install.
+fn no_photoncraft_download_here(mut ev: Vec<Event>) -> Vec<Event> {
     for e in &mut ev {
         if let Event::Latest { app, latest: LatestRelease::Found(r), .. } = e
-            && app == "photocraft"
+            && app == "photoncraft"
         {
             for a in &mut r.assets {
-                a.name = "photocraft-0.5.0-windows-x64.msi".into();
-                a.url = "https://github.com/storytold/photocraft/releases/download/v0.5.0/photocraft-0.5.0-windows-x64.msi".into();
+                a.name = "photoncraft-0.5.0-windows-x64.msi".into();
+                a.url = "https://github.com/storytold/photoncraft/releases/download/v0.5.0/photoncraft-0.5.0-windows-x64.msi".into();
             }
         }
     }
@@ -2255,14 +2257,14 @@ fn no_photocraft_download_here(mut ev: Vec<Event>) -> Vec<Event> {
 fn the_details_drawer_splits_a_waiting_update_too() {
     let (mut h, sent) = harness(ViewMode::Grid, egui::Theme::Dark, true);
     h.run_steps(8);
-    let card = h.get_by_label(KEEP_PHOTOCRAFT).rect();
-    h.get_by_label("PhotoCraft details").click();
+    let card = h.get_by_label(KEEP_PHOTONCRAFT).rect();
+    h.get_by_label("PhotonCraft details").click();
     h.run_steps(10);
-    assert_eq!(h.query_all_by_label(KEEP_PHOTOCRAFT).count(), 2, "the card's and the drawer's");
+    assert_eq!(h.query_all_by_label(KEEP_PHOTONCRAFT).count(), 2, "the card's and the drawer's");
     sent.borrow_mut().clear();
-    h.get_all_by_label(KEEP_PHOTOCRAFT).find(|n| n.rect() != card).expect("the drawer's Open half").click();
+    h.get_all_by_label(KEEP_PHOTONCRAFT).find(|n| n.rect() != card).expect("the drawer's Open half").click();
     h.run_steps(2);
-    assert_eq!(launches_and_installs(&sent, "photocraft"), (1, 0), "{:?}", sent.borrow());
+    assert_eq!(launches_and_installs(&sent, "photoncraft"), (1, 0), "{:?}", sent.borrow());
 }
 
 #[test]
@@ -2273,7 +2275,7 @@ fn a_job_finished_while_hidden_shows_one_fresh_toast_on_the_next_frame() {
     let sent = Rc::new(RefCell::new(Vec::new()));
     let backend = Fake {
         downloads: Default::default(),
-        events: vec![Event::JobFinished { app: "photocraft".into(), result: Ok("PhotoCraft updated to 0.5.0".into()) }],
+        events: vec![Event::JobFinished { app: "photoncraft".into(), result: Ok("PhotonCraft updated to 0.5.0".into()) }],
         sent: sent.clone(),
         manage: true,
         pictures: Rc::default(),
@@ -2312,14 +2314,14 @@ fn a_job_finished_while_hidden_shows_one_fresh_toast_on_the_next_frame() {
     // must be fresh on the first drawing pass and must expire relative to it.
     h.input_mut().time = Some(1000.0);
     h.run_steps(2);
-    assert_eq!(h.query_all_by_label("PhotoCraft updated to 0.5.0").count(), 1, "the hidden result is shown once");
+    assert_eq!(h.query_all_by_label("PhotonCraft updated to 0.5.0").count(), 1, "the hidden result is shown once");
     h.run_steps(2);
-    assert_eq!(h.query_all_by_label("PhotoCraft updated to 0.5.0").count(), 1, "a discarded/next pass must not duplicate it");
+    assert_eq!(h.query_all_by_label("PhotonCraft updated to 0.5.0").count(), 1, "a discarded/next pass must not duplicate it");
     // A stale expiry (old logic time + 4.5 s) would already have dropped it; at 1004.6 the real
     // 1000.0 + 4.5 deadline has passed, so the toast goes.
     h.input_mut().time = Some(1004.6);
     h.run_steps(2);
-    assert!(h.query_by_label("PhotoCraft updated to 0.5.0").is_none(), "the toast expires relative to the drawing pass");
+    assert!(h.query_by_label("PhotonCraft updated to 0.5.0").is_none(), "the toast expires relative to the drawing pass");
 }
 
 #[test]
@@ -2333,7 +2335,7 @@ fn a_narrow_toolbar_names_its_controls_and_passes_strict_accessibility() {
     h.get_by_role_and_label(egui::accesskit::Role::Button, "Check for updates");
     h.get_by_role_and_label(egui::accesskit::Role::Button, "Settings");
     h.get_by_role_and_label(egui::accesskit::Role::ComboBox, "Installed, Sort");
-    h.get_by_role_and_label(egui::accesskit::Role::Button, "More actions for PhotoCraft");
+    h.get_by_role_and_label(egui::accesskit::Role::Button, "More actions for PhotonCraft");
     let unnamed = h.unnamed_widgets();
     assert!(unnamed.is_empty(), "narrow toolbar has unnamed input widgets: {unnamed:?}");
     h.check_accessibility();
@@ -2346,10 +2348,10 @@ fn install_locations_survive_settings_save_and_older_settings_use_system_default
     assert_eq!(old.install_locations, Default::default());
     let mut settings = old;
     settings.install_locations.root = Some("/Volumes/Craft Apps".into());
-    settings.install_locations.per_app.insert("photocraft".into(), "/Volumes/Photo".into());
+    settings.install_locations.per_app.insert("photoncraft".into(), "/Volumes/Photo".into());
     let restored: Settings = serde_json::from_str(&serde_json::to_string(&settings).unwrap()).unwrap();
-    assert_eq!(restored.install_locations.folder("photocraft"), Some("/Volumes/Photo"));
-    assert_eq!(restored.install_locations.folder("filmcraft"), Some("/Volumes/Craft Apps"));
+    assert_eq!(restored.install_locations.folder("photoncraft"), Some("/Volumes/Photo"));
+    assert_eq!(restored.install_locations.folder("flowcraft"), Some("/Volumes/Craft Apps"));
 }
 
 #[test]
@@ -2416,7 +2418,7 @@ fn grid_shows_every_status_and_installs_on_click() {
     h.get_by_label_contains("48 MB of 131 MB");
     h.get_by_label("Update all (2)").click();
     h.run_steps(2);
-    assert_update_commands(&sent, &["photocraft", "effectcraft"]);
+    assert_update_commands(&sent, &["photoncraft", "elementcraft"]);
 }
 
 /// With `batch_updates` off (the default): one `InstallAll` for `apps` on Linux, where updates
@@ -2503,12 +2505,12 @@ fn a_kept_download_offers_retry_install_and_download_again() {
 #[test]
 fn a_dismissed_install_prompt_is_not_called_a_cancelled_download() {
     let finished = |app: &str, why: &str| Event::JobFinished { app: app.into(), result: Err(why.into()) };
-    // The password prompt was dismissed with the download kept (cadcraft) and without (pdfcraft);
-    // a download was cancelled (vectorcraft).
+    // The password prompt was dismissed with the download kept (cadcraft) and without (petricraft);
+    // a download was cancelled (velocitycraft).
     let mut ev = events();
     ev.push(finished("cadcraft", INSTALL_CANCELLED));
-    ev.push(finished("pdfcraft", INSTALL_CANCELLED));
-    ev.push(finished("vectorcraft", CANCELLED));
+    ev.push(finished("petricraft", INSTALL_CANCELLED));
+    ev.push(finished("velocitycraft", CANCELLED));
     let (mut h, _) = harness_with(ev, ViewMode::Grid, egui::Theme::Dark, true, 1.0);
     h.run_steps(6);
     snapshot(&mut h, "grid-install-cancelled-dark");
@@ -2523,7 +2525,7 @@ fn a_dismissed_install_prompt_is_not_called_a_cancelled_download() {
 /// Download again.
 fn a_kept_update_installs_on_retry_and_an_up_to_date_app_is_not_downloaded_again() {
     let mut ev = events();
-    for app in ["effectcraft", "wordcraft"] {
+    for app in ["elementcraft", "wordcraft"] {
         ev.push(Event::ReadyToInstall { app: app.into(), ready: true });
     }
     let (mut h, sent) = harness_with(ev, ViewMode::Table, egui::Theme::Dark, true, 1.0);
@@ -2533,7 +2535,7 @@ fn a_kept_update_installs_on_retry_and_an_up_to_date_app_is_not_downloaded_again
     assert!(h.query_by_label("Update to 0.6.0").is_none());
     h.get_by_label("Retry update to 0.6.0").click();
     h.run_steps(2);
-    assert_eq!(*sent.borrow(), [Command::Install { app: "effectcraft".into() }]);
+    assert_eq!(*sent.borrow(), [Command::Install { app: "elementcraft".into() }]);
     // WordCraft is up to date: its menu offers Reinstall, which uses the kept file.
     let row = h.get_by_role_and_label(egui::accesskit::Role::Label, "WordCraft").rect().center().y;
     h.get_all_by_label_contains("More actions").find(|n| (n.rect().center().y - row).abs() < 25.0).unwrap().click();
@@ -2552,15 +2554,15 @@ fn a_retry_update_button_keeps_to_its_slot_and_leaves_room_for_the_menu() {
         let mut ev = events();
         // Two-digit minor, as in the report: "Retry update to 0.12.0".
         ev.push(Event::Latest {
-            app: "effectcraft".into(),
-            latest: LatestRelease::Found(release("effectcraft", "0.12.0", NOW)),
+            app: "elementcraft".into(),
+            latest: LatestRelease::Found(release("elementcraft", "0.12.0", NOW)),
             from: Origin::ArtCraftApi,
         });
-        ev.push(Event::ReadyToInstall { app: "effectcraft".into(), ready: true });
+        ev.push(Event::ReadyToInstall { app: "elementcraft".into(), ready: true });
         let (mut h, _) = harness_with(ev, view, egui::Theme::Dark, true, 1.0);
         h.run_steps(8);
         let retry = h.get_by_label("Retry update to 0.12.0").rect();
-        let menu = h.get_by_label("More actions for EffectCraft").rect();
+        let menu = h.get_by_label("More actions for ElementCraft").rect();
         match view {
             ViewMode::Table => {
                 let open = h.get_by_label("Open 0.5.0 without updating. 0.12.0 stays available.").rect();
@@ -2570,7 +2572,7 @@ fn a_retry_update_button_keeps_to_its_slot_and_leaves_room_for_the_menu() {
                 );
             }
             ViewMode::Grid => {
-                let card = h.get_by_label("EffectCraft details").rect();
+                let card = h.get_by_label("ElementCraft details").rect();
                 assert!(retry.right() <= card.right() + 0.5, "{view:?}: retry {retry:?} overflows card {card:?}");
                 assert!(!retry.intersects(menu), "{view:?}: retry {retry:?} overlaps menu {menu:?}");
             }
@@ -2582,8 +2584,8 @@ fn a_retry_update_button_keeps_to_its_slot_and_leaves_room_for_the_menu() {
 fn an_install_waiting_for_another_says_so_and_can_be_cancelled() {
     let mut events = events();
     // Two updates reached the system's installer together: one runs, the other waits its turn.
-    events.push(Event::Progress { app: "photocraft".into(), phase: JobPhase::Installing });
-    events.push(Event::Progress { app: "effectcraft".into(), phase: JobPhase::Waiting });
+    events.push(Event::Progress { app: "photoncraft".into(), phase: JobPhase::Installing });
+    events.push(Event::Progress { app: "elementcraft".into(), phase: JobPhase::Waiting });
     let (mut h, sent) = harness_with(events, ViewMode::Grid, egui::Theme::Dark, true, 1.0);
     h.run_steps(6);
     snapshot(&mut h, "grid-waiting-dark");
@@ -2593,7 +2595,7 @@ fn an_install_waiting_for_another_says_so_and_can_be_cancelled() {
     h.get_by_label("Cancel").click();
     h.run_steps(2);
     let cancels: Vec<_> = sent.borrow().iter().filter(|c| matches!(c, Command::Cancel { .. })).cloned().collect();
-    assert_eq!(cancels, [Command::Cancel { app: "effectcraft".into() }]);
+    assert_eq!(cancels, [Command::Cancel { app: "elementcraft".into() }]);
 }
 
 #[test]
@@ -2633,15 +2635,15 @@ fn each_cancellation_says_what_it_called_off() {
     let finished = |app: &str, why: &str| Event::JobFinished { app: app.into(), result: Err(why.into()) };
     let mut ev = events();
     // An uninstall called off while it waited for the installer.
-    ev.push(Event::Progress { app: "lightcraft".into(), phase: JobPhase::Removing });
-    ev.push(Event::Progress { app: "lightcraft".into(), phase: JobPhase::Waiting });
-    ev.push(finished("lightcraft", CANCELLED));
+    ev.push(Event::Progress { app: "lenscraft".into(), phase: JobPhase::Removing });
+    ev.push(Event::Progress { app: "lenscraft".into(), phase: JobPhase::Waiting });
+    ev.push(finished("lenscraft", CANCELLED));
     // The launcher's own update, cancelled while it waited.
     ev.push(Event::LauncherUpdate(release("sciencecraft-launcher", "0.2.0", NOW)));
     ev.push(Event::Progress { app: "sciencecraft-launcher".into(), phase: JobPhase::Waiting });
     ev.push(finished("sciencecraft-launcher", CANCELLED));
     // A download cancelled mid-way.
-    ev.push(finished("filmcraft", CANCELLED));
+    ev.push(finished("flowcraft", CANCELLED));
     let (mut h, _) = harness_with(ev, ViewMode::Grid, egui::Theme::Dark, true, 1.0);
     h.run_steps(6);
     for toast in ["Uninstall canceled", "Update canceled", "Download canceled"] {
@@ -2656,7 +2658,7 @@ fn table_view_and_light_theme() {
     snapshot(&mut h, "table-light");
     h.get_by_label("Update to 0.5.0").click();
     h.run_steps(2);
-    assert!(sent.borrow().contains(&Command::Install { app: "photocraft".into() }));
+    assert!(sent.borrow().contains(&Command::Install { app: "photoncraft".into() }));
     h.get_all_by_label("Open").next().unwrap().click();
     h.run_steps(2);
     assert!(sent.borrow().iter().any(|c| matches!(c, Command::Launch { .. })));
@@ -2668,38 +2670,38 @@ fn pinning_an_app_keeps_it_on_top_until_unpinned() {
     let (mut h, _) = harness(ViewMode::Table, egui::Theme::Dark, true);
     h.set_size(egui::vec2(1300.0, 2000.0));
     h.run_steps(6);
-    // Name sort would put CADCraft before PhotoCraft; a pin must still win.
+    // Name sort would put CADCraft before PhotonCraft; a pin must still win.
     h.state_mut().as_mut().unwrap().settings.sort = sciencecraft_launcher_ui_egui::settings::SortKey::Name;
     h.state_mut().as_mut().unwrap().settings.sort_descending = false;
-    // Keep PhotoCraft's table row in view regardless of how many apps precede it alphabetically.
+    // Keep PhotonCraft's table row in view regardless of how many apps precede it alphabetically.
     h.get_by_role(egui::accesskit::Role::TextInput).click();
-    h.get_by_role(egui::accesskit::Role::TextInput).type_text("PhotoCraft");
+    h.get_by_role(egui::accesskit::Role::TextInput).type_text("PhotonCraft");
     h.run_steps(4);
     // Close the global search suggestions before interacting with the filtered catalog.
     h.key_press(egui::Key::Escape);
     h.run_steps(4);
-    assert_eq!(h.state().as_ref().unwrap().visible_ids_for_test(), ["photocraft"]);
+    assert_eq!(h.state().as_ref().unwrap().visible_ids_for_test(), ["photoncraft"]);
     // Card/row pin button (menu Pin to top is covered by pinned_app_menu_offers_unpin).
-    h.get_by_label("Pin PhotoCraft to top").click();
+    h.get_by_label("Pin PhotonCraft to top").click();
     h.run_steps(4);
-    assert_eq!(h.state().as_ref().unwrap().settings.pinned, vec!["photocraft".to_string()]);
+    assert_eq!(h.state().as_ref().unwrap().settings.pinned, vec!["photoncraft".to_string()]);
     h.get_by_role(egui::accesskit::Role::TextInput).click();
     h.key_press_modifiers(egui::Modifiers::COMMAND, egui::Key::A);
     h.key_press(egui::Key::Backspace);
     h.run_steps(4);
     let ids = h.state().as_ref().unwrap().visible_ids_for_test();
-    assert_eq!(ids.first().copied(), Some("photocraft"), "pinned app stays first under Name sort: {ids:?}");
-    h.state_mut().as_mut().unwrap().settings.pin_app("filmcraft");
-    h.state_mut().as_mut().unwrap().settings.reorder_pinned_to("photocraft", 2);
+    assert_eq!(ids.first().copied(), Some("photoncraft"), "pinned app stays first under Name sort: {ids:?}");
+    h.state_mut().as_mut().unwrap().settings.pin_app("flowcraft");
+    h.state_mut().as_mut().unwrap().settings.reorder_pinned_to("photoncraft", 2);
     h.run_steps(2);
-    assert_eq!(h.state().as_ref().unwrap().settings.pinned, vec!["filmcraft".to_string(), "photocraft".to_string()]);
+    assert_eq!(h.state().as_ref().unwrap().settings.pinned, vec!["flowcraft".to_string(), "photoncraft".to_string()]);
     // One table: pins retain their exact user order across installation status.
     let ids = h.state().as_ref().unwrap().visible_ids_for_test();
-    assert_eq!(&ids[..2], &["filmcraft", "photocraft"]);
+    assert_eq!(&ids[..2], &["flowcraft", "photoncraft"]);
     h.state_mut().as_mut().unwrap().settings.pin_app("wordcraft");
-    h.state_mut().as_mut().unwrap().settings.reorder_pinned_to("photocraft", 3);
+    h.state_mut().as_mut().unwrap().settings.reorder_pinned_to("photoncraft", 3);
     h.run_steps(2);
-    assert_eq!(&h.state().as_ref().unwrap().visible_ids_for_test()[..3], &["filmcraft", "wordcraft", "photocraft"]);
+    assert_eq!(&h.state().as_ref().unwrap().visible_ids_for_test()[..3], &["flowcraft", "wordcraft", "photoncraft"]);
     // The table has no card-order lock (it sits beside Sort, on the cards), so the lock does not
     // hold pinned rows: they keep their reorder handles with the card order locked (#1969).
     assert!(h.state().as_ref().unwrap().settings.order_locked());
@@ -2711,14 +2713,14 @@ fn pinning_an_app_keeps_it_on_top_until_unpinned() {
 fn hide_clears_pin() {
     let (mut h, _) = harness(ViewMode::Grid, egui::Theme::Dark, true);
     h.run_steps(6);
-    h.state_mut().as_mut().unwrap().settings.pin_app("photocraft");
+    h.state_mut().as_mut().unwrap().settings.pin_app("photoncraft");
     h.run_steps(2);
-    h.get_by_label("More actions for PhotoCraft").click();
+    h.get_by_label("More actions for PhotonCraft").click();
     h.run_steps(3);
     h.get_by_label("Hide App").click();
     h.run_steps(4);
     assert!(h.state().as_ref().unwrap().settings.pinned.is_empty());
-    assert!(h.state().as_ref().unwrap().settings.hidden.contains("photocraft"));
+    assert!(h.state().as_ref().unwrap().settings.hidden.contains("photoncraft"));
 }
 
 #[test]
@@ -2726,12 +2728,12 @@ fn hide_clears_pin() {
 fn pinned_app_menu_offers_unpin() {
     let (mut h, _) = harness(ViewMode::Grid, egui::Theme::Dark, true);
     h.run_steps(6);
-    h.get_by_label("More actions for PhotoCraft").click();
+    h.get_by_label("More actions for PhotonCraft").click();
     h.run_steps(3);
     h.get_by_label("Pin to top").click();
     h.run_steps(4);
-    assert_eq!(h.state().as_ref().unwrap().settings.pinned, vec!["photocraft".to_string()]);
-    h.get_by_label("More actions for PhotoCraft").click();
+    assert_eq!(h.state().as_ref().unwrap().settings.pinned, vec!["photoncraft".to_string()]);
+    h.get_by_label("More actions for PhotonCraft").click();
     h.run_steps(3);
     assert!(h.query_by_label("Pin to top").is_none(), "pinned apps must not keep offering Pin to top");
     h.get_by_label("Unpin").click();
@@ -2746,19 +2748,19 @@ fn escape_cancels_pin_drag_and_restores_order() {
     h.run_steps(6);
     {
         let ui = h.state_mut().as_mut().unwrap();
-        ui.settings.pin_app("photocraft");
-        ui.settings.pin_app("filmcraft");
+        ui.settings.pin_app("photoncraft");
+        ui.settings.pin_app("flowcraft");
         ui.settings.pin_app("wordcraft");
-        assert_eq!(ui.settings.pinned, ["photocraft", "filmcraft", "wordcraft"]);
-        ui.begin_pin_drag_for_test("photocraft");
+        assert_eq!(ui.settings.pinned, ["photoncraft", "flowcraft", "wordcraft"]);
+        ui.begin_pin_drag_for_test("photoncraft");
         // Mid-drag: pointer has already reordered via drop targets.
-        ui.settings.pinned = vec!["filmcraft".into(), "photocraft".into(), "wordcraft".into()];
+        ui.settings.pinned = vec!["flowcraft".into(), "photoncraft".into(), "wordcraft".into()];
     }
     h.key_press(egui::Key::Escape);
     h.run_steps(2);
     let ui = h.state().as_ref().unwrap();
     assert!(!ui.pin_dragging_for_test());
-    assert_eq!(ui.settings.pinned, ["photocraft", "filmcraft", "wordcraft"]);
+    assert_eq!(ui.settings.pinned, ["photoncraft", "flowcraft", "wordcraft"]);
 }
 
 #[test]
@@ -2907,10 +2909,10 @@ fn escape_cancels_pin_drag_with_empty_results() {
     h.run_steps(6);
     {
         let ui = h.state_mut().as_mut().unwrap();
-        ui.settings.pin_app("photocraft");
-        ui.settings.pin_app("filmcraft");
-        ui.begin_pin_drag_for_test("photocraft");
-        ui.settings.pinned = vec!["filmcraft".into(), "photocraft".into()];
+        ui.settings.pin_app("photoncraft");
+        ui.settings.pin_app("flowcraft");
+        ui.begin_pin_drag_for_test("photoncraft");
+        ui.settings.pinned = vec!["flowcraft".into(), "photoncraft".into()];
         // Apply search without an intervening empty frame (pointer-up would end the drag).
         ui.set_search_for_test("zzzz-no-match");
         assert!(ui.visible_ids_for_test().is_empty());
@@ -2920,7 +2922,7 @@ fn escape_cancels_pin_drag_with_empty_results() {
     h.run_steps(2);
     let ui = h.state().as_ref().unwrap();
     assert!(!ui.pin_dragging_for_test());
-    assert_eq!(ui.settings.pinned, ["photocraft", "filmcraft"]);
+    assert_eq!(ui.settings.pinned, ["photoncraft", "flowcraft"]);
 }
 
 #[test]
@@ -2929,11 +2931,11 @@ fn grid_shows_pinned_section_header() {
     let (mut h, _) = harness(ViewMode::Grid, egui::Theme::Dark, true);
     h.run_steps(6);
     assert!(h.query_by_label("Pinned").is_none());
-    h.state_mut().as_mut().unwrap().settings.pin_app("photocraft");
+    h.state_mut().as_mut().unwrap().settings.pin_app("photoncraft");
     unlock_card_order(&mut h);
     h.run_steps(4);
     h.get_by_label("Pinned");
-    h.get_all_by_label_contains("Reorder PhotoCraft").next().expect("pinned card exposes a reorder handle");
+    h.get_all_by_label_contains("Reorder PhotonCraft").next().expect("pinned card exposes a reorder handle");
 }
 
 #[test]
@@ -2943,16 +2945,16 @@ fn grid_shows_pinned_section_header() {
 fn a_pinned_table_row_keeps_its_buttons_in_line() {
     let (mut h, _) = harness(ViewMode::Table, egui::Theme::Dark, true);
     h.run_steps(6);
-    // LightCraft and WordCraft are both installed and up to date: each row offers Open.
-    h.state_mut().as_mut().unwrap().settings.pin_app("lightcraft");
+    // LensCraft and WordCraft are both installed and up to date: each row offers Open.
+    h.state_mut().as_mut().unwrap().settings.pin_app("lenscraft");
     unlock_card_order(&mut h);
     h.run_steps(4);
-    let grip = h.get_all_by_label_contains("Reorder LightCraft").next().expect("pinned row has a grip").rect();
+    let grip = h.get_all_by_label_contains("Reorder LensCraft").next().expect("pinned row has a grip").rect();
     let open_in_row = |menu: egui::Rect| {
         let row = menu.y_range();
         h.query_all_by_label("Open").map(|n| n.rect()).find(|r| row.contains(r.center().y)).expect("an Open button in the row")
     };
-    let (pinned_menu, other_menu) = (h.get_by_label("More actions for LightCraft").rect(), h.get_by_label("More actions for WordCraft").rect());
+    let (pinned_menu, other_menu) = (h.get_by_label("More actions for LensCraft").rect(), h.get_by_label("More actions for WordCraft").rect());
     let (pinned_open, other_open) = (open_in_row(pinned_menu), open_in_row(other_menu));
     assert!(grip.right() <= pinned_open.left(), "grip {grip:?} leads the row's Open {pinned_open:?}");
     assert!((pinned_open.width() - other_open.width()).abs() < 0.5, "pinned {pinned_open:?} vs unpinned {other_open:?}");
@@ -2965,11 +2967,11 @@ fn pin_drag_ignores_targets_clipped_by_the_scroll_viewport() {
     for view in [ViewMode::Grid, ViewMode::Table] {
         let (mut h, _) = harness(view, egui::Theme::Dark, true);
         h.run_steps(6);
-        let pins = vec!["photocraft".to_string(), "lightcraft".to_string(), "wordcraft".to_string()];
+        let pins = vec!["photoncraft".to_string(), "lenscraft".to_string(), "wordcraft".to_string()];
         h.state_mut().as_mut().unwrap().settings.pinned = pins.clone();
         unlock_card_order(&mut h);
         h.run_steps(4);
-        let grip = h.get_by_label("Reorder PhotoCraft").rect().center();
+        let grip = h.get_by_label("Reorder PhotonCraft").rect().center();
         let target = h.get_by_label("WordCraft details").rect();
         let at = match view {
             ViewMode::Grid => egui::pos2(target.right() - 10.0, target.bottom() - 20.0),
@@ -2998,10 +3000,10 @@ fn pin_drag_ignores_targets_clipped_by_the_scroll_viewport() {
 fn pin_drag_accepts_the_table_grip_column() {
     let (mut h, _) = harness(ViewMode::Table, egui::Theme::Dark, true);
     h.run_steps(6);
-    h.state_mut().as_mut().unwrap().settings.pinned = vec!["photocraft".into(), "lightcraft".into(), "wordcraft".into()];
+    h.state_mut().as_mut().unwrap().settings.pinned = vec!["photoncraft".into(), "lenscraft".into(), "wordcraft".into()];
     unlock_card_order(&mut h);
     h.run_steps(4);
-    let from = h.get_by_label("Reorder PhotoCraft").rect().center();
+    let from = h.get_by_label("Reorder PhotonCraft").rect().center();
     let target = h.get_by_label("Reorder WordCraft").rect();
     h.hover_at(from);
     h.run_steps(2);
@@ -3013,7 +3015,7 @@ fn pin_drag_accepts_the_table_grip_column() {
     // Release directly in the last column, outside the first app cell's clip rectangle.
     h.drop_at(egui::pos2(target.center().x, target.bottom() - 2.0));
     h.run_steps(2);
-    assert_eq!(h.state().as_ref().unwrap().settings.pinned, ["lightcraft", "wordcraft", "photocraft"]);
+    assert_eq!(h.state().as_ref().unwrap().settings.pinned, ["lenscraft", "wordcraft", "photoncraft"]);
     assert!(!h.state().as_ref().unwrap().pin_dragging_for_test());
 }
 
@@ -3024,10 +3026,10 @@ fn pin_drag_reorders_rows_in_the_wide_table() {
     let (mut h, _) = harness(ViewMode::Table, egui::Theme::Dark, true);
     h.set_size(egui::vec2(1300.0, 1200.0));
     h.run_steps(6);
-    h.state_mut().as_mut().unwrap().settings.pinned = vec!["photocraft".into(), "lightcraft".into(), "wordcraft".into()];
+    h.state_mut().as_mut().unwrap().settings.pinned = vec!["photoncraft".into(), "lenscraft".into(), "wordcraft".into()];
     unlock_card_order(&mut h);
     h.run_steps(4);
-    let from = h.get_by_label("Reorder PhotoCraft").rect().center();
+    let from = h.get_by_label("Reorder PhotonCraft").rect().center();
     let target = h.get_by_label("Reorder WordCraft").rect();
     h.hover_at(from);
     h.run_steps(2);
@@ -3039,7 +3041,7 @@ fn pin_drag_reorders_rows_in_the_wide_table() {
     // Release in the lower half of WordCraft's row, on its grip.
     h.drop_at(egui::pos2(target.center().x, target.bottom() - 2.0));
     h.run_steps(2);
-    assert_eq!(h.state().as_ref().unwrap().settings.pinned, ["lightcraft", "wordcraft", "photocraft"]);
+    assert_eq!(h.state().as_ref().unwrap().settings.pinned, ["lenscraft", "wordcraft", "photoncraft"]);
     assert!(!h.state().as_ref().unwrap().pin_dragging_for_test());
 }
 
@@ -3049,9 +3051,9 @@ fn pin_drag_reorders_rows_in_the_wide_table() {
 /// that refusal and now asserts the reorder instead.
 fn pin_drag_in_the_wide_table_crosses_installed_and_not_installed() {
     for (pins, from, onto, expected) in [
-        (["photocraft", "pdfcraft"], "PhotoCraft", "PdfCraft", ["pdfcraft", "photocraft"]),
-        (["pdfcraft", "photocraft"], "PdfCraft", "PhotoCraft", ["photocraft", "pdfcraft"]),
-        (["pdfcraft", "cadcraft"], "PdfCraft", "CADCraft", ["cadcraft", "pdfcraft"]),
+        (["photoncraft", "petricraft"], "PhotonCraft", "PetriCraft", ["petricraft", "photoncraft"]),
+        (["petricraft", "photoncraft"], "PetriCraft", "PhotonCraft", ["photoncraft", "petricraft"]),
+        (["petricraft", "cadcraft"], "PetriCraft", "CADCraft", ["cadcraft", "petricraft"]),
     ] {
         let (mut h, _) = harness(ViewMode::Table, egui::Theme::Dark, true);
         h.set_size(egui::vec2(1300.0, 1200.0));
@@ -3082,24 +3084,24 @@ fn pin_drag_in_the_wide_table_crosses_installed_and_not_installed() {
 fn pin_toggle_button_pins_and_unpins() {
     let (mut h, _) = harness(ViewMode::Table, egui::Theme::Dark, true);
     h.run_steps(6);
-    h.get_by_label("Pin PhotoCraft to top").click();
+    h.get_by_label("Pin PhotonCraft to top").click();
     h.run_steps(4);
-    assert_eq!(h.state().as_ref().unwrap().settings.pinned, vec!["photocraft".to_string()]);
-    assert!(h.query_by_label("Pin PhotoCraft to top").is_none());
-    h.get_by_label("Unpin PhotoCraft").click();
+    assert_eq!(h.state().as_ref().unwrap().settings.pinned, vec!["photoncraft".to_string()]);
+    assert!(h.query_by_label("Pin PhotonCraft to top").is_none());
+    h.get_by_label("Unpin PhotonCraft").click();
     h.run_steps(4);
     assert!(h.state().as_ref().unwrap().settings.pinned.is_empty());
-    h.get_by_label("Pin PhotoCraft to top");
+    h.get_by_label("Pin PhotonCraft to top");
 
     let (mut h, _) = harness(ViewMode::Grid, egui::Theme::Dark, true);
     h.run_steps(6);
-    h.get_by_label("More actions for PhotoCraft").click();
+    h.get_by_label("More actions for PhotonCraft").click();
     h.run_steps(3);
     h.get_by_label("Pin to top").click();
     h.run_steps(4);
-    assert_eq!(h.state().as_ref().unwrap().settings.pinned, vec!["photocraft".to_string()]);
+    assert_eq!(h.state().as_ref().unwrap().settings.pinned, vec!["photoncraft".to_string()]);
     h.get_by_label("Pinned");
-    h.get_by_label("More actions for PhotoCraft").click();
+    h.get_by_label("More actions for PhotonCraft").click();
     h.run_steps(3);
     h.get_by_label("Unpin").click();
     h.run_steps(4);
@@ -3117,15 +3119,15 @@ fn hidden_app_has_no_pin_toggle_button() {
         h.state_mut().as_mut().unwrap().settings.card_look = look;
         h.run_steps(6);
         if look == CardLook::Classic {
-            h.get_by_label("Pin PhotoCraft to top");
+            h.get_by_label("Pin PhotonCraft to top");
         }
-        h.state_mut().as_mut().unwrap().settings.hidden.insert("photocraft".into());
+        h.state_mut().as_mut().unwrap().settings.hidden.insert("photoncraft".into());
         h.state_mut().as_mut().unwrap().settings.filter = sciencecraft_launcher_ui_egui::settings::Filter::Hidden;
         h.run_steps(4);
-        h.get_by_role_and_label(egui::accesskit::Role::Label, "PhotoCraft");
-        assert!(h.query_by_label("Pin PhotoCraft to top").is_none(), "{look:?}");
-        assert!(h.query_by_label("Unpin PhotoCraft").is_none(), "{look:?}");
-        h.get_by_label("More actions for PhotoCraft").click();
+        h.get_by_role_and_label(egui::accesskit::Role::Label, "PhotonCraft");
+        assert!(h.query_by_label("Pin PhotonCraft to top").is_none(), "{look:?}");
+        assert!(h.query_by_label("Unpin PhotonCraft").is_none(), "{look:?}");
+        h.get_by_label("More actions for PhotonCraft").click();
         h.run_steps(3);
         assert!(h.query_by_label("Pin to top").is_none(), "{look:?}");
     }
@@ -3137,23 +3139,23 @@ fn hidden_app_has_no_pin_toggle_button() {
 fn hiding_an_app_removes_it_until_it_is_unhidden() {
     let (mut h, _) = harness(ViewMode::Table, egui::Theme::Dark, true);
     h.run_steps(6);
-    let row = h.get_by_role_and_label(egui::accesskit::Role::Label, "PhotoCraft").rect().center().y;
+    let row = h.get_by_role_and_label(egui::accesskit::Role::Label, "PhotonCraft").rect().center().y;
     h.get_all_by_label_contains("More actions").find(|n| (n.rect().center().y - row).abs() < 25.0).unwrap().click();
     h.run_steps(3);
     h.get_by_label("Hide App").click();
     h.run_steps(4);
-    assert!(h.query_by_role_and_label(egui::accesskit::Role::Label, "PhotoCraft").is_none());
-    assert!(h.state().as_ref().unwrap().settings.hidden.contains("photocraft"));
+    assert!(h.query_by_role_and_label(egui::accesskit::Role::Label, "PhotonCraft").is_none());
+    assert!(h.state().as_ref().unwrap().settings.hidden.contains("photoncraft"));
     h.get_by_label("Hidden Apps 1").click();
     h.run_steps(4);
-    h.get_by_role_and_label(egui::accesskit::Role::Label, "PhotoCraft");
+    h.get_by_role_and_label(egui::accesskit::Role::Label, "PhotonCraft");
     assert!(h.query_by_role_and_label(egui::accesskit::Role::Label, "WordCraft").is_none());
-    let row = h.get_by_role_and_label(egui::accesskit::Role::Label, "PhotoCraft").rect().center().y;
+    let row = h.get_by_role_and_label(egui::accesskit::Role::Label, "PhotonCraft").rect().center().y;
     h.get_all_by_label_contains("More actions").find(|n| (n.rect().center().y - row).abs() < 25.0).unwrap().click();
     h.run_steps(3);
     h.get_by_label("Unhide App").click();
     h.run_steps(4);
-    h.get_by_role_and_label(egui::accesskit::Role::Label, "PhotoCraft");
+    h.get_by_role_and_label(egui::accesskit::Role::Label, "PhotonCraft");
     assert!(h.query_by_label("Hidden Apps 1").is_none());
     assert!(h.state().as_ref().unwrap().settings.hidden.is_empty());
     assert_eq!(h.state().as_ref().unwrap().settings.filter, sciencecraft_launcher_ui_egui::settings::Filter::All);
@@ -3185,7 +3187,7 @@ fn launch_options_are_saved_per_app_and_passed_when_it_opens() {
     let args: Vec<String> = ["--dir", "My Docs", "--open"].map(String::from).into();
     assert!(sent.borrow().contains(&Command::Launch { app: "wordcraft".into(), args }));
     // The other apps open with nothing added.
-    assert!(!h.state().as_ref().unwrap().settings.launch_flags.contains_key("lightcraft"));
+    assert!(!h.state().as_ref().unwrap().settings.launch_flags.contains_key("lenscraft"));
 }
 
 #[test]
@@ -3261,14 +3263,14 @@ fn switching_views() {
     h.get_by_label("Table").click();
     h.run_steps(4);
     assert_eq!(h.state().as_ref().unwrap().settings.view, ViewMode::Table);
-    h.get_by_role_and_label(egui::accesskit::Role::Label, "PhotoCraft");
+    h.get_by_role_and_label(egui::accesskit::Role::Label, "PhotonCraft");
     h.get_by_role_and_label(egui::accesskit::Role::Label, "WordCraft");
     // The row icon is decorative; the wordmark carries the name exactly once.
-    assert_eq!(h.query_all_by_role_and_label(egui::accesskit::Role::Image, "PhotoCraft").count(), 0, "the table icon must not repeat the wordmark");
+    assert_eq!(h.query_all_by_role_and_label(egui::accesskit::Role::Image, "PhotonCraft").count(), 0, "the table icon must not repeat the wordmark");
     assert_eq!(
-        h.query_all_by_role_and_label(egui::accesskit::Role::Label, "PhotoCraft").count(),
+        h.query_all_by_role_and_label(egui::accesskit::Role::Label, "PhotonCraft").count(),
         1,
-        "the table wordmark names PhotoCraft exactly once"
+        "the table wordmark names PhotonCraft exactly once"
     );
 }
 
@@ -3291,12 +3293,12 @@ fn card_identity_leaves_room_for_the_byline_and_table_text_centres_on_the_icon()
         let (mut h, _) = harness_at(ViewMode::Grid, egui::Theme::Dark, true, scale);
         h.run_steps(8);
         snapshot(&mut h, &format!("grid-dark{suffix}"));
-        let off = below_icon_centre(&h, &["PhotoCraft", "Image editing"]);
+        let off = below_icon_centre(&h, &["PhotonCraft", "Image editing"]);
         assert!((-30.0..0.0).contains(&off), "grid title and tagline sit above the byline at {scale}x: {off}");
         let (mut h, _) = harness_at(ViewMode::Table, egui::Theme::Light, true, scale);
         h.run_steps(8);
         snapshot(&mut h, &format!("table-light{suffix}"));
-        let off = below_icon_centre(&h, &["PhotoCraft", "Image editing"]);
+        let off = below_icon_centre(&h, &["PhotonCraft", "Image editing"]);
         assert!(off.abs() <= 0.5, "table at {scale}x: {off}");
     }
 }
@@ -3341,19 +3343,19 @@ fn every_table_column_sorts_both_ways() {
     }
     h.get_by_label("Version").click();
     h.run_steps(4);
-    assert_eq!(&h.state().as_ref().unwrap().visible_ids_for_test()[..4], ["effectcraft", "photocraft", "lightcraft", "wordcraft"]);
+    assert_eq!(&h.state().as_ref().unwrap().visible_ids_for_test()[..4], ["elementcraft", "photoncraft", "lenscraft", "wordcraft"]);
     h.get_by_label("Version").click();
     h.run_steps(4);
-    assert_eq!(&h.state().as_ref().unwrap().visible_ids_for_test()[..4], ["wordcraft", "lightcraft", "photocraft", "effectcraft"]);
+    assert_eq!(&h.state().as_ref().unwrap().visible_ids_for_test()[..4], ["wordcraft", "lenscraft", "photoncraft", "elementcraft"]);
     h.get_by_label("0.4.0");
     h.get_by_label("0.3.0");
     h.get_by_label("0.4.1 → 0.5.0");
     h.get_by_label("0.5.0 → 0.6.0");
-    h.state_mut().as_mut().unwrap().settings.pin_app("vectorcraft");
+    h.state_mut().as_mut().unwrap().settings.pin_app("velocitycraft");
     h.run_steps(4);
     h.get_by_label("Version").click();
     h.run_steps(4);
-    assert_eq!(h.state().as_ref().unwrap().visible_ids_for_test()[0], "vectorcraft", "pins retain their own order above sorted rows");
+    assert_eq!(h.state().as_ref().unwrap().visible_ids_for_test()[0], "velocitycraft", "pins retain their own order above sorted rows");
 }
 
 /// The first close to the tray is explained once, by a system notification (#45, #215).
@@ -3395,7 +3397,7 @@ fn community_apps_can_be_hidden_and_restored_in_settings() {
         h.get_by_label("Done").click();
         h.run_steps(4);
         assert!(h.query_by_label("SolidCraft details").is_none());
-        assert!(h.query_by_label("PhotoCraft details").is_some());
+        assert!(h.query_by_label("PhotonCraft details").is_some());
         h.get_by_label("Settings").click();
         h.run_steps(4);
         h.get_by_label("Hide community apps").scroll_to_me();
@@ -3444,14 +3446,14 @@ fn the_uninstall_prompt_keeps_its_own_size_after_a_taller_dialog() {
     h.run_steps(4);
     h.get_by_label("Done").click();
     h.run_steps(3);
-    // PhotoCraft is installed, so its … menu offers Uninstall.
-    h.get_by_role_and_label(egui::accesskit::Role::Button, "More actions for PhotoCraft").click();
+    // PhotonCraft is installed, so its … menu offers Uninstall.
+    h.get_by_role_and_label(egui::accesskit::Role::Button, "More actions for PhotonCraft").click();
     h.run_steps(3);
     h.get_by_label("Uninstall…").click();
     h.run_steps(4);
     h.check_accessibility();
-    h.get_by_role_and_label(egui::accesskit::Role::Label, "Uninstall PhotoCraft?");
-    assert_eq!(h.query_all_by_label_contains("Uninstall PhotoCraft?").count(), 1, "the title icon is decorative, not a second copy of the heading");
+    h.get_by_role_and_label(egui::accesskit::Role::Label, "Uninstall PhotonCraft?");
+    assert_eq!(h.query_all_by_label_contains("Uninstall PhotonCraft?").count(), 1, "the title icon is decorative, not a second copy of the heading");
     snapshot(&mut h, "uninstall-prompt-dark");
     // The buttons follow the text closely, not somewhere down the height Settings had (#88).
     let text = h.get_by_label("The app will be moved to the Trash. Your documents and settings stay.").rect();
@@ -3521,12 +3523,12 @@ fn links_open_the_right_pages() {
     let (mut h, _) = harness(ViewMode::Grid, egui::Theme::Dark, true);
     h.run_steps(6);
     // The card's … menu opens the app's repository and releases pages.
-    h.get_by_label("More actions for PhotoCraft").click();
+    h.get_by_label("More actions for PhotonCraft").click();
     h.run_steps(3);
-    assert_eq!(click_opens(&mut h, "GitHub repository").as_deref(), Some("https://github.com/storytold/photocraft"));
-    h.get_by_label("More actions for PhotoCraft").click();
+    assert_eq!(click_opens(&mut h, "GitHub repository").as_deref(), Some("https://github.com/storytold/photoncraft"));
+    h.get_by_label("More actions for PhotonCraft").click();
     h.run_steps(3);
-    assert_eq!(click_opens(&mut h, "All releases").as_deref(), Some("https://github.com/storytold/photocraft/releases"));
+    assert_eq!(click_opens(&mut h, "All releases").as_deref(), Some("https://github.com/storytold/photoncraft/releases"));
     // The always-visible catalog footer also reaches the suite website, Discord and each social account.
     use sciencecraft_launcher_core::catalog::{DISCORD_URL, GITHUB_URL, SOCIAL, WEBSITE_URL};
     assert_eq!(click_opens(&mut h, "Website").as_deref(), WEBSITE_URL);
@@ -3545,12 +3547,12 @@ fn links_open_the_right_pages() {
 /// it carries an opener metacharacter, whether it is shown on a card or in the launcher dialog.
 #[test]
 fn hostile_release_asset_urls_never_reach_the_opener() {
-    const HOSTILE: &str = "https://github.com/storytold/photocraft/releases/download/v0.5.0/photocraft-0.5.0-macos-universal.dmg|calc.exe";
+    const HOSTILE: &str = "https://github.com/storytold/photoncraft/releases/download/v0.5.0/photoncraft-0.5.0-macos-universal.dmg|calc.exe";
 
     let mut ev = events();
     for event in &mut ev {
         if let Event::Latest { app, latest: LatestRelease::Found(release), .. } = event
-            && app.as_str() == "photocraft"
+            && app.as_str() == "photoncraft"
             && let Some(asset) = release.assets.first_mut()
         {
             asset.url = HOSTILE.to_string();
@@ -3750,10 +3752,10 @@ fn the_current_desktop_setting_is_only_offered_where_the_os_has_desktops() {
 /// A message a job leaves to be acknowledged is a popup that only OK takes away, and the job's
 /// own result does not say it a second time as a toast.
 fn a_message_to_acknowledge_stays_until_ok() {
-    let kept = "PhotoCraft was moved to D:\\Apps. The old copy was left there whole.";
+    let kept = "PhotonCraft was moved to D:\\Apps. The old copy was left there whole.";
     let mut evs = events();
-    evs.push(Event::Acknowledge { app: "photocraft".into(), message: kept.into() });
-    evs.push(Event::JobFinished { app: "photocraft".into(), result: Ok(kept.into()) });
+    evs.push(Event::Acknowledge { app: "photoncraft".into(), message: kept.into() });
+    evs.push(Event::JobFinished { app: "photoncraft".into(), result: Ok(kept.into()) });
     let mut backend = Some(Fake {
         events: evs,
         sent: Rc::new(RefCell::new(Vec::new())),
@@ -3813,7 +3815,7 @@ impl Backend for Later {
 /// Settings > Storage is where a move starts, so a message that waits to be acknowledged shows
 /// over Settings, and Escape closes neither of them.
 fn a_message_to_acknowledge_shows_over_settings() {
-    let kept = "PhotoCraft was moved to D:\\Apps. The old copy was left there whole.";
+    let kept = "PhotonCraft was moved to D:\\Apps. The old copy was left there whole.";
     let later = Rc::new(RefCell::new(Vec::new()));
     let mut backend = Some(Later {
         inner: Fake {
@@ -3847,8 +3849,8 @@ fn a_message_to_acknowledge_shows_over_settings() {
         h.get_all_by_role_and_label(egui::accesskit::Role::Button, "Storage").any(|node| node.rect().top() > 62.0)
     };
     assert!(in_settings(&h));
-    later.borrow_mut().push(Event::Acknowledge { app: "photocraft".into(), message: kept.into() });
-    later.borrow_mut().push(Event::JobFinished { app: "photocraft".into(), result: Ok(kept.into()) });
+    later.borrow_mut().push(Event::Acknowledge { app: "photoncraft".into(), message: kept.into() });
+    later.borrow_mut().push(Event::JobFinished { app: "photoncraft".into(), result: Ok(kept.into()) });
     h.run_steps(6);
     assert_eq!(h.query_all_by_label(kept).count(), 1, "the popup shows over Settings, and no toast repeats it");
     h.key_press(egui::Key::Escape);
@@ -3976,7 +3978,7 @@ fn automatic_updates_queue_installs_for_outdated_apps_and_launcher() {
         None,
     );
     h.run_steps(4);
-    assert_update_commands(&sent, &["photocraft", "effectcraft"]);
+    assert_update_commands(&sent, &["photoncraft", "elementcraft"]);
     let commands = sent.borrow().clone();
     assert!(commands.contains(&Command::UpdateLauncher), "launcher update should be queued: {commands:?}");
 }
@@ -3985,7 +3987,7 @@ fn automatic_updates_queue_installs_for_outdated_apps_and_launcher() {
 /// Automatic updates and update notices skip a newer release with nothing for this computer: its
 /// install could only fail. The other update still goes ahead.
 fn automatic_updates_skip_a_release_without_a_download_here() {
-    let ev = no_photocraft_download_here(events());
+    let ev = no_photoncraft_download_here(events());
     let sent = Rc::new(RefCell::new(Vec::new()));
     let sent2 = sent.clone();
     let mut backend = Some(Fake {
@@ -4012,14 +4014,14 @@ fn automatic_updates_skip_a_release_without_a_download_here() {
         None,
     );
     h.run_steps(4);
-    assert_eq!(launches_and_installs(&sent, "photocraft"), (0, 0), "{:?}", sent.borrow());
-    assert_eq!(launches_and_installs(&sent, "effectcraft"), (0, 1), "{:?}", sent.borrow());
+    assert_eq!(launches_and_installs(&sent, "photoncraft"), (0, 0), "{:?}", sent.borrow());
+    assert_eq!(launches_and_installs(&sent, "elementcraft"), (0, 1), "{:?}", sent.borrow());
     let notified = &h.state().as_ref().expect("the harness built the launcher").settings.notified;
-    assert!(!notified.contains_key("photocraft") && notified.contains_key("effectcraft"), "{notified:?}");
+    assert!(!notified.contains_key("photoncraft") && notified.contains_key("elementcraft"), "{notified:?}");
 }
 
 #[test]
-/// FreeBSD: PhotoCraft 0.4.1 sits in /usr/local/bin, installed outside the launcher, and 0.5.0
+/// FreeBSD: PhotonCraft 0.4.1 sits in /usr/local/bin, installed outside the launcher, and 0.5.0
 /// publishes a matching FreeBSD tarball. The launcher won't replace a system binary, and its
 /// backend says so, so with notifications and automatic updates on there is no Update button or
 /// count, no notice (and 0.5.0 isn't recorded as announced), no install queued; Open still opens it.
@@ -4030,31 +4032,31 @@ fn a_freebsd_system_binary_is_not_offered_an_update_it_would_refuse() {
             self.0.borrow_mut().push(title.to_string());
         }
     }
-    let name = "photocraft-0.5.0-freebsd-x86_64.tar.gz";
+    let name = "photoncraft-0.5.0-freebsd-x86_64.tar.gz";
     let tarball = Release {
         assets: vec![Asset {
             name: name.into(),
             size: 150 << 20,
-            url: format!("https://github.com/storytold/photocraft/releases/download/v0.5.0/{name}"),
+            url: format!("https://github.com/storytold/photoncraft/releases/download/v0.5.0/{name}"),
             sha256: None,
         }],
-        ..release("photocraft", "0.5.0", NOW - 86_400)
+        ..release("photoncraft", "0.5.0", NOW - 86_400)
     };
     let system = Installed {
         version: version::parse("0.4.1"),
         source: InstallSource::Binary,
-        location: "/usr/local/bin/photocraft".into(),
+        location: "/usr/local/bin/photoncraft".into(),
         package: None,
         externally_managed: false,
         origin: None,
         installation: None,
     };
-    let mut ev = vec![Event::Latest { app: "photocraft".into(), latest: LatestRelease::Found(tarball), from: Origin::ArtCraftApi }];
+    let mut ev = vec![Event::Latest { app: "photoncraft".into(), latest: LatestRelease::Found(tarball), from: Origin::ArtCraftApi }];
     for app in &SUITE {
-        ev.push(Event::Detected { app: app.id.into(), installed: (app.id == "photocraft").then(|| system.clone()) });
+        ev.push(Event::Detected { app: app.id.into(), installed: (app.id == "photoncraft").then(|| system.clone()) });
     }
     // What the native backend answers for this copy: an install would refuse it.
-    ev.push(Event::Installable { app: "photocraft".into(), installable: false });
+    ev.push(Event::Installable { app: "photoncraft".into(), installable: false });
     ev.push(Event::CheckFinished { at: NOW - 180, source: Source::GitHubApi, rate_limited_until: None });
 
     let sent = Rc::new(RefCell::new(Vec::new()));
@@ -4092,13 +4094,13 @@ fn a_freebsd_system_binary_is_not_offered_an_update_it_would_refuse() {
     assert!(h.query_by_label_contains("Update all").is_none() && h.query_by_label("Update 1 app").is_none(), "no update count");
     assert!(notices.borrow().is_empty(), "no update notice: {:?}", notices.borrow());
     let launcher = h.state().as_ref().expect("the harness built the launcher");
-    assert!(!launcher.settings.notified.contains_key("photocraft"), "0.5.0 isn't recorded as announced");
-    assert_eq!(launches_and_installs(&sent, "photocraft"), (0, 0), "no automatic install: {:?}", sent.borrow());
+    assert!(!launcher.settings.notified.contains_key("photoncraft"), "0.5.0 isn't recorded as announced");
+    assert_eq!(launches_and_installs(&sent, "photoncraft"), (0, 0), "no automatic install: {:?}", sent.borrow());
 
-    let card = h.get_by_label("PhotoCraft details").rect();
-    h.get_all_by_label("Open").find(|n| card.contains(n.rect().center())).expect("PhotoCraft's Open").click();
+    let card = h.get_by_label("PhotonCraft details").rect();
+    h.get_all_by_label("Open").find(|n| card.contains(n.rect().center())).expect("PhotonCraft's Open").click();
     h.run_steps(2);
-    assert_eq!(launches_and_installs(&sent, "photocraft"), (1, 0), "Open still opens it: {:?}", sent.borrow());
+    assert_eq!(launches_and_installs(&sent, "photoncraft"), (1, 0), "Open still opens it: {:?}", sent.borrow());
 }
 
 #[test]
@@ -4133,7 +4135,10 @@ fn automatic_updates_are_disabled_by_default() {
     );
     h.run_steps(4);
     let commands = sent.borrow().clone();
-    assert!(!commands.contains(&Command::Install { app: "photocraft".into() }), "photocraft should not be auto-installed when auto_update is false");
+    assert!(
+        !commands.contains(&Command::Install { app: "photoncraft".into() }),
+        "photoncraft should not be auto-installed when auto_update is false"
+    );
     assert!(!commands.contains(&Command::UpdateLauncher), "launcher should not be auto-updated when auto_update is false");
 }
 
@@ -4285,7 +4290,7 @@ fn the_lifted_caption_buttons_leave_tab_and_the_backdrop_to_the_dialog() {
     let reached: Vec<String> = (0..12).map(|_| tab(&mut h)).filter(|l| caption.contains(&l.as_str())).collect();
     assert_eq!(reached, caption, "without a dialog Tab reaches them in the order they're drawn");
     let open_uninstall = |h: &mut Harness<'_, Option<LauncherUi>>| {
-        h.get_by_role_and_label(egui::accesskit::Role::Button, "More actions for PhotoCraft").click();
+        h.get_by_role_and_label(egui::accesskit::Role::Button, "More actions for PhotonCraft").click();
         h.run_steps(3);
         h.get_by_label("Uninstall…").click();
         h.run_steps(4);
@@ -4311,7 +4316,7 @@ fn the_lifted_caption_buttons_leave_tab_and_the_backdrop_to_the_dialog() {
 fn the_details_drawer_keeps_the_caption_buttons_accessible() {
     let (mut h, _) = harness_with_title_bar(events(), ViewMode::Grid, egui::Theme::Dark, true, 1.0, sciencecraft_launcher_ui_egui::TitleBar::Custom);
     h.run_steps(8);
-    h.get_by_label("PhotoCraft details").click();
+    h.get_by_label("PhotonCraft details").click();
     h.run_steps(10);
     open_gallery(&mut h);
     for (label, command) in [
@@ -4331,7 +4336,7 @@ fn the_details_drawer_keeps_the_caption_buttons_accessible() {
 fn the_enlarged_pictures_close_closes_the_picture_not_the_window() {
     let (mut h, _) = harness_with_title_bar(events(), ViewMode::Grid, egui::Theme::Dark, true, 1.0, sciencecraft_launcher_ui_egui::TitleBar::Custom);
     h.run_steps(8);
-    h.get_by_label("PhotoCraft details").click();
+    h.get_by_label("PhotonCraft details").click();
     h.run_steps(10);
     open_gallery(&mut h);
     h.get_by_label(LEAD_PICTURE).click();
@@ -4354,7 +4359,7 @@ fn settings_opens_over_the_drawer_and_receives_input_after_enlarging_a_picture()
 
     let (mut h, _) = harness_with_title_bar(events(), ViewMode::Grid, egui::Theme::Dark, true, 1.0, sciencecraft_launcher_ui_egui::TitleBar::Custom);
     h.run_steps(8);
-    h.get_by_label("PhotoCraft details").click();
+    h.get_by_label("PhotonCraft details").click();
     h.run_steps(10);
     open_gallery(&mut h);
     h.get_by_label(LEAD_PICTURE).click();
@@ -4548,18 +4553,18 @@ fn a_press_on_the_window_edge_only_resizes() {
 fn details_drawer_hides_reorder_grip_for_pinned_apps() {
     let (mut h, _) = harness(ViewMode::Grid, egui::Theme::Dark, true);
     h.run_steps(6);
-    h.state_mut().as_mut().unwrap().settings.pin_app("photocraft");
+    h.state_mut().as_mut().unwrap().settings.pin_app("photoncraft");
     unlock_card_order(&mut h);
     h.run_steps(4);
-    h.get_all_by_label_contains("Reorder PhotoCraft").next().expect("grid card still has a reorder grip");
-    h.get_by_label("PhotoCraft details").click();
+    h.get_all_by_label_contains("Reorder PhotonCraft").next().expect("grid card still has a reorder grip");
+    h.get_by_label("PhotonCraft details").click();
     h.run_steps(10);
     // Exactly one Reorder control remains (the grid card behind the drawer), not a second in details.
-    assert_eq!(h.query_all_by_label_contains("Reorder PhotoCraft").count(), 1, "details must not add a reorder grip");
+    assert_eq!(h.query_all_by_label_contains("Reorder PhotonCraft").count(), 1, "details must not add a reorder grip");
     // Pin toggle appears in the drawer (grid cards pin/unpin through their … menu).
-    assert_eq!(h.query_all_by_label("Unpin PhotoCraft").count(), 1);
+    assert_eq!(h.query_all_by_label("Unpin PhotonCraft").count(), 1);
     // Prefer the details … control (last in the tree) over the grid card's.
-    h.get_all_by_label("More actions for PhotoCraft").last().expect("details more menu").click();
+    h.get_all_by_label("More actions for PhotonCraft").last().expect("details more menu").click();
     h.run_steps(3);
     // Details … menu can Unpin, but Move up/down belong only on the list.
     h.get_by_label("Unpin");
@@ -4574,18 +4579,18 @@ fn clicking_a_card_opens_its_details_drawer() {
     let (mut h, _sent) = harness(ViewMode::Grid, egui::Theme::Dark, true);
     h.run_steps(8);
     // Every app has a page: a card of each generation opens one.
-    h.get_by_label("VectorCraft details");
+    h.get_by_label("VelocityCraft details");
     h.get_by_label("WordCraft details");
-    h.get_by_label("PhotoCraft details").click();
+    h.get_by_label("PhotonCraft details").click();
     h.run_steps(10);
     h.check_accessibility();
     assert_eq!(
-        h.query_all_by_role_and_label(egui::accesskit::Role::Image, "PhotoCraft").count(),
+        h.query_all_by_role_and_label(egui::accesskit::Role::Image, "PhotonCraft").count(),
         0,
         "the hero icon is decorative; the wordmark carries the app name"
     );
     assert_eq!(
-        h.query_all_by_role_and_label(egui::accesskit::Role::Label, "PhotoCraft").count(),
+        h.query_all_by_role_and_label(egui::accesskit::Role::Label, "PhotonCraft").count(),
         2,
         "exactly the grid card's wordmark and the details drawer's wordmark carry the app name"
     );
@@ -4598,7 +4603,7 @@ fn clicking_a_card_opens_its_details_drawer() {
     assert_eq!(h.query_all_by_label("What's Changed").count(), 1, "the release heading is shown once");
     h.get_by_role_and_label(egui::accesskit::Role::Image, "Windows");
     // The pictures are on the Gallery tab; enlarged, the picture arrows wrap around.
-    assert!(h.query_by_role_and_label(egui::accesskit::Role::Dialog, "Enlarge picture: PhotoCraft").is_none());
+    assert!(h.query_by_role_and_label(egui::accesskit::Role::Dialog, "Enlarge picture: PhotonCraft").is_none());
     open_gallery(&mut h);
     h.get_by_label(LEAD_PICTURE).click();
     h.run_steps(3);
@@ -4611,20 +4616,20 @@ fn clicking_a_card_opens_its_details_drawer() {
     h.get_by_label_contains("Curves and type layers · 1/4");
     h.key_press(egui::Key::Escape);
     h.run_steps(4);
-    assert!(h.query_by_role_and_label(egui::accesskit::Role::Dialog, "Enlarge picture: PhotoCraft").is_none());
+    assert!(h.query_by_role_and_label(egui::accesskit::Role::Dialog, "Enlarge picture: PhotonCraft").is_none());
     // Esc closes it and the page is gone once it has slid out.
     h.key_press(egui::Key::Escape);
     h.run_steps(10);
     // The long headline belongs to the details sheet.
     assert_eq!(h.query_all_by_label_contains("The image editor you already know").count(), 0);
-    h.get_by_label("PhotoCraft details");
+    h.get_by_label("PhotonCraft details");
 }
 
 #[test]
 fn details_drawer_in_the_light_theme() {
     let (mut h, _sent) = harness(ViewMode::Grid, egui::Theme::Light, true);
     h.run_steps(8);
-    h.get_by_label("PhotoCraft details").click();
+    h.get_by_label("PhotonCraft details").click();
     h.run_steps(10);
     snapshot(&mut h, "details-light");
     h.get_all_by_label_contains("The image editor you already know how to use").last().unwrap();
@@ -4634,7 +4639,7 @@ fn details_drawer_in_the_light_theme() {
 fn the_details_header_and_scrollbar_stay_inside_the_drawer_after_resize() {
     let (mut h, _) = harness(ViewMode::Grid, egui::Theme::Dark, true);
     h.run_steps(8);
-    h.get_by_label("PhotoCraft details").click();
+    h.get_by_label("PhotonCraft details").click();
 
     for width in [1180.0, 720.0, 1000.0] {
         h.set_size(egui::vec2(width, 650.0));
@@ -4653,7 +4658,7 @@ fn the_details_header_and_scrollbar_stay_inside_the_drawer_after_resize() {
             .expect("the drawer has a frame");
         assert!(frame.contains_rect(close));
         assert!(frame.width() <= 1121.0 && frame.height() <= 801.0, "{frame:?}");
-        let dialog = h.get_by_role_and_label(egui::accesskit::Role::Dialog, "App details: PhotoCraft");
+        let dialog = h.get_by_role_and_label(egui::accesskit::Role::Dialog, "App details: PhotonCraft");
         let scrollbar = dialog
             .query_all_by_role(egui::accesskit::Role::ScrollBar)
             .map(|node| node.rect())
@@ -4681,7 +4686,7 @@ fn the_details_header_and_scrollbar_stay_inside_the_drawer_after_resize() {
 fn the_card_menu_rows_touch_and_its_rules_run_full_width() {
     let (mut h, _) = harness(ViewMode::Grid, egui::Theme::Dark, true);
     h.run_steps(8);
-    h.get_by_label("More actions for PhotoCraft").click();
+    h.get_by_label("More actions for PhotonCraft").click();
     h.run_steps(4);
     let notes = h.get_by_role_and_label(egui::accesskit::Role::Button, "Release notes").rect();
     let version = h.get_by_role_and_label(egui::accesskit::Role::Button, "Choose version").rect();
@@ -4804,11 +4809,11 @@ fn the_narrow_catalog_table_scrolls_sideways_under_its_fixed_toolbar() {
 fn the_details_scroll_bar_runs_down_the_card_edge_from_its_top() {
     let (mut h, _) = harness(ViewMode::Grid, egui::Theme::Dark, true);
     h.run_steps(8);
-    h.get_by_label("PhotoCraft details").click();
+    h.get_by_label("PhotonCraft details").click();
     h.run_steps(30);
     let frame = details_frame(&h);
     let close = h.get_by_label("Close (Esc)").rect();
-    let dialog = h.get_by_role_and_label(egui::accesskit::Role::Dialog, "App details: PhotoCraft");
+    let dialog = h.get_by_role_and_label(egui::accesskit::Role::Dialog, "App details: PhotonCraft");
     let bar = tallest_bar(dialog.query_all_by_role(egui::accesskit::Role::ScrollBar)).expect("the details page scrolls");
     assert!(frame.contains_rect(bar), "{bar:?} in {frame:?}");
     // Jeremy's mockup (03/12) sets the thin handle 5 px in from the border; it still runs down
@@ -4825,10 +4830,10 @@ fn the_wide_details_card_keeps_its_header_plain_and_its_links_in_a_footer() {
     let (mut h, _) = harness(ViewMode::Grid, egui::Theme::Dark, true);
     h.set_size(egui::vec2(1600.0, 1000.0));
     h.run_steps(8);
-    h.get_by_label("PhotoCraft details").click();
+    h.get_by_label("PhotonCraft details").click();
     h.run_steps(30);
-    let dialog = h.get_by_role_and_label(egui::accesskit::Role::Dialog, "App details: PhotoCraft");
-    for gone in ["Next app", "Previous app", "Pin PhotoCraft to top", "More actions for PhotoCraft", "Website ↗"] {
+    let dialog = h.get_by_role_and_label(egui::accesskit::Role::Dialog, "App details: PhotonCraft");
+    for gone in ["Next app", "Previous app", "Pin PhotonCraft to top", "More actions for PhotonCraft", "Website ↗"] {
         assert!(dialog.query_by_label(gone).is_none(), "{gone} is not on the wide card's Overview");
     }
     // Named in full ("Open 0.4.1 …"), it reads just "Open".
@@ -4843,7 +4848,7 @@ fn the_wide_details_card_keeps_its_header_plain_and_its_links_in_a_footer() {
     assert!(support.right() > website.right() && support.right() <= close.right() + 8.0, "Support at the right");
     dialog.get_by_label("Manage").click();
     h.run_steps(6);
-    let dialog = h.get_by_role_and_label(egui::accesskit::Role::Dialog, "App details: PhotoCraft");
+    let dialog = h.get_by_role_and_label(egui::accesskit::Role::Dialog, "App details: PhotonCraft");
     // As buttons among the tab's Actions, not the header's pin and ⋯ (Manage tab rebuild, 05/12).
     dialog.get_by_role_and_label(egui::accesskit::Role::Button, "Pin to top");
     dialog.get_by_role_and_label(egui::accesskit::Role::Button, "Hide App");
@@ -4854,7 +4859,7 @@ fn the_wide_details_card_keeps_its_header_plain_and_its_links_in_a_footer() {
         .unwrap()
         .settings
         .versions
-        .insert("photocraft".into(), sciencecraft_launcher_core::protocol::VersionTrack::Pinned("0.4.0".into()));
+        .insert("photoncraft".into(), sciencecraft_launcher_core::protocol::VersionTrack::Pinned("0.4.0".into()));
     h.get_by_label("Overview").click();
     h.run_steps(6);
     h.get_by_label("Installing 0.4.0 keeps it pinned.");
@@ -4871,7 +4876,7 @@ fn the_details_version_dropdown_is_compact_and_beside_its_label() {
     let (mut h, _) = harness(ViewMode::Grid, egui::Theme::Dark, true);
     h.set_size(egui::vec2(1600.0, 1000.0));
     h.run_steps(8);
-    h.get_by_label("PhotoCraft details").click();
+    h.get_by_label("PhotonCraft details").click();
     h.run_steps(30);
     snapshot(&mut h, "details-wide");
     h.get_by_role_and_label(egui::accesskit::Role::ComboBox, "Choose version").scroll_to_me();
@@ -4888,7 +4893,7 @@ fn the_details_version_dropdown_is_compact_and_beside_its_label() {
 fn scrolling_the_details_page_folds_its_header_into_a_bar_and_back() {
     let (mut h, _) = harness(ViewMode::Grid, egui::Theme::Dark, true);
     h.run_steps(8);
-    h.get_by_label("PhotoCraft details").click();
+    h.get_by_label("PhotonCraft details").click();
     h.run_steps(30);
     let headline = "The image editor you already know how to use";
     let frame = details_frame(&h);
@@ -4916,20 +4921,20 @@ fn the_compact_details_bar_keeps_primary_actions_while_scrolled() {
     for installed in [true, false] {
         let mut ev = events();
         if !installed {
-            ev.push(Event::Detected { app: "photocraft".into(), installed: None });
+            ev.push(Event::Detected { app: "photoncraft".into(), installed: None });
         }
         let (mut h, _) = harness_with(ev, ViewMode::Grid, egui::Theme::Dark, true, 1.0);
         h.set_size(egui::vec2(1180.0, 1200.0));
         h.run_steps(8);
-        // Without an installed copy, PhotoCraft moves down the catalog's Installed sort.
-        h.get_by_label("PhotoCraft details").scroll_to_me();
+        // Without an installed copy, PhotonCraft moves down the catalog's Installed sort.
+        h.get_by_label("PhotonCraft details").scroll_to_me();
         h.run_steps(8);
-        h.get_by_label("PhotoCraft details").click();
+        h.get_by_label("PhotonCraft details").click();
         h.run_steps(30);
         let frame = details_frame(&h);
         turn_wheel_at(&mut h, egui::pos2(frame.center().x, frame.top() + 60.0), 10.0);
         h.run_steps(60);
-        let dialog = h.get_by_role_and_label(egui::accesskit::Role::Dialog, "App details: PhotoCraft");
+        let dialog = h.get_by_role_and_label(egui::accesskit::Role::Dialog, "App details: PhotonCraft");
         let close = dialog.get_by_role_and_label(egui::accesskit::Role::Button, "Close (Esc)").rect();
         assert!(close.top() - frame.top() < 40.0, "the bar has folded");
         let labels = if installed { "Update to 0.5.0" } else { "Install" };
@@ -4947,7 +4952,7 @@ fn the_details_header_crossfade_has_only_one_active_update_button() {
     let (mut h, _) = harness(ViewMode::Grid, egui::Theme::Dark, true);
     h.set_size(egui::vec2(1600.0, 1000.0));
     h.run_steps(8);
-    h.get_by_label("PhotoCraft details").click();
+    h.get_by_label("PhotonCraft details").click();
     h.run_steps(30);
     let frame = details_frame(&h);
     let over_header = egui::pos2(frame.center().x, frame.top() + 60.0);
@@ -4955,7 +4960,7 @@ fn the_details_header_crossfade_has_only_one_active_update_button() {
     h.run_steps(2);
     // The header's own button scrolls away with the page; the bar's stays where the bar is.
     let update_y = |h: &Harness<'static, Option<LauncherUi>>| {
-        let dialog = h.get_by_role_and_label(egui::accesskit::Role::Dialog, "App details: PhotoCraft");
+        let dialog = h.get_by_role_and_label(egui::accesskit::Role::Dialog, "App details: PhotonCraft");
         let active: Vec<_> = dialog
             .query_all_by_role_and_label(egui::accesskit::Role::Button, "Update to 0.5.0")
             .filter(|node| !node.accesskit_node().is_disabled())
@@ -4981,16 +4986,16 @@ fn the_details_header_crossfade_has_only_one_active_update_button() {
     }
 }
 
-/// Opens PhotoCraft's details on a wide window and scrolls until the header folds to its bar.
+/// Opens PhotonCraft's details on a wide window and scrolls until the header folds to its bar.
 fn fold_wide_details(mut h: Harness<'static, Option<LauncherUi>>) -> (Harness<'static, Option<LauncherUi>>, egui::Rect) {
     h.set_size(egui::vec2(1600.0, 1000.0));
     h.run_steps(8);
-    h.get_by_label("PhotoCraft details").click();
+    h.get_by_label("PhotonCraft details").click();
     h.run_steps(30);
     let frame = details_frame(&h);
     turn_wheel_at(&mut h, egui::pos2(frame.center().x, frame.top() + 60.0), 10.0);
     h.run_steps(60);
-    let dialog = h.get_by_role_and_label(egui::accesskit::Role::Dialog, "App details: PhotoCraft");
+    let dialog = h.get_by_role_and_label(egui::accesskit::Role::Dialog, "App details: PhotonCraft");
     assert_eq!(dialog.query_all_by_label_contains("The image editor you already know how to use").count(), 0, "the header has folded");
     (h, frame)
 }
@@ -5004,7 +5009,7 @@ fn the_wide_details_bar_folds_to_one_row_of_plain_buttons() {
         let (h, _) = harness(ViewMode::Grid, theme, true);
         let (mut h, frame) = fold_wide_details(h);
         snapshot(&mut h, &format!("details-wide-folded-{theme:?}"));
-        let dialog = h.get_by_role_and_label(egui::accesskit::Role::Dialog, "App details: PhotoCraft");
+        let dialog = h.get_by_role_and_label(egui::accesskit::Role::Dialog, "App details: PhotonCraft");
         let close = dialog.get_by_label("Close (Esc)").rect();
         assert!(close.top() - frame.top() < 40.0, "{theme:?}: the bar is at the card's top");
         let open = dialog.get_by(|n| n.role() == egui::accesskit::Role::Button && n.label().is_some_and(|l| l.starts_with("Open"))).rect();
@@ -5013,34 +5018,34 @@ fn the_wide_details_bar_folds_to_one_row_of_plain_buttons() {
             assert!((r.center().y - close.center().y).abs() < 2.0, "{theme:?}: {name} shares the close's row: {r:?} vs {close:?}");
         }
         assert!(open.right() < update.left() && update.right() < close.left(), "{theme:?}: Open, Update, then close");
-        for gone in ["Next app", "Previous app", "Pin PhotoCraft to top", "More actions for PhotoCraft"] {
+        for gone in ["Next app", "Previous app", "Pin PhotonCraft to top", "More actions for PhotonCraft"] {
             assert!(dialog.query_by_label(gone).is_none(), "{theme:?}: no {gone} in the bar");
         }
-        let mark = dialog.get_by_role_and_label(egui::accesskit::Role::Label, "PhotoCraft").rect();
+        let mark = dialog.get_by_role_and_label(egui::accesskit::Role::Label, "PhotonCraft").rect();
         assert!(mark.right() < open.left() && (mark.center().y - close.center().y).abs() < 4.0, "{theme:?}: the wordmark leads the row");
         dialog.get_by_role_and_label(egui::accesskit::Role::Button, "App website");
     }
 
     let mut events = events();
-    events.push(Event::Progress { app: "photocraft".into(), phase: JobPhase::Downloading { done: 40 << 20, total: 100 << 20 } });
+    events.push(Event::Progress { app: "photoncraft".into(), phase: JobPhase::Downloading { done: 40 << 20, total: 100 << 20 } });
     let (h, sent) = harness_with(events, ViewMode::Grid, egui::Theme::Dark, true, 1.0);
     let (mut h, _) = fold_wide_details(h);
     snapshot(&mut h, "details-wide-folded-download");
-    let dialog = h.get_by_role_and_label(egui::accesskit::Role::Dialog, "App details: PhotoCraft");
+    let dialog = h.get_by_role_and_label(egui::accesskit::Role::Dialog, "App details: PhotonCraft");
     let close = dialog.get_by_label("Close (Esc)").rect();
     let row: Vec<egui::Rect> =
         ["Cancel", "Open", "Pause"].iter().map(|l| dialog.get_by_role_and_label(egui::accesskit::Role::Button, l).rect()).collect();
     assert!(row.windows(2).all(|w| w[0].right() < w[1].left()) && row[2].right() < close.left(), "Cancel, Open, Pause, close: {row:?}");
     assert!(row.iter().all(|r| (r.center().y - close.center().y).abs() < 2.0), "one row");
-    let line = dialog.get_by_label("Downloading PhotoCraft 0.5.0").rect();
+    let line = dialog.get_by_label("Downloading PhotonCraft 0.5.0").rect();
     assert!(line.top() > close.bottom(), "the download's line sits under the row");
     assert!(dialog.query_by_label("Update to 0.5.0").is_none());
     dialog.get_by_role_and_label(egui::accesskit::Role::Button, "Pause").click();
     h.run_steps(2);
-    assert!(sent.borrow().iter().any(|c| matches!(c, Command::Pause { app } if app == "photocraft")), "Pause pauses the download");
+    assert!(sent.borrow().iter().any(|c| matches!(c, Command::Pause { app } if app == "photoncraft")), "Pause pauses the download");
 }
 
-/// The first tile of PhotoCraft's Gallery tab, by its accessible name.
+/// The first tile of PhotonCraft's Gallery tab, by its accessible name.
 const LEAD_PICTURE: &str = "Enlarge picture: Curves and type layers";
 
 /// Shows the open details card's Gallery tab, where the app's pictures are.
@@ -5065,14 +5070,14 @@ fn focused_label(h: &Harness<'static, Option<LauncherUi>>) -> String {
 fn the_enlarged_picture_takes_the_focus_and_gives_it_back() {
     let (mut h, _) = harness(ViewMode::Grid, egui::Theme::Dark, true);
     h.run_steps(8);
-    h.get_by_label("PhotoCraft details").click();
+    h.get_by_label("PhotonCraft details").click();
     h.run_steps(10);
     open_gallery(&mut h);
     h.get_by_label(LEAD_PICTURE).focus();
     h.run_steps(2);
     h.key_press(egui::Key::Enter);
     h.run_steps(4);
-    h.get_by_role_and_label(egui::accesskit::Role::Dialog, "Enlarge picture: PhotoCraft");
+    h.get_by_role_and_label(egui::accesskit::Role::Dialog, "Enlarge picture: PhotonCraft");
     assert_eq!(focused_label(&h), "Close (Esc)", "opening the picture moves the focus into it");
     // With the focus there, → still flips the picture and leaves the focus where it is.
     h.key_press(egui::Key::ArrowRight);
@@ -5087,7 +5092,7 @@ fn the_enlarged_picture_takes_the_focus_and_gives_it_back() {
     }
     h.key_press(egui::Key::Escape);
     h.run_steps(4);
-    assert!(h.query_by_role_and_label(egui::accesskit::Role::Dialog, "Enlarge picture: PhotoCraft").is_none());
+    assert!(h.query_by_role_and_label(egui::accesskit::Role::Dialog, "Enlarge picture: PhotonCraft").is_none());
     assert_eq!(focused_label(&h), LEAD_PICTURE, "closing gives the focus back to the tile that opened it");
 }
 
@@ -5095,35 +5100,35 @@ fn the_enlarged_picture_takes_the_focus_and_gives_it_back() {
 fn opening_a_page_asks_for_its_pictures_once_and_only_while_it_lacks_some() {
     let (mut h, sent) = harness(ViewMode::Grid, egui::Theme::Dark, true);
     h.run_steps(8);
-    assert_eq!(fetches(&sent, "photocraft"), 0, "nothing is fetched before a page is opened");
-    h.get_by_label("PhotoCraft details").click();
+    assert_eq!(fetches(&sent, "photoncraft"), 0, "nothing is fetched before a page is opened");
+    h.get_by_label("PhotonCraft details").click();
     h.run_steps(10);
     open_gallery(&mut h);
-    assert_eq!(fetches(&sent, "photocraft"), 1);
+    assert_eq!(fetches(&sent, "photoncraft"), 1);
     h.get_by_label(LEAD_PICTURE);
     // Closed and opened again: the pictures are in hand, so nothing is asked.
     h.key_press(egui::Key::Escape);
     h.run_steps(10);
-    h.get_by_label("PhotoCraft details").click();
+    h.get_by_label("PhotonCraft details").click();
     h.run_steps(10);
     open_gallery(&mut h);
-    assert_eq!(fetches(&sent, "photocraft"), 1);
+    assert_eq!(fetches(&sent, "photoncraft"), 1);
     h.get_by_label(LEAD_PICTURE);
     // Another page asks for its own, and a page without pictures asks for nothing.
     h.key_press(egui::Key::Escape);
     h.run_steps(10);
-    h.get_by_label("VectorCraft details").scroll_to_me();
+    h.get_by_label("VelocityCraft details").scroll_to_me();
     h.run_steps(3);
-    h.get_by_label("VectorCraft details").click();
+    h.get_by_label("VelocityCraft details").click();
     h.run_steps(10);
-    assert_eq!(fetches(&sent, "vectorcraft"), 1);
+    assert_eq!(fetches(&sent, "velocitycraft"), 1);
     h.key_press(egui::Key::Escape);
     h.run_steps(10);
-    h.get_by_label("PdfCraft details").scroll_to_me();
+    h.get_by_label("PetriCraft details").scroll_to_me();
     h.run_steps(3);
-    h.get_by_label("PdfCraft details").click();
+    h.get_by_label("PetriCraft details").click();
     h.run_steps(10);
-    assert_eq!(fetches(&sent, "pdfcraft"), 0);
+    assert_eq!(fetches(&sent, "petricraft"), 0);
 }
 
 #[test]
@@ -5131,7 +5136,7 @@ fn a_frame_stands_in_for_the_pictures_until_they_arrive() {
     let pictures = Rc::new(Cell::new(Pictures::Silent));
     let (mut h, sent) = harness_pictures(events(), ViewMode::Grid, egui::Theme::Dark, true, 1.0, pictures.clone());
     h.run_steps(8);
-    h.get_by_label("PhotoCraft details").click();
+    h.get_by_label("PhotonCraft details").click();
     h.run_steps(10);
     // The rest of the page is there while the pictures are on their way.
     h.get_all_by_label_contains("The image editor you already know how to use").last().unwrap();
@@ -5140,7 +5145,7 @@ fn a_frame_stands_in_for_the_pictures_until_they_arrive() {
     h.get_by_label("Loading pictures…");
     assert!(h.query_by_label(LEAD_PICTURE).is_none(), "there is nothing to enlarge yet");
     // Asking again meanwhile is not done: the answer is on its way.
-    assert_eq!(fetches(&sent, "photocraft"), 1);
+    assert_eq!(fetches(&sent, "photoncraft"), 1);
     pictures.set(Pictures::Online);
     h.run_steps(6);
     assert!(h.query_by_label("Loading pictures…").is_none());
@@ -5152,7 +5157,7 @@ fn offline_the_frame_says_so_and_opening_the_page_again_retries() {
     let pictures = Rc::new(Cell::new(Pictures::Offline));
     let (mut h, sent) = harness_pictures(events(), ViewMode::Grid, egui::Theme::Light, true, 1.0, pictures.clone());
     h.run_steps(8);
-    h.get_by_label("PhotoCraft details").click();
+    h.get_by_label("PhotonCraft details").click();
     h.run_steps(10);
     h.get_all_by_label_contains("The image editor you already know how to use").last().unwrap();
     open_gallery(&mut h);
@@ -5164,11 +5169,11 @@ fn offline_the_frame_says_so_and_opening_the_page_again_retries() {
     pictures.set(Pictures::Online);
     h.key_press(egui::Key::Escape);
     h.run_steps(10);
-    h.get_by_label("PhotoCraft details").click();
+    h.get_by_label("PhotonCraft details").click();
     h.run_steps(10);
     h.get_all_by_label_contains("The image editor you already know how to use").last().unwrap();
     open_gallery(&mut h);
-    assert_eq!(fetches(&sent, "photocraft"), 2);
+    assert_eq!(fetches(&sent, "photoncraft"), 2);
     h.get_by_label(LEAD_PICTURE);
     assert!(h.query_by_label("Pictures couldn't be loaded. Reopen this page to try again.").is_none());
 }
@@ -5178,7 +5183,7 @@ fn the_enlarged_view_shows_a_frame_for_a_picture_still_missing() {
     let pictures = Rc::new(Cell::new(Pictures::SecondFails));
     let (mut h, _sent) = harness_pictures(events(), ViewMode::Grid, egui::Theme::Dark, true, 1.0, pictures);
     h.run_steps(8);
-    h.get_by_label("PhotoCraft details").click();
+    h.get_by_label("PhotonCraft details").click();
     h.run_steps(10);
     open_gallery(&mut h);
     h.get_by_label(LEAD_PICTURE).click();
@@ -5198,10 +5203,10 @@ fn the_enlarged_view_shows_a_frame_for_a_picture_still_missing() {
 fn a_page_without_pictures_has_no_gallery() {
     let (mut h, _sent) = harness(ViewMode::Grid, egui::Theme::Dark, true);
     h.run_steps(8);
-    // PdfCraft's screenshots still show its old name (PrintCraft), so its page has none for now.
-    h.get_by_label("PdfCraft details").scroll_to_me();
+    // PetriCraft's screenshots still show its old name (PrismCraft), so its page has none for now.
+    h.get_by_label("PetriCraft details").scroll_to_me();
     h.run_steps(3);
-    h.get_by_label("PdfCraft details").click();
+    h.get_by_label("PetriCraft details").click();
     h.run_steps(10);
     snapshot(&mut h, "details-no-pictures-dark");
     h.get_all_by_label_contains("The open-source PDF workbench.").last().unwrap();
@@ -5216,9 +5221,9 @@ fn release_fact_cards_align_and_platform_names_appear_above_icons() {
 
     let (mut h, _) = harness(ViewMode::Grid, egui::Theme::Dark, true);
     h.run_steps(8);
-    h.get_by_label("PdfCraft details").scroll_to_me();
+    h.get_by_label("PetriCraft details").scroll_to_me();
     h.run_steps(3);
-    h.get_by_label("PdfCraft details").click();
+    h.get_by_label("PetriCraft details").click();
     h.run_steps(10);
 
     let card_for = |label| {
@@ -5253,14 +5258,14 @@ fn release_fact_cards_fill_the_row_even_without_a_release_date() {
     let mut events = events();
     for event in &mut events {
         if let Event::Latest { app, latest: LatestRelease::Found(release), .. } = event
-            && app == "photocraft"
+            && app == "photoncraft"
         {
             release.published_at = None;
         }
     }
     let (mut h, _) = harness_with(events, ViewMode::Grid, egui::Theme::Dark, true, 1.0);
     h.run_steps(8);
-    h.get_by_label("PhotoCraft details").click();
+    h.get_by_label("PhotonCraft details").click();
     h.run_steps(10);
     h.get_by_label("Latest release").scroll_to_me();
     h.run_steps(5);
@@ -5298,7 +5303,7 @@ fn release_fact_cards_fill_the_row_even_without_a_release_date() {
 fn the_lead_picture_can_be_enlarged() {
     let (mut h, _sent) = harness(ViewMode::Grid, egui::Theme::Dark, true);
     h.run_steps(8);
-    h.get_by_label("PhotoCraft details").click();
+    h.get_by_label("PhotonCraft details").click();
     h.run_steps(10);
     open_gallery(&mut h);
     // The drawer has one "Close (Esc)"; the enlarged view adds its own.
@@ -5321,20 +5326,20 @@ fn the_lead_picture_can_be_enlarged() {
     h.run_steps(10);
     // The long headline belongs to the details sheet.
     assert_eq!(h.query_all_by_label_contains("The image editor you already know").count(), 0);
-    h.get_by_label("PhotoCraft details");
+    h.get_by_label("PhotonCraft details");
 }
 
-/// Every page, whatever it holds: no pictures (PdfCraft), one (DesignCraft) or several. The arrow keys are
+/// Every page, whatever it holds: no pictures (PetriCraft), one (DiagramCraft) or several. The arrow keys are
 /// pressed more often than there are pictures, both ways, to wrap around the list and to do nothing on a
 /// page that has one or none; the enlarged view is opened wherever there is a picture to enlarge.
 #[test]
 fn every_page_opens_and_pages_through_its_pictures() {
     let mut ev = events();
-    // `events()` gives SoundCraft `LatestRelease::None`, which hides it from Stable as
+    // `events()` gives SpectrumCraft `LatestRelease::None`, which hides it from Stable as
     // nightly-only; give it a stable release here so every details page is reachable.
     ev.push(Event::Latest {
-        app: "soundcraft".into(),
-        latest: LatestRelease::Found(release("soundcraft", "0.2.0", NOW - 86_400)),
+        app: "spectrumcraft".into(),
+        latest: LatestRelease::Found(release("spectrumcraft", "0.2.0", NOW - 86_400)),
         from: Origin::ArtCraftApi,
     });
     let (mut h, _sent) = harness_with(ev, ViewMode::Grid, egui::Theme::Dark, true, 1.0);
@@ -5393,7 +5398,7 @@ fn every_page_opens_and_pages_through_its_pictures() {
 fn the_drawer_and_the_enlarged_picture_survive_any_window_size() {
     let (mut h, _sent) = harness(ViewMode::Grid, egui::Theme::Dark, true);
     h.run_steps(8);
-    h.get_by_label("PhotoCraft details").click();
+    h.get_by_label("PhotonCraft details").click();
     h.run_steps(10);
     let sizes = [(1180.0, 900.0), (720.0, 500.0), (480.0, 320.0), (320.0, 200.0), (120.0, 90.0), (40.0, 30.0), (4000.0, 2400.0)];
     for zoom in [false, true] {
@@ -5807,10 +5812,10 @@ fn selected_version_action_previews_its_checked_download_plan() {
             .unwrap()
             .settings
             .versions
-            .insert("photocraft".into(), sciencecraft_launcher_core::protocol::VersionTrack::Pinned("v0.5.0".into()));
-        // Keep PhotoCraft's action visible in either view (dismiss global search popup after typing).
+            .insert("photoncraft".into(), sciencecraft_launcher_core::protocol::VersionTrack::Pinned("v0.5.0".into()));
+        // Keep PhotonCraft's action visible in either view (dismiss global search popup after typing).
         h.get_by_role(egui::accesskit::Role::TextInput).click();
-        h.get_by_role(egui::accesskit::Role::TextInput).type_text("PhotoCraft");
+        h.get_by_role(egui::accesskit::Role::TextInput).type_text("PhotonCraft");
         h.run_steps(2);
         h.key_press(egui::Key::Escape);
         h.run_steps(4);
@@ -5833,7 +5838,7 @@ fn install_and_update_actions_preview_download_sizes() {
             }
             // Keep the action visible as the suite gains more cards (dismiss global search popup after typing).
             h.get_by_role(egui::accesskit::Role::TextInput).click();
-            h.get_by_role(egui::accesskit::Role::TextInput).type_text(if label == "Install" { "VectorCraft" } else { "PhotoCraft" });
+            h.get_by_role(egui::accesskit::Role::TextInput).type_text(if label == "Install" { "VelocityCraft" } else { "PhotonCraft" });
             h.run_steps(2);
             h.key_press(egui::Key::Escape);
             h.run_steps(4);
@@ -5890,25 +5895,25 @@ fn details_and_download_menu_omit_unknown_download_sizes_instead_of_one_kilobyte
             self.0.now()
         }
         fn download_size(&self, app: &str) -> Option<(PackageKind, u64)> {
-            (app == "vectorcraft").then_some((PackageKind::ArchPkg, 0)).or_else(|| self.0.download_size(app))
+            (app == "velocitycraft").then_some((PackageKind::ArchPkg, 0)).or_else(|| self.0.download_size(app))
         }
     }
 
     let mut ev = events();
-    let mut r = release("vectorcraft", "0.25.3", NOW);
+    let mut r = release("velocitycraft", "0.25.3", NOW);
     r.notes.clear();
     r.assets = ["linux-x86_64.AppImage", "linux-x86_64.pkg.tar.zst", "linux-x86_64.tar.gz"]
         .into_iter()
         .map(|suffix| Asset {
-            name: format!("vectorcraft-0.25.3-{suffix}"),
+            name: format!("velocitycraft-0.25.3-{suffix}"),
             size: 0,
-            url: format!("https://github.com/storytold/vectorcraft/releases/download/v0.25.3/vectorcraft-0.25.3-{suffix}"),
+            url: format!("https://github.com/storytold/velocitycraft/releases/download/v0.25.3/velocitycraft-0.25.3-{suffix}"),
             sha256: None,
         })
         .collect();
     for event in &mut ev {
         if let Event::Latest { app, latest, .. } = event
-            && app == "vectorcraft"
+            && app == "velocitycraft"
         {
             *latest = LatestRelease::Found(r.clone());
         }
@@ -5939,9 +5944,9 @@ fn details_and_download_menu_omit_unknown_download_sizes_instead_of_one_kilobyte
         None,
     );
     h.run_steps(4);
-    h.get_by_label("VectorCraft details").scroll_to_me();
+    h.get_by_label("VelocityCraft details").scroll_to_me();
     h.run_steps(3);
-    h.get_by_label("VectorCraft details").click();
+    h.get_by_label("VelocityCraft details").click();
     h.run_steps(10);
     h.get_by_label("Latest release").scroll_to_me();
     h.run_steps(5);
@@ -5959,19 +5964,19 @@ fn details_and_download_menu_omit_unknown_download_sizes_instead_of_one_kilobyte
 
 #[test]
 fn manual_download_menu_omits_unknown_download_sizes_instead_of_one_kilobyte() {
-    let mut r = release("vectorcraft", "0.25.3", NOW);
+    let mut r = release("velocitycraft", "0.25.3", NOW);
     r.assets = ["linux-x86_64.AppImage", "linux-x86_64.pkg.tar.zst", "linux-x86_64.tar.gz"]
         .into_iter()
         .map(|suffix| Asset {
-            name: format!("vectorcraft-0.25.3-{suffix}"),
+            name: format!("velocitycraft-0.25.3-{suffix}"),
             size: 0,
-            url: format!("https://github.com/storytold/vectorcraft/releases/download/v0.25.3/vectorcraft-0.25.3-{suffix}"),
+            url: format!("https://github.com/storytold/velocitycraft/releases/download/v0.25.3/velocitycraft-0.25.3-{suffix}"),
             sha256: None,
         })
         .collect();
     let ev = vec![
-        Event::Latest { app: "vectorcraft".into(), latest: LatestRelease::Found(r), from: Origin::ArtCraftApi },
-        Event::Detected { app: "vectorcraft".into(), installed: None },
+        Event::Latest { app: "velocitycraft".into(), latest: LatestRelease::Found(r), from: Origin::ArtCraftApi },
+        Event::Detected { app: "velocitycraft".into(), installed: None },
         Event::CheckFinished { at: NOW, source: Source::GitHubApi, rate_limited_until: None },
     ];
     let (mut h, _) = harness_full(
@@ -5986,9 +5991,9 @@ fn manual_download_menu_omits_unknown_download_sizes_instead_of_one_kilobyte() {
         None,
     );
     h.run_steps(4);
-    h.get_by_label("More actions for VectorCraft").scroll_to_me();
+    h.get_by_label("More actions for VelocityCraft").scroll_to_me();
     h.run_steps(3);
-    h.get_by_label("More actions for VectorCraft").click();
+    h.get_by_label("More actions for VelocityCraft").click();
     h.run_steps(4);
     h.get_by_label("Arch package (.pkg.tar.zst)");
     assert!(h.query_by_label_contains("1 KB").is_none(), "download menu must not present 0 bytes as 1 KB");
@@ -6016,19 +6021,19 @@ fn download_size_preview_uses_the_managed_plan_or_manual_platform_formats() {
             self.0.now()
         }
         fn download_size(&self, app: &str) -> Option<(PackageKind, u64)> {
-            (app == "photocraft").then_some(self.1).flatten()
+            (app == "photoncraft").then_some(self.1).flatten()
         }
     }
     for (manage, installer_size, has_plan) in
         [(false, 100 << 20, true), (false, 0, true), (true, 100 << 20, true), (true, 0, true), (true, 100 << 20, false)]
     {
-        let mut r = release("photocraft", "0.5.0", NOW);
+        let mut r = release("photoncraft", "0.5.0", NOW);
         r.assets = [("windows-x64.msi", installer_size), ("windows-x64-portable.zip", 2 << 30), ("linux-x86_64.AppImage", 3 << 20)]
             .into_iter()
             .map(|(suffix, size)| Asset {
-                name: format!("photocraft-0.5.0-{suffix}"),
+                name: format!("photoncraft-0.5.0-{suffix}"),
                 size,
-                url: format!("https://github.com/storytold/photocraft/releases/download/v0.5.0/photocraft-0.5.0-{suffix}"),
+                url: format!("https://github.com/storytold/photoncraft/releases/download/v0.5.0/photoncraft-0.5.0-{suffix}"),
                 sha256: None,
             })
             .collect();
@@ -6036,8 +6041,8 @@ fn download_size_preview_uses_the_managed_plan_or_manual_platform_formats() {
         let mut backend = Some(Windows(
             Fake {
                 events: vec![
-                    Event::Latest { app: "photocraft".into(), latest: LatestRelease::Found(r), from: Origin::ArtCraftApi },
-                    Event::Detected { app: "photocraft".into(), installed: None },
+                    Event::Latest { app: "photoncraft".into(), latest: LatestRelease::Found(r), from: Origin::ArtCraftApi },
+                    Event::Detected { app: "photoncraft".into(), installed: None },
                     Event::CheckFinished { at: NOW, source: Source::GitHubApi, rate_limited_until: None },
                 ],
                 sent: Rc::default(),
@@ -6066,7 +6071,7 @@ fn download_size_preview_uses_the_managed_plan_or_manual_platform_formats() {
         h.run_steps(4);
         // Keep the target card in view regardless of the suite's alphabetical order.
         h.get_by_role(egui::accesskit::Role::TextInput).click();
-        h.get_by_role(egui::accesskit::Role::TextInput).type_text("PhotoCraft");
+        h.get_by_role(egui::accesskit::Role::TextInput).type_text("PhotonCraft");
         h.run_steps(2);
         h.key_press(egui::Key::Escape);
         h.run_steps(4);
@@ -6149,18 +6154,18 @@ fn changelog_shortcuts_zoom_only_the_notes_text() {
     let (mut h, _) = harness(ViewMode::Grid, egui::Theme::Dark, true);
     h.run_steps(4);
     // The grid's default order is name A-Z, so pick the app explicitly: the first card is not
-    // PhotoCraft, and the heading assertion below is about this release's own page.
-    h.get_by_label("More actions for PhotoCraft").click();
+    // PhotonCraft, and the heading assertion below is about this release's own page.
+    h.get_by_label("More actions for PhotonCraft").click();
     h.run_steps(2);
     h.get_by_label("Release notes").click();
     h.run_steps(4);
     assert_eq!(
-        h.query_all_by_role_and_label(egui::accesskit::Role::Image, "PhotoCraft 0.5.0").count(),
+        h.query_all_by_role_and_label(egui::accesskit::Role::Image, "PhotonCraft 0.5.0").count(),
         0,
         "the Notes hero icon is decorative and must not repeat the release heading"
     );
     assert_eq!(
-        h.query_all_by_role_and_label(egui::accesskit::Role::Label, "PhotoCraft 0.5.0").count(),
+        h.query_all_by_role_and_label(egui::accesskit::Role::Label, "PhotonCraft 0.5.0").count(),
         1,
         "the release heading appears exactly once"
     );
@@ -6208,7 +6213,7 @@ fn changelog_shortcuts_zoom_only_the_notes_text() {
 fn the_notes_card_follows_the_zoom_within_the_window() {
     let (mut h, _) = harness(ViewMode::Grid, egui::Theme::Dark, true);
     h.run_steps(4);
-    h.get_by_label("More actions for PhotoCraft").click();
+    h.get_by_label("More actions for PhotonCraft").click();
     h.run_steps(2);
     h.get_by_label("Release notes").click();
     h.run_steps(4);
@@ -6259,7 +6264,7 @@ fn long_notes_get_a_taller_card_when_zoomed() {
     }
     let (mut h, _) = harness_with(ev, ViewMode::Grid, egui::Theme::Dark, true, 1.0);
     h.run_steps(4);
-    h.get_by_label("More actions for PhotoCraft").click();
+    h.get_by_label("More actions for PhotonCraft").click();
     h.run_steps(2);
     h.get_by_label("Release notes").click();
     h.run_steps(4);
@@ -6296,18 +6301,18 @@ fn command_m_minimizes_the_mac_window_only() {
 
 #[test]
 fn an_occupied_folder_asks_before_replacing_it() {
-    let path = "/Volumes/Craft Apps/PhotoCraft.app";
+    let path = "/Volumes/Craft Apps/PhotonCraft.app";
     let mut ev = events();
-    ev.push(Event::Occupied { app: "photocraft".into(), path: path.into() });
-    ev.push(Event::JobFinished { app: "photocraft".into(), result: Err(format!("{path} already exists")) });
+    ev.push(Event::Occupied { app: "photoncraft".into(), path: path.into() });
+    ev.push(Event::JobFinished { app: "photoncraft".into(), result: Err(format!("{path} already exists")) });
     let (mut h, sent) = harness_with(ev, ViewMode::Grid, egui::Theme::Dark, true, 1.0);
     h.run_steps(6);
-    h.get_by_label(&format!("{path} already exists. Installing PhotoCraft will overwrite it."));
+    h.get_by_label(&format!("{path} already exists. Installing PhotonCraft will overwrite it."));
     assert!(h.query_by_label(&format!("{path} already exists")).is_none());
     sent.borrow_mut().clear();
     h.get_by_label("Replace").click();
     h.run_steps(2);
-    assert_eq!(*sent.borrow(), [Command::Replace { app: "photocraft".into(), path: path.into() }]);
+    assert_eq!(*sent.borrow(), [Command::Replace { app: "photoncraft".into(), path: path.into() }]);
     assert!(h.query_by_label("Replace").is_none());
 }
 
@@ -6316,7 +6321,7 @@ fn an_app_not_installed_has_a_grey_icon_before_and_after_hover() {
     let (mut h, _) = harness(ViewMode::Grid, egui::Theme::Dark, true);
     h.set_size(egui::vec2(1180.0, 1100.0));
     h.run_steps(8);
-    let installed = h.get_by_label("PhotoCraft icon").rect();
+    let installed = h.get_by_label("PhotonCraft icon").rect();
     let missing = h.get_by_label("CADCraft icon").rect();
     // The most colourful pixel in an icon: how far apart its red, green and blue are.
     let colour = |h: &mut Harness<'_, Option<LauncherUi>>, icon: egui::Rect| {
@@ -6497,7 +6502,7 @@ fn opening_an_app_counts_and_frequently_used_puts_the_most_opened_first() {
     h.run_steps(6);
     h.state_mut().as_mut().unwrap().settings.sort = SortKey::Frequent;
     h.run_steps(4);
-    // Two installed apps open directly: LightCraft and WordCraft. Nothing opened yet, so the
+    // Two installed apps open directly: LensCraft and WordCraft. Nothing opened yet, so the
     // order is the suite's, installed or not, and WordCraft may sit below the fold.
     assert_eq!(h.get_all_by_label("Open").count(), 2);
     h.get_by_label("WordCraft details").scroll_to_me();
@@ -6509,7 +6514,7 @@ fn opening_an_app_counts_and_frequently_used_puts_the_most_opened_first() {
     assert_eq!(h.state().as_ref().unwrap().settings.launches.get("wordcraft"), Some(&1));
     h.run_steps(4);
     let word = h.get_by_label("WordCraft details").rect();
-    let light = h.get_by_label("LightCraft details").rect();
+    let light = h.get_by_label("LensCraft details").rect();
     assert!(word.min.y < light.min.y || (word.min.y == light.min.y && word.min.x < light.min.x), "{word:?} {light:?}");
 }
 
@@ -6520,7 +6525,7 @@ fn an_apps_page_is_a_card_in_the_middle_with_next_and_previous_arrows_and_closes
     h.run_steps(6);
     let headline = |id: &str| AppDetails::by_id(id).unwrap().headline;
     let showing = |h: &Harness<'_, Option<LauncherUi>>, id: &str| h.query_all_by_label_contains(headline(id)).count() == 1;
-    let mut displayed: Vec<_> = ["photocraft", "wordcraft", "lightcraft", "effectcraft"]
+    let mut displayed: Vec<_> = ["photoncraft", "wordcraft", "lenscraft", "elementcraft"]
         .into_iter()
         .map(|id| {
             let name = sciencecraft_launcher_core::CraftApp::by_id(id).unwrap().name;
@@ -6528,11 +6533,11 @@ fn an_apps_page_is_a_card_in_the_middle_with_next_and_previous_arrows_and_closes
         })
         .collect();
     displayed.sort_by(|a, b| a.1.top().total_cmp(&b.1.top()).then_with(|| a.1.left().total_cmp(&b.1.left())));
-    let photo_index = displayed.iter().position(|(id, _)| *id == "photocraft").unwrap();
+    let photo_index = displayed.iter().position(|(id, _)| *id == "photoncraft").unwrap();
     let next = displayed[photo_index + 1].0;
-    h.get_by_label("PhotoCraft details").click();
+    h.get_by_label("PhotonCraft details").click();
     h.run_steps(12);
-    assert!(showing(&h, "photocraft"));
+    assert!(showing(&h, "photoncraft"));
     // A card with a margin of window all round, not a panel against one edge.
     let close = h.get_by_label("Close (Esc)").rect();
     assert!(close.right() < 1180.0 - 24.0 && close.left() > 24.0, "{close:?}");
@@ -6542,7 +6547,7 @@ fn an_apps_page_is_a_card_in_the_middle_with_next_and_previous_arrows_and_closes
     assert!(showing(&h, next));
     h.get_by_label("Previous app").click();
     h.run_steps(12);
-    assert!(showing(&h, "photocraft"));
+    assert!(showing(&h, "photoncraft"));
     // A click on the card's own margin keeps it open (the card is 960 wide, centred in 1180).
     let margin = egui::pos2((1180.0 - 960.0) / 2.0 + 4.0, 450.0);
     h.hover_at(margin);
@@ -6551,7 +6556,7 @@ fn an_apps_page_is_a_card_in_the_middle_with_next_and_previous_arrows_and_closes
     h.run_steps(2);
     h.drop_at(margin);
     h.run_steps(12);
-    assert!(showing(&h, "photocraft"), "a click on the card closed it");
+    assert!(showing(&h, "photoncraft"), "a click on the card closed it");
     // A click on the dimmed window outside the card closes it.
     h.hover_at(egui::pos2(10.0, 450.0));
     h.run_steps(2);
@@ -6559,7 +6564,7 @@ fn an_apps_page_is_a_card_in_the_middle_with_next_and_previous_arrows_and_closes
     h.run_steps(2);
     h.drop_at(egui::pos2(10.0, 450.0));
     h.run_steps(30);
-    assert!(!showing(&h, "photocraft"), "a click outside did not close it");
+    assert!(!showing(&h, "photoncraft"), "a click outside did not close it");
 }
 
 /// A version pin is distinct from a favorite: the lock names the exact tag and requires confirmation.
@@ -6570,7 +6575,7 @@ fn version_padlock_confirms_before_unlocking_in_grid_and_table() {
     for view in [ViewMode::Grid, ViewMode::Table] {
         let (mut h, sent) = harness(view, egui::Theme::Dark, true);
         h.run_steps(4);
-        h.state_mut().as_mut().unwrap().settings.versions.insert("photocraft".into(), VersionTrack::Pinned("v0.4.1".into()));
+        h.state_mut().as_mut().unwrap().settings.versions.insert("photoncraft".into(), VersionTrack::Pinned("v0.4.1".into()));
         h.run_steps(4);
         sent.borrow_mut().clear();
         h.get_by_label(tip).hover();
@@ -6579,25 +6584,25 @@ fn version_padlock_confirms_before_unlocking_in_grid_and_table() {
         h.query_all_by_role_and_label(egui::accesskit::Role::Button, tip).next().unwrap().click();
         h.run_steps(4);
         h.get_by_label("Unlock version?");
-        h.get_by_label("PhotoCraft is pinned to v0.4.1. Follow the latest release instead?");
-        assert_eq!(h.state().as_ref().unwrap().settings.versions.get("photocraft"), Some(&VersionTrack::Pinned("v0.4.1".into())));
+        h.get_by_label("PhotonCraft is pinned to v0.4.1. Follow the latest release instead?");
+        assert_eq!(h.state().as_ref().unwrap().settings.versions.get("photoncraft"), Some(&VersionTrack::Pinned("v0.4.1".into())));
         assert!(!sent.borrow().iter().any(|c| matches!(c, Command::CheckForUpdates { force: true })));
         snapshot(&mut h, if view == ViewMode::Grid { "version-unlock-dialog" } else { "version-unlock-table-dialog" });
         h.get_by_label("Cancel").click();
         h.run_steps(4);
-        assert_eq!(h.state().as_ref().unwrap().settings.versions.get("photocraft"), Some(&VersionTrack::Pinned("v0.4.1".into())));
+        assert_eq!(h.state().as_ref().unwrap().settings.versions.get("photoncraft"), Some(&VersionTrack::Pinned("v0.4.1".into())));
         h.get_by_label(tip).click();
         h.run_steps(4);
         h.key_press(egui::Key::Escape);
         h.run_steps(4);
-        assert_eq!(h.state().as_ref().unwrap().settings.versions.get("photocraft"), Some(&VersionTrack::Pinned("v0.4.1".into())));
+        assert_eq!(h.state().as_ref().unwrap().settings.versions.get("photoncraft"), Some(&VersionTrack::Pinned("v0.4.1".into())));
         h.get_by_label(tip).click();
         h.run_steps(4);
         h.get_by_label("Unlock").click();
         h.run_steps(4);
-        assert!(!h.state().as_ref().unwrap().settings.versions.contains_key("photocraft"));
+        assert!(!h.state().as_ref().unwrap().settings.versions.contains_key("photoncraft"));
         assert!(h.query_by_label(tip).is_none());
-        assert!(sent.borrow().iter().any(|c| matches!(c, Command::Configure(options) if !options.versions.contains_key("photocraft"))));
+        assert!(sent.borrow().iter().any(|c| matches!(c, Command::Configure(options) if !options.versions.contains_key("photoncraft"))));
         assert!(sent.borrow().iter().any(|c| matches!(c, Command::CheckForUpdates { force: true })));
         assert!(!sent.borrow().iter().any(|c| matches!(c, Command::Install { .. })));
     }
@@ -6608,15 +6613,15 @@ fn a_version_padlock_does_not_unlock_a_choice_changed_after_confirmation_opened(
     use sciencecraft_launcher_core::protocol::VersionTrack;
     let (mut h, _) = harness(ViewMode::Grid, egui::Theme::Dark, true);
     h.run_steps(4);
-    h.state_mut().as_mut().unwrap().settings.versions.insert("photocraft".into(), VersionTrack::Pinned("v0.4.1".into()));
+    h.state_mut().as_mut().unwrap().settings.versions.insert("photoncraft".into(), VersionTrack::Pinned("v0.4.1".into()));
     h.run_steps(4);
     h.get_by_label("Version pinned to v0.4.1. Click to unlock.").click();
     h.run_steps(4);
-    h.state_mut().as_mut().unwrap().settings.versions.insert("photocraft".into(), VersionTrack::Pinned("v0.3.0".into()));
+    h.state_mut().as_mut().unwrap().settings.versions.insert("photoncraft".into(), VersionTrack::Pinned("v0.3.0".into()));
     h.run_steps(4);
     h.get_by_label("Unlock").click();
     h.run_steps(4);
-    assert_eq!(h.state().as_ref().unwrap().settings.versions.get("photocraft"), Some(&VersionTrack::Pinned("v0.3.0".into())));
+    assert_eq!(h.state().as_ref().unwrap().settings.versions.get("photoncraft"), Some(&VersionTrack::Pinned("v0.3.0".into())));
 }
 
 #[test]
@@ -6624,10 +6629,10 @@ fn favorite_and_nightly_choices_do_not_show_a_version_padlock() {
     use sciencecraft_launcher_core::protocol::VersionTrack;
     let (mut h, _) = harness(ViewMode::Grid, egui::Theme::Dark, true);
     h.run_steps(4);
-    h.state_mut().as_mut().unwrap().settings.pin_app("photocraft");
+    h.state_mut().as_mut().unwrap().settings.pin_app("photoncraft");
     h.run_steps(4);
     assert!(h.query_by_label("Version pinned to v0.4.1. Click to unlock.").is_none());
-    h.state_mut().as_mut().unwrap().settings.versions.insert("photocraft".into(), VersionTrack::Nightly);
+    h.state_mut().as_mut().unwrap().settings.versions.insert("photoncraft".into(), VersionTrack::Nightly);
     h.run_steps(4);
     assert!(h.query_by_label("Version pinned to v0.4.1. Click to unlock.").is_none());
 }
@@ -6658,7 +6663,7 @@ fn launcher_version_padlock_confirms_and_returns_to_settings() {
 #[test]
 fn app_access_change_is_off_while_the_backend_says_it_cannot_be_changed() {
     use sciencecraft_launcher_core::protocol::{McpAccess, McpAgents, McpAppAccess};
-    let apps = vec![McpAppAccess { id: "photocraft".into(), name: "PhotoCraft".into(), allowed: true }];
+    let apps = vec![McpAppAccess { id: "photoncraft".into(), name: "PhotonCraft".into(), allowed: true }];
     let agents = McpAgents {
         flag_on: true,
         gateway_found: true,
@@ -6687,7 +6692,7 @@ fn app_access_change_is_off_while_the_backend_says_it_cannot_be_changed() {
 fn app_access_modal_sends_only_the_apps_left_ticked() {
     use sciencecraft_launcher_core::protocol::{McpAccess, McpAgents, McpAppAccess};
     let app = |id: &str, name: &str| McpAppAccess { id: id.into(), name: name.into(), allowed: true };
-    let access = McpAccess { all: true, apps: vec![app("photocraft", "PhotoCraft"), app("wordcraft", "WordCraft")], editable: true };
+    let access = McpAccess { all: true, apps: vec![app("photoncraft", "PhotonCraft"), app("wordcraft", "WordCraft")], editable: true };
     let agents = McpAgents { flag_on: true, gateway_found: true, enabled: true, apps: 2, access, ..Default::default() };
     let mut evs = events();
     evs.push(Event::Mcp { agents });
@@ -6708,7 +6713,7 @@ fn app_access_modal_sends_only_the_apps_left_ticked() {
     h.run_steps(4);
     h.get_by_label("Only apps I choose").click();
     h.run_steps(3);
-    h.get_by_role_and_label(egui::accesskit::Role::CheckBox, "PhotoCraft").click();
+    h.get_by_role_and_label(egui::accesskit::Role::CheckBox, "PhotonCraft").click();
     h.run_steps(3);
     h.get_by_label("1 of 2 apps");
     // Settings' own back arrow is named Done too; the modal is drawn after it.
@@ -6991,7 +6996,7 @@ fn nightly_only_app_is_hidden_from_stable_even_when_nightly_enabled() {
     {
         let ui = h.state().as_ref().expect("launcher state");
         assert!(!ui.settings.nightly_enabled);
-        assert!(!ui.visible_ids_for_test().contains(&"soundcraft"), "soundcraft has no stable release and must be hidden while nightly is off");
+        assert!(!ui.visible_ids_for_test().contains(&"spectrumcraft"), "spectrumcraft has no stable release and must be hidden while nightly is off");
     }
     assert_eq!(h.query_all_by_label("Nightly only").count(), 0);
 
@@ -7002,7 +7007,10 @@ fn nightly_only_app_is_hidden_from_stable_even_when_nightly_enabled() {
     h.run_steps(6);
     {
         let ui = h.state().as_ref().expect("launcher state");
-        assert!(!ui.visible_ids_for_test().contains(&"soundcraft"), "soundcraft must stay hidden from Stable even when Developer Builds are enabled");
+        assert!(
+            !ui.visible_ids_for_test().contains(&"spectrumcraft"),
+            "spectrumcraft must stay hidden from Stable even when Developer Builds are enabled"
+        );
     }
     assert_eq!(h.query_all_by_label("Nightly only").count(), 0);
     assert_eq!(h.query_all_by_label("Available in Developer Builds").count(), 0);
@@ -7016,12 +7024,12 @@ fn search_shortcut_finds_an_app_by_subsequence() {
     h.run_steps(2);
     let field = h.get_by_role_and_label(egui::accesskit::Role::TextInput, "Search apps");
     assert!(field.accesskit_node().is_focused());
-    field.type_text("txtur");
+    field.type_text("thrmo");
     h.run_steps(3);
-    assert!(h.state().as_ref().unwrap().visible_ids_for_test().contains(&"texturecraft"));
+    assert!(h.state().as_ref().unwrap().visible_ids_for_test().contains(&"thermocraft"));
     h.key_press(egui::Key::Enter);
     h.run_steps(4);
-    h.get_by_role_and_label(egui::accesskit::Role::Dialog, "App details: TextureCraft");
+    h.get_by_role_and_label(egui::accesskit::Role::Dialog, "App details: ThermoCraft");
 }
 
 /// Cmd+K behind an open Extension Details dialog leaves focus in the dialog: the search behind it
@@ -7036,7 +7044,7 @@ fn search_shortcut_stays_off_behind_extension_details() {
     launcher.set_feature_flags(sciencecraft_launcher_core::protocol::FeatureFlags { extensions: true, ..Default::default() });
     launcher.preview_extensions(
         serde_json::from_value(serde_json::json!({"items":[{"name":"Proof","summary":"Example","path_slug":"proof",
-            "namespace":{"handle":"example","display_name":"Example"},"compatibility":[{"host":"photocraft"}]}]}))
+            "namespace":{"handle":"example","display_name":"Example"},"compatibility":[{"host":"photoncraft"}]}]}))
         .expect("catalog"),
         vec![],
     );
@@ -7203,7 +7211,7 @@ fn search_scope_button_scopes_the_query_and_keeps_the_field_focused() {
     let field = h.get_by_role_and_label(egui::accesskit::Role::TextInput, "Search apps");
     assert!(field.accesskit_node().is_focused(), "the field keeps the keyboard after a scope button");
     assert_eq!(field.accesskit_node().value().as_deref(), Some("fonts: txtur"));
-    assert!(search_popup_toggles(&h, field_rect).iter().all(|t| t.0 != "TextureCraft"), "a fonts search lists no app");
+    assert!(search_popup_toggles(&h, field_rect).iter().all(|t| t.0 != "ThermoCraft"), "a fonts search lists no app");
     h.key_press(egui::Key::Escape);
     h.run_steps(4);
     assert_eq!(h.state().as_ref().unwrap().visible_ids_for_test().len(), all_apps, "a fonts query must not hide app cards");
@@ -7243,7 +7251,7 @@ fn search_plugins_for_dark(h: &mut Harness<'static, Option<LauncherUi>>) {
 /// A catalogue page with the one listing "Dark Ink".
 fn dark_ink_catalog() -> sciencecraft_launcher_core::extensions::CatalogPage {
     serde_json::from_value(serde_json::json!({"items":[{"name":"Dark Ink","summary":"Example","path_slug":"dark-ink",
-        "namespace":{"handle":"example","display_name":"Example"},"compatibility":[{"host":"photocraft"}]}]}))
+        "namespace":{"handle":"example","display_name":"Example"},"compatibility":[{"host":"photoncraft"}]}]}))
     .expect("catalog")
 }
 
@@ -7308,7 +7316,7 @@ fn search_mixed_list_shows_a_failed_catalogue_above_other_results() {
 /// A first catalogue page with the one listing "Light Ink" and more to come after it.
 fn light_ink_first_page() -> sciencecraft_launcher_core::extensions::CatalogPage {
     serde_json::from_value(serde_json::json!({"items":[{"name":"Light Ink","summary":"Example","path_slug":"light-ink",
-        "namespace":{"handle":"example","display_name":"Example"},"compatibility":[{"host":"photocraft"}]}],"next_offset":1}))
+        "namespace":{"handle":"example","display_name":"Example"},"compatibility":[{"host":"photoncraft"}]}],"next_offset":1}))
     .expect("catalog")
 }
 
@@ -7584,7 +7592,7 @@ fn global_search_results_scroll_inside_a_short_window() {
     );
     let item = |name: &str| {
         serde_json::json!({"name":name,"summary":"Example","path_slug":name,
-        "namespace":{"handle":"example","display_name":"Example"},"compatibility":[{"host":"photocraft"}]})
+        "namespace":{"handle":"example","display_name":"Example"},"compatibility":[{"host":"photoncraft"}]})
     };
     launcher.preview_extensions(
         serde_json::from_value(serde_json::json!({"items":[item("Craft Ext One"),item("Craft Ext Two"),item("Craft Ext Three")]})).expect("catalog"),
@@ -7673,7 +7681,7 @@ fn global_search_keeps_the_keyboard_focus_on_its_result_when_another_joins_above
     h.run_steps(4);
     let item = |name: &str| {
         serde_json::json!({"name":name,"summary":"Example","path_slug":name,
-        "namespace":{"handle":"example","display_name":"Example"},"compatibility":[{"host":"photocraft"}]})
+        "namespace":{"handle":"example","display_name":"Example"},"compatibility":[{"host":"photoncraft"}]})
     };
     let catalog = |names: &[&str]| -> Vec<serde_json::Value> { names.iter().map(|name| item(name)).collect() };
     let launcher = h.state_mut().as_mut().expect("launcher");
@@ -7825,7 +7833,7 @@ fn global_search_up_and_enter_open_a_visible_result_from_a_hidden_focused_one() 
     let launcher = h.state_mut().as_mut().expect("launcher");
     let item = |name: &str| {
         serde_json::json!({"name":name,"summary":"Example","path_slug":name,
-        "namespace":{"handle":"example","display_name":"Example"},"compatibility":[{"host":"photocraft"}]})
+        "namespace":{"handle":"example","display_name":"Example"},"compatibility":[{"host":"photoncraft"}]})
     };
     launcher.set_feature_flags(sciencecraft_launcher_core::protocol::FeatureFlags { extensions: true, ..Default::default() });
     launcher.preview_extensions(
@@ -7985,16 +7993,16 @@ fn extension_host_tiles_work_without_an_editorial_feature() {
         "namespace":{"handle":"example","display_name":"Example"},"compatibility":[{"host":host}]})
     };
     launcher.preview_extensions(
-        serde_json::from_value(serde_json::json!({"items":[item("Proof","photocraft"),item("Layout","figcraft")]})).expect("catalog"),
+        serde_json::from_value(serde_json::json!({"items":[item("Proof","photoncraft"),item("Layout","fitcraft")]})).expect("catalog"),
         vec![],
     );
     launcher.preview_route(&ctx, "/extensions/discover").expect("discovery");
     h.run_steps(4);
-    h.get_by_role_and_label(egui::accesskit::Role::Button, "PhotoCraft").click();
+    h.get_by_role_and_label(egui::accesskit::Role::Button, "PhotonCraft").click();
     h.run_steps(3);
     h.get_by_label("Proof");
     assert!(h.query_by_label("Layout").is_none());
-    h.get_by_label("photocraft ×").click();
+    h.get_by_label("photoncraft ×").click();
     h.run_steps(3);
     h.get_by_label("Layout");
 }
@@ -8012,7 +8020,7 @@ fn untracked_extension_tabs_hide_the_catalog_controls() {
     launcher.set_feature_flags(sciencecraft_launcher_core::protocol::FeatureFlags { extensions: true, ..Default::default() });
     launcher.preview_extensions(
         serde_json::from_value(serde_json::json!({"items":[{"name":"Proof","summary":"Example","path_slug":"proof",
-            "namespace":{"handle":"example","display_name":"Example"},"compatibility":[{"host":"photocraft"}]}]}))
+            "namespace":{"handle":"example","display_name":"Example"},"compatibility":[{"host":"photoncraft"}]}]}))
         .expect("catalog"),
         vec![],
     );
@@ -8194,7 +8202,7 @@ fn extension_filter_dropdown_picks_a_host_inside_the_filters_popover() {
         "namespace":{"handle":"example","display_name":"Example"},"compatibility":[{"host":host}]})
     };
     launcher.preview_extensions(
-        serde_json::from_value(serde_json::json!({"items":[item("Proof","photocraft"),item("Layout","figcraft")]})).expect("catalog"),
+        serde_json::from_value(serde_json::json!({"items":[item("Proof","photoncraft"),item("Layout","fitcraft")]})).expect("catalog"),
         vec![],
     );
     launcher.preview_route(&ctx, "/extensions/discover").expect("discovery");
@@ -8204,14 +8212,14 @@ fn extension_filter_dropdown_picks_a_host_inside_the_filters_popover() {
     h.get_by_value("All").click();
     h.run_steps(3);
     h.get_by_label("Reset filters");
-    h.get_by_role_and_label(egui::accesskit::Role::Button, "figcraft").click();
+    h.get_by_role_and_label(egui::accesskit::Role::Button, "fitcraft").click();
     h.run_steps(3);
     h.get_by_label("Reset filters");
-    h.get_by_label("figcraft ×");
+    h.get_by_label("fitcraft ×");
     assert!(h.query_by_label("Proof").is_none());
-    h.get(egui_kittest::kittest::By::new().role(egui::accesskit::Role::ComboBox).value("figcraft")).click();
+    h.get(egui_kittest::kittest::By::new().role(egui::accesskit::Role::ComboBox).value("fitcraft")).click();
     h.run_steps(3);
-    h.get_by_role_and_label(egui::accesskit::Role::Button, "photocraft");
+    h.get_by_role_and_label(egui::accesskit::Role::Button, "photoncraft");
     let outside = egui::pos2(8.0, 892.0);
     let button =
         |pressed| egui::Event::PointerButton { pos: outside, button: egui::PointerButton::Primary, pressed, modifiers: egui::Modifiers::NONE };
@@ -8235,17 +8243,17 @@ fn extension_filter_dropdown_picks_a_host_inside_the_filters_popover() {
     h.get_by_label("Filters · 1").click();
     h.run_steps(3);
     h.get_by_label("Reset filters");
-    h.get(egui_kittest::kittest::By::new().role(egui::accesskit::Role::ComboBox).value("figcraft")).click();
+    h.get(egui_kittest::kittest::By::new().role(egui::accesskit::Role::ComboBox).value("fitcraft")).click();
     h.run_steps(3);
-    h.get_by_role_and_label(egui::accesskit::Role::Button, "photocraft").focus();
+    h.get_by_role_and_label(egui::accesskit::Role::Button, "photoncraft").focus();
     h.run_steps(2);
     h.key_press(egui::Key::Enter);
     h.run_steps(3);
     h.get_by_label("Reset filters");
-    h.get_by_label("photocraft ×");
+    h.get_by_label("photoncraft ×");
     assert!(!egui::Popup::is_any_open(&h.ctx), "keyboard selection closes only the filter dropdown list");
     assert!(
-        h.get(egui_kittest::kittest::By::new().role(egui::accesskit::Role::ComboBox).value("photocraft")).is_focused(),
+        h.get(egui_kittest::kittest::By::new().role(egui::accesskit::Role::ComboBox).value("photoncraft")).is_focused(),
         "keyboard selection gives the focus back to the filter dropdown"
     );
     h.key_press(egui::Key::Enter);
@@ -8256,7 +8264,7 @@ fn extension_filter_dropdown_picks_a_host_inside_the_filters_popover() {
     assert!(!egui::Popup::is_any_open(&h.ctx), "Escape closes the filter dropdown list");
     h.get_by_label("Reset filters");
     assert!(
-        h.get(egui_kittest::kittest::By::new().role(egui::accesskit::Role::ComboBox).value("photocraft")).is_focused(),
+        h.get(egui_kittest::kittest::By::new().role(egui::accesskit::Role::ComboBox).value("photoncraft")).is_focused(),
         "Escape gives the focus back to the filter dropdown"
     );
     h.get(egui_kittest::kittest::By::new().role(egui::accesskit::Role::ComboBox).value("All types")).focus();
@@ -8458,7 +8466,7 @@ fn search_keeps_keyboard_focus_when_resized_between_header_and_body() {
     }
     h.key_press(egui::Key::Enter);
     h.run_steps(4);
-    h.get_by_role_and_label(egui::accesskit::Role::Dialog, "App details: PhotoCraft");
+    h.get_by_role_and_label(egui::accesskit::Role::Dialog, "App details: PhotonCraft");
 }
 
 #[test]
@@ -8468,7 +8476,7 @@ fn hidden_installed_apps_can_be_sorted_in_grid_and_table() {
         let (mut h, sent) = harness(view, egui::Theme::Dark, true);
         h.run_steps(4);
         let settings = &mut h.state_mut().as_mut().unwrap().settings;
-        settings.hidden.insert("photocraft".into());
+        settings.hidden.insert("photoncraft".into());
         settings.hidden.insert("wordcraft".into());
         settings.filter = Filter::Hidden;
         h.run_steps(4);
@@ -8487,17 +8495,17 @@ fn hidden_installed_apps_can_be_sorted_in_grid_and_table() {
             h.get_by_label("App").click();
         }
         h.run_steps(4);
-        assert_eq!(h.state().as_ref().unwrap().visible_ids_for_test(), ["wordcraft", "photocraft"]);
+        assert_eq!(h.state().as_ref().unwrap().visible_ids_for_test(), ["wordcraft", "photoncraft"]);
         let order = sent.borrow().iter().rev().find_map(|command| match command {
             Command::DownloadOrder(order) => Some(order.clone()),
             _ => None,
         });
-        assert_eq!(order.unwrap(), ["wordcraft", "photocraft"]);
+        assert_eq!(order.unwrap(), ["wordcraft", "photoncraft"]);
         let (word, photo) = match view {
-            ViewMode::Grid => (h.get_by_label("WordCraft details").rect(), h.get_by_label("PhotoCraft details").rect()),
+            ViewMode::Grid => (h.get_by_label("WordCraft details").rect(), h.get_by_label("PhotonCraft details").rect()),
             ViewMode::Table => (
                 h.get_by_role_and_label(egui::accesskit::Role::Label, "WordCraft").rect(),
-                h.get_by_role_and_label(egui::accesskit::Role::Label, "PhotoCraft").rect(),
+                h.get_by_role_and_label(egui::accesskit::Role::Label, "PhotonCraft").rect(),
             ),
         };
         assert!(word.top() < photo.top() || (word.top() == photo.top() && word.left() < photo.left()));
@@ -8508,7 +8516,7 @@ fn hidden_installed_apps_can_be_sorted_in_grid_and_table() {
 fn unified_table_download_order_matches_display_even_with_an_uninstalled_pin() {
     let (mut h, sent) = harness(ViewMode::Table, egui::Theme::Dark, true);
     h.run_steps(4);
-    h.state_mut().as_mut().unwrap().settings.pin_app("vectorcraft");
+    h.state_mut().as_mut().unwrap().settings.pin_app("velocitycraft");
     h.run_steps(4);
     let order = sent
         .borrow()
@@ -8519,11 +8527,11 @@ fn unified_table_download_order_matches_display_even_with_an_uninstalled_pin() {
             _ => None,
         })
         .unwrap();
-    let photo = order.iter().position(|id| id == "photocraft").unwrap();
-    let vector = order.iter().position(|id| id == "vectorcraft").unwrap();
+    let photo = order.iter().position(|id| id == "photoncraft").unwrap();
+    let vector = order.iter().position(|id| id == "velocitycraft").unwrap();
     assert!(vector < photo);
-    let photo = h.get_by_role_and_label(egui::accesskit::Role::Label, "PhotoCraft").rect();
-    let vector = h.get_by_role_and_label(egui::accesskit::Role::Label, "VectorCraft").rect();
+    let photo = h.get_by_role_and_label(egui::accesskit::Role::Label, "PhotonCraft").rect();
+    let vector = h.get_by_role_and_label(egui::accesskit::Role::Label, "VelocityCraft").rect();
     assert!(vector.bottom() < photo.top(), "the visible table follows the sent ordering");
 }
 
@@ -8532,21 +8540,21 @@ fn table_pin_menu_moves_rows_across_installation_status() {
     let (mut h, _) = harness(ViewMode::Table, egui::Theme::Dark, true);
     h.set_size(egui::vec2(1300.0, 1200.0));
     h.run_steps(4);
-    h.state_mut().as_mut().unwrap().settings.pinned = vec!["photocraft".into(), "vectorcraft".into()];
+    h.state_mut().as_mut().unwrap().settings.pinned = vec!["photoncraft".into(), "velocitycraft".into()];
     unlock_card_order(&mut h);
     h.run_steps(4);
-    h.get_by_label("More actions for PhotoCraft").click();
+    h.get_by_label("More actions for PhotonCraft").click();
     h.run_steps(4);
     h.get_by_label("Move down").click();
     h.run_steps(4);
-    assert_eq!(&h.state().as_ref().unwrap().visible_ids_for_test()[..2], &["vectorcraft", "photocraft"]);
+    assert_eq!(&h.state().as_ref().unwrap().visible_ids_for_test()[..2], &["velocitycraft", "photoncraft"]);
     h.state_mut().as_mut().unwrap().settings.pin_app("wordcraft");
     h.run_steps(4);
-    h.get_by_label("More actions for PhotoCraft").click();
+    h.get_by_label("More actions for PhotonCraft").click();
     h.run_steps(4);
     h.get_by_label("Move down").click();
     h.run_steps(4);
-    assert_eq!(&h.state().as_ref().unwrap().visible_ids_for_test()[..3], &["vectorcraft", "wordcraft", "photocraft"]);
+    assert_eq!(&h.state().as_ref().unwrap().visible_ids_for_test()[..3], &["velocitycraft", "wordcraft", "photoncraft"]);
 }
 
 /// Table view shows no card-order lock, so the lock cannot hold its pinned rows: with the order
@@ -8556,19 +8564,19 @@ fn table_pinned_rows_move_with_the_card_order_locked() {
     let (mut h, _) = harness(ViewMode::Table, egui::Theme::Dark, true);
     h.set_size(egui::vec2(1300.0, 1200.0));
     h.run_steps(4);
-    h.state_mut().as_mut().unwrap().settings.pinned = vec!["photocraft".into(), "vectorcraft".into()];
+    h.state_mut().as_mut().unwrap().settings.pinned = vec!["photoncraft".into(), "velocitycraft".into()];
     h.run_steps(4);
     assert!(h.state().as_ref().unwrap().settings.order_locked());
     assert!(h.query_by_label("Unlock card order").is_none(), "Table view has no lock to open");
-    h.get_by_label("More actions for PhotoCraft").click();
+    h.get_by_label("More actions for PhotonCraft").click();
     h.run_steps(4);
     h.get_by_label("Move down").click();
     h.run_steps(4);
-    assert_eq!(&h.state().as_ref().unwrap().visible_ids_for_test()[..2], &["vectorcraft", "photocraft"]);
+    assert_eq!(&h.state().as_ref().unwrap().visible_ids_for_test()[..2], &["velocitycraft", "photoncraft"]);
     // Grid has the lock beside Sort, and the lock still holds its pinned cards.
     h.state_mut().as_mut().unwrap().settings.view = ViewMode::Grid;
     h.run_steps(4);
-    h.get_by_label("More actions for PhotoCraft").click();
+    h.get_by_label("More actions for PhotonCraft").click();
     h.run_steps(4);
     assert!(h.query_by_label("Move up").is_none() && h.query_by_label("Move down").is_none(), "a locked grid offers no Move");
 }
@@ -8720,9 +8728,9 @@ fn catalog_table_adapts_columns_below_1200_px_without_legacy_table() {
         h.get_by_label("Version");
         assert_eq!(h.query_all_by_label("Description").count() > 0, expect_description, "{width}: Description column visibility");
         assert_eq!(h.query_all_by_label("Publisher").count() > 0, expect_publisher, "{width}: Publisher column visibility");
-        let open = h.get_by_label(KEEP_PHOTOCRAFT).rect();
+        let open = h.get_by_label(KEEP_PHOTONCRAFT).rect();
         let update = h.get_by_label("Update to 0.5.0").rect();
-        let menu = h.get_by_label("More actions for PhotoCraft").rect();
+        let menu = h.get_by_label("More actions for PhotonCraft").rect();
         assert!(update.right() < open.left() && open.right() < menu.left(), "{width}: actions order {update:?} {open:?} {menu:?}");
         h.check_accessibility();
     }
@@ -8735,13 +8743,13 @@ fn apps_cards_not_installed_show_a_download_total_once_the_backend_sends_one() {
     assert!(quiet.query_by_label_contains("downloads").is_none(), "nothing shows before a total is known");
 
     let mut with_counts = events();
-    with_counts.push(Event::DownloadCount { app: "photocraft".into(), total: 2_750_000 });
+    with_counts.push(Event::DownloadCount { app: "photoncraft".into(), total: 2_750_000 });
     with_counts.push(Event::DownloadCount { app: "cadcraft".into(), total: 48_213 });
-    with_counts.push(Event::DownloadCount { app: "vectorcraft".into(), total: 1 });
-    with_counts.push(Event::DownloadCount { app: "mailcraft".into(), total: 3_400 });
+    with_counts.push(Event::DownloadCount { app: "velocitycraft".into(), total: 1 });
+    with_counts.push(Event::DownloadCount { app: "magnetcraft".into(), total: 3_400 });
     let (mut harness, _) = harness_with(with_counts, ViewMode::Grid, egui::Theme::Dark, true, 1.0);
     harness.run_steps(4);
-    // Cards not installed show the total on their footer line; PhotoCraft is installed, so it doesn't.
+    // Cards not installed show the total on their footer line; PhotonCraft is installed, so it doesn't.
     harness.get_by_label_contains("48k downloads");
     harness.get_by_label_contains("1 download");
     harness.get_by_label_contains("3.4k downloads"); // A community app's card, not installed.
@@ -8774,7 +8782,7 @@ fn folding_details_keeps_keyboard_focus_on_close() {
         let (mut h, _) = harness(ViewMode::Grid, egui::Theme::Dark, true);
         h.set_size(egui::vec2(width, 1000.0));
         h.run_steps(8);
-        h.get_by_label("PhotoCraft details").click();
+        h.get_by_label("PhotonCraft details").click();
         h.run_steps(30);
         h.get_by_label("Close (Esc)").focus();
         h.run_steps(2);
@@ -8976,10 +8984,10 @@ fn a_right_click_on_an_apps_card_opens_its_more_menu() {
     let (mut h, _) = harness(ViewMode::Grid, egui::Theme::Dark, true);
     h.run_steps(6);
     assert!(h.query_by_label("Pin to top").is_none());
-    h.get_by_label("PhotoCraft details").click_secondary();
+    h.get_by_label("PhotonCraft details").click_secondary();
     h.run_steps(3);
     h.get_by_label("Pin to top");
-    assert!(h.query_by_role_and_label(egui::accesskit::Role::Dialog, "App details: PhotoCraft").is_none());
+    assert!(h.query_by_role_and_label(egui::accesskit::Role::Dialog, "App details: PhotonCraft").is_none());
 }
 
 /// The toolbar scrolls away with the cards instead of covering them. Back to top shows only once
@@ -9190,7 +9198,7 @@ fn classic_cards_are_square_side_by_side_and_fit_a_single_column_window() {
     h.state_mut().as_mut().unwrap().settings.theme_source = sciencecraft_launcher_ui_egui::theme_suite::ThemeSource::Legacy;
     h.set_size(egui::vec2(1440.0, 1000.0));
     h.run_steps(6);
-    let card = h.get_by_label("PhotoCraft details").rect();
+    let card = h.get_by_label("PhotonCraft details").rect();
     assert!((card.width() - card.height()).abs() <= 1.0, "square (1:1) beside its neighbours: {card:?}");
     h.set_size(egui::vec2(720.0, 700.0));
     h.run_steps(6);
@@ -9563,7 +9571,7 @@ fn escape_in_settings_dropdown_closes_only_the_dropdown() {
 /// closes the Details drawer.
 #[test]
 fn escape_in_details_version_menu_closes_only_the_menu() {
-    let (mut h, _, _) = details_version_list(Some(signed_photocraft("0.5.0")), vec![signed_photocraft("0.5.0"), signed_photocraft("0.4.0")]);
+    let (mut h, _, _) = details_version_list(Some(signed_photoncraft("0.5.0")), vec![signed_photoncraft("0.5.0"), signed_photoncraft("0.4.0")]);
     assert!(egui::Popup::is_any_open(&h.ctx), "the version menu popup must be open before pressing Escape");
 
     h.key_press(egui::Key::Escape);
@@ -9622,8 +9630,8 @@ fn card_height_and_gap_reshape_the_apps_grid() {
     };
     let (card, right, below) = grid(&h);
     assert!(right > 1.0 && below > 1.0, "cards start apart: {right} {below}");
-    let details = sciencecraft_launcher_core::details::AppDetails::by_id("photocraft").expect("PhotoCraft details");
-    let about = details.paragraphs().next().expect("PhotoCraft has a paragraph about it");
+    let details = sciencecraft_launcher_core::details::AppDetails::by_id("photoncraft").expect("PhotonCraft details");
+    let about = details.paragraphs().next().expect("PhotonCraft has a paragraph about it");
     assert!(h.query_by_label(about).is_none(), "a card of the usual height shows its tagline only");
 
     h.state_mut().as_mut().unwrap().settings.card_gap_pct = 0;
@@ -9641,10 +9649,10 @@ fn card_height_and_gap_reshape_the_apps_grid() {
     // The text follows the card: the room is used for the paragraph about the app, inside the
     // card, and the details page's headline stays on that page.
     let text = h.get_by_label(about).rect();
-    let photocraft = h.get_by_label("PhotoCraft details").rect();
-    assert!(photocraft.contains_rect(text), "the paragraph is inside its card: {text:?} in {photocraft:?}");
+    let photoncraft = h.get_by_label("PhotonCraft details").rect();
+    assert!(photoncraft.contains_rect(text), "the paragraph is inside its card: {text:?} in {photoncraft:?}");
     assert!(h.query_by_label(details.headline).is_none(), "a card shows two texts, not three");
-    let icon_before = h.get_by_label("PhotoCraft icon").rect().size();
+    let icon_before = h.get_by_label("PhotonCraft icon").rect().size();
 
     // Half way, the cards are square, and stay square when the window changes their width.
     h.state_mut().as_mut().unwrap().settings.card_shape_pct = 50;
@@ -9664,13 +9672,13 @@ fn card_height_and_gap_reshape_the_apps_grid() {
     h.run_steps(4);
     let (portrait, _, _) = grid(&h);
     assert!(portrait.height() > portrait.width() * 1.5, "{portrait:?}");
-    let photocraft = h.get_by_label("PhotoCraft details").rect();
-    let icon = h.get_by_label("PhotoCraft icon").rect();
+    let photoncraft = h.get_by_label("PhotonCraft details").rect();
+    let icon = h.get_by_label("PhotonCraft icon").rect();
     // The icon does not grow to fill the room: it keeps the size Icon size gives it.
-    assert!(photocraft.contains_rect(icon), "the icon is inside its card: {icon:?} in {photocraft:?}");
+    assert!(photoncraft.contains_rect(icon), "the icon is inside its card: {icon:?} in {photoncraft:?}");
     assert!((icon.size() - icon_before).length() < 0.5, "the icon kept its size: {:?} from {icon_before:?}", icon.size());
     let text = h.get_by_label(about).rect();
-    assert!(photocraft.contains_rect(text) && text.top() >= icon.bottom(), "the text is under the icon: {text:?} under {icon:?}");
+    assert!(photoncraft.contains_rect(text) && text.top() >= icon.bottom(), "the text is under the icon: {text:?} under {icon:?}");
 }
 
 /// The card controls are on the Customize page, with the theme they belong to, and not on Display.
@@ -9741,7 +9749,7 @@ fn compact_cards_show_only_icon_name_and_buttons() {
     let (mut h, _) = harness(ViewMode::Grid, egui::Theme::Dark, true);
     h.set_size(egui::vec2(1280.0, 1000.0));
     h.run_steps(4);
-    let tagline = sciencecraft_launcher_core::CraftApp::by_id("photocraft").expect("PhotoCraft").tagline;
+    let tagline = sciencecraft_launcher_core::CraftApp::by_id("photoncraft").expect("PhotonCraft").tagline;
     let texts = |h: &Harness<'_, Option<LauncherUi>>| (h.query_all_by_label(tagline).count(), h.query_all_by_label_contains("By ArtCraft").count());
     let (taglines, bylines) = texts(&h);
     assert!(taglines > 0 && bylines > 0, "cards show their description and publisher");
@@ -9750,8 +9758,8 @@ fn compact_cards_show_only_icon_name_and_buttons() {
     h.state_mut().as_mut().unwrap().settings.card_minimal = true;
     h.run_steps(4);
     assert_eq!(texts(&h), (0, 0), "minimal cards show neither");
-    h.get_by_label("PhotoCraft icon");
-    h.get_by_label("PhotoCraft details");
+    h.get_by_label("PhotonCraft icon");
+    h.get_by_label("PhotonCraft details");
     assert_eq!(h.query_all_by_role(egui::accesskit::Role::Button).count(), buttons, "every button is still there");
 
     h.state_mut().as_mut().unwrap().settings.card_minimal = false;
@@ -9771,18 +9779,18 @@ fn a_compact_cards_name_is_centred_on_its_icon() {
     let offset = |h: &Harness<'_, Option<LauncherUi>>, icon: &str| {
         let icon = h.get_by_label(icon).rect();
         let name = h
-            .query_all_by_label("PhotoCraft")
+            .query_all_by_label("PhotonCraft")
             .map(|name| name.rect())
             .find(|name| name.left() >= icon.right() && name.left() < icon.right() + 40.0 && name.intersects(icon.expand2(egui::vec2(400.0, 0.0))))
             .expect("the name beside the icon");
         (name.center().y - icon.center().y, name.height(), icon.height())
     };
-    let (full, _, _) = offset(&h, "PhotoCraft icon");
+    let (full, _, _) = offset(&h, "PhotonCraft icon");
     assert!(full < -4.0, "with a description the name is above the icon's centre: {full}");
 
     h.state_mut().as_mut().unwrap().settings.card_minimal = true;
     h.run_steps(4);
-    let (compact, name_h, icon_h) = offset(&h, "PhotoCraft icon");
+    let (compact, name_h, icon_h) = offset(&h, "PhotonCraft icon");
     assert!(compact.abs() <= 1.5, "the name is centred on the icon: {compact}");
     assert!(name_h < icon_h, "the name is its own height, not the icon's: {name_h} in {icon_h}");
 }
@@ -9806,7 +9814,7 @@ fn a_classic_card_keeps_the_download_size_and_the_menus_links() {
     let install = h.get_all_by_label("Install").next().unwrap().rect();
     let size = h.get_all_by_label_contains(" MB").find(|n| (n.rect().center().y - install.center().y).abs() < 4.0).unwrap().rect();
     assert!(size.right() <= install.left(), "the size is before Install, in its row: {size:?} then {install:?}");
-    h.get_by_label("More actions for PhotoCraft").click();
+    h.get_by_label("More actions for PhotonCraft").click();
     h.run_steps(3);
     for link in ["Website", "GitHub repository", "All releases"] {
         assert!(h.query_by_role_and_label(egui::accesskit::Role::Button, link).is_some(), "{link}");
@@ -9822,25 +9830,25 @@ fn a_classic_card_has_the_link_on_top_and_pin_beside_the_main_button() {
     let (mut h, _) = harness(ViewMode::Grid, egui::Theme::Dark, true);
     h.set_size(egui::vec2(1280.0, 1000.0));
     h.run_steps(4);
-    assert!(h.query_by_label("Pin PhotoCraft to top").is_none(), "a Modern card keeps Pin in its menu");
-    assert!(h.query_by_label("GitHub: PhotoCraft").is_none());
-    let modern = h.get_by_label("PhotoCraft details").rect();
+    assert!(h.query_by_label("Pin PhotonCraft to top").is_none(), "a Modern card keeps Pin in its menu");
+    assert!(h.query_by_label("GitHub: PhotonCraft").is_none());
+    let modern = h.get_by_label("PhotonCraft details").rect();
 
     h.state_mut().as_mut().unwrap().settings.card_look = CardLook::Classic;
     h.run_steps(4);
-    let card = h.get_by_label("PhotoCraft details").rect();
+    let card = h.get_by_label("PhotonCraft details").rect();
     assert!(card.height() > modern.height(), "the strip makes the card taller: {} then {}", modern.height(), card.height());
-    let icon = h.get_by_label("PhotoCraft icon").rect();
-    let link = h.get_by_role_and_label(Role::Link, "GitHub: PhotoCraft").rect();
+    let icon = h.get_by_label("PhotonCraft icon").rect();
+    let link = h.get_by_role_and_label(Role::Link, "GitHub: PhotonCraft").rect();
     assert!(card.contains_rect(link) && link.bottom() <= icon.top(), "the link is in the card, above the icon: {link:?} {icon:?}");
     assert!(link.center().x > card.center().x, "the link is at the right of the strip");
-    let pin = h.get_by_label("Pin PhotoCraft to top").rect();
+    let pin = h.get_by_label("Pin PhotonCraft to top").rect();
     assert!(card.contains_rect(pin) && pin.top() >= icon.bottom(), "Pin is in the card, under the icon: {pin:?}");
     // The other parts of a card are still there, each inside the card.
-    for label in ["PhotoCraft icon", "More actions for PhotoCraft"] {
+    for label in ["PhotonCraft icon", "More actions for PhotonCraft"] {
         let part = h.query_all_by_label(label).map(|part| part.rect()).find(|part| card.contains_rect(*part));
         let part = part.unwrap_or_else(|| panic!("{label} is in the Classic card"));
-        if label != "PhotoCraft icon" {
+        if label != "PhotonCraft icon" {
             assert!(
                 (part.center().y - pin.center().y).abs() <= 1.5 && part.left() >= pin.right(),
                 "{label} is in Pin's row, after it: {part:?} {pin:?}"
@@ -9852,10 +9860,10 @@ fn a_classic_card_has_the_link_on_top_and_pin_beside_the_main_button() {
     let date = h.query_all_by_label_contains("Last updated").map(|date| date.rect()).find(|date| card.contains_rect(*date));
     let date = date.expect("the date of the last release is in the Classic card");
     assert!(pin.top() - date.bottom() >= date.height() / 2.0, "the date is whole, above the buttons: {date:?} {pin:?}");
-    h.get_by_label("Pin PhotoCraft to top").click();
+    h.get_by_label("Pin PhotonCraft to top").click();
     h.run_steps(3);
-    assert!(h.state().as_ref().unwrap().settings.is_pinned("photocraft"));
-    assert!(h.query_by_label("Unpin PhotoCraft").is_some(), "the button now offers to unpin");
+    assert!(h.state().as_ref().unwrap().settings.is_pinned("photoncraft"));
+    assert!(h.query_by_label("Unpin PhotonCraft").is_some(), "the button now offers to unpin");
 }
 
 /// Compact cards on a Classic card, as its switch says while the style is Classic: the strip
@@ -9868,7 +9876,7 @@ fn a_compact_classic_card_keeps_its_strip_and_drops_the_other_texts() {
     h.set_size(egui::vec2(1280.0, 1000.0));
     h.state_mut().as_mut().unwrap().settings.card_look = CardLook::Classic;
     h.run_steps(4);
-    let tagline = sciencecraft_launcher_core::CraftApp::by_id("photocraft").expect("PhotoCraft").tagline;
+    let tagline = sciencecraft_launcher_core::CraftApp::by_id("photoncraft").expect("PhotonCraft").tagline;
     let texts = |h: &Harness<'_, Option<LauncherUi>>| {
         [
             h.query_all_by_label(tagline).count(),
@@ -9883,7 +9891,7 @@ fn a_compact_classic_card_keeps_its_strip_and_drops_the_other_texts() {
     h.state_mut().as_mut().unwrap().settings.card_minimal = true;
     h.run_steps(4);
     assert_eq!(texts(&h), [0, 0, 0], "a Compact card shows none of them");
-    let (link, icon) = (h.get_by_role_and_label(Role::Link, "GitHub: PhotoCraft").rect(), h.get_by_label("PhotoCraft icon").rect());
+    let (link, icon) = (h.get_by_role_and_label(Role::Link, "GitHub: PhotonCraft").rect(), h.get_by_label("PhotonCraft icon").rect());
     assert!(link.bottom() <= icon.top(), "the strip is still above the icon: {link:?} {icon:?}");
     assert_eq!(h.query_all_by_role(Role::Link).count(), links, "every card keeps its link");
     assert_eq!(h.query_all_by_role(Role::Button).count(), buttons, "every button is still there");

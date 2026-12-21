@@ -160,8 +160,8 @@ mod tests {
 
     #[test]
     fn a_link_inside_bold_is_both_and_a_bare_address_drops_the_full_stop() {
-        let got = spans("**Moving to [UCSLabs](https://github.com/UCSLabs).** Live at https://example.org/demo/.");
-        assert_eq!(got[1], Span { text: "UCSLabs", bold: true, kind: Kind::Link("https://github.com/UCSLabs") });
+        let got = spans("**Moving to [SampleLabs](https://github.com/SampleLabs).** Live at https://example.org/demo/.");
+        assert_eq!(got[1], Span { text: "SampleLabs", bold: true, kind: Kind::Link("https://github.com/SampleLabs") });
         assert_eq!(got.last(), Some(&plain(".")));
         assert!(got.contains(&Span { text: "https://example.org/demo/", bold: false, kind: Kind::Link("https://example.org/demo/") }));
     }

@@ -412,12 +412,12 @@ fn appearance_with_draft() -> (LauncherUi, ThemeDef) {
 fn a_header_choice_waits_for_confirmation_before_changing_the_page() {
     use crate::app::Page;
     let (mut ui, shown) = appearance_with_draft();
-    ui.detail = Some("photocraft".into());
+    ui.detail = Some("photoncraft".into());
     ui.open_header_page(Some(Page::Fonts));
     assert_eq!(ui.answer_theme_ask(Answer::Cancel, Some(&shown)), Ok(()));
     assert!(matches!(ui.dialog, Some(Dialog::Settings)));
     assert_eq!(ui.page, Page::Apps);
-    assert_eq!(ui.detail.as_deref(), Some("photocraft"));
+    assert_eq!(ui.detail.as_deref(), Some("photoncraft"));
     ui.open_header_page(None);
     assert!(!ui.nightly.active);
     assert_eq!(ui.answer_theme_ask(Answer::Discard, Some(&shown)), Ok(()));

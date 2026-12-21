@@ -6117,7 +6117,7 @@ dependencies = [
 
 [[package]]
 name = "sciencecraft-launcher"
-version = "0.21.1"
+version = "0.1.0"
 dependencies = [
  "eframe",
  "egui",
@@ -6145,7 +6145,7 @@ dependencies = [
 
 [[package]]
 name = "sciencecraft-launcher-core"
-version = "0.21.1"
+version = "0.1.0"
 dependencies = [
  "base64 0.22.1",
  "ed25519-dalek 2.2.0",
@@ -6160,7 +6160,7 @@ dependencies = [
 
 [[package]]
 name = "sciencecraft-launcher-helper"
-version = "0.21.1"
+version = "0.1.0"
 dependencies = [
  "log",
  "sciencecraft-launcher-native",
@@ -6171,14 +6171,14 @@ dependencies = [
 
 [[package]]
 name = "sciencecraft-launcher-mcp"
-version = "0.21.1"
+version = "0.1.0"
 dependencies = [
  "craft-ai-mcp",
 ]
 
 [[package]]
 name = "sciencecraft-launcher-native"
-version = "0.21.1"
+version = "0.1.0"
 dependencies = [
  "craft-ai-agents",
  "craft-ai-core",
@@ -6210,7 +6210,7 @@ dependencies = [
 
 [[package]]
 name = "sciencecraft-launcher-ui-egui"
-version = "0.21.1"
+version = "0.1.0"
 dependencies = [
  "craft-font-manager",
  "craft-font-store",
@@ -6239,7 +6239,7 @@ dependencies = [
 
 [[package]]
 name = "sciencecraft-launcher-web"
-version = "0.21.1"
+version = "0.1.0"
 dependencies = [
  "eframe",
  "egui",
@@ -8380,7 +8380,7 @@ checksum = "ec7a2a501ed189703dba8b08142f057e887dfc4b2cc4db2d343ac6376ba3e0b9"
 
 [[package]]
 name = "xtask"
-version = "0.21.1"
+version = "0.1.0"
 dependencies = [
  "base64 0.22.1",
  "image",

@@ -138,17 +138,17 @@ impl NightlyMirror {
     }
 
     fn request_url(&self, logical: &str) -> Result<String, String> {
-        if logical == "https://api.github.com/repos/storytold/photocraft/releases?per_page=100" {
-            return Ok(format!("{}nightly/photocraft/releases.json", self.base));
+        if logical == "https://api.github.com/repos/storytold/photoncraft/releases?per_page=100" {
+            return Ok(format!("{}nightly/photoncraft/releases.json", self.base));
         }
         for page in 2..=5 {
-            if logical == format!("https://api.github.com/repos/storytold/photocraft/releases?per_page=100&page={page}") {
-                return Ok(format!("{}nightly/photocraft/releases-page-{page}.json", self.base));
+            if logical == format!("https://api.github.com/repos/storytold/photoncraft/releases?per_page=100&page={page}") {
+                return Ok(format!("{}nightly/photoncraft/releases-page-{page}.json", self.base));
             }
         }
         let suffix = logical
-            .strip_prefix("https://github.com/storytold/photocraft/releases/download/")
-            .ok_or("The nightly test transport refuses requests outside the fixed PhotoCraft release.")?;
+            .strip_prefix("https://github.com/storytold/photoncraft/releases/download/")
+            .ok_or("The nightly test transport refuses requests outside the fixed PhotonCraft release.")?;
         let parts: Vec<_> = suffix.split('/').collect();
         if parts.len() != 2
             || parts.iter().any(|part| {
@@ -159,7 +159,7 @@ impl NightlyMirror {
         {
             return Err("The nightly test transport refuses an unsafe tag or asset path.".into());
         }
-        Ok(format!("{}nightly/photocraft/assets/{suffix}", self.base))
+        Ok(format!("{}nightly/photoncraft/assets/{suffix}", self.base))
     }
 }
 
@@ -1220,7 +1220,7 @@ pub(crate) mod tests {
             assert!(budget.take(sciencecraft_launcher_core::release::Priority::User, now).is_ok());
         }
         let http = Http::new().unwrap().with_budget(budget).without_token();
-        let url = "https://api.github.com/repos/storytold/photocraft/releases?per_page=1";
+        let url = "https://api.github.com/repos/storytold/photoncraft/releases?per_page=1";
         let refused =
             http.nightly_get_as(url, 1024, Duration::from_secs(1), now, sciencecraft_launcher_core::release::Priority::Discovery).unwrap_err();
         assert!(refused.over_budget, "the sweep stops on the launcher's own budget");
@@ -1231,7 +1231,7 @@ pub(crate) mod tests {
             .unwrap_err();
         assert!(!unreachable.over_budget, "a transport failure is not a budget refusal");
         let mut state = crate::nightly_lookup::State::default();
-        let key = "photocraft".to_string();
+        let key = "photoncraft".to_string();
         state.outcome(&key, now, &crate::nightly_lookup::Outcome::Indeterminate(refused));
         assert_eq!(state.backoff(now), None, "no backoff saved");
         assert_eq!(state.begin(std::slice::from_ref(&key), &Default::default(), now + 60, true, true), vec![key], "the user's check goes ahead");
@@ -1242,11 +1242,11 @@ pub(crate) mod tests {
     fn requests_with_a_token_skip_the_budget() {
         let mut http = Http::new().unwrap();
         http.token = None;
-        let url = "https://api.github.com/repos/storytold/photocraft/releases/latest";
+        let url = "https://api.github.com/repos/storytold/photoncraft/releases/latest";
         assert!(http.budgeted(url));
         http.token = Some("test-only-not-a-real-token".into());
         assert!(!http.budgeted(url));
-        assert!(!http.budgeted("https://github.com/storytold/photocraft/releases"), "only the API counts");
+        assert!(!http.budgeted("https://github.com/storytold/photoncraft/releases"), "only the API counts");
     }
 
     #[test]
@@ -1271,19 +1271,19 @@ pub(crate) mod tests {
     fn nightly_test_transport_cannot_change_the_logical_repository_or_escape_its_asset_path() {
         let mirror = NightlyMirror::new("http://127.0.0.1:9021/fixture").unwrap();
         assert_eq!(
-            mirror.request_url("https://api.github.com/repos/storytold/photocraft/releases?per_page=100").unwrap(),
-            "http://127.0.0.1:9021/fixture/nightly/photocraft/releases.json"
+            mirror.request_url("https://api.github.com/repos/storytold/photoncraft/releases?per_page=100").unwrap(),
+            "http://127.0.0.1:9021/fixture/nightly/photoncraft/releases.json"
         );
         assert_eq!(
-            mirror.request_url("https://github.com/storytold/photocraft/releases/download/v1.0.0-nightly.1/NIGHTLY.json").unwrap(),
-            "http://127.0.0.1:9021/fixture/nightly/photocraft/assets/v1.0.0-nightly.1/NIGHTLY.json"
+            mirror.request_url("https://github.com/storytold/photoncraft/releases/download/v1.0.0-nightly.1/NIGHTLY.json").unwrap(),
+            "http://127.0.0.1:9021/fixture/nightly/photoncraft/assets/v1.0.0-nightly.1/NIGHTLY.json"
         );
         for logical in [
-            "https://api.github.com/repos/storytold/filmcraft/releases?per_page=100",
-            "https://github.com/storytold/photocraft/releases/download/../NIGHTLY.json",
-            "https://github.com/storytold/photocraft/releases/download/v1/%2e%2e",
-            "https://github.com/storytold/photocraft/releases/download/v1/a/b.zip",
-            "https://github.com/storytold/photocraft/releases/download/v1/a.zip?redirect=1",
+            "https://api.github.com/repos/storytold/flowcraft/releases?per_page=100",
+            "https://github.com/storytold/photoncraft/releases/download/../NIGHTLY.json",
+            "https://github.com/storytold/photoncraft/releases/download/v1/%2e%2e",
+            "https://github.com/storytold/photoncraft/releases/download/v1/a/b.zip",
+            "https://github.com/storytold/photoncraft/releases/download/v1/a.zip?redirect=1",
             "http://127.0.0.1:9021/direct.zip",
         ] {
             assert!(mirror.request_url(logical).is_err(), "{logical}");
@@ -1318,10 +1318,10 @@ pub(crate) mod tests {
         let mut http = Http::new().unwrap();
         http.token = Some("test-only-not-a-real-token".into());
         http.nightly_mirror = Some(NightlyMirror::new(&base).unwrap());
-        let error = http.get_api("https://api.github.com/repos/storytold/photocraft/releases?per_page=100", None).unwrap_err();
+        let error = http.get_api("https://api.github.com/repos/storytold/photoncraft/releases?per_page=100", None).unwrap_err();
         assert!(error.contains("HTTP 302"), "{error}");
         let request = receive.recv_timeout(Duration::from_secs(3)).unwrap();
-        assert!(request.starts_with("GET /nightly/photocraft/releases.json "));
+        assert!(request.starts_with("GET /nightly/photoncraft/releases.json "));
         assert!(!request.to_ascii_lowercase().contains("authorization:"));
         assert!(!request.contains("test-only-not-a-real-token"));
     }
@@ -1528,11 +1528,11 @@ pub(crate) mod tests {
             http.token = token;
             http.nightly_mirror = Some(NightlyMirror::new(&base).unwrap());
             let error = http
-                .nightly_get("https://api.github.com/repos/storytold/photocraft/releases?per_page=100", 8, Duration::from_secs(2), 0)
+                .nightly_get("https://api.github.com/repos/storytold/photoncraft/releases?per_page=100", 8, Duration::from_secs(2), 0)
                 .unwrap_err();
             assert!(error.why.contains("refused redirect"), "{}", error.why);
             let request = seen.recv_timeout(Duration::from_secs(2)).unwrap();
-            assert!(request.starts_with("GET /nightly/photocraft/releases.json "));
+            assert!(request.starts_with("GET /nightly/photoncraft/releases.json "));
             assert!(!request.to_ascii_lowercase().contains("authorization:"));
             worker.join().unwrap();
         }
@@ -1543,12 +1543,12 @@ pub(crate) mod tests {
         let mirror = NightlyMirror::new("http://127.0.0.1:9021/fixture").unwrap();
         for page in 2..=5 {
             assert_eq!(
-                mirror.request_url(&format!("https://api.github.com/repos/storytold/photocraft/releases?per_page=100&page={page}")).unwrap(),
-                format!("http://127.0.0.1:9021/fixture/nightly/photocraft/releases-page-{page}.json")
+                mirror.request_url(&format!("https://api.github.com/repos/storytold/photoncraft/releases?per_page=100&page={page}")).unwrap(),
+                format!("http://127.0.0.1:9021/fixture/nightly/photoncraft/releases-page-{page}.json")
             );
         }
         for query in ["per_page=100&page=1", "per_page=100&page=6", "per_page=100&page=02", "page=2&per_page=100", "per_page=100&page=2&extra=1"] {
-            assert!(mirror.request_url(&format!("https://api.github.com/repos/storytold/photocraft/releases?{query}")).is_err());
+            assert!(mirror.request_url(&format!("https://api.github.com/repos/storytold/photoncraft/releases?{query}")).is_err());
         }
     }
 
@@ -1660,7 +1660,7 @@ pub(crate) mod tests {
         assert!(is_unreachable(&http.redirect_target(&format!("http://{gone}/latest")).unwrap_err()));
         // A refusal is an answer, and so is a body that can't be read.
         assert!(!is_unreachable("GitHub refused the request (HTTP 403)"));
-        assert!(!is_unreachable(&format!("{} answered HTTP 503", host("https://github.com/storytold/photocraft/releases/latest"))));
+        assert!(!is_unreachable(&format!("{} answered HTTP 503", host("https://github.com/storytold/photoncraft/releases/latest"))));
         assert!(!is_unreachable("unreadable answer from GitHub (the answer is larger than 4194304 bytes)"));
     }
 
@@ -1674,9 +1674,9 @@ pub(crate) mod tests {
             std::fs::File::options().write(true).open(&p).unwrap().set_modified(old).unwrap();
             p
         };
-        let keep = make("photocraft-0.5.0-macos-universal.dmg.150000.part");
-        let legacy = make("photocraft-0.5.0-macos-universal.part");
-        let finished = make("photocraft-0.5.0-macos-universal.dmg");
+        let keep = make("photoncraft-0.5.0-macos-universal.dmg.150000.part");
+        let legacy = make("photoncraft-0.5.0-macos-universal.part");
+        let finished = make("photoncraft-0.5.0-macos-universal.dmg");
         let fresh = dir.path().join("x.part");
         std::fs::write(&fresh, b"x").unwrap();
         clean_downloads(dir.path(), DAYS_30, DAYS_7);
@@ -2099,7 +2099,7 @@ pub(crate) mod tests {
     /// Answers one request with `head` (status line and headers) and an empty body.
     fn answer_once(head: String) -> String {
         let listener = TcpListener::bind("127.0.0.1:0").unwrap();
-        let url = format!("http://{}/repos/storytold/photocraft/releases/latest", listener.local_addr().unwrap());
+        let url = format!("http://{}/repos/storytold/photoncraft/releases/latest", listener.local_addr().unwrap());
         std::thread::spawn(move || {
             let Ok((mut stream, _)) = listener.accept() else { return };
             let mut reader = BufReader::new(stream.try_clone().unwrap());
@@ -2153,7 +2153,7 @@ pub(crate) mod tests {
 
     #[test]
     fn partial_files_are_named_after_the_file_and_size() {
-        assert_eq!(part_path(Path::new("/d/photocraft.dmg"), 9), Path::new("/d/photocraft.dmg.9.part"));
+        assert_eq!(part_path(Path::new("/d/photoncraft.dmg"), 9), Path::new("/d/photoncraft.dmg.9.part"));
     }
 
     #[test]
