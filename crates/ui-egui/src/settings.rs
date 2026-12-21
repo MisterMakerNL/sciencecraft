@@ -116,6 +116,9 @@ pub struct Settings {
     /// Portable apps (Settings > Storage): new installs use only builds that run from any folder,
     /// never the system's installer. `None` follows whether the launcher itself runs portable.
     pub portable_apps: Option<bool>,
+    /// The notice that the apps come from their publishers' GitHub releases, under their own
+    /// responsibility, was acknowledged ("I understand"); until then it shows over the app pages.
+    pub third_party_notice_seen: bool,
     pub view: ViewMode,
     pub icon_size: IconSize,
     pub compact_density: bool,
@@ -426,6 +429,7 @@ impl Default for Settings {
         Self {
             install_locations: Default::default(),
             portable_apps: None,
+            third_party_notice_seen: sciencecraft_launcher_core::catalog::SAMPLE_APPS,
             view: ViewMode::Grid,
             icon_size: IconSize::Medium,
             compact_density: false,

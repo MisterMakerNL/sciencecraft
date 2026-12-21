@@ -21,6 +21,12 @@
 
 ## What it does
 
+> [!WARNING]
+> Every app comes straight from its publisher's releases on GitHub. ScienceCraft only checks that
+> each download matches the file its publisher published. It does not make, review or support the
+> apps and takes no responsibility for them: you install and use them at your own risk. The app
+> shows this notice too, until you acknowledge it.
+
 Every app below publishes its own builds on GitHub, each in its own way. ScienceCraft lists them in
 one window, shows which ones you have and which version, downloads each app's **official build**
 for your system from that app's own releases, checks it against its SHA-256 checksum, installs it

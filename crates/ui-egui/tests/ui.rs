@@ -7087,6 +7087,21 @@ fn group_tabs_and_the_tools_page_filter_the_catalog() {
     assert_eq!(back, ["kopercad", "pcbcraft"], "the group tab is kept");
 }
 
+/// Until acknowledged, the app pages say the apps come from their publishers' GitHub releases and
+/// ScienceCraft takes no responsibility for them; "I understand" hides that for good.
+#[test]
+fn the_third_party_notice_shows_until_it_is_acknowledged() {
+    let (mut h, _) = harness(ViewMode::Grid, egui::Theme::Dark, true);
+    h.state_mut().as_mut().unwrap().settings.third_party_notice_seen = false;
+    h.run_steps(6);
+    h.get_by_label_contains("takes no responsibility");
+    snapshot(&mut h, "third-party-notice");
+    h.get_by_label("I understand").click();
+    h.run_steps(4);
+    assert!(h.query_by_label_contains("takes no responsibility").is_none(), "gone once acknowledged");
+    assert!(h.state().as_ref().unwrap().settings.third_party_notice_seen, "remembered");
+}
+
 /// The group tabs over the grid: toggles too, lying under the search popup, but not its buttons.
 const GROUP_TABS: [&str; 9] = [
     "All apps",

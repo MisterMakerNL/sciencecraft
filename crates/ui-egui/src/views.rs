@@ -352,6 +352,10 @@ impl LauncherUi {
             self.launcher_update_banner(ui, &t, &r);
             ui.add_space(14.0);
         }
+        if self.page.section().is_some() && !self.settings.third_party_notice_seen {
+            self.third_party_notice(ui, &t);
+            ui.add_space(14.0);
+        }
         if self.page.section().is_some() && self.group_row(ui) {
             ui.add_space(10.0);
         }
@@ -428,6 +432,37 @@ impl LauncherUi {
 
     /// A banner over the toolbar when a newer ScienceCraft release is known: either the
     /// update-in-place controls, or a plain link when this build can't update itself.
+    /// Says, until acknowledged, that every app comes straight from its publisher's GitHub releases
+    /// and that ScienceCraft takes no responsibility for it.
+    fn third_party_notice(&mut self, ui: &mut Ui, t: &Tokens) {
+        egui::Frame::new()
+            .fill(tint(t.accent, if t.dark { 0.10 } else { 0.07 }))
+            .stroke(Stroke::new(1.0, tint(t.accent, 0.6)))
+            .inner_margin(egui::Margin::symmetric(16, 10))
+            .show(ui, |ui| {
+                ui.horizontal(|ui| {
+                    widgets::tag(ui, tl!("Note"), t.accent, Color32::WHITE);
+                    ui.add_space(4.0);
+                    let button_w = 130.0;
+                    ui.add_sized(
+                        vec2((ui.available_width() - button_w - 16.0).max(120.0), 0.0),
+                        egui::Label::new(
+                            RichText::new(tl!(
+                                "These apps come straight from their publishers' releases on GitHub. ScienceCraft only checks that each download matches the file its publisher published. It does not make, review or support the apps and takes no responsibility for them: you install and use them at your own risk."
+                            ))
+                            .color(t.ink_strong),
+                        )
+                        .wrap(),
+                    );
+                    ui.with_layout(egui::Layout::right_to_left(egui::Align::Center), |ui| {
+                        if widgets::button(ui, tl!("I understand"), widgets::Kind::Primary, button_w).clicked() {
+                            self.settings.third_party_notice_seen = true;
+                        }
+                    });
+                });
+            });
+    }
+
     fn launcher_update_banner(&mut self, ui: &mut Ui, t: &Tokens, r: &sciencecraft_launcher_core::Release) {
         egui::Frame::new()
             .fill(tint(t.accent, if t.dark { 0.10 } else { 0.07 }))

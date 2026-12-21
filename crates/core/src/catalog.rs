@@ -65,6 +65,10 @@ pub struct CraftApp {
     pub web_app: Option<&'static str>,
 }
 
+/// Whether this is the tests' build (the `sample-apps` feature): settings whose banners would move
+/// every page start as already dismissed there, so a test turns them on where it checks them.
+pub const SAMPLE_APPS: bool = cfg!(feature = "sample-apps");
+
 /// Whether the Apps page offers the origin tabs (All apps, official, Community) and "Hide community
 /// apps". Off in ScienceCraft, whose sections and groups sort the apps instead; the tests' build
 /// keeps them, so their code stays tested.
