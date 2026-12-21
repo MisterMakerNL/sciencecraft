@@ -130,4 +130,5 @@ by the ArtCraft team, under the same licenses; ScienceCraft is not made or endor
 [`NOTICE`](NOTICE) and [`ATTRIBUTION.md`](ATTRIBUTION.md) list the third-party material it includes.
 
 The ScienceCraft logo is OpenSourceCAD's and is not covered by the code's license unless
-OpenSourceCAD says so.
+OpenSourceCAD says so. Each app's icon in [`catalog/icons/`](catalog/icons/) is that app's own,
+copied from its repository under its license there (ATTRIBUTION.md lists each source and license).

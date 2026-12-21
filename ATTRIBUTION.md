@@ -40,14 +40,24 @@ next to them.
 | (dependency) `epaint_default_fonts/fonts/Ubuntu-Light.ttf` | Ubuntu Light, default font fallback | Canonical Ltd. | [Pinned egui source](https://github.com/storytold/egui/tree/6d518fc799681571963842f95b55a6b68431b15a/crates/epaint_default_fonts/fonts) | Ubuntu Font Licence 1.0; full upstream text and copyright in `NOTICE` |
 | (dependency) `epaint_default_fonts/fonts/Hack-Regular.ttf` | Hack Regular, default monospace fallback | Source Foundry Authors; Bitstream Inc.; DejaVu contributors | [Pinned egui source](https://github.com/storytold/egui/tree/6d518fc799681571963842f95b55a6b68431b15a/crates/epaint_default_fonts/fonts) | MIT and Bitstream Vera License; DejaVu work public domain; full upstream notices in `NOTICE` |
 
-### Craft App Suite icons
+### App icons
 
-The launcher shows each Craft app with that app's own icon. They are copied unmodified from each
-app's repository; their designs belong to the ArtCraft Team and each app's contributors and are
-licensed like those apps. Refresh them from the source path, never redraw them.
+The launcher shows each app with that app's own icon, copied from the app's repository at the
+commit named below and licensed like that file there. Refresh one from its source path, never
+redraw it. SolidCraft keeps a placeholder (see its row).
 
 | Path | Title | Author | Source | License |
 |---|---|---|---|---|
+| `catalog/icons/fieldcraft.png` | FieldCraft app icon | Tangency Labs and the FieldCraft contributors | [`tangency-labs/fieldcraft` `assets/app-icon/icon.png`](https://github.com/tangency-labs/fieldcraft/blob/785104db6e478c4f45a80d70ed2d1fcd86f327c5/assets/app-icon/icon.png) at `785104db6e47`, resized to 256 px | Apache-2.0 |
+| `catalog/icons/pcbcraft.png` | PCBCraft app icon | Tangency Labs and the PCBCraft contributors | [`tangency-labs/pcbcraft` `crates/app/assets/icon/io.tangencylabs.pcbcraft-256.png`](https://github.com/tangency-labs/pcbcraft/blob/07a2f99b871c287f34e44b1c592ef587c4dea348/crates/app/assets/icon/io.tangencylabs.pcbcraft-256.png) at `07a2f99b871c`, unchanged at 256 px | MIT OR Apache-2.0 |
+| `catalog/icons/camcraft.png` | CamCraft app icon | NeoTech and the CamCraft contributors | [`NeoTech/Camcraft` `assets/logo/icons/camcraft-256.png`](https://github.com/NeoTech/Camcraft/blob/efd1dd5727b47ffd9f96778f5647f065ab914c11/assets/logo/icons/camcraft-256.png) at `efd1dd5727b4`, unchanged at 256 px | Apache-2.0 |
+| `catalog/icons/mitcad.png` | Mitcad app icon | The Mitcad contributors | [`mitcad/Mitcad` `app/branding/png/mitcad-256.png`](https://github.com/mitcad/Mitcad/blob/307d38eee11f0711086ad9b29c4300d4fa1c1531/app/branding/png/mitcad-256.png) at `307d38eee11f`, unchanged at 256 px | MIT |
+| `catalog/icons/inventcraft.png` | InventCraft app icon | Artis-98 and the InventCraft contributors | [`Artis-98/inventcraft` `inventcraft/ui/brand/inventcraft-256.png`](https://github.com/Artis-98/inventcraft/blob/4e02f55521c8ebccb1febabbaffef6fccb7b7624/inventcraft/ui/brand/inventcraft-256.png) at `4e02f55521c8`, unchanged at 256 px | MIT |
+| `catalog/icons/ingetrazo.png` | IngeTrazo app icon | IngeLibre and the IngeTrazo contributors | [`ingelibre/ingetrazo` `resources/icons/ingetrazo.ico`](https://github.com/ingelibre/ingetrazo/blob/fa8f349aab49e116ed7b456d88877bf0cb1831f7/resources/icons/ingetrazo.ico) at `fa8f349aab49`, its 256 px frame, as PNG | GPL-3.0 (this file only; it stays under the GPL) |
+| `catalog/icons/opencadstudio.png` | OpenCADStudio app icon | Hakan Seven and the OpenCADStudio contributors | [`HakanSeven12/OpenCADStudio` `assets/app-icon.png`](https://github.com/HakanSeven12/OpenCADStudio/blob/f55fb35dcdd048701fa4892d52912a452be31842/assets/app-icon.png) at `f55fb35dcdd0`, resized to 256 px | GPL-3.0 (this file only; it stays under the GPL) |
+| `catalog/icons/kopercad.png` | KoperCAD app icon | The KoperCAD contributors | [`Herepiggypiggypiggy/KoperCad` `assets/branding/icon-256.png`](https://github.com/Herepiggypiggypiggy/KoperCad/blob/6e8b9fa2a381f3eafaef11ff9e57aebadd7fd6d9/assets/branding/icon-256.png) at `6e8b9fa2a381`, unchanged at 256 px | Apache-2.0 |
+| `catalog/icons/cadrs.png` | cadrs app icon | netrondev and the cadrs contributors | [`netrondev/cadrs` `assets/icons/cadrs.png`](https://github.com/netrondev/cadrs/blob/628bfad349b52c0747ecff80cdc8df47b1de4950/assets/icons/cadrs.png) at `628bfad349b5`, unchanged at 256 px | Apache-2.0 |
+| `catalog/icons/solidcraft.png` | SolidCraft placeholder icon | ScienceCraft contributors | Drawn by `catalog/tools/build_catalog.py` | MIT OR Apache-2.0. SolidCraft's own icon is under its brand licence (`LicenseRef-SolidCraft-Brand`), which needs the maintainers' written permission to distribute outside SolidCraft |
 | `assets/nightly-icons/sciencecraft-launcher.png` | ScienceCraft Pre-Release icon: the logo | OpenSourceCAD | Written by `cargo xtask logo` | OpenSourceCAD's logo, see [`docs/brand/README.md`](docs/brand/README.md) |
 
 ## Documentation and README
