@@ -1072,8 +1072,8 @@ url = "https://getartcraft.com/launcher-screenshots/v1/deckcraft/format.jpg"
 
 [[apps]]
 id = "cadcraft"
-icon_url = "https://sciencecraft.invalid/launcher-app-icons/cadcraft-3d14e0638ad502948ed5ce6c743f884ff2a9393e7e09d1405498241ff82d38f6.png"
-icon_sha256 = "3d14e0638ad502948ed5ce6c743f884ff2a9393e7e09d1405498241ff82d38f6"
+icon_url = "https://sciencecraft.invalid/launcher-app-icons/cadcraft-f7d70f060b1c5100e766f41bb6168e3eac8eb70c21914c5840cd4d8910052341.png"
+icon_sha256 = "f7d70f060b1c5100e766f41bb6168e3eac8eb70c21914c5840cd4d8910052341"
 name = "CADCraft"
 tagline = "Computer-aided design and drafting"
 kind = "official"

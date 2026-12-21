@@ -39,6 +39,7 @@ Every app is reviewed before it is added. Each is made by its own publisher, und
 | App | What it is for | By | Windows install |
 |---|---|---|---|
 | [SolidCraft](https://github.com/tangency-labs/solidcraft) | Parametric 3D CAD | SolidCraft contributors | Installer (.msi) |
+| [CADCraft](https://github.com/storytold/cadcraft) | Computer-aided design and drafting | ArtCraft | Installer (.msi) |
 | [FieldCraft](https://github.com/tangency-labs/fieldcraft) | Structural, heat and fluid simulation | FieldCraft contributors | Portable (.zip) |
 | [PCBCraft](https://github.com/tangency-labs/pcbcraft) | Electronics and circuit board design | Tangency Labs | Portable (.zip) |
 | [CamCraft](https://github.com/NeoTech/Camcraft) | Toolpaths and G-code for CNC machines | NeoTech | Installer (.exe) |
@@ -60,7 +61,7 @@ ScienceCraft has four pages: **Science apps** (the table above), **Office apps**
 apps** and **Tools** (smaller utilities). Science apps are grouped in tabs: Mechanical engineering
 (SolidCraft, Mitcad, InventCraft, cadrs), Simulation (FieldCraft), Manufacturing (CamCraft, Mitcad),
 Electrical engineering (PCBCraft, KoperCAD), Architecture (IngeTrazo, IfcOpenShell), Visualization
-(Blender, IfcOpenShell) and General (OpenCADStudio). An app can be in more than one group.
+(Blender, IfcOpenShell) and General (CADCraft, OpenCADStudio). An app can be in more than one group.
 
 SolidCraft, FieldCraft, PCBCraft, cadrs and OpenCADStudio also run in a browser: their details page
 and menu have **Open in browser**. Blender publishes its builds on its own download server instead of GitHub, so ScienceCraft reads

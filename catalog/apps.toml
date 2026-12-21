@@ -67,6 +67,37 @@ title = "Desktop, web and agents"
 text = "The same app on the desktop, in the browser and for AI agents."
 
 [[apps]]
+id = "cadcraft"
+name = "CADCraft"
+tagline = "Computer-aided design and drafting"
+color = [62, 166, 232]
+ink_light = [26, 111, 168]
+ink_dark = [124, 200, 255]
+repo = "storytold/cadcraft"
+kind = "official"
+publisher = "ArtCraft"
+site = "https://getartcraft.com/apps/cadcraft"
+mac_team = "DJ6XS33FX8"
+mac_bundle_name = "CADCraft"
+desktop_categories = ["Graphics", "Engineering", "VectorGraphics"]
+startup_wm_class = "ai.storyteller.cadcraft"
+groups = ["general"]
+
+[apps.details]
+headline = "2D drafting and 3D design in a native app."
+about = "An open-source CAD application by the ArtCraft team, written from scratch in Rust: drawings, floor plans and mechanical parts on the desktop."
+platforms = "macOS, Windows, Linux, FreeBSD, web"
+[[apps.details.features]]
+title = "Drafting"
+text = "Drawings, floor plans and layout sheets."
+[[apps.details.features]]
+title = "Design"
+text = "Mechanical parts and assemblies."
+[[apps.details.features]]
+title = "Native and fast"
+text = "A desktop app without a web view or Electron."
+
+[[apps]]
 id = "fieldcraft"
 name = "FieldCraft"
 tagline = "Structural, heat and fluid simulation"
