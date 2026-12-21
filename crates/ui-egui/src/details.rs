@@ -461,7 +461,13 @@ impl LauncherUi {
         widgets::eyebrow(ui, "02", tl!("Latest release"));
         ui.add_space(4.0);
         let Some(r) = entry.release() else {
-            let msg = if self.is_nightly_only(entry) { tl!("Available in Developer Builds") } else { tl!("No release published yet") };
+            let msg = if entry.app.download_page.is_some() {
+                tl!("Downloads from its own website")
+            } else if self.is_nightly_only(entry) {
+                tl!("Available in Developer Builds")
+            } else {
+                tl!("No release published yet")
+            };
             ui.label(RichText::new(msg).color(t.muted));
             return;
         };

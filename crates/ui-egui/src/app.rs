@@ -2394,7 +2394,9 @@ mod tests {
         launcher.configure();
         let order = last_order(&sent).expect("an order is sent");
         assert_eq!(order, launcher.visible_ids());
-        assert_eq!(order.len(), launcher.entries.len() - 2);
+        // Only this page's apps: a tool (Dutchman) is on the Tools page.
+        let on_page = launcher.entries.iter().filter(|e| launcher.on_this_page(e.app)).count();
+        assert_eq!(order.len(), on_page - 2);
         assert!(!order.iter().any(|id| id == "wordcraft" || id == "filmcraft"), "{order:?}");
     }
 
@@ -2408,7 +2410,7 @@ mod tests {
         launcher.search.clear();
         launcher.configure();
         assert_eq!(last_order(&sent).expect("an order is sent"), launcher.visible_ids());
-        assert_eq!(launcher.visible_ids().len(), launcher.entries.len());
+        assert_eq!(launcher.visible_ids().len(), launcher.entries.iter().filter(|e| launcher.on_this_page(e.app)).count());
     }
 
     #[test]

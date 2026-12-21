@@ -63,6 +63,13 @@ pub struct CraftApp {
     pub section: &'static str,
     /// Where it runs in a browser, when it has a hosted web version: shown as "Open in browser".
     pub web_app: Option<&'static str>,
+    /// The publisher's own download page, for an app whose builds aren't GitHub release files the
+    /// launcher can install (Blender, the Bonsai add-on). While it isn't installed, its main button
+    /// opens this page instead of installing.
+    pub download_page: Option<&'static str>,
+    /// The Windows program to start when it isn't `<id>.exe` (Dutchman's `dutchman.exe` is its
+    /// command-line tool; the app is `dutchman-gui.exe`), without `.exe`.
+    pub program: Option<&'static str>,
     /// An icon ScienceCraft may show but not ship (SolidCraft's is under its brand licence): the
     /// address of the PNG in the app's own repository at a pinned commit, and its SHA-256. It is
     /// downloaded when the launcher runs and shown only when it matches; until then, the bundled
@@ -84,12 +91,13 @@ pub const SECTIONS: [(&str, &str); 4] = [("science", "Science apps"), ("office",
 
 /// The groups the Apps and Tools pages filter by, in tab order: (id, English name; the UI
 /// translates the name). An app names its groups in `catalog/apps.toml`.
-pub const GROUPS: [(&str, &str); 6] = [
+pub const GROUPS: [(&str, &str); 7] = [
     ("mechanical", "Mechanical engineering"),
     ("simulation", "Simulation"),
     ("manufacturing", "Manufacturing"),
     ("electrical", "Electrical engineering"),
     ("architecture", "Architecture"),
+    ("visualization", "Visualization"),
     ("general", "General"),
 ];
 
@@ -140,6 +148,11 @@ impl CraftApp {
     /// Asset stems this app's releases may use, current first.
     pub fn stems(&self) -> impl Iterator<Item = &'static str> + '_ {
         std::iter::once(self.id).chain(self.former_ids.iter().copied())
+    }
+
+    /// The names its Windows program may have, without `.exe`: [`Self::program`], then each stem.
+    pub fn exe_stems(&self) -> impl Iterator<Item = &'static str> + '_ {
+        self.program.into_iter().chain(self.stems())
     }
 
     /// Display names this app's installers may have registered, current first.
@@ -194,6 +207,8 @@ const fn app(
         groups: &[],
         section: "science",
         web_app: None,
+        download_page: None,
+        program: None,
         remote_icon: None,
     }
 }

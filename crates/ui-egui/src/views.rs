@@ -87,6 +87,8 @@ enum Primary {
     },
     Open,
     Download(String),
+    /// Not installed by the launcher: opens the publisher's own download page.
+    Website(String),
     Unavailable(&'static str),
 }
 
@@ -2085,6 +2087,11 @@ impl LauncherUi {
     }
 
     fn primary_action(&self, entry: &AppEntry, status: &AppStatus) -> Primary {
+        if let Some(page) = entry.app.download_page
+            && entry.installed.is_none()
+        {
+            return Primary::Website(page.to_owned());
+        }
         if self.is_nightly_only(entry) {
             return Primary::Unavailable(tl!("Nightly only"));
         }
@@ -2387,6 +2394,7 @@ impl LauncherUi {
         let label = match self.primary_action(entry, status) {
             Primary::SelectedVersion { tag, .. } => fmt(tl!("Install version {version}"), &[("version", &tag)]),
             Primary::Download(_) => self.download_label(),
+            Primary::Website(_) => tl!("Download from website").to_string(),
             Primary::Unavailable(label) => label.to_string(),
             Primary::Retry(label, _) | Primary::Update(label) => label,
             Primary::Install | Primary::Open => tl!("Install").to_string(),
@@ -2428,6 +2436,11 @@ impl LauncherUi {
             Primary::Download(url) => {
                 let label = self.download_label();
                 if self.size_hint(widgets::button(ui, &label, Kind::Primary, main_w), entry).clicked() {
+                    widgets::open_external_link(ui.ctx(), &url);
+                }
+            }
+            Primary::Website(url) => {
+                if widgets::button(ui, tl!("Download from website"), Kind::Primary, main_w).on_hover_text(&url).clicked() {
                     widgets::open_external_link(ui.ctx(), &url);
                 }
             }
@@ -2701,6 +2714,7 @@ fn group_label(id: &str) -> &'static str {
         "manufacturing" => tl!("Manufacturing"),
         "electrical" => tl!("Electrical engineering"),
         "architecture" => tl!("Architecture"),
+        "visualization" => tl!("Visualization"),
         _ => tl!("General"),
     }
 }
@@ -2792,6 +2806,7 @@ pub(crate) fn version_line(e: &AppEntry, status: &AppStatus) -> String {
         (_, Some(i), None) => fmt(tl!("Version {version} installed"), &[("version", i)]),
         (_, None, None) if e.installed.is_some() => tl!("Installed").to_string(),
         (_, None, Some(l)) => format!("{}{released}", fmt(tl!("Version {latest}"), &[("latest", l)])),
+        (_, None, None) if e.app.download_page.is_some() => tl!("Downloads from its own website").to_string(),
         (AppStatus::NoRelease, None, None) if e.app.has_separate_nightly_channel() => tl!("Available in Developer Builds").to_string(),
         (AppStatus::NoRelease, None, None) => tl!("No release published yet").to_string(),
         _ => " ".to_string(),

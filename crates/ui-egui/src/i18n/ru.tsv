@@ -1126,3 +1126,9 @@ stencilcraft	Vinyl, stencil and laser cut studio	Студия винила, тр
 	Couldn’t load developer builds. Check your connection and try again.	Couldn’t load developer builds. Check your connection and try again.
 	Looking for developer builds…	Looking for developer builds…
 	No developer builds are available right now.	No developer builds are available right now.
+	Visualization	Визуализация
+	Download from website	Скачать с сайта
+	Downloads from its own website	Скачивается с собственного сайта
+blender	3D modelling, rendering and animation	3D-моделирование, рендеринг и анимация
+ifcopenshell	IFC toolkit and the Bonsai BIM add-on for Blender	Инструменты IFC и BIM-дополнение Bonsai для Blender
+dutchman	Converts CAD designs between formats (early development)	Преобразует CAD-проекты между форматами (ранняя разработка)

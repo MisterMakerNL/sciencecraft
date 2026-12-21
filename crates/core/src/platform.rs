@@ -336,6 +336,18 @@ fn parse_craft_asset_name(name: &str, stems: &[&str]) -> Option<AssetName> {
 /// (`Mitcad-0.93.0-x86_64.AppImage`). Each result uses the Craft token (`windows-x64`), so
 /// [`pick_asset`] ranks it like any other. Installers (`setup.exe`), CLI and web bundles and
 /// unversioned copies still read as `None`.
+/// A name ending in a Rust target triple for Windows (`dutchman-0.6.2-x86_64-pc-windows-msvc`),
+/// read as `<version>-windows-<arch>`.
+fn without_windows_triple(base: &str) -> std::borrow::Cow<'_, str> {
+    const TRIPLES: [(&str, &str); 4] = [
+        ("-x86_64-pc-windows-msvc", "-windows-x64"),
+        ("-x86_64-pc-windows-gnu", "-windows-x64"),
+        ("-aarch64-pc-windows-msvc", "-windows-arm64"),
+        ("-i686-pc-windows-msvc", "-windows-x86"),
+    ];
+    TRIPLES.iter().find_map(|(triple, plain)| base.strip_suffix(triple).map(|head| format!("{head}{plain}").into())).unwrap_or(base.into())
+}
+
 fn parse_other_asset_name(name: &str, stems: &[&str]) -> Option<AssetName> {
     if let Some(setup) = setup_exe_name(name, stems) {
         return Some(setup);
@@ -359,8 +371,9 @@ fn parse_other_asset_name(name: &str, stems: &[&str]) -> Option<AssetName> {
     } else {
         KINDS.iter().find_map(|k| name.strip_suffix(k.suffix()).map(|b| (*k, b)))?
     };
+    let base = without_windows_triple(base);
     for stem in stems {
-        let Some(rest) = strip_stem_prefix(base, stem, '-') else { continue };
+        let Some(rest) = strip_stem_prefix(&base, stem, '-') else { continue };
         // <version>-<os>-<arch>, <version>-<arch>-<os>, or <version>-<arch> for a Linux-only format.
         let mut parts = rest.rsplitn(3, '-');
         let (Some(last), Some(middle)) = (parts.next(), parts.next()) else { continue };
@@ -970,6 +983,19 @@ mod tests {
                 "fieldcraft-windows-x64.zip",
             ],
         ),
+        (
+            "dutchman",
+            &[
+                "dutchman-0.6.2-aarch64-apple-darwin.tar.gz",
+                "dutchman-0.6.2-macos-universal.dmg",
+                "dutchman-0.6.2-x86_64-pc-windows-msvc.msi",
+                "dutchman-0.6.2-x86_64-pc-windows-msvc.zip",
+                "dutchman-0.6.2-x86_64.AppImage",
+                "dutchman-0.6.2.zip",
+                "dutchman-plugin-0.6.2.zip",
+                "dutchman-x86_64-pc-windows-msvc.msi",
+            ],
+        ),
     ];
 
     fn pick(stem: &str, platform: Platform) -> Option<&'static str> {
@@ -1004,6 +1030,13 @@ mod tests {
         assert_eq!(portable, Some("OpenCADStudio-v2026.51-windows-x86_64-portable.exe"));
         assert_eq!(pick("mitcad", linux), Some("Mitcad-0.93.0-x86_64.AppImage"));
         assert_eq!(pick("fieldcraft", win), Some("fieldcraft-0.11.0-windows-x64.zip"));
+        // A Rust target triple names the Windows build.
+        assert_eq!(pick("dutchman", win), Some("dutchman-0.6.2-x86_64-pc-windows-msvc.msi"));
+        assert_eq!(pick("dutchman", mac), Some("dutchman-0.6.2-macos-universal.dmg"));
+        assert_eq!(pick("dutchman", linux), Some("dutchman-0.6.2-x86_64.AppImage"));
+        let dutch = release(OTHER_NAMES.iter().find(|(s, _)| *s == "dutchman").unwrap().1);
+        let portable = pick_asset(&dutch, &["dutchman"], win, &[PackageKind::PortableZip]).map(|(a, _)| a.name.as_str());
+        assert_eq!(portable, Some("dutchman-0.6.2-x86_64-pc-windows-msvc.zip"));
     }
 
     #[test]

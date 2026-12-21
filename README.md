@@ -48,6 +48,8 @@ Every app is reviewed before it is added. Each is made by its own publisher, und
 | [InventCraft](https://github.com/Artis-98/inventcraft) | Parametric parts and assemblies | Artis-98 | Installer (.exe) |
 | [IngeTrazo](https://github.com/ingelibre/ingetrazo) | 3D modelling for architecture and engineering | IngeLibre | Installer (.exe) |
 | [KoperCAD](https://github.com/Herepiggypiggypiggy/KoperCad) | Electrical cabinet design (beta) | KoperCAD | Link to its releases (test builds only) |
+| [Blender](https://github.com/blender/blender) | 3D modelling, rendering and animation | Blender Foundation | Link to blender.org (no GitHub builds) |
+| [IfcOpenShell](https://github.com/IfcOpenShell/IfcOpenShell) | IFC toolkit and the Bonsai BIM add-on for Blender | IfcOpenShell contributors | Link to Bonsai's install guide (a Blender add-on) |
 
 On Windows, an app's own installer (`.msi`, or a `setup.exe` made with Inno Setup or NSIS, run
 silently) comes first, then its portable build. On Linux, ScienceCraft installs the apps' AppImages, `.deb` or `.rpm` packages where they publish
@@ -56,8 +58,13 @@ for the others it opens an installed copy and links to the releases.
 
 ScienceCraft has four pages: **Science apps** (the table above), **Office apps**, **Business
 apps** and **Tools** (smaller utilities). Science apps are grouped in tabs: Mechanical engineering
-(SolidCraft, Mitcad, InventCraft, cadrs), Simulation (FieldCraft), Manufacturing (CamCraft),
-Electrical engineering (PCBCraft, KoperCAD), Architecture (IngeTrazo) and General (OpenCADStudio).
+(SolidCraft, Mitcad, InventCraft, cadrs), Simulation (FieldCraft), Manufacturing (CamCraft, Mitcad),
+Electrical engineering (PCBCraft, KoperCAD), Architecture (IngeTrazo, IfcOpenShell), Visualization
+(Blender, IfcOpenShell) and General (OpenCADStudio). An app can be in more than one group.
+
+SolidCraft, FieldCraft, PCBCraft, cadrs and OpenCADStudio also run in a browser: their details page
+and menu have **Open in browser**. Blender and IfcOpenShell publish no builds ScienceCraft can
+install, so their button opens the publisher's own download page instead.
 
 | Office app | What it is for | By | Windows install |
 |---|---|---|---|
@@ -65,10 +72,14 @@ Electrical engineering (PCBCraft, KoperCAD), Architecture (IngeTrazo) and Genera
 | [WordCraft](https://github.com/storytold/wordcraft) | Writing and document design | ArtCraft | Installer (.msi) |
 | [DeckCraft](https://github.com/storytold/deckcraft) | Presentations and slide shows | ArtCraft | Installer (.msi) |
 
-Business apps and Tools have none yet.
+| Tool | What it is for | By | Windows install |
+|---|---|---|---|
+| [Dutchman](https://github.com/dutchman-cad/dutchman) | Converts CAD designs between formats (early development) | Dutchman contributors | Installer (.msi) |
+
+Business apps has none yet.
 
 The list lives in [`catalog/apps.toml`](catalog/apps.toml). To add a reviewed app, add one
-`[[apps]]` entry there (with its `groups`, its `section`: science, office, business or tool, and a `web_app` address if it has a hosted web version) and sign the list again (see the file's header and
+`[[apps]]` entry there (with its `groups`, its `section`: science, office, business or tool, a `web_app` address if it has a hosted web version, and a `download_page` if its builds aren't on GitHub) and sign the list again (see the file's header and
 [`catalog/sample/README.md`](catalog/sample/README.md) for the tests' copy).
 
 ## Portable use (a USB stick)

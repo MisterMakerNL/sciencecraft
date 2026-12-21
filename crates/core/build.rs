@@ -50,6 +50,8 @@ struct App {
     groups: Vec<String>,
     section: Option<String>,
     web_app: Option<String>,
+    download_page: Option<String>,
+    program: Option<String>,
     remote_icon_url: Option<String>,
     remote_icon_sha256: Option<String>,
     details: Option<Details>,
@@ -191,7 +193,7 @@ fn main() -> Result<(), Box<dyn Error>> {
 
         writeln!(
             apps,
-            "CraftApp {{ id: {:?}, name: {:?}, tagline: {:?}, color: {:?}, ink_light: {:?}, ink_dark: {:?}, repo: {:?}, former_repo: {}, former_ids: {}, former_names: {}, kind: AppKind::{kind}, publisher: {:?}, msi_publisher: {}, bundle: {}, former_bundles: {}, site: {}, mac_team: {}, mac_bundle_name: {}, groups: {}, section: {:?}, web_app: {}, remote_icon: {} }},",
+            "CraftApp {{ id: {:?}, name: {:?}, tagline: {:?}, color: {:?}, ink_light: {:?}, ink_dark: {:?}, repo: {:?}, former_repo: {}, former_ids: {}, former_names: {}, kind: AppKind::{kind}, publisher: {:?}, msi_publisher: {}, bundle: {}, former_bundles: {}, site: {}, mac_team: {}, mac_bundle_name: {}, groups: {}, section: {:?}, web_app: {}, download_page: {}, program: {}, remote_icon: {} }},",
             app.id,
             app.name,
             app.tagline,
@@ -212,6 +214,8 @@ fn main() -> Result<(), Box<dyn Error>> {
             slice(&app.groups),
             app.section.as_deref().unwrap_or("science"),
             optional(&app.web_app),
+            optional(&app.download_page),
+            optional(&app.program),
             match (&app.remote_icon_url, &app.remote_icon_sha256) {
                 (Some(url), Some(sha)) => format!("Some(({url:?}, {sha:?}))"),
                 _ => "None".to_string(),

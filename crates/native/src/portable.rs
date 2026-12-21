@@ -487,7 +487,10 @@ fn install_with_authentication(
 /// Whether a ZIP-relative path sits at the archive root and is one of the app's executables.
 fn is_root_executable(relative: &Path, app: &CraftApp) -> bool {
     relative.parent().is_some_and(|parent| parent.as_os_str().is_empty())
-        && relative.file_name().and_then(OsStr::to_str).is_some_and(|name| app.stems().any(|stem| name.eq_ignore_ascii_case(&format!("{stem}.exe"))))
+        && relative
+            .file_name()
+            .and_then(OsStr::to_str)
+            .is_some_and(|name| app.exe_stems().any(|stem| name.eq_ignore_ascii_case(&format!("{stem}.exe"))))
 }
 
 /// Flattens a portable ZIP whose files all sit in one top-level folder (the official Windows

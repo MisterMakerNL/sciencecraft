@@ -5340,7 +5340,12 @@ fn every_page_opens_and_pages_through_its_pictures() {
     h.set_size(egui::vec2(1180.0, 3000.0));
     h.run_steps(8);
     for d in &sciencecraft_launcher_core::details::DETAILS {
-        let name = SUITE.iter().find(|a| a.id == d.id).map(|a| a.name).unwrap_or(d.id);
+        let app = SUITE.iter().find(|a| a.id == d.id);
+        let name = app.map(|a| a.name).unwrap_or(d.id);
+        // A tool's card is on the Tools page.
+        let page = if app.is_some_and(|a| a.section == "tool") { "Tools" } else { "Science apps" };
+        h.get_by_role_and_label(egui::accesskit::Role::Button, page).click();
+        h.run_steps(4);
         h.get_by_label(&format!("{name} details")).scroll_to_me();
         h.run_steps(3);
         h.get_by_label(&format!("{name} details")).click();
@@ -7077,8 +7082,14 @@ fn group_tabs_and_the_tools_page_filter_the_catalog() {
     h.get_by_role_and_label(egui::accesskit::Role::Button, "Tools").click();
     h.run_steps(4);
     snapshot(&mut h, "tools-page");
-    assert!(visible(&h).is_empty(), "no catalog app is a tool: {:?}", visible(&h));
-    h.get_by_label_contains("No tools yet");
+    // Only the apps whose section is `tool`, whatever group tab was chosen on the Science page.
+    let tools: Vec<&str> = SUITE.iter().filter(|a| a.section == "tool").map(|a| a.id).collect();
+    assert!(!tools.is_empty(), "the catalog lists a tool");
+    let mut shown = visible(&h);
+    shown.sort_unstable();
+    let mut want = tools.clone();
+    want.sort_unstable();
+    assert_eq!(shown, want);
 
     h.get_by_role_and_label(egui::accesskit::Role::Button, "Science apps").click();
     h.run_steps(4);
@@ -7103,7 +7114,7 @@ fn the_third_party_notice_shows_until_it_is_acknowledged() {
 }
 
 /// The group tabs over the grid: toggles too, lying under the search popup, but not its buttons.
-const GROUP_TABS: [&str; 9] = [
+const GROUP_TABS: [&str; 10] = [
     "All apps",
     "All groups",
     "All tools",
@@ -7112,6 +7123,7 @@ const GROUP_TABS: [&str; 9] = [
     "Manufacturing",
     "Electrical engineering",
     "Architecture",
+    "Visualization",
     "General",
 ];
 
@@ -10255,4 +10267,16 @@ fn choosing_another_theme_with_unsaved_changes_asks_first() {
     assert_eq!(ui.settings.theme_layouts.get(&id), Some(&ThemeLayout { card_minimal: true, ..classic }), "the new theme has the changes");
     assert!(!ui.settings.theme_layouts.contains_key("legacy"), "the built-in theme has no saved layout");
     copy_tile(&mut h);
+}
+
+/// An app whose builds aren't GitHub release files (Blender) offers its publisher's download page
+/// instead of Install or "Coming soon".
+#[test]
+fn an_app_with_its_own_download_page_links_to_it() {
+    let (mut h, _) = harness(ViewMode::Grid, egui::Theme::Dark, true);
+    h.set_size(egui::vec2(1500.0, 3000.0));
+    h.run_steps(6);
+    let linked = SUITE.iter().filter(|a| a.download_page.is_some() && a.section == "science").count();
+    assert!(linked > 0, "the catalog has an app with its own download page");
+    assert_eq!(h.query_all_by_label("Download from website").count(), linked);
 }

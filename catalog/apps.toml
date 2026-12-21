@@ -17,9 +17,12 @@
 #                 Without `mac_team` the launcher opens an installed Mac copy but installs none.
 #   desktop_categories, startup_wm_class   Linux menu integration
 #   groups        the tabs it is listed under: mechanical, simulation, manufacturing, electrical,
-#                 architecture, general (crates/core/src/catalog.rs GROUPS); one or more
+#                 architecture, visualization, general (crates/core/src/catalog.rs GROUPS); one or more
 #   section       the page it is on: science (the default), office, business or tool
 #   web_app       the https address of its hosted web version, when it has one ("Open in browser")
+#   download_page the publisher's own download page, for an app whose builds aren't GitHub release
+#                 files the launcher can install: its button opens this page instead of installing
+#   program       the Windows program to start when it isn't `<id>.exe` (without `.exe`)
 #   remote_icon_url, remote_icon_sha256   an icon shown but not shipped (its licence doesn't allow
 #                 bundling it): a raw.githubusercontent.com address at a pinned commit and its SHA-256
 
@@ -44,6 +47,7 @@ startup_wm_class = "io.tangencylabs.solidcraft"
 remote_icon_url = "https://raw.githubusercontent.com/tangency-labs/solidcraft/fd5f06b5ec7bf7df2a22a7cda468246fb8e505c4/assets/icons/app/linux/exports/hicolor/256x256/apps/io.tangencylabs.solidcraft.png"
 remote_icon_sha256 = "71a3e492720571cf572faa51d86a7ff75e9d7dea0916142b51de835bf857c5af"
 groups = ["mechanical"]
+web_app = "https://solidcraft.io/app"
 
 [apps.details]
 headline = "Parametric 3D CAD with an editable feature timeline."
@@ -73,6 +77,7 @@ site = "https://tangency-labs.github.io/fieldcraft/"
 desktop_categories = ["Science", "Engineering"]
 startup_wm_class = "fieldcraft"
 groups = ["simulation"]
+web_app = "https://tangency-labs.github.io/fieldcraft/app/"
 
 [apps.details]
 headline = "Simulate structures, heat and fluids on your own parts."
@@ -102,6 +107,7 @@ site = "https://app.pcbcraft.io"
 desktop_categories = ["Electronics", "Engineering"]
 startup_wm_class = "pcbcraft"
 groups = ["electrical"]
+web_app = "https://app.pcbcraft.io"
 
 [apps.details]
 headline = "Schematics and circuit boards, for people and agents together."
@@ -160,7 +166,7 @@ publisher = "Mitcad"
 site = "https://mitcad.org"
 desktop_categories = ["Graphics", "Engineering"]
 startup_wm_class = "mitcad"
-groups = ["mechanical"]
+groups = ["mechanical", "manufacturing"]
 
 [apps.details]
 headline = "Parametric 3D CAD that opens many formats with their history."
@@ -247,6 +253,7 @@ publisher = "Hakan Seven"
 desktop_categories = ["Graphics", "Engineering"]
 startup_wm_class = "opencadstudio"
 groups = ["general"]
+web_app = "https://www.opencadstudio.com"
 
 [apps.details]
 headline = "2D drafting and 3D drawing with DWG and DXF."
@@ -305,6 +312,7 @@ site = "https://cadrs.net"
 desktop_categories = ["Graphics", "Engineering"]
 startup_wm_class = "cadrs"
 groups = ["mechanical"]
+web_app = "https://cadrs.net/app/"
 
 [apps.details]
 headline = "Parametric, feature-based CAD in Rust."
@@ -319,6 +327,94 @@ text = "Exact NURBS B-rep geometry."
 [[apps.details.features]]
 title = "Desktop and web"
 text = "Runs natively and in the browser."
+
+[[apps]]
+id = "blender"
+name = "Blender"
+tagline = "3D modelling, rendering and animation"
+color = [224, 118, 30]
+ink_light = [150, 70, 10]
+ink_dark = [245, 175, 110]
+repo = "blender/blender"
+kind = "community"
+publisher = "Blender Foundation"
+site = "https://www.blender.org"
+download_page = "https://www.blender.org/download/"
+desktop_categories = ["Graphics", "3DGraphics"]
+startup_wm_class = "blender"
+groups = ["visualization"]
+
+[apps.details]
+headline = "3D creation, from modelling to the final render."
+about = "A free 3D suite for modelling, sculpting, rendering and animation. Blender publishes its builds on its own website, not on GitHub, so ScienceCraft links to its download page instead of installing it."
+platforms = "macOS, Windows, Linux"
+[[apps.details.features]]
+title = "Modelling and sculpting"
+text = "Build and shape 3D models."
+[[apps.details.features]]
+title = "Rendering"
+text = "Realistic and real-time renders of your models."
+[[apps.details.features]]
+title = "Add-ons"
+text = "Extend it with add-ons such as Bonsai for BIM."
+
+[[apps]]
+id = "ifcopenshell"
+name = "IfcOpenShell"
+tagline = "IFC toolkit and the Bonsai BIM add-on for Blender"
+color = [52, 120, 90]
+ink_light = [30, 85, 60]
+ink_dark = [130, 205, 170]
+repo = "IfcOpenShell/IfcOpenShell"
+kind = "community"
+publisher = "IfcOpenShell contributors"
+site = "https://ifcopenshell.org"
+download_page = "https://docs.bonsaibim.org/quickstart/installation.html"
+desktop_categories = ["Graphics", "Engineering"]
+startup_wm_class = "ifcopenshell"
+groups = ["architecture", "visualization"]
+
+[apps.details]
+headline = "Open BIM: read, write and view IFC models."
+about = "An open library for IFC building models, with Bonsai, its BIM add-on for Blender. Bonsai installs into Blender rather than as an app of its own, so ScienceCraft links to its installation guide."
+platforms = "macOS, Windows, Linux (in Blender)"
+[[apps.details.features]]
+title = "IFC models"
+text = "Open, edit and save building models in the open IFC format."
+[[apps.details.features]]
+title = "BIM in Blender"
+text = "Bonsai adds BIM authoring to Blender."
+[[apps.details.features]]
+title = "Conversion"
+text = "IfcConvert turns IFC into other 3D formats."
+
+[[apps]]
+id = "dutchman"
+name = "Dutchman"
+former_names = ["Dutchman Convert"]
+tagline = "Converts CAD designs between formats (early development)"
+color = [38, 128, 106]
+ink_light = [22, 92, 75]
+ink_dark = [120, 205, 180]
+repo = "dutchman-cad/dutchman"
+kind = "community"
+publisher = "Dutchman contributors"
+msi_publisher = "Dutchman CAD"
+program = "dutchman-gui"
+desktop_categories = ["Graphics", "Engineering"]
+startup_wm_class = "dutchman-gui"
+section = "tool"
+
+[apps.details]
+headline = "Ferries CAD designs between formats."
+about = "Decodes native design files into open, editable models. Early development."
+platforms = "macOS, Windows, Linux"
+[[apps.details.features]]
+title = "Native files in"
+text = "Reads designs saved by other CAD programs."
+[[apps.details.features]]
+title = "Open models out"
+text = "Writes them as open models you can keep editing."
 
 [[apps]]
 id = "gridcraft"

@@ -149,7 +149,7 @@ fn is_installer_entry(app: &CraftApp, display_name: &str, publisher: &str) -> bo
 fn exe_candidates(app: &CraftApp, location: Option<&Path>, program_files: &[PathBuf]) -> Vec<PathBuf> {
     let in_program_files = program_files.iter().flat_map(|root| app.names().map(move |n| root.join(n)));
     let dirs = location.map(Path::to_path_buf).into_iter().chain(in_program_files);
-    dirs.flat_map(|d| app.stems().map(move |s| d.join(format!("{s}.exe")))).collect()
+    dirs.flat_map(|d| app.exe_stems().map(move |s| d.join(format!("{s}.exe")))).collect()
 }
 
 /// The folder under `ArtCraft` that the MSI installs to when it is not the display name: the launcher
@@ -430,8 +430,9 @@ pub mod windows {
             }
         }
         let roots: Vec<PathBuf> = if hive == HKEY_CURRENT_USER {
-            // Per-user installs (dual-scope packages) live in the user's own Programs folder.
-            std::env::var_os("LOCALAPPDATA").map(|local| PathBuf::from(local).join("Programs")).into_iter().collect()
+            // Per-user installs (dual-scope packages) live in the user's own Programs folder, or
+            // straight under its local app data (Dutchman's `%LOCALAPPDATA%\Dutchman`).
+            per_user_roots()
         } else {
             let mut roots: Vec<PathBuf> = Vec::new();
             for var in ["ProgramW6432", "ProgramFiles", "ProgramFiles(x86)"] {
@@ -444,6 +445,11 @@ pub mod windows {
             roots
         };
         exe_in_roots(app, roots)
+    }
+
+    /// The current user's install roots: `%LOCALAPPDATA%\Programs`, then `%LOCALAPPDATA%` itself.
+    fn per_user_roots() -> Vec<PathBuf> {
+        std::env::var_os("LOCALAPPDATA").map(PathBuf::from).map(|local| vec![local.join("Programs"), local]).unwrap_or_default()
     }
 
     /// Where the exe may be under the given install roots, best first: the launcher's own folder, then
@@ -484,7 +490,7 @@ pub mod windows {
     fn exe_in_any_scope(app: &CraftApp, version: Option<&version::Version>) -> Option<PathBuf> {
         let mut found: Vec<PathBuf> =
             UNINSTALL_ROOTS.into_iter().filter_map(|(hive, flags)| exe_in_folder(app, &install_dir(app, hive, flags)?)).collect();
-        let mut roots: Vec<PathBuf> = std::env::var_os("LOCALAPPDATA").map(|local| PathBuf::from(local).join("Programs")).into_iter().collect();
+        let mut roots = per_user_roots();
         for var in ["ProgramW6432", "ProgramFiles", "ProgramFiles(x86)"] {
             if let Some(pf) = std::env::var_os(var).map(PathBuf::from)
                 && !roots.contains(&pf)
