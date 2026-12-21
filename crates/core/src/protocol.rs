@@ -176,6 +176,10 @@ pub struct BackendOptions {
     pub nightly_enabled: bool,
     /// Downloads that may run at once (1 to 4; 0 for no limit).
     pub simultaneous_downloads: u8,
+    /// Portable apps: new installs use only formats that run from any folder
+    /// ([`crate::platform::portable_kinds`]), never the system's installer. An app with no such
+    /// build isn't installed. Copies already installed keep their format.
+    pub portable_apps: bool,
 }
 
 /// The answer to "what's the latest release of this app?".

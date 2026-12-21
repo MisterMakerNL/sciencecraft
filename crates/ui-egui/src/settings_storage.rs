@@ -11,7 +11,7 @@ use sciencecraft_launcher_core::protocol::{Command, JobPhase};
 use crate::app::{Host, LauncherUi};
 use crate::i18n::fmt;
 use crate::settings_dialog::{context_card, note, section_heading, setting_row};
-use crate::settings_general::{card_scroll, fill_height, folder, row_divider, rows_card};
+use crate::settings_general::{card_scroll, fill_height, folder, row_divider, rows_card, switch_row};
 use crate::theme::Tokens;
 use crate::widgets::{self, Kind, human_bytes};
 
@@ -231,6 +231,19 @@ impl LauncherUi {
             section_heading(ui, tl!("Storage locations"), "");
         }
         rows_card(ui, |ui| {
+            if self.platform.is_some_and(|p| !sciencecraft_launcher_core::platform::portable_kinds(p.os).is_empty()) {
+                let mut on = self.portable_apps();
+                if switch_row(
+                    ui,
+                    &mut on,
+                    tl!("Portable apps"),
+                    tl!("Install apps only from their portable builds, into the Installed apps folder, for example on a USB stick. Apps without a portable build are not installed."),
+                )
+                .changed()
+                {
+                    self.settings.portable_apps = Some(on);
+                }
+            }
             if self.custom_install_folders() {
                 let path = apps_folder.clone().unwrap_or_else(|| tl!("System default").to_owned());
                 let help = if self.platform.is_some_and(|p| p.os == sciencecraft_launcher_core::Os::Linux) {

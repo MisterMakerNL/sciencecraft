@@ -2348,7 +2348,8 @@ fn run_install(
     } else {
         previous.as_ref().zip(previous_asset.as_ref()).map(|(previous, asset)| install::Downgrade::Reinstall { previous, asset })
     };
-    let occupied = install::occupied(app, &asset, kind, existing, record, &options.install_locations, paths)?;
+    let locations = install_locations_for(options, paths);
+    let occupied = install::occupied(app, &asset, kind, existing, record, &locations, paths)?;
     let replace = match replace_consent(occupied.as_deref(), approved) {
         Consent::Free => false,
         Consent::Given => true,
@@ -2375,7 +2376,7 @@ fn run_install(
         paths,
         stop,
         phase: &mut phase,
-        install_locations: &options.install_locations,
+        install_locations: &locations,
         replace,
         approved_path,
         downgrade,
@@ -2803,6 +2804,21 @@ fn planned_asset(
     planned_asset_on(app, release, platform, options, (existing, record), None)
 }
 
+/// Where new installs go: the folders chosen in Settings, or, for Portable apps while the launcher
+/// itself runs portable with no folder chosen, the launcher's own `apps` folder beside it, so the
+/// apps travel with it (a USB stick). A portable ZIP goes into `<folder>/<app>` there and an
+/// AppImage into the folder itself. If that folder can't be made, installs keep the usual places.
+fn install_locations_for(options: &BackendOptions, paths: &Paths) -> sciencecraft_launcher_core::protocol::InstallLocations {
+    let mut locations = options.install_locations.clone();
+    if options.portable_apps && locations.root.is_none() && crate::paths::portable_root().is_some() {
+        let apps = paths.apps();
+        if std::fs::create_dir_all(&apps).is_ok() {
+            locations.root = Some(apps.display().to_string());
+        }
+    }
+    locations
+}
+
 /// [`planned_asset`], on what `system` can install when given (else asking this system now).
 fn planned_asset_on(
     app: &CraftApp,
@@ -2820,6 +2836,9 @@ fn planned_asset_on(
         && options.install_locations.folder(app.id).is_some();
     let kinds = if existing.is_none() && record.is_some_and(|r| r.kind == PackageKind::PortableZip) {
         vec![PackageKind::PortableZip]
+    } else if options.portable_apps && existing.is_none() && record.is_none() {
+        // Portable apps: a portable build or nothing, never the system's installer.
+        sciencecraft_launcher_core::platform::portable_kinds(platform.os).iter().copied().filter(|kind| app.installs(*kind)).collect()
     } else if custom_linux {
         vec![sciencecraft_launcher_core::PackageKind::AppImage]
     } else {
@@ -5664,6 +5683,42 @@ prerelease = true
             .map(|name| Asset { url: format!("https://example.invalid/{name}"), name, size: 3, sha256: None })
             .collect();
         Release { assets, ..Release::default() }
+    }
+
+    /// Portable apps installs a portable build or nothing: never the system's installer, even when
+    /// the release has one and the preference names it. A copy already installed keeps its format.
+    #[test]
+    fn portable_apps_installs_only_portable_builds() {
+        let app = CraftApp::by_id(APP).unwrap();
+        let options = BackendOptions { portable_apps: true, kinds: vec![PackageKind::Msi], ..Default::default() };
+        let windows = Platform { os: Os::Windows, arch: Arch::X64 };
+        let linux = Platform { os: Os::Linux, arch: Arch::X64 };
+        let mac = Platform { os: Os::MacOs, arch: Arch::Arm64 };
+        let everything = release("0.5.0");
+        assert_eq!(planned_asset(app, &everything, windows, &options, None, None).map(|(_, kind)| kind), Some(PackageKind::PortableZip));
+        assert_eq!(planned_asset(app, &everything, linux, &options, None, None).map(|(_, kind)| kind), Some(PackageKind::AppImage));
+        assert_eq!(planned_asset(app, &everything, mac, &options, None, None), None, "macOS has no portable format yet");
+
+        let msi_only = Release {
+            assets: vec![Asset { name: format!("{APP}-0.5.0-windows-x64.msi"), url: "https://example.invalid/a.msi".into(), size: 3, sha256: None }],
+            ..Release::default()
+        };
+        assert_eq!(planned_asset(app, &msi_only, windows, &options, None, None), None, "no portable build: not installed");
+        let msi = Installed {
+            version: None,
+            source: sciencecraft_launcher_core::InstallSource::Msi,
+            location: r"C:\Apps\PhotoCraft\photocraft.exe".into(),
+            package: None,
+            externally_managed: false,
+            origin: None,
+            installation: None,
+        };
+        let off = BackendOptions { portable_apps: false, ..options.clone() };
+        assert_eq!(
+            planned_asset(app, &msi_only, windows, &options, Some(&msi), None).map(|(_, kind)| kind),
+            planned_asset(app, &msi_only, windows, &off, Some(&msi), None).map(|(_, kind)| kind),
+            "an installed copy updates as it would without Portable apps"
+        );
     }
 
     #[cfg(windows)]

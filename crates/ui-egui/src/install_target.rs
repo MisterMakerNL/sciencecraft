@@ -77,6 +77,15 @@ fn install_kinds(app: &CraftApp, os: Os, installed: Option<&Installed>, preferre
 }
 
 impl LauncherUi {
+    /// With Portable apps on, the formats a fresh install of `entry` may use, as the backend
+    /// chooses them (`planned_asset_on`): only portable ones, so an app without a portable build
+    /// has none. `None` when Portable apps is off or a copy is installed (it keeps its format).
+    fn portable_kinds(&self, entry: &AppEntry) -> Option<Vec<PackageKind>> {
+        let os = self.platform?.os;
+        (self.portable_apps() && entry.installed.is_none())
+            .then(|| sciencecraft_launcher_core::platform::portable_kinds(os).iter().copied().filter(|kind| entry.app.installs(*kind)).collect())
+    }
+
     /// The asset of `release` that installing or updating `entry` here would download. `None`
     /// when none would be, or the UI can't tell which (see [`install_kinds`]).
     pub(crate) fn install_asset<'r>(&self, entry: &AppEntry, release: &'r Release) -> Option<&'r Asset> {
@@ -86,7 +95,10 @@ impl LauncherUi {
     /// [`Self::install_asset`] for another list of preferred formats (Nightly keeps its own).
     pub(crate) fn install_asset_preferring<'r>(&self, entry: &AppEntry, release: &'r Release, preferred: &[PackageKind]) -> Option<&'r Asset> {
         let platform = self.platform?;
-        let kinds = install_kinds(entry.app, platform.os, entry.installed.as_ref(), preferred);
+        let kinds = match self.portable_kinds(entry) {
+            Some(kinds) => kinds,
+            None => install_kinds(entry.app, platform.os, entry.installed.as_ref(), preferred),
+        };
         let stems: Vec<&str> = entry.app.stems().collect();
         pick_asset(release, &stems, platform, &kinds).map(|(asset, _)| asset)
     }
@@ -96,7 +108,7 @@ impl LauncherUi {
     /// nothing, as its Program Files depends on it). `None` when nothing installs it here.
     fn fresh_package(&self, entry: &AppEntry) -> Option<(PackageKind, Option<Arch>)> {
         let platform = self.platform?;
-        let kinds = fresh_kinds(entry.app, platform.os, &self.settings.preferred_kinds);
+        let kinds = self.portable_kinds(entry).unwrap_or_else(|| fresh_kinds(entry.app, platform.os, &self.settings.preferred_kinds));
         let Some(LatestRelease::Found(release)) = entry.latest.as_ref() else {
             return kinds.first().map(|kind| (*kind, None));
         };

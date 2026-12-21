@@ -93,6 +93,11 @@ pub trait Host {
     fn default_install_folder(&mut self, _kind: PackageKind, _arch: Option<Arch>) -> Option<String> {
         None
     }
+    /// Whether the launcher runs portable (a `portable.txt` beside it): Portable apps is then on
+    /// unless turned off. Defaults to `false` (the web build).
+    fn launcher_portable(&self) -> bool {
+        false
+    }
     /// The URL to open when Discord is clicked, `None` when there is no Discord. Defaults to the web link.
     fn discord_url(&self) -> Option<&'static str> {
         sciencecraft_launcher_core::catalog::DISCORD_URL
@@ -389,6 +394,8 @@ pub struct LauncherUi {
     pub(crate) auto_update_attempted: std::collections::BTreeSet<(String, String)>,
     /// The URL or deep link to open when Discord is clicked.
     pub(crate) discord_url: Option<&'static str>,
+    /// Whether the launcher runs portable ([`Host::launcher_portable`]).
+    pub(crate) launcher_portable: bool,
     pub(crate) page: Page,
     /// What the last pass drew ([`Self::drawn`]).
     drawn: Drawn,
@@ -551,6 +558,7 @@ impl LauncherUi {
             was_focused: true,
             auto_update_attempted: std::collections::BTreeSet::new(),
             discord_url: sciencecraft_launcher_core::catalog::DISCORD_URL,
+            launcher_portable: false,
             page: Page::Apps,
             drawn: Drawn::Nothing,
             #[cfg(not(target_arch = "wasm32"))]
@@ -882,6 +890,13 @@ impl LauncherUi {
         self.act(UiAction::Toast { text: text.into(), error });
     }
 
+    /// Whether new installs use only portable builds: the setting, else on while the launcher runs
+    /// portable, and never where this system has no portable format (macOS, FreeBSD).
+    pub(crate) fn portable_apps(&self) -> bool {
+        self.settings.portable_apps.unwrap_or(self.launcher_portable)
+            && self.platform.is_some_and(|p| !sciencecraft_launcher_core::platform::portable_kinds(p.os).is_empty())
+    }
+
     pub(crate) fn entry(&self, id: &str) -> Option<&AppEntry> {
         self.entries.iter().find(|e| e.app.id == id)
     }
@@ -901,6 +916,7 @@ impl LauncherUi {
             launcher_version: self.settings.launcher_version.clone(),
             simultaneous_downloads: self.settings.simultaneous_downloads,
             install_locations: self.settings.install_locations.clone(),
+            portable_apps: self.portable_apps(),
         };
         if self.sent_options.as_ref() != Some(&options) {
             self.backend.send(Command::Configure(options.clone()));
@@ -1476,6 +1492,7 @@ impl LauncherUi {
             self.applied_motion = Some(self.reduce_motion);
         }
         self.discord_url = host.discord_url();
+        self.launcher_portable = host.launcher_portable();
         let tokens = Tokens::get(&ctx);
         if self.entries.iter().any(|e| e.job.is_some()) || self.checking {
             ctx.request_repaint_after(Duration::from_millis(50));

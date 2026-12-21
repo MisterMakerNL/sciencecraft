@@ -51,6 +51,35 @@ The list lives in [`catalog/apps.toml`](catalog/apps.toml). To add a reviewed ap
 `[[apps]]` entry there and sign the list again (see the file's header and
 [`catalog/sample/README.md`](catalog/sample/README.md) for the tests' copy).
 
+## Portable use (a USB stick)
+
+ScienceCraft and its apps can live in one folder that you carry around, such as a USB stick,
+without installing anything on the computer.
+
+1. Build ScienceCraft (see [Build from source](#build-from-source)) and copy
+   `sciencecraft-launcher.exe` from Cargo's `release` folder to a folder on the stick, for example
+   `E:\ScienceCraft`.
+2. Put an empty file named `portable.txt` beside it.
+3. Start `sciencecraft-launcher.exe` from the stick.
+
+ScienceCraft then keeps its settings, downloads and apps in `ScienceCraftData` beside it, and
+**Settings → Storage → Portable apps** is on: apps install only from their portable builds, into
+`ScienceCraftData\apps`. The stick can come back under another drive letter (`F:` instead of
+`E:`): ScienceCraft records the apps relative to its own folder and still finds them.
+
+Portable apps also works without a portable ScienceCraft: turn it on in Settings → Storage and
+pick the **Installed apps** folder. It never falls back to a system installer, so an app without a
+portable build isn't installed. Apps already installed keep their format.
+
+| | Portable builds |
+|---|---|
+| Windows | `.zip`: SolidCraft, FieldCraft, PCBCraft, CamCraft, Mitcad and cadrs |
+| Linux | AppImages, from every app that publishes one |
+| macOS, FreeBSD | not yet: the switch is hidden there |
+
+Most apps still keep their own settings in your user profile (for example `%APPDATA%`), not on the
+stick. OpenCADStudio's portable build is a single `.exe`, which ScienceCraft can't install yet.
+
 ## Interface languages
 
 English, Bosnian, Brazilian Portuguese, Czech, French, Georgian, German, Hungarian, Japanese,

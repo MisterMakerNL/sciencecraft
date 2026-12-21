@@ -770,6 +770,8 @@ stencilcraft	Vinyl, stencil and laser cut studio	贴纸、镂空模板与激光�
 	Couldn't clear the cache: {e}	Couldn't clear the cache: {e}
 	Storage locations	Storage locations
 	Installed apps	Installed apps
+	Portable apps	便携应用
+	Install apps only from their portable builds, into the Installed apps folder, for example on a USB stick. Apps without a portable build are not installed.	仅从应用的便携版安装到 Installed apps 文件夹，例如 U 盘中。没有便携版的应用不会安装。
 	Installer cache	Installer cache
 	Downloads cache cleared	Downloads cache cleared
 	Space used by apps	Space used by apps

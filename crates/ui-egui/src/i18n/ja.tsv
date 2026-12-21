@@ -805,6 +805,8 @@ stencilcraft	Vinyl, stencil and laser cut studio	ビニール・ステンシル�
 	Couldn't clear the cache: {e}	Couldn't clear the cache: {e}
 	Storage locations	Storage locations
 	Installed apps	Installed apps
+	Portable apps	ポータブルアプリ
+	Install apps only from their portable builds, into the Installed apps folder, for example on a USB stick. Apps without a portable build are not installed.	アプリをポータブル版からのみ Installed apps フォルダー（USB メモリーなど）にインストールします。ポータブル版のないアプリはインストールされません。
 	Installer cache	Installer cache
 	Downloads cache cleared	Downloads cache cleared
 	Space used by apps	Space used by apps

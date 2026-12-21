@@ -294,6 +294,13 @@ pub fn portable_root() -> Option<PathBuf> {
     dir.join("portable.txt").is_file().then(|| dir.join("ScienceCraftData"))
 }
 
+/// In portable mode, the folder the launcher runs from (holding `portable.txt` and
+/// `ScienceCraftData`). Install records keep paths inside it relative to it, so a USB stick that
+/// comes back under another drive letter still finds its apps (`manifest::Manifest::load`).
+pub fn portable_base() -> Option<PathBuf> {
+    portable_root()?.parent().map(std::path::Path::to_path_buf)
+}
+
 #[cfg(test)]
 mod tests {
     use super::*;

@@ -1296,6 +1296,41 @@ fn a_system_package_cant_go_back_and_says_why() {
     assert!(installs(&sent).is_empty(), "{:?}", sent.borrow());
 }
 
+/// Portable apps, in Settings > Storage on Windows: off by default for an installed launcher,
+/// turned on by its switch, kept in the settings and sent to the backend.
+#[test]
+fn the_portable_apps_switch_turns_portable_installs_on() {
+    let windows = Platform { os: Os::Windows, arch: Arch::X64 };
+    let (mut h, sent) = harness_full(
+        events(),
+        ViewMode::Grid,
+        egui::Theme::Dark,
+        true,
+        1.0,
+        sciencecraft_launcher_ui_egui::TitleBar::Native,
+        Rc::default(),
+        Some(windows),
+        None,
+    );
+    h.run_steps(8);
+    let portable = |sent: &Rc<RefCell<Vec<Command>>>| {
+        sent.borrow().iter().rev().find_map(|c| match c {
+            Command::Configure(options) => Some(options.portable_apps),
+            _ => None,
+        })
+    };
+    assert_eq!(portable(&sent), Some(false), "an installed launcher starts with Portable apps off");
+    open_settings_category(&mut h, "Storage");
+    h.get_by_label("Portable apps").scroll_to_me();
+    h.run_steps(3);
+    snapshot(&mut h, "settings-storage-portable-off");
+    h.get_by_label("Portable apps").click();
+    h.run_steps(4);
+    snapshot(&mut h, "settings-storage-portable-on");
+    assert_eq!(h.state().as_ref().unwrap().settings.portable_apps, Some(true));
+    assert_eq!(portable(&sent), Some(true), "the backend is told");
+}
+
 #[test]
 /// A custom-folder install opens a confirmation dialog with no command until Install; the
 /// chosen root and per-app folder are persisted, Configure precedes Install, and Cancel keeps

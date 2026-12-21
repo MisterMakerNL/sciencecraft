@@ -802,6 +802,8 @@ stencilcraft	Vinyl, stencil and laser cut studio	Studio für Vinyl, Schablonen u
 	Couldn't clear the cache: {e}	Couldn't clear the cache: {e}
 	Storage locations	Storage locations
 	Installed apps	Installed apps
+	Portable apps	Portable Apps
+	Install apps only from their portable builds, into the Installed apps folder, for example on a USB stick. Apps without a portable build are not installed.	Apps nur aus ihren portablen Versionen installieren, in den Ordner Installed apps, zum Beispiel auf einen USB-Stick. Apps ohne portable Version werden nicht installiert.
 	Installer cache	Installer cache
 	Downloads cache cleared	Downloads cache cleared
 	Space used by apps	Space used by apps

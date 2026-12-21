@@ -113,6 +113,9 @@ impl CheckEvery {
 #[serde(default)]
 pub struct Settings {
     pub install_locations: sciencecraft_launcher_core::protocol::InstallLocations,
+    /// Portable apps (Settings > Storage): new installs use only builds that run from any folder,
+    /// never the system's installer. `None` follows whether the launcher itself runs portable.
+    pub portable_apps: Option<bool>,
     pub view: ViewMode,
     pub icon_size: IconSize,
     pub compact_density: bool,
@@ -422,6 +425,7 @@ impl Default for Settings {
     fn default() -> Self {
         Self {
             install_locations: Default::default(),
+            portable_apps: None,
             view: ViewMode::Grid,
             icon_size: IconSize::Medium,
             compact_density: false,

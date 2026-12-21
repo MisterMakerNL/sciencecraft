@@ -514,6 +514,10 @@ impl LauncherUi {
 
     /// The Windows install-format chooser: an MSI or a portable ZIP.
     pub(crate) fn windows_kinds(&mut self, ui: &mut Ui) {
+        // Portable apps decides the format of new installs; this choice would not apply.
+        if self.portable_apps() {
+            return;
+        }
         section_heading(ui, tl!("Installing on Windows"), "");
         rows_card(ui, |ui| {
             let mut choice = self
@@ -538,6 +542,10 @@ impl LauncherUi {
     /// The Linux install-format chooser: system packages, Flatpak, AppImage, and the sandbox-only
     /// tarball, with the format the launcher itself runs with as the default suggestion.
     pub(crate) fn linux_kinds(&mut self, ui: &mut Ui) {
+        // Portable apps decides the format of new installs; this choice would not apply.
+        if self.portable_apps() {
+            return;
+        }
         section_heading(ui, tl!("Installing on Linux"), "");
         rows_card(ui, |ui| {
             let is_flatpak = crate::settings::is_flatpak_sandbox();

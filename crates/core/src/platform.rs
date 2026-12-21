@@ -226,6 +226,17 @@ impl Platform {
     }
 }
 
+/// The formats that run from any folder without the system's installer, best first: what
+/// Portable apps (`BackendOptions::portable_apps`) installs. A Windows portable ZIP and a Linux
+/// AppImage live wherever they are put, a USB stick included. macOS and FreeBSD have none yet.
+pub fn portable_kinds(os: Os) -> &'static [PackageKind] {
+    match os {
+        Os::Windows => &[PackageKind::PortableZip],
+        Os::Linux => &[PackageKind::AppImage],
+        Os::MacOs | Os::FreeBsd => &[],
+    }
+}
+
 /// What an asset name says about itself.
 #[derive(Clone, Debug, PartialEq, Eq)]
 pub struct AssetName {

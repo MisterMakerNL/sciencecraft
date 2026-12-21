@@ -926,6 +926,10 @@ impl Host for DesktopHost {
         motion::reduced()
     }
 
+    fn launcher_portable(&self) -> bool {
+        sciencecraft_launcher_native::paths::portable_root().is_some()
+    }
+
     fn discord_url(&self) -> Option<&'static str> {
         sciencecraft_launcher_native::process::discord_url()
     }
