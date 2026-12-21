@@ -10,14 +10,22 @@
 </p>
 
 <p align="center">
+  <a href="https://github.com/MisterMakerNL/sciencecraft/releases/latest"><b>Download for Windows</b></a> ·
   <a href="https://www.opensourcecad.nl">OpenSourceCAD</a> ·
   <a href="https://discord.gg/38SwCMqPv">Discord</a>
 </p>
 
+<p align="center">
+  <img src="docs/screenshots/science-apps-dark.png" width="860" alt="ScienceCraft's Science apps page: cards for Blender, CADCraft, FieldCraft, Mitcad, OpenCADStudio and SolidCraft with Open and Update buttons, group tabs above them">
+</p>
+
 > [!IMPORTANT]
-> **Status: early.** There are no ScienceCraft releases yet, so build it from source (below).
-> Installing the apps through ScienceCraft has not been tested on a real machine yet, and
-> ScienceCraft does not update itself yet.
+> **Status: early (v0.1.0, Windows first).** Download the zip from the
+> [latest release](https://github.com/MisterMakerNL/sciencecraft/releases/latest), unpack it anywhere
+> and run `sciencecraft-launcher.exe`. Windows may warn that the program is from an unknown
+> publisher, because it isn't code-signed yet: choose **More info → Run anyway**. ScienceCraft
+> doesn't update itself yet; check the releases page for new versions. macOS, Linux and FreeBSD
+> builds come later; until then, build from source (below).
 
 ## What it does
 
@@ -31,6 +39,16 @@ Every app below publishes its own builds, on GitHub (Blender on its own download
 one window, shows which ones you have and which version, downloads each app's **official build**
 for your system from that app's own releases, checks it against its SHA-256 checksum, installs it
 and tells you when an update is out. ScienceCraft never rebuilds or changes the apps.
+
+## Screenshots
+
+| | |
+|---|---|
+| ![The Visualization group: Blender, Bonsai and Bonsai Viewer](docs/screenshots/visualization.png) | ![Blender's details page: about the app, its features, version and links](docs/screenshots/blender-details.png) |
+| ![The Office apps page: GridCraft, WordCraft and DeckCraft](docs/screenshots/office.png) | ![The Science apps page in the light theme](docs/screenshots/science-apps-light.png) |
+
+The screenshots come from ScienceCraft's preview mode (`--mock-state docs/mock-state.json`), which
+draws the real interface from a fixed state instead of the network.
 
 ## The apps
 

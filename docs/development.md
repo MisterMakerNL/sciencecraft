@@ -53,7 +53,7 @@ A CJK language is drawn with the system's own CJK font (`crates/ui-egui/src/cjk_
 
 ## Previewing launcher UI changes
 
-Run `cargo run -p artcraft-launcher -- --mock-state docs/mock-state.json` to open the shared UI at 1440 × 900 with the handoff's Stable app versions, transfers and notices. This session uses an in-memory app backend and temporary window settings. The fixture path can point to a modified copy for reviewing another state.
+Run `cargo run -p sciencecraft-launcher -- --mock-state docs/mock-state.json` to open the shared UI at 1440 × 900 with ScienceCraft's real catalog in a fixed state (versions, transfers and a notice). Add `--mock-route <route> --mock-capture <file.png>` to save a picture: routes include `/apps?theme=dark&view=medium`, `/apps?group=visualization`, `/page/tools`, `/page/office` and `/apps/<app id>/overview`. The README's screenshots in `docs/screenshots/` are made this way. This session uses an in-memory app backend and temporary window settings. The fixture path can point to a modified copy for reviewing another state.
 
 Pass `--mock-route /settings/appearance` to select a route and `--mock-capture appearance.png` to save a PNG of the rendered window and exit. Capture mode requests a 1440 × 900 physical-pixel viewport at one pixel per UI point, including on Retina displays. The `goldenRoutes` array in the design handoff's `spec/acceptance-tests.json` lists all sixteen routes and reference PNGs.
 

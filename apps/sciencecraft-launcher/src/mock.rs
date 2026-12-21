@@ -150,7 +150,7 @@ impl PreviewBackend {
         let installed = row.installed.then(|| Installed {
             version: row.installed_version.as_deref().and_then(version::parse),
             source: InstallSource::Msi,
-            location: format!(r"C:\Program Files\ArtCraft\{}", app.name),
+            location: format!(r"C:\Program Files\ScienceCraft\{}", app.name),
             package: None,
             externally_managed: false,
             origin: None,
@@ -166,7 +166,7 @@ impl PreviewBackend {
                 ..Default::default()
             };
             self.releases.insert(row.id.clone(), release.clone());
-            self.events.push(Event::Latest { app: row.id.clone(), latest: LatestRelease::Found(release), from: Origin::ArtCraftApi });
+            self.events.push(Event::Latest { app: row.id.clone(), latest: LatestRelease::Found(release), from: Origin::GitHub });
         }
         let fraction = |percent: u8| -> Result<u64, String> {
             if percent > 100 {
@@ -222,7 +222,7 @@ impl PreviewBackend {
                     installed: Some(Installed {
                         version: release.version.clone(),
                         source: InstallSource::Msi,
-                        location: format!(r"C:\Program Files\ArtCraft\{app}"),
+                        location: format!(r"C:\Program Files\ScienceCraft\{app}"),
                         package: None,
                         externally_managed: false,
                         origin: None,
@@ -246,7 +246,7 @@ impl Backend for PreviewBackend {
     fn send(&mut self, command: Command) {
         match command {
             Command::CheckForUpdates { .. } => {
-                self.events.push(Event::CheckFinished { at: PREVIEW_TIME, source: Source::Cache, rate_limited_until: None })
+                self.events.push(Event::CheckFinished { at: PREVIEW_TIME, source: Source::GitHubApi, rate_limited_until: None })
             }
             Command::Install { app } | Command::Replace { app, .. } | Command::InstallChosen { app, .. } | Command::InstallOffer { app, .. } => {
                 self.download(app)
@@ -373,6 +373,8 @@ impl eframe::App for Preview {
         self.ui.logic(ctx, &mut PreviewHost);
         if let Some(auto) = self.auto_update.take() {
             self.ui.settings.auto_update = auto;
+            // The pages as they look once "I understand" is pressed; the notice has its own test.
+            self.ui.settings.third_party_notice_seen = true;
         }
         if let Some(route) = self.route.take()
             && let Err(error) = self.ui.preview_route(ctx, &route)

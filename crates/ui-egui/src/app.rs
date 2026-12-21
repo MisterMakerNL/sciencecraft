@@ -640,6 +640,30 @@ impl LauncherUi {
     pub fn preview_route(&mut self, ctx: &egui::Context, route: &str) -> Result<(), String> {
         use crate::settings_dialog::Category;
         use crate::theme::ThemeChoice;
+        // Any app's details page (`/apps/solidcraft/overview`).
+        if let Some(id) = route.strip_prefix("/apps/").and_then(|r| r.strip_suffix("/overview")) {
+            let app = sciencecraft_launcher_core::CraftApp::by_id(id).ok_or_else(|| format!("Unknown preview app {id}"))?;
+            self.detail_catalog_navigation = false;
+            self.detail = Some(app.id.into());
+            return Ok(());
+        }
+        // A page (`/page/tools`) or a group tab of the Science apps page (`/apps?group=visualization`).
+        if let Some(page) = route.strip_prefix("/page/") {
+            let page = match page {
+                "science" => Page::Apps,
+                "office" => Page::Office,
+                "business" => Page::Business,
+                "tools" => Page::Tools,
+                _ => return Err(format!("Unknown preview page {page}")),
+            };
+            self.set_page(page);
+            return Ok(());
+        }
+        if let Some(group) = route.strip_prefix("/apps?group=") {
+            let found = sciencecraft_launcher_core::catalog::GROUPS.iter().find(|(id, _)| *id == group);
+            self.group_filter = Some(found.ok_or_else(|| format!("Unknown preview group {group}"))?.0);
+            return Ok(());
+        }
         match route {
             "/apps?theme=dark&view=medium" | "/apps?theme=light&view=medium" | "/apps?theme=dark&view=list" | "/apps?theme=light&view=list" => {
                 self.settings.theme = if route.contains("theme=light") { ThemeChoice::Light } else { ThemeChoice::Dark };

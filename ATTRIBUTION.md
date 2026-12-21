@@ -105,7 +105,7 @@ redraw it. SolidCraft keeps a placeholder (see its row).
 |---|---|---|---|
 | `rustix` | The rustix project developers | <https://github.com/bytecodealliance/rustix>, 1.1.5 (already locked; now directly used for Nightly held-directory operations) | MIT, selected from upstream's offered license alternatives; permission notice in `NOTICE` |
 
-The design review fixture in `docs/mock-state.json` comes from the ArtCraft Launcher Design System v1.0 engineering handoff, `spec/mock-state.json` (ArtCraft, 2 December 2026).
+The preview fixture in `docs/mock-state.json` started as the ArtCraft Launcher Design System v1.0 engineering handoff's `spec/mock-state.json` (ArtCraft, 2 December 2026); its apps, versions and notice are now ScienceCraft's own. The screenshots in `docs/screenshots/` are ScienceCraft's own, drawn by its preview mode from that fixture; the app icons in them are credited above.
 
 ## Tabler pin in the native glyph renderer
 
