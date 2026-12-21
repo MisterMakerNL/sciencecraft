@@ -3817,6 +3817,43 @@ impl Drop for PicturesBusy {
 impl NativeBackend {
     /// Starts fetching the pictures of an app's details page, unless they are already on their way.
     /// An app without a page, or a name that isn't an app, is ignored.
+    /// Each icon the catalog doesn't ship: the copy saved under `cache/remote-icons` when it still
+    /// matches, else downloaded from the app's repository, checked (a PNG of at most 512 px with
+    /// the catalog's SHA-256) and saved. Anything that doesn't match is dropped: the placeholder stays.
+    fn fetch_app_icons(&self) {
+        let (shared, http, paths) = (self.shared.clone(), self.http.clone(), self.paths.clone());
+        std::thread::spawn(move || {
+            for app in sciencecraft_launcher_core::hosted_catalog::apps() {
+                let Some((url, sha256)) = app.remote_icon else { continue };
+                let saved = paths.cache.join("remote-icons").join(format!("{}-{sha256}.png", app.id));
+                let valid = |bytes: &[u8]| sciencecraft_launcher_core::hosted_catalog::valid_icon(bytes, sha256);
+                let png = match std::fs::read(&saved) {
+                    Ok(bytes) if valid(&bytes) => Some(bytes),
+                    _ => http.as_ref().and_then(|http| match http.get_bytes(url, sciencecraft_launcher_core::hosted_catalog::MAX_ICON_BYTES) {
+                        Ok(Some(bytes)) if valid(&bytes) => {
+                            if let Some(folder) = saved.parent() {
+                                let _ = std::fs::create_dir_all(folder);
+                            }
+                            let _ = crate::paths::write_atomic(&saved, &bytes);
+                            Some(bytes)
+                        }
+                        Ok(_) => {
+                            log::warn!("{}'s icon at {url} is missing or doesn't match its checksum", app.id);
+                            None
+                        }
+                        Err(e) => {
+                            log::info!("{}'s icon couldn't be downloaded: {e}", app.id);
+                            None
+                        }
+                    }),
+                };
+                if let Some(png) = png {
+                    shared.emit(Event::AppIcon { app: app.id.to_string(), png });
+                }
+            }
+        });
+    }
+
     fn fetch_screenshots(&self, app: &str) {
         let Some(details) = sciencecraft_launcher_core::details::AppDetails::by_id(app) else {
             return;
@@ -4138,6 +4175,7 @@ impl Backend for NativeBackend {
             }
             Command::UpdateLauncher => self.update_launcher(),
             Command::FetchScreenshots { app } => self.fetch_screenshots(&app),
+            Command::FetchAppIcons => self.fetch_app_icons(),
             Command::FetchDownloadCounts => self.fetch_download_counts(),
             Command::DownloadOrder(order) => {
                 if self.shared.channel == sciencecraft_launcher_core::nightly::InstallChannel::Stable {

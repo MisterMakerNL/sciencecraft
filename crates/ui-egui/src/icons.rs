@@ -3,7 +3,27 @@
 use egui::ImageSource;
 
 /// The 128 px icon of a Craft App ([`catalog::app_icon_png`](sciencecraft_launcher_core::catalog::app_icon_png)).
+/// Icons downloaded from the apps' own repositories (`CraftApp::remote_icon`), checked by the
+/// backend against their SHA-256: shown in place of the bundled placeholder.
+static REMOTE: std::sync::Mutex<Vec<(String, &'static [u8])>> = std::sync::Mutex::new(Vec::new());
+
+/// Shows `png` as `id`'s icon from now on (`Event::AppIcon`).
+pub fn set_remote(id: &str, png: Vec<u8>) {
+    let mut remote = REMOTE.lock().unwrap_or_else(std::sync::PoisonError::into_inner);
+    if !remote.iter().any(|(known, _)| known == id) {
+        // Once per app and run: a handful of small images, kept for the window's life.
+        remote.push((id.to_owned(), Box::leak(png.into_boxed_slice())));
+    }
+}
+
+fn remote(id: &str) -> Option<&'static [u8]> {
+    REMOTE.lock().unwrap_or_else(std::sync::PoisonError::into_inner).iter().find(|(known, _)| known == id).map(|(_, png)| *png)
+}
+
 pub fn app(id: &str) -> Option<ImageSource<'static>> {
+    if let Some(png) = remote(id) {
+        return Some(ImageSource::Bytes { uri: format!("bytes://app-icons/{id}/remote.png").into(), bytes: png.into() });
+    }
     let png = sciencecraft_launcher_core::catalog::app_icon_png(id)?;
     let revision = icon_revision(id);
     Some(ImageSource::Bytes { uri: format!("bytes://app-icons/{id}/{revision}.png").into(), bytes: png.into() })
@@ -190,6 +210,19 @@ pub(crate) fn nightly_icon(ui: &mut egui::Ui, id: &str, name: &str, size: f32) {
 #[cfg(test)]
 mod tests {
     use super::{app_image, desaturate, in_greys, nightly_app, nightly_icon_revision, set_custom};
+
+    /// An icon from the app's repository replaces the bundled one once it has arrived.
+    #[test]
+    fn a_downloaded_icon_replaces_the_bundled_one() {
+        let uri = |source: Option<egui::ImageSource<'static>>| match source {
+            Some(egui::ImageSource::Bytes { uri, .. }) => uri.to_string(),
+            _ => String::new(),
+        };
+        let before = uri(super::app("solidcraft"));
+        assert!(!before.ends_with("remote.png"), "{before}");
+        super::set_remote("solidcraft", b"fetched icon".to_vec());
+        assert!(uri(super::app("solidcraft")).ends_with("remote.png"));
+    }
 
     #[test]
     fn a_custom_icon_is_grey_while_its_app_is_not_installed() {

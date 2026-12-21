@@ -427,6 +427,8 @@ pub struct LauncherUi {
     pub(crate) discord_url: Option<&'static str>,
     /// Whether the launcher runs portable ([`Host::launcher_portable`]).
     pub(crate) launcher_portable: bool,
+    /// Whether the icons the catalog doesn't ship were asked for (`Command::FetchAppIcons`).
+    app_icons_requested: bool,
     pub(crate) page: Page,
     /// What the last pass drew ([`Self::drawn`]).
     drawn: Drawn,
@@ -591,6 +593,7 @@ impl LauncherUi {
             auto_update_attempted: std::collections::BTreeSet::new(),
             discord_url: sciencecraft_launcher_core::catalog::DISCORD_URL,
             launcher_portable: false,
+            app_icons_requested: false,
             page: Page::Apps,
             drawn: Drawn::Nothing,
             #[cfg(not(target_arch = "wasm32"))]
@@ -940,6 +943,11 @@ impl LauncherUi {
     /// Sends the backend the settings it needs and, when it changed, the order of the apps on
     /// screen. Runs every frame; only changes are sent.
     pub(crate) fn configure(&mut self) {
+        // Once, the icons the catalog doesn't ship (SolidCraft's): they arrive as Event::AppIcon.
+        if !self.app_icons_requested {
+            self.app_icons_requested = true;
+            self.backend.send(Command::FetchAppIcons);
+        }
         let options = BackendOptions {
             kinds: self.settings.preferred_kinds.clone(),
             prereleases: self.settings.prereleases,
@@ -1129,6 +1137,10 @@ impl LauncherUi {
             }
             Event::Screenshot { app, key, result } => {
                 self.pictures.insert((app, key), crate::details::Picture::from_result(result));
+                true
+            }
+            Event::AppIcon { app, png } => {
+                crate::icons::set_remote(&app, png);
                 true
             }
             Event::Detected { app, installed } => {

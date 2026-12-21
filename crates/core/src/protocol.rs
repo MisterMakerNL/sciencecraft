@@ -99,6 +99,9 @@ pub enum Command {
     FetchScreenshots {
         app: String,
     },
+    /// Fetch the icons the catalog doesn't ship (`CraftApp::remote_icon`): one [`Event::AppIcon`]
+    /// for each that is saved on this machine or downloads and matches its SHA-256.
+    FetchAppIcons,
     /// While download statistics are paused, the desktop backend ignores this command, emits no
     /// events (including cached totals), and skips the automatic pass after update checks.
     /// When enabled, report the lifetime total with one [`Event::DownloadCount`] per app whose total
@@ -463,6 +466,11 @@ pub enum Event {
         app: String,
         key: String,
         result: Result<Vec<u8>, String>,
+    },
+    /// An app's icon from its own repository (`CraftApp::remote_icon`), checked against its SHA-256.
+    AppIcon {
+        app: String,
+        png: Vec<u8>,
     },
     NightlyStatus {
         app: String,

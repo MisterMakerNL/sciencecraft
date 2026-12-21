@@ -29,7 +29,8 @@ Archivo font (assets/fonts/Archivo-Variable.ttf) — SIL Open Font License 1.1. 
 Geist Mono font (assets/fonts/GeistMono-Variable.ttf) — SIL Open Font License 1.1. See assets/fonts/OFL-GeistMono.txt.
 App icons in the catalog (catalog/icons/*.png) are each app's own icon, copied from its repository
 under that file's license there (MIT, Apache-2.0, or GPL-3.0 for IngeTrazo and OpenCADStudio);
-ATTRIBUTION.md names the source commit and license of each. SolidCraft's is a placeholder of our own.
+ATTRIBUTION.md names the source commit and license of each. SolidCraft's own icon is not included:
+the launcher downloads it from SolidCraft's repository when it runs; the bundled one is a placeholder.
 
 
 egui icon font subset (dependency asset)

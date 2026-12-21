@@ -1377,6 +1377,8 @@ text = "A sample feature of NoteCraft."
 #                 architecture, general (crates/core/src/catalog.rs GROUPS); one or more
 #   section       the page it is on: science (the default), office, business or tool
 #   web_app       the https address of its hosted web version, when it has one ("Open in browser")
+#   remote_icon_url, remote_icon_sha256   an icon shown but not shipped (its licence doesn't allow
+#                 bundling it): a raw.githubusercontent.com address at a pinned commit and its SHA-256
 
 [[apps]]
 id = "solidcraft"
@@ -1397,6 +1399,9 @@ msi_publisher = "SolidCraft contributors"
 mac_team = "G5QA5U5X2S"
 desktop_categories = ["Graphics", "Engineering"]
 startup_wm_class = "io.tangencylabs.solidcraft"
+# SolidCraft's icon is under its brand licence, so it is not shipped: the launcher downloads it.
+remote_icon_url = "https://raw.githubusercontent.com/tangency-labs/solidcraft/fd5f06b5ec7bf7df2a22a7cda468246fb8e505c4/assets/icons/app/linux/exports/hicolor/256x256/apps/io.tangencylabs.solidcraft.png"
+remote_icon_sha256 = "71a3e492720571cf572faa51d86a7ff75e9d7dea0916142b51de835bf857c5af"
 groups = ["mechanical"]
 
 [apps.details]

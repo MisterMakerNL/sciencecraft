@@ -89,6 +89,8 @@ struct Record {
     groups: Vec<String>,
     section: Option<String>,
     web_app: Option<String>,
+    remote_icon_url: Option<String>,
+    remote_icon_sha256: Option<String>,
     details: Option<Page>,
 }
 
@@ -257,6 +259,17 @@ impl VerifiedCatalog {
                 section: intern(record.section.unwrap_or_else(|| "science".into())),
                 // Only an https address is offered as a link.
                 web_app: record.web_app.filter(|url| url.starts_with("https://") && !url.chars().any(char::is_control)).map(intern),
+                // Only a file in a GitHub repository, with a well-formed SHA-256 to check it against.
+                remote_icon: record
+                    .remote_icon_url
+                    .zip(record.remote_icon_sha256)
+                    .filter(|(url, sha)| {
+                        url.starts_with("https://raw.githubusercontent.com/")
+                            && !url.chars().any(char::is_control)
+                            && sha.len() == 64
+                            && sha.bytes().all(|c| c.is_ascii_hexdigit())
+                    })
+                    .map(|(url, sha)| (intern(url), intern(sha.to_ascii_lowercase()))),
             });
         }
         for app in &SUITE {

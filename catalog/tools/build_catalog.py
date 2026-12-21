@@ -120,7 +120,7 @@ def main() -> None:
 
     header = "# Generated from apps.toml by tools/build_catalog.py: edit apps.toml, then run the script.\n"
     catalog = header + re.sub(r'^id = "([a-z0-9-]+)"$', with_icon, source, flags=re.MULTILINE)
-    if catalog.count("icon_sha256") != len(apps):
+    if len(re.findall(r"(?m)^icon_sha256 = ", catalog)) != len(apps):
         sys.exit("every [[apps]] entry needs its own `id = \"...\"` line")
     out = root / "launcher-catalog.toml"
     out.write_bytes(catalog.encode("utf-8"))
