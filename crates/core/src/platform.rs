@@ -344,8 +344,9 @@ fn parse_other_asset_name(name: &str, stems: &[&str]) -> Option<AssetName> {
     ];
     let (kind, base) = if let Some(base) = name.strip_suffix("-installer.msi").or_else(|| name.strip_suffix(".msi")) {
         (PackageKind::Msi, base)
-    } else if let Some(base) = name.strip_suffix(".zip") {
-        // A Windows zip is the portable build; a zip for any other system isn't installable.
+    } else if let Some(base) = name.strip_suffix(".zip").or_else(|| name.strip_suffix(".tar.xz")) {
+        // A Windows zip (or .tar.xz, as InventCraft ships) is the portable build; one for any other
+        // system isn't installable.
         (PackageKind::PortableZip, base)
     } else {
         KINDS.iter().find_map(|k| name.strip_suffix(k.suffix()).map(|b| (*k, b)))?
@@ -417,7 +418,41 @@ pub fn pick_asset<'a>(release: &'a Release, stems: &[&str], platform: Platform, 
             }
         }
     }
+    // Only when nothing versioned fits: a build whose name carries no version
+    // (`ingetrazo-windows.zip`), whose version is then the release's own (`bind_artifact_version`
+    // still checks the release tag in its address).
+    for kind in kinds {
+        for token in platform.tokens() {
+            if let Some(asset) = release.assets.iter().find(|a| unversioned_asset(&a.name, stems).is_some_and(|(k, t)| k == *kind && t == *token)) {
+                return Some((asset, *kind));
+            }
+        }
+    }
     None
+}
+
+/// The format and Craft token of a build named without a version: `<stem>-<os>-<arch>.<ext>`,
+/// or `<stem>-windows.<ext>` for a Windows build that names no processor (taken as 64-bit Intel,
+/// what such builds are). Only for [`pick_asset`]'s last resort; [`parse_asset_name`] reads none.
+fn unversioned_asset(name: &str, stems: &[&str]) -> Option<(PackageKind, String)> {
+    let (kind, base) = if let Some(base) = name.strip_suffix(".zip").or_else(|| name.strip_suffix(".tar.xz")) {
+        (PackageKind::PortableZip, base)
+    } else if let Some(base) = name.strip_suffix(".msi") {
+        (PackageKind::Msi, base)
+    } else {
+        [PackageKind::Dmg, PackageKind::AppImage].iter().find_map(|k| name.strip_suffix(k.suffix()).map(|b| (*k, b)))?
+    };
+    let rest = stems.iter().find_map(|stem| strip_stem_prefix(base, stem, '-'))?;
+    let token = match rest.split_once('-') {
+        Some((os, arch)) => other_token(os, arch).or_else(|| other_token(arch, os))?,
+        None => other_token(rest, "x64").filter(|t| t.starts_with("windows-"))?,
+    };
+    let fits = match kind {
+        PackageKind::PortableZip | PackageKind::Msi => token.starts_with("windows-"),
+        PackageKind::Dmg => token.starts_with("macos-"),
+        _ => token.starts_with("linux-"),
+    };
+    fits.then_some((kind, token))
 }
 
 #[cfg(test)]
@@ -951,5 +986,29 @@ mod tests {
         let parsed = parse_asset_name("cadrs-v0.2.12-x86_64-windows.zip", &["cadrs"]).unwrap();
         assert_eq!((parsed.version.as_str(), parsed.token.as_str(), parsed.kind), ("0.2.12", "windows-x64", PackageKind::PortableZip));
         assert_eq!(parsed.arch(), Some(Arch::X64));
+    }
+
+    #[test]
+    fn unversioned_and_tar_xz_windows_builds_are_picked_when_nothing_else_fits() {
+        let win = Platform { os: Os::Windows, arch: Arch::X64 };
+        let kinds = [PackageKind::PortableZip];
+        let inge = release(&[
+            "IngeTrazo-0.6.6-x86_64.AppImage",
+            "IngeTrazo-0.6.6-macos-arm64.dmg",
+            "IngeTrazo-ejemplos.zip",
+            "ingetrazo-setup-v0.6.6.exe",
+            "ingetrazo-windows.zip",
+        ]);
+        assert_eq!(pick_asset(&inge, &["ingetrazo"], win, &kinds).map(|(a, _)| a.name.as_str()), Some("ingetrazo-windows.zip"));
+        let invent = release(&["InventCraft-0.6.4-setup.exe", "InventCraft-0.6.4-windows-x64.tar.xz", "InventCraft-0.6.4-x86_64.AppImage"]);
+        assert_eq!(pick_asset(&invent, &["inventcraft"], win, &kinds).map(|(a, _)| a.name.as_str()), Some("InventCraft-0.6.4-windows-x64.tar.xz"));
+        // A versioned build always wins over an unversioned copy of it.
+        let both = release(&["fieldcraft-windows-x64.zip", "fieldcraft-0.11.0-windows-x64.zip"]);
+        assert_eq!(pick_asset(&both, &["fieldcraft"], win, &kinds).map(|(a, _)| a.name.as_str()), Some("fieldcraft-0.11.0-windows-x64.zip"));
+        // Unversioned names never read as versioned, so the install-time version check is unchanged.
+        assert_eq!(parse_asset_name("ingetrazo-windows.zip", &["ingetrazo"]), None);
+        // Examples, other systems' zips and installers stay out.
+        assert_eq!(pick_asset(&release(&["IngeTrazo-ejemplos.zip"]), &["ingetrazo"], win, &kinds), None);
+        assert_eq!(unversioned_asset("cadrs-x86_64-macos.zip", &["cadrs"]), None);
     }
 }

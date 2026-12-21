@@ -39,8 +39,8 @@ Every app is reviewed before it is added. Each is made by its own publisher, und
 | [Mitcad](https://github.com/mitcad/Mitcad) | Parametric 3D CAD with wide file import | Mitcad | Portable (.zip) |
 | [OpenCADStudio](https://github.com/HakanSeven12/OpenCADStudio) | 2D and 3D drafting with DWG and DXF | Hakan Seven | Installer (.msi) |
 | [cadrs](https://github.com/netrondev/cadrs) | Feature-based parametric CAD | netrondev | Portable (.zip) |
-| [InventCraft](https://github.com/Artis-98/inventcraft) | Parametric parts and assemblies | Artis-98 | Link to its releases (setup.exe not supported yet) |
-| [IngeTrazo](https://github.com/ingelibre/ingetrazo) | 3D modelling for architecture and engineering | IngeLibre | Link to its releases (setup.exe not supported yet) |
+| [InventCraft](https://github.com/Artis-98/inventcraft) | Parametric parts and assemblies | Artis-98 | Portable (.tar.xz) |
+| [IngeTrazo](https://github.com/ingelibre/ingetrazo) | 3D modelling for architecture and engineering | IngeLibre | Portable (.zip) |
 | [KoperCAD](https://github.com/Herepiggypiggypiggy/KoperCad) | Electrical cabinet design (beta) | KoperCAD | Link to its releases (test builds only) |
 
 On Linux, ScienceCraft installs the apps' AppImages, `.deb` or `.rpm` packages where they publish
@@ -73,7 +73,7 @@ portable build isn't installed. Apps already installed keep their format.
 
 | | Portable builds |
 |---|---|
-| Windows | `.zip`: SolidCraft, FieldCraft, PCBCraft, CamCraft, Mitcad and cadrs |
+| Windows | `.zip` or `.tar.xz`: SolidCraft, FieldCraft, PCBCraft, CamCraft, Mitcad, cadrs, IngeTrazo and InventCraft |
 | Linux | AppImages, from every app that publishes one |
 | macOS, FreeBSD | not yet: the switch is hidden there |
 

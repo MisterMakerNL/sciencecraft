@@ -46,6 +46,10 @@ flate2 = "1"
 # Existing ZIP reader, also needed for the dedicated macOS nightly bundle. No revision change.
 [target.'cfg(any(target_os = "windows", target_os = "macos"))'.dependencies]
 zip = { version = "9", default-features = false, features = ["deflate"] }
+# Portable builds published as .tar.xz (InventCraft) unpack like a portable ZIP: tar reads the
+# archive, lzma-rs (pure Rust, MIT) decodes the xz around it.
+tar = { version = "0.4", default-features = false }
+lzma-rs = { version = "0.3", default-features = false }
 
 [target.'cfg(unix)'.dependencies]
 # Held-directory operations for Nightly, and whether this user may run a file; this exact package is already locked transitively.

@@ -109,7 +109,115 @@ impl Drop for Staging {
     }
 }
 
+/// Unpacks a portable build into `destination`: a ZIP, or a `.tar.xz` (told apart by their first
+/// bytes, not their names). Both refuse unsafe paths, links, duplicate names and archives over
+/// [`MAX_FILES`] files or [`MAX_BYTES`] unpacked. Returns the files and every entry.
 fn extract(file: &Path, destination: &Path) -> Result<(Vec<PathBuf>, Vec<PathBuf>), String> {
+    let mut magic = [0u8; 6];
+    {
+        use std::io::Read;
+        let mut opened = std::fs::File::open(file).map_err(|e| e.to_string())?;
+        let read = opened.read(&mut magic).map_err(|e| e.to_string())?;
+        if read == magic.len() && magic == XZ_MAGIC {
+            return extract_tar_xz(file, destination);
+        }
+    }
+    extract_zip(file, destination)
+}
+
+/// The first bytes of an xz stream.
+const XZ_MAGIC: [u8; 6] = [0xFD, b'7', b'z', b'X', b'Z', 0x00];
+
+/// A writer that refuses to go past `left` bytes, so a small `.xz` can't unpack without end.
+struct Bounded<W> {
+    inner: W,
+    left: u64,
+}
+
+impl<W: std::io::Write> std::io::Write for Bounded<W> {
+    fn write(&mut self, buf: &[u8]) -> std::io::Result<usize> {
+        let len = buf.len() as u64;
+        if len > self.left {
+            return Err(std::io::Error::other("The portable archive is too large."));
+        }
+        let written = self.inner.write(buf)?;
+        self.left -= written as u64;
+        Ok(written)
+    }
+    fn flush(&mut self) -> std::io::Result<()> {
+        self.inner.flush()
+    }
+}
+
+/// [`extract`] for a `.tar.xz`: the xz is decoded into a `.tar` beside `destination` (removed after),
+/// then each entry is checked like a ZIP's and written.
+fn extract_tar_xz(file: &Path, destination: &Path) -> Result<(Vec<PathBuf>, Vec<PathBuf>), String> {
+    let tar_path = destination.with_extension("tar");
+    let unpacked = (|| -> Result<(Vec<PathBuf>, Vec<PathBuf>), String> {
+        {
+            let mut input = std::io::BufReader::new(std::fs::File::open(file).map_err(|e| e.to_string())?);
+            let output = std::fs::OpenOptions::new().write(true).create_new(true).open(&tar_path).map_err(|e| e.to_string())?;
+            let mut bounded = Bounded { inner: std::io::BufWriter::new(output), left: MAX_BYTES.saturating_add(MAX_BYTES / 8) };
+            lzma_rs::xz_decompress(&mut input, &mut bounded).map_err(|e| format!("couldn't read the portable archive ({e})"))?;
+            std::io::Write::flush(&mut bounded).map_err(|e| e.to_string())?;
+        }
+        let mut archive = tar::Archive::new(std::fs::File::open(&tar_path).map_err(|e| e.to_string())?);
+        let mut files = Vec::new();
+        let mut entries = Vec::new();
+        let mut total = 0u64;
+        let mut seen = std::collections::BTreeSet::new();
+        for entry in archive.entries().map_err(|e| e.to_string())? {
+            let mut entry = entry.map_err(|e| e.to_string())?;
+            if entries.len() >= MAX_FILES {
+                return Err("The portable archive contains too many files.".into());
+            }
+            let kind = entry.header().entry_type();
+            let relative = entry.path().map_err(|_| "The portable archive contains an unsafe path.")?.into_owned();
+            let name = relative.to_string_lossy().into_owned();
+            if relative.as_os_str().is_empty()
+                || relative.components().any(|c| !matches!(c, Component::Normal(_) | Component::CurDir))
+                || name.contains(['\\', ':'])
+                || !(kind.is_file() || kind.is_dir())
+            {
+                // Links, devices and anything that isn't a plain file or folder are refused too.
+                if kind.is_pax_global_extensions() || kind.is_pax_local_extensions() {
+                    continue;
+                }
+                return Err("The portable archive contains an unsafe path or link.".into());
+            }
+            let relative: PathBuf = relative.components().filter(|c| matches!(c, Component::Normal(_))).collect();
+            if relative.as_os_str().is_empty() {
+                continue; // `./` itself
+            }
+            if !seen.insert(relative.to_string_lossy().to_lowercase()) {
+                return Err("The portable archive contains duplicate paths.".into());
+            }
+            let target = destination.join(&relative);
+            entries.push(relative.clone());
+            if kind.is_dir() {
+                std::fs::create_dir_all(&target).map_err(|e| e.to_string())?;
+                continue;
+            }
+            let declared = entry.header().size().map_err(|e| e.to_string())?;
+            total = total.checked_add(declared).filter(|size| *size <= MAX_BYTES).ok_or("The portable archive is too large.")?;
+            if let Some(parent) = target.parent() {
+                std::fs::create_dir_all(parent).map_err(|e| e.to_string())?;
+            }
+            let mut output = std::fs::OpenOptions::new().write(true).create_new(true).open(&target).map_err(|e| e.to_string())?;
+            use std::io::Read;
+            let copied = std::io::copy(&mut (&mut entry).take(declared.saturating_add(1)), &mut output).map_err(|e| e.to_string())?;
+            if copied != declared {
+                return Err("The portable archive has an unexpected unpacked size.".into());
+            }
+            files.push(relative);
+        }
+        Ok((files, entries))
+    })();
+    let _ = std::fs::remove_file(&tar_path);
+    unpacked
+}
+
+fn extract_zip(file: &Path, destination: &Path) -> Result<(Vec<PathBuf>, Vec<PathBuf>), String> {
     let file = std::fs::File::open(file).map_err(|e| e.to_string())?;
     let mut archive = zip::ZipArchive::new(file).map_err(|e| format!("couldn't read the portable ZIP ({e})"))?;
     if archive.len() > MAX_FILES {
@@ -753,6 +861,59 @@ pub(crate) mod tests {
         assert!(error.contains("folder was retained"));
         assert_eq!(std::fs::read(&personal).unwrap(), b"new unrecorded user file");
         assert!(!personal.parent().unwrap().join("photocraft.exe").exists());
+    }
+
+    /// A `.tar.xz` holding `files` (a name ending in `/` is a folder) and, if given, one symlink.
+    fn tar_xz(root: &Path, name: &str, files: &[(&str, &[u8])], link: Option<(&str, &str)>) -> PathBuf {
+        let mut builder = tar::Builder::new(Vec::new());
+        for (path, content) in files {
+            let mut header = tar::Header::new_gnu();
+            if path.ends_with('/') {
+                header.set_entry_type(tar::EntryType::Directory);
+                header.set_size(0);
+            } else {
+                header.set_size(content.len() as u64);
+            }
+            header.set_mode(0o644);
+            builder.append_data(&mut header, path, *content).unwrap();
+        }
+        if let Some((path, target)) = link {
+            let mut header = tar::Header::new_gnu();
+            header.set_entry_type(tar::EntryType::Symlink);
+            header.set_size(0);
+            builder.append_link(&mut header, path, target).unwrap();
+        }
+        let tar = builder.into_inner().unwrap();
+        let out = root.join(name);
+        let mut xz = Vec::new();
+        lzma_rs::xz_compress(&mut std::io::BufReader::new(tar.as_slice()), &mut xz).unwrap();
+        std::fs::write(&out, xz).unwrap();
+        out
+    }
+
+    /// A portable build published as `.tar.xz` (InventCraft's) unpacks like a ZIP, wrapper folder
+    /// and all; one holding a link is refused, as a ZIP's would be.
+    #[test]
+    fn a_tar_xz_portable_build_unpacks_and_refuses_links() {
+        let dir = tempfile::tempdir().unwrap();
+        let good = tar_xz(
+            dir.path(),
+            "good.tar.xz",
+            &[("InventCraft/", b""), ("InventCraft/inventcraft.exe", b"program"), ("InventCraft/lib/data.txt", b"data")],
+            None,
+        );
+        let out = dir.path().join("out");
+        std::fs::create_dir(&out).unwrap();
+        let (files, entries) = extract(&good, &out).unwrap();
+        assert!(files.contains(&PathBuf::from("InventCraft").join("inventcraft.exe")), "{files:?}");
+        assert!(entries.len() > files.len(), "the folder is an entry too");
+        assert_eq!(std::fs::read(out.join("InventCraft").join("lib").join("data.txt")).unwrap(), b"data");
+        assert!(!out.with_extension("tar").exists(), "the decoded .tar is removed");
+
+        let bad = tar_xz(dir.path(), "bad.tar.xz", &[("app/app.exe", b"program")], Some(("app/escape", "C:/Windows")));
+        let out2 = dir.path().join("out2");
+        std::fs::create_dir(&out2).unwrap();
+        assert!(extract(&bad, &out2).is_err(), "a link is refused");
     }
 
     pub(crate) fn archive(root: &Path, name: &str, files: &[(&str, &[u8])]) -> PathBuf {
