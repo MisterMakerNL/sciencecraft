@@ -47,8 +47,13 @@ On Linux, ScienceCraft installs the apps' AppImages, `.deb` or `.rpm` packages w
 them. On macOS it installs only builds whose signature it can check, which for now means SolidCraft;
 for the others it opens an installed copy and links to the releases.
 
+The Apps page groups them in tabs: Mechanical engineering (SolidCraft, Mitcad, InventCraft,
+cadrs), Simulation (FieldCraft), Manufacturing (CamCraft), Electrical engineering (PCBCraft,
+KoperCAD), Architecture (IngeTrazo) and General (OpenCADStudio). Smaller utilities go on the
+**Tools** page; there are none yet.
+
 The list lives in [`catalog/apps.toml`](catalog/apps.toml). To add a reviewed app, add one
-`[[apps]]` entry there and sign the list again (see the file's header and
+`[[apps]]` entry there (with its `groups`, and `tool = true` for a utility) and sign the list again (see the file's header and
 [`catalog/sample/README.md`](catalog/sample/README.md) for the tests' copy).
 
 ## Portable use (a USB stick)

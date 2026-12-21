@@ -161,9 +161,11 @@ pub trait Host {
 /// The launcher's pages, switched by the toggle at the start of the toolbar.
 #[derive(Clone, Copy, Debug, Default, PartialEq, Eq)]
 pub enum Page {
-    /// The Craft App Suite.
+    /// The apps in the catalog (everything not marked a tool).
     #[default]
     Apps,
+    /// Smaller utility apps (`tool = true` in the catalog), installed and updated like the apps.
+    Tools,
     /// Craft Font Manager (desktop only).
     Fonts,
     Extensions,
@@ -331,6 +333,8 @@ pub struct LauncherUi {
     pub(crate) search_focused: bool,
     pub(crate) search_index: usize,
     pub(crate) origin_filter: Option<sciencecraft_launcher_core::catalog::AppKind>,
+    /// The group tab chosen on the Apps or Tools page, by `catalog::GROUPS` id; `None` is all.
+    pub(crate) group_filter: Option<&'static str>,
     pub(crate) toasts: Vec<Toast>,
     pub(crate) dialog: Option<Dialog>,
     /// Release-note text scale for this session, independent of the main UI zoom.
@@ -526,6 +530,7 @@ impl LauncherUi {
             search_focused: false,
             search_index: 0,
             origin_filter: None,
+            group_filter: None,
             toasts: Vec::new(),
             dialog: None,
             notes_zoom: 1.0,
@@ -1536,8 +1541,13 @@ impl LauncherUi {
             };
             let width = if settings_page { crate::settings_shell::rail(layout.rail) } else { layout.rail };
             let rail = egui::Rect::from_center_size(room.center(), egui::vec2(width, room.height()));
-            if !settings_page && !self.nightly.active && (self.page == Page::Apps || (self.page == Page::Extensions && !self.flags.extensions)) {
-                self.set_page(Page::Apps);
+            if !settings_page
+                && !self.nightly.active
+                && (matches!(self.page, Page::Apps | Page::Tools) || (self.page == Page::Extensions && !self.flags.extensions))
+            {
+                if self.page == Page::Extensions {
+                    self.set_page(Page::Apps);
+                }
                 self.drawn = Drawn::Page(self.page);
                 #[cfg(not(target_arch = "wasm32"))]
                 self.fonts.hidden();
@@ -1587,7 +1597,7 @@ impl LauncherUi {
                 }
                 // A search result opened above can change the page before its branch draws.
                 self.drawn = Drawn::Page(self.page);
-                let library_page = self.page != Page::Apps;
+                let library_page = !matches!(self.page, Page::Apps | Page::Tools);
                 if !library_page {
                     let top = if header_has_search { 24 } else { 12 };
                     egui::Frame::new().inner_margin(egui::Margin { left: 0, right: 0, top, bottom: 0 }).show(ui, |ui| self.toolbar(ui));
@@ -1721,7 +1731,9 @@ impl LauncherUi {
         // Escape must run even when search/filter leaves no rows (grid/table skipped).
         self.clear_pin_drag_on_escape(ui);
         if ids.is_empty() {
-            crate::page_parts::empty(ui, tl!("No apps match"));
+            // The Tools page before any reviewed tool is in the catalog: nothing to filter out.
+            let no_tools = self.page == Page::Tools && !self.entries.iter().any(|e| e.app.tool);
+            crate::page_parts::empty(ui, if no_tools { tl!("No tools yet") } else { tl!("No apps match") });
         } else {
             match self.settings.view {
                 ViewMode::Grid => self.grid(ui, ids),
@@ -1850,6 +1862,18 @@ impl LauncherUi {
         self.origin_filter.filter(|_| Self::catalog_mixes_origins())
     }
 
+    /// Whether `app` is listed on the page shown: tools on Tools, every other app on Apps, and
+    /// only those in the chosen group tab.
+    pub(crate) fn on_this_page(&self, app: &sciencecraft_launcher_core::CraftApp) -> bool {
+        app.tool == (self.page == Page::Tools) && self.group().is_none_or(|group| app.groups.contains(&group))
+    }
+
+    /// The group tab in effect: the chosen one while it still has apps on this page, else all.
+    pub(crate) fn group(&self) -> Option<&'static str> {
+        let tools = self.page == Page::Tools;
+        self.group_filter.filter(|group| self.entries.iter().any(|e| e.app.tool == tools && e.app.groups.contains(group)))
+    }
+
     pub(crate) fn searchable(&self, entry: &AppEntry) -> bool {
         (self.in_filter(entry, Filter::All) || (self.settings.filter == Filter::Hidden && self.in_filter(entry, Filter::Hidden)))
             && !(self.hides_community_apps() && entry.app.kind == sciencecraft_launcher_core::catalog::AppKind::Community)
@@ -1908,6 +1932,7 @@ impl LauncherUi {
                 self.in_filter(e, self.settings.filter)
                     && !(self.hides_community_apps() && e.app.kind == sciencecraft_launcher_core::catalog::AppKind::Community)
                     && (self.hides_community_apps() || self.origin().is_none_or(|kind| kind == e.app.kind))
+                    && self.on_this_page(e.app)
                     && self.platform.is_none_or(|p| e.app.runs_on(p.os))
                     && (needle.is_empty()
                         || crate::views::search_rank(e.app.name, &needle).is_some()

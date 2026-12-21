@@ -211,10 +211,12 @@ fn header_page_sizes(choices: &[(Option<Page>, widgets::Cell<'static>)], nightly
             let min_w = ramp
                 * match (page, nightly_visible) {
                     (Some(Page::Apps), true) => 78.0,
+                    (Some(Page::Tools), true) => 78.0,
                     (None, true) => 85.0,
                     (Some(Page::Fonts), true) => 76.0,
                     (Some(Page::Extensions), true) => 110.0,
                     (Some(Page::Apps), false) => 106.0,
+                    (Some(Page::Tools), false) => 106.0,
                     (Some(Page::Fonts), false) => 89.0,
                     (Some(Page::Extensions), false) => 154.0,
                     (None, false) => 85.0,
@@ -348,11 +350,68 @@ impl LauncherUi {
             self.launcher_update_banner(ui, &t, &r);
             ui.add_space(14.0);
         }
+        if matches!(self.page, Page::Apps | Page::Tools) && self.group_row(ui) {
+            ui.add_space(10.0);
+        }
         let updates = self.entries.iter().filter(|entry| self.toolbar_update_candidate(entry)).count();
         let compact = self.toolbar_row(ui, updates);
         if compact || ui.ctx().content_rect().width() < 1200.0 {
             self.toolbar_compact_row(ui, updates, compact);
         }
+    }
+
+    /// The group tabs over the Apps or Tools grid, on a row of their own: all, then every group with
+    /// an app on this page, in `catalog::GROUPS` order; a dropdown instead where the window is too
+    /// narrow for every tab. Returns whether anything was drawn: nothing when the page has no
+    /// groups to tell apart.
+    fn group_row(&mut self, ui: &mut Ui) -> bool {
+        let tools = self.page == Page::Tools;
+        let present: Vec<&'static str> = sciencecraft_launcher_core::catalog::GROUPS
+            .iter()
+            .map(|(id, _)| *id)
+            .filter(|id| self.entries.iter().any(|e| e.app.tool == tools && e.app.groups.contains(id)))
+            .collect();
+        if present.len() < 2 {
+            return false;
+        }
+        if self.group_filter.is_some_and(|group| !present.contains(&group)) {
+            self.group_filter = None;
+        }
+        // "All apps" also names the first origin tab when those show (a catalog of both kinds).
+        let all = if tools {
+            tl!("All tools")
+        } else if Self::catalog_mixes_origins() {
+            tl!("All groups")
+        } else {
+            tl!("All apps")
+        };
+        let options: Vec<(Option<&'static str>, widgets::Cell<'_>)> = std::iter::once((None, widgets::Cell { label: all, tip: all, count: None }))
+            .chain(present.iter().map(|id| {
+                let label = group_label(id);
+                (Some(*id), widgets::Cell { label, tip: label, count: None })
+            }))
+            .collect();
+        // Each tab is its label plus the cell's padding on both sides.
+        let font = egui::TextStyle::Body.resolve(ui.style());
+        let needed: f32 = options
+            .iter()
+            .map(|(_, cell)| ui.ctx().fonts_mut(|f| f.layout_no_wrap(cell.label.to_owned(), font.clone(), egui::Color32::WHITE).size().x) + 34.0)
+            .sum();
+        ui.horizontal(|ui| {
+            if needed <= ui.available_width() {
+                let sizes = vec![vec2(0.0, crate::bar::h(ui)); options.len()];
+                widgets::cells_with_focus(ui, &mut self.group_filter, &options, 0.0, false, &sizes);
+            } else {
+                let label = ui.label(tl!("Group")).id;
+                let shown = options.iter().find(|(value, _)| *value == self.group_filter).map_or(all, |(_, cell)| cell.label);
+                crate::settings_dialog::picker(ui, "group-filter", shown, 220.0, label, |ui| {
+                    for (value, cell) in &options {
+                        ui.selectable_value(&mut self.group_filter, *value, cell.label);
+                    }
+                });
+            }
+        });
+        true
     }
 
     fn origin_tabs(&mut self, ui: &mut Ui) {
@@ -439,7 +498,7 @@ impl LauncherUi {
     fn toolbar_row(&mut self, ui: &mut Ui, updates: usize) -> bool {
         let mut compact = false;
         ui.horizontal(|ui| {
-            if self.page != Page::Apps {
+            if !matches!(self.page, Page::Apps | Page::Tools) {
                 return;
             }
             self.origin_tabs(ui);
@@ -537,6 +596,17 @@ impl LauncherUi {
             });
     }
 
+    /// What the search field says it searches: apps, and fonts and extensions where those pages show.
+    fn search_hint(&self) -> &'static str {
+        if self.flags.extensions {
+            tl!("Search apps, fonts, extensions")
+        } else if cfg!(not(target_arch = "wasm32")) && sciencecraft_launcher_core::catalog::FONTS_PAGE {
+            tl!("Search apps, fonts")
+        } else {
+            tl!("Search apps")
+        }
+    }
+
     pub(crate) fn apps_search(&mut self, ui: &mut Ui, width: f32) {
         // The field moves between header and page body as the window narrows.
         let field_id = egui::Id::unique("apps-search");
@@ -557,13 +627,7 @@ impl LauncherUi {
         let field_had_focus = ui.memory(|m| m.has_focus(field_id));
         let show_shortcut = width >= 220.0;
         let margin = egui::Margin { left: 32, right: if show_shortcut { 54 } else { 10 }, top: 0, bottom: 0 };
-        let search_hint = if self.flags.extensions {
-            tl!("Search apps, fonts, extensions")
-        } else if cfg!(not(target_arch = "wasm32")) && sciencecraft_launcher_core::catalog::FONTS_PAGE {
-            tl!("Search apps, fonts")
-        } else {
-            tl!("Search apps")
-        };
+        let search_hint = self.search_hint();
         let field = ui
             .add(
                 egui::TextEdit::singleline(&mut self.search)
@@ -1031,7 +1095,10 @@ impl LauncherUi {
         }
         match selected {
             Some(Hit::App(id)) => {
-                self.set_page(Page::Apps);
+                // A tool opens on the Tools page; the group tab is cleared so its card is there.
+                let tool = self.entry(id).is_some_and(|e| e.app.tool);
+                self.set_page(if tool { Page::Tools } else { Page::Apps });
+                self.group_filter = None;
                 self.detail_catalog_navigation = !self.visible_ids().contains(&id);
                 // An app outside the page's filters would leave the query hiding every card.
                 if self.detail_catalog_navigation {
@@ -1184,6 +1251,7 @@ impl LauncherUi {
             && entry.job.is_none()
             && (self.hides_community_apps() || self.origin().is_none_or(|kind| entry.app.kind == kind))
             && !(self.hides_community_apps() && entry.app.kind == AppKind::Community)
+            && self.on_this_page(entry.app)
     }
 
     /// Update every eligible app; used in the compact and full-width toolbars. With batched
@@ -2584,10 +2652,25 @@ enum PinDropAxis {
     Vertical,
 }
 
+/// A group's name on its tab, by `catalog::GROUPS` id.
+fn group_label(id: &str) -> &'static str {
+    match id {
+        "mechanical" => tl!("Mechanical engineering"),
+        "simulation" => tl!("Simulation"),
+        "manufacturing" => tl!("Manufacturing"),
+        "electrical" => tl!("Electrical engineering"),
+        "architecture" => tl!("Architecture"),
+        _ => tl!("General"),
+    }
+}
+
 /// The pages the toolbar's toggle offers, in order: the Craft App Suite, Fonts (desktop only),
 /// and Extensions when its feature flag is enabled.
 fn pages(extensions: bool) -> Vec<(Page, widgets::Cell<'static>)> {
-    let mut pages = vec![(Page::Apps, widgets::Cell { label: tl!("Apps"), tip: tl!("Craft App Suite"), count: None })];
+    let mut pages = vec![
+        (Page::Apps, widgets::Cell { label: tl!("Apps"), tip: tl!("Science and engineering apps"), count: None }),
+        (Page::Tools, widgets::Cell { label: tl!("Tools"), tip: tl!("Smaller utilities"), count: None }),
+    ];
     if cfg!(not(target_arch = "wasm32")) && sciencecraft_launcher_core::catalog::FONTS_PAGE {
         pages.push((Page::Fonts, widgets::Cell { label: tl!("Fonts"), tip: tl!("Fonts for every Craft app"), count: None }));
     }

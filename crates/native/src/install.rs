@@ -5276,7 +5276,7 @@ mod tests {
 
         use super::macos::{Expect, install_dmg, signed_by};
         use super::*;
-        use sciencecraft_launcher_core::catalog::SCIENCECRAFT_TEAM_ID as TEAM_ID;
+        use sciencecraft_launcher_core::catalog::ARTCRAFT_TEAM_ID as TEAM_ID;
 
         fn photocraft() -> &'static CraftApp {
             SUITE.iter().find(|a| a.id == "photocraft").unwrap()

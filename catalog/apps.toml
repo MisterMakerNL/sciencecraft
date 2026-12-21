@@ -16,6 +16,9 @@
 #                 they decide how an installed copy is found and which macOS builds are trusted.
 #                 Without `mac_team` the launcher opens an installed Mac copy but installs none.
 #   desktop_categories, startup_wm_class   Linux menu integration
+#   groups        the tabs it is listed under: mechanical, simulation, manufacturing, electrical,
+#                 architecture, general (crates/core/src/catalog.rs GROUPS); one or more
+#   tool          true for a smaller utility, listed on the Tools page instead of Apps
 
 [[apps]]
 id = "solidcraft"
@@ -34,6 +37,7 @@ msi_publisher = "SolidCraft contributors"
 mac_team = "G5QA5U5X2S"
 desktop_categories = ["Graphics", "Engineering"]
 startup_wm_class = "io.tangencylabs.solidcraft"
+groups = ["mechanical"]
 
 [apps.details]
 headline = "Parametric 3D CAD with an editable feature timeline."
@@ -62,6 +66,7 @@ publisher = "Tangency Labs"
 site = "https://tangency-labs.github.io/fieldcraft/"
 desktop_categories = ["Science", "Engineering"]
 startup_wm_class = "fieldcraft"
+groups = ["simulation"]
 
 [apps.details]
 headline = "Simulate structures, heat and fluids on your own parts."
@@ -90,6 +95,7 @@ publisher = "Tangency Labs"
 site = "https://app.pcbcraft.io"
 desktop_categories = ["Electronics", "Engineering"]
 startup_wm_class = "pcbcraft"
+groups = ["electrical"]
 
 [apps.details]
 headline = "Schematics and circuit boards, for people and agents together."
@@ -119,6 +125,7 @@ site = "https://neotech.github.io/Camcraft/"
 former_ids = ["camcraft-ui"]
 desktop_categories = ["Engineering"]
 startup_wm_class = "camcraft"
+groups = ["manufacturing"]
 
 [apps.details]
 headline = "Turn models into toolpaths and G-code for CNC machines."
@@ -147,6 +154,7 @@ publisher = "Mitcad"
 site = "https://mitcad.org"
 desktop_categories = ["Graphics", "Engineering"]
 startup_wm_class = "mitcad"
+groups = ["mechanical"]
 
 [apps.details]
 headline = "Parametric 3D CAD that opens many formats with their history."
@@ -175,6 +183,7 @@ publisher = "Artis-98"
 site = "https://ic.iiteg.com"
 desktop_categories = ["Graphics", "Engineering"]
 startup_wm_class = "inventcraft"
+groups = ["mechanical"]
 
 [apps.details]
 headline = "Parametric parts, assemblies and drawings."
@@ -203,6 +212,7 @@ publisher = "IngeLibre"
 site = "https://ingetrazo.com"
 desktop_categories = ["Graphics", "Engineering"]
 startup_wm_class = "ingetrazo"
+groups = ["architecture"]
 
 [apps.details]
 headline = "Sketch-like 3D modelling for architecture and engineering."
@@ -230,6 +240,7 @@ kind = "community"
 publisher = "Hakan Seven"
 desktop_categories = ["Graphics", "Engineering"]
 startup_wm_class = "opencadstudio"
+groups = ["general"]
 
 [apps.details]
 headline = "2D drafting and 3D drawing with DWG and DXF."
@@ -258,6 +269,7 @@ publisher = "KoperCAD"
 site = "https://kopercad.com"
 desktop_categories = ["Electronics", "Engineering"]
 startup_wm_class = "kopercad"
+groups = ["electrical"]
 
 [apps.details]
 headline = "Electrical CAD for control cabinets (beta)."
@@ -286,6 +298,7 @@ publisher = "netrondev"
 site = "https://cadrs.net"
 desktop_categories = ["Graphics", "Engineering"]
 startup_wm_class = "cadrs"
+groups = ["mechanical"]
 
 [apps.details]
 headline = "Parametric, feature-based CAD in Rust."

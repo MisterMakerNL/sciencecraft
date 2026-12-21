@@ -12,7 +12,7 @@ use ed25519_dalek::{Signature, VerifyingKey, pkcs8::DecodePublicKey};
 use serde::Deserialize;
 use sha2::{Digest, Sha256};
 
-use crate::catalog::{AppKind, CraftApp, SCIENCECRAFT_TEAM_ID, SUITE};
+use crate::catalog::{ARTCRAFT_TEAM_ID, AppKind, CraftApp, SUITE};
 use crate::details::{AppDetails, Feature, Shot};
 
 /// Where a newer signed catalog will be published. ScienceCraft has no website yet: `.invalid`
@@ -85,6 +85,10 @@ struct Record {
     nightly_icon_sha256: Option<String>,
     desktop_categories: Vec<String>,
     startup_wm_class: String,
+    #[serde(default)]
+    groups: Vec<String>,
+    #[serde(default)]
+    tool: bool,
     details: Option<Page>,
 }
 
@@ -249,6 +253,8 @@ impl VerifiedCatalog {
                 bundle: record.bundle.map(intern),
                 site: record.site.map(intern),
                 mac_team: record.mac_team.map(intern),
+                groups: intern_list(record.groups),
+                tool: record.tool,
             });
         }
         for app in &SUITE {
@@ -345,7 +351,7 @@ fn valid_record(r: &Record) -> bool {
         || r.publisher != "ArtCraft"
         || r.msi_publisher.is_some()
         || r.bundle.is_some()
-        || r.mac_team.as_deref() != Some(SCIENCECRAFT_TEAM_ID)
+        || r.mac_team.as_deref() != Some(ARTCRAFT_TEAM_ID)
         || !r.former_ids.is_empty()
         || !r.former_names.is_empty()
         || !r.former_bundles.is_empty()

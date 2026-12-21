@@ -7048,9 +7048,54 @@ fn search_results(h: &Harness<'static, Option<LauncherUi>>) -> Option<egui::Rect
 
 /// The search popup's toggle buttons under the field, as (label, on, height): the scope buttons
 /// in its heading row and the result rows.
+/// The group tabs show only that group's apps, and the Tools page lists tools only (none of the
+/// catalog's apps is one, so it is empty), then Apps shows the chosen group again.
+#[test]
+fn group_tabs_and_the_tools_page_filter_the_catalog() {
+    let (mut h, _) = harness(ViewMode::Grid, egui::Theme::Dark, true);
+    h.set_size(egui::vec2(1500.0, 1300.0));
+    h.run_steps(6);
+    let visible = |h: &Harness<'static, Option<LauncherUi>>| h.state().as_ref().unwrap().visible_ids_for_test();
+    let all = visible(&h);
+    assert!(all.contains(&"pcbcraft") && all.contains(&"solidcraft"), "{all:?}");
+
+    h.get_by_role_and_label(egui::accesskit::Role::Button, "Electrical engineering").click();
+    h.run_steps(4);
+    snapshot(&mut h, "groups-electrical");
+    let mut electrical = visible(&h);
+    electrical.sort_unstable();
+    assert_eq!(electrical, ["kopercad", "pcbcraft"]);
+
+    h.get_by_role_and_label(egui::accesskit::Role::Button, "Tools").click();
+    h.run_steps(4);
+    snapshot(&mut h, "tools-page");
+    assert!(visible(&h).is_empty(), "no catalog app is a tool: {:?}", visible(&h));
+    h.get_by_label_contains("No tools yet");
+
+    h.get_by_role_and_label(egui::accesskit::Role::Button, "Apps").click();
+    h.run_steps(4);
+    let mut back = visible(&h);
+    back.sort_unstable();
+    assert_eq!(back, ["kopercad", "pcbcraft"], "the group tab is kept");
+}
+
+/// The group tabs over the grid: toggles too, lying under the search popup, but not its buttons.
+const GROUP_TABS: [&str; 9] = [
+    "All apps",
+    "All groups",
+    "All tools",
+    "Mechanical engineering",
+    "Simulation",
+    "Manufacturing",
+    "Electrical engineering",
+    "Architecture",
+    "General",
+];
+
 fn search_popup_toggles(h: &Harness<'static, Option<LauncherUi>>, field_rect: egui::Rect) -> Vec<(String, bool, f32)> {
     h.query_all_by_role(egui::accesskit::Role::Button)
         .filter(|n| n.accesskit_node().toggled().is_some() && n.rect().top() >= field_rect.bottom() && n.rect().left() >= field_rect.left() - 1.0)
+        .filter(|n| !GROUP_TABS.contains(&n.accesskit_node().label().unwrap_or_default().as_str()))
         .map(|n| {
             let node = n.accesskit_node();
             (node.label().unwrap_or_default(), node.toggled() == Some(egui::accesskit::Toggled::True), n.rect().height())
@@ -7705,6 +7750,7 @@ fn search_scoped_to_fonts_waits_for_the_fonts_and_keeps_the_keyboard_in_the_fiel
         h.query_all_by_role(egui::accesskit::Role::Button)
             .filter(|n| n.accesskit_node().toggled().is_some() && n.rect().top() >= field_rect.bottom() && n.rect().left() >= field_rect.left() - 1.0)
             .filter(|n| !["All", "Apps", "Fonts", "Extensions"].contains(&n.accesskit_node().label().unwrap_or_default().as_str()))
+            .filter(|n| !GROUP_TABS.contains(&n.accesskit_node().label().unwrap_or_default().as_str()))
             .map(|n| (n.accesskit_node().label().unwrap_or_default(), n.accesskit_node().is_focused()))
             .collect::<Vec<_>>()
     };

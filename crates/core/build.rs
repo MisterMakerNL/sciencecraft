@@ -46,6 +46,10 @@ struct App {
     mac_team: Option<String>,
     mac_bundle_name: Option<String>,
     icon_sha256: String,
+    #[serde(default)]
+    groups: Vec<String>,
+    #[serde(default)]
+    tool: bool,
     details: Option<Details>,
 }
 
@@ -185,7 +189,7 @@ fn main() -> Result<(), Box<dyn Error>> {
 
         writeln!(
             apps,
-            "CraftApp {{ id: {:?}, name: {:?}, tagline: {:?}, color: {:?}, ink_light: {:?}, ink_dark: {:?}, repo: {:?}, former_repo: {}, former_ids: {}, former_names: {}, kind: AppKind::{kind}, publisher: {:?}, msi_publisher: {}, bundle: {}, former_bundles: {}, site: {}, mac_team: {}, mac_bundle_name: {} }},",
+            "CraftApp {{ id: {:?}, name: {:?}, tagline: {:?}, color: {:?}, ink_light: {:?}, ink_dark: {:?}, repo: {:?}, former_repo: {}, former_ids: {}, former_names: {}, kind: AppKind::{kind}, publisher: {:?}, msi_publisher: {}, bundle: {}, former_bundles: {}, site: {}, mac_team: {}, mac_bundle_name: {}, groups: {}, tool: {} }},",
             app.id,
             app.name,
             app.tagline,
@@ -202,7 +206,9 @@ fn main() -> Result<(), Box<dyn Error>> {
             slice(&app.former_bundles),
             optional(&app.site),
             optional(&app.mac_team),
-            optional(&app.mac_bundle_name)
+            optional(&app.mac_bundle_name),
+            slice(&app.groups),
+            app.tool
         )?;
         if let Some(d) = &app.details {
             write!(

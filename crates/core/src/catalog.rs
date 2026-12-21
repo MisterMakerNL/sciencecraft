@@ -55,7 +55,23 @@ pub struct CraftApp {
     /// while those builds carry no signature the launcher can check: it then opens a copy that's
     /// there and links to the releases, but installs nothing.
     pub mac_team: Option<&'static str>,
+    /// The groups it is listed under, by [`GROUPS`] id (`mechanical`, `electrical`…). One app can be
+    /// in several; an unknown id is ignored.
+    pub groups: &'static [&'static str],
+    /// A smaller utility, listed on the Tools page instead of Apps.
+    pub tool: bool,
 }
+
+/// The groups the Apps and Tools pages filter by, in tab order: (id, English name; the UI
+/// translates the name). An app names its groups in `catalog/apps.toml`.
+pub const GROUPS: [(&str, &str); 6] = [
+    ("mechanical", "Mechanical engineering"),
+    ("simulation", "Simulation"),
+    ("manufacturing", "Manufacturing"),
+    ("electrical", "Electrical engineering"),
+    ("architecture", "Architecture"),
+    ("general", "General"),
+];
 
 impl CraftApp {
     /// This app has a separate Nightly destination on every host, even where installation refuses.
@@ -154,16 +170,18 @@ const fn app(
         bundle: None,
         former_bundles: &[],
         site: None,
-        mac_team: Some(SCIENCECRAFT_TEAM_ID),
+        mac_team: Some(ARTCRAFT_TEAM_ID),
+        groups: &[],
+        tool: false,
     }
 }
 
 // The bundled suite, in website display order, then the approved community apps.
 include!(concat!(env!("OUT_DIR"), "/catalog.rs"));
 
-/// The Apple Developer team that signs every official Craft App and ScienceCraft (Learning
-/// Machines LLC): the macOS side of the Windows publisher check.
-pub const SCIENCECRAFT_TEAM_ID: &str = "DJ6XS33FX8";
+/// The Apple Developer team that signs every official ArtCraft Craft App (Learning Machines LLC):
+/// the macOS side of the Windows publisher check. ScienceCraft's own builds are not signed by it.
+pub const ARTCRAFT_TEAM_ID: &str = "DJ6XS33FX8";
 
 /// ScienceCraft's own links: website, GitHub and Discord. `None` hides that link everywhere (the
 /// catalog footer, Settings and the tray menu): ScienceCraft has none of them yet. The tests' build
