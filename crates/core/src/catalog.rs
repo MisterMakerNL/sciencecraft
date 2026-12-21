@@ -188,6 +188,11 @@ pub const DISCORD_URL: Option<&str> = Some("https://discord.gg/38SwCMqPv");
 /// Deep link into the Discord application for the same invite; `Some` exactly when [`DISCORD_URL`] is.
 pub const DISCORD_APP_URL: Option<&str> = Some("discord://-/invite/38SwCMqPv");
 
+/// Whether the launcher shows its Fonts page (a font manager for the Craft apps, fed by ArtCraft's
+/// font services): its tab, its Settings category, font search results and the start-up font index
+/// load. Off in ScienceCraft. The tests' build keeps it on, so that code stays tested.
+pub const FONTS_PAGE: bool = cfg!(feature = "sample-apps");
+
 /// Whether the launcher looks for newer versions of itself. Off until ScienceCraft publishes its
 /// own releases: [`LAUNCHER`] still names ScienceCraft's repository, so an update from there
 /// would replace ScienceCraft with ScienceCraft. The tests' build turns it on, so the update

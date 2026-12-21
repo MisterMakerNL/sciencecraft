@@ -49,9 +49,11 @@ use std::time::{Duration, Instant};
 
 use sciencecraft_launcher_core::version::{self, Version};
 
-const PORT: u16 = 47_413;
+/// ScienceCraft's own port: ArtCraft Launcher uses 47 413 and 47 414, and the two must never take
+/// each other for an older copy of themselves (the handshake below asks an older copy to quit).
+const PORT: u16 = 47_431;
 /// The port inside WSL, so a WSL launcher never holds the Windows launcher's [`PORT`].
-const WSL_PORT: u16 = 47_414;
+const WSL_PORT: u16 = 47_432;
 /// What launchers before the version handshake send (and still the answer to an unknown peer).
 const SHOW: &[u8] = b"sciencecraft-launcher:show";
 /// `hello <version> <nonce>`: a second start introduces itself with its version and client nonce.

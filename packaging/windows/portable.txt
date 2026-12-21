@@ -1,9 +1,9 @@
 ScienceCraft portable mode
 
 While this file sits next to sciencecraft-launcher.exe, ScienceCraft keeps its settings, its
-download cache and its record of installed apps in the ScienceCraftLauncherData folder beside it, and
-writes nothing to %APPDATA%. Copy the whole folder to move ScienceCraft with its settings.
+download cache and its record of installed apps in the ScienceCraftData folder beside it, and
+writes nothing to %LOCALAPPDATA%. Copy the whole folder to move ScienceCraft with its settings.
 
-Delete this file to use the normal per-user settings folder (%APPDATA%\ScienceCraft) instead.
-If ScienceCraftLauncherData can't be written (for example on a read-only drive), ScienceCraft says
-so and uses %APPDATA%\ScienceCraft instead.
+Delete this file to use the normal per-user settings folder (%LOCALAPPDATA%\ScienceCraft) instead.
+If ScienceCraftData can't be written (for example on a read-only drive), ScienceCraft says
+so and uses %LOCALAPPDATA%\ScienceCraft instead.

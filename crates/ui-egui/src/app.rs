@@ -1753,7 +1753,9 @@ impl LauncherUi {
     }
 
     pub fn set_page(&mut self, page: Page) {
-        self.page = if (cfg!(target_arch = "wasm32") && page == Page::Fonts) || (page == Page::Extensions && !self.flags.extensions) {
+        self.page = if (page == Page::Fonts && (cfg!(target_arch = "wasm32") || !sciencecraft_launcher_core::catalog::FONTS_PAGE))
+            || (page == Page::Extensions && !self.flags.extensions)
+        {
             Page::Apps
         } else {
             page
@@ -1797,6 +1799,9 @@ impl LauncherUi {
     /// asks for a frame then, because an idle window draws none.
     #[cfg(not(target_arch = "wasm32"))]
     pub fn warm_up_fonts(&mut self, now: f64) -> Option<std::time::Duration> {
+        if !sciencecraft_launcher_core::catalog::FONTS_PAGE {
+            return None; // No Fonts page: no font indexes to read.
+        }
         self.fonts.warm_up(now).map(std::time::Duration::from_secs_f64)
     }
 

@@ -559,7 +559,7 @@ impl LauncherUi {
         let margin = egui::Margin { left: 32, right: if show_shortcut { 54 } else { 10 }, top: 0, bottom: 0 };
         let search_hint = if self.flags.extensions {
             tl!("Search apps, fonts, extensions")
-        } else if cfg!(not(target_arch = "wasm32")) {
+        } else if cfg!(not(target_arch = "wasm32")) && sciencecraft_launcher_core::catalog::FONTS_PAGE {
             tl!("Search apps, fonts")
         } else {
             tl!("Search apps")
@@ -648,7 +648,7 @@ impl LauncherUi {
         )];
         #[cfg(not(target_arch = "wasm32"))]
         {
-            if wanted(Scope::Fonts) {
+            if sciencecraft_launcher_core::catalog::FONTS_PAGE && wanted(Scope::Fonts) {
                 let fonts = self.fonts.search(&query, Scope::Fonts.limit(scope, 3));
                 // The search starts the Fonts page's background load when nothing has yet. Its threads
                 // cannot wake the window, so look again shortly: the font hits arrive with the indexes.
@@ -2588,7 +2588,7 @@ enum PinDropAxis {
 /// and Extensions when its feature flag is enabled.
 fn pages(extensions: bool) -> Vec<(Page, widgets::Cell<'static>)> {
     let mut pages = vec![(Page::Apps, widgets::Cell { label: tl!("Apps"), tip: tl!("Craft App Suite"), count: None })];
-    if cfg!(not(target_arch = "wasm32")) {
+    if cfg!(not(target_arch = "wasm32")) && sciencecraft_launcher_core::catalog::FONTS_PAGE {
         pages.push((Page::Fonts, widgets::Cell { label: tl!("Fonts"), tip: tl!("Fonts for every Craft app"), count: None }));
     }
     if extensions {
