@@ -269,6 +269,9 @@ pub struct ReleaseQuery {
     pub former_repo: Option<String>,
     /// Who is waiting for the answer, when the GitHub budget runs short.
     pub priority: Priority,
+    /// The app's [`release_index`](crate::CraftApp::release_index): when set, its releases are
+    /// read from that download server instead of GitHub.
+    pub index: Option<String>,
 }
 
 /// Who a GitHub request is for, most urgent first. When the GitHub budget runs short, the less
@@ -298,6 +301,7 @@ impl ReleaseQuery {
             separate_nightly: app.has_separate_nightly_channel(),
             former_repo: app.former_repo.map(str::to_string),
             priority: Priority::User,
+            index: app.release_index.map(str::to_string),
         }
     }
 
@@ -309,7 +313,13 @@ impl ReleaseQuery {
     /// The same question about the former repo, when there is one. Its answer's downloads must be
     /// under the former repo, as for any repo asked.
     pub fn former(&self) -> Option<Self> {
-        self.former_repo.clone().map(|repo| Self { repo, separate_nightly: self.separate_nightly, former_repo: None, priority: self.priority })
+        self.former_repo.clone().map(|repo| Self {
+            repo,
+            separate_nightly: self.separate_nightly,
+            former_repo: None,
+            priority: self.priority,
+            index: None,
+        })
     }
 }
 

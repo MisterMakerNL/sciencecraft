@@ -70,6 +70,13 @@ pub struct CraftApp {
     /// The Windows program to start when it isn't `<id>.exe` (Dutchman's `dutchman.exe` is its
     /// command-line tool; the app is `dutchman-gui.exe`), without `.exe`.
     pub program: Option<&'static str>,
+    /// A download server that lists its builds in place of GitHub releases. Only Blender's
+    /// ([`crate::release_index::BLENDER_INDEX`]) is read; the builds are still checked against
+    /// the checksums it publishes.
+    pub release_index: Option<&'static str>,
+    /// On Windows, installs only its portable build, never its installer (Blender's installer is
+    /// for all users and needs an administrator).
+    pub portable_only: bool,
     /// An icon ScienceCraft may show but not ship (SolidCraft's is under its brand licence): the
     /// address of the PNG in the app's own repository at a pinned commit, and its SHA-256. It is
     /// downloaded when the launcher runs and shown only when it matches; until then, the bundled
@@ -115,6 +122,9 @@ impl CraftApp {
     }
 
     pub fn releases_url(&self) -> String {
+        if let Some(index) = self.release_index {
+            return index.to_string();
+        }
         format!("https://github.com/{}/releases", self.repo)
     }
 
@@ -129,7 +139,8 @@ impl CraftApp {
 
     /// Whether the launcher installs this app from a `kind` package.
     pub fn installs(&self, kind: crate::PackageKind) -> bool {
-        kind != crate::PackageKind::Dmg || self.mac_team.is_some()
+        (kind != crate::PackageKind::Dmg || self.mac_team.is_some())
+            && !(self.portable_only && matches!(kind, crate::PackageKind::Msi | crate::PackageKind::SetupExe))
     }
 
     /// Whether this app runs on the given operating system.
@@ -209,6 +220,8 @@ const fn app(
         web_app: None,
         download_page: None,
         program: None,
+        release_index: None,
+        portable_only: false,
         remote_icon: None,
     }
 }

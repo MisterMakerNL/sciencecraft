@@ -600,6 +600,22 @@ impl Http {
         Self::get_bytes_with(&self.no_redirect, url, max)
     }
 
+    /// A file listing or checksum file on a publisher's download server (Blender's): only at or
+    /// under [`BLENDER_INDEX`](sciencecraft_launcher_core::release_index::BLENDER_INDEX), with no
+    /// redirect followed, at most `max` bytes. `None` when the server has no such file.
+    pub fn get_index_bytes(&self, url: &str, max: usize) -> Result<Option<Vec<u8>>, String> {
+        #[cfg(any(test, feature = "test-support"))]
+        if let Some(transport) = &self.test_transport {
+            transport.requests.lock().unwrap_or_else(std::sync::PoisonError::into_inner).push(url.into());
+            return (transport.get)(url, max).map_err(|e| e.why);
+        }
+        let index = sciencecraft_launcher_core::release_index::BLENDER_INDEX;
+        if url != index && !sciencecraft_launcher_core::release::download_url_under_mirror(url, index) {
+            return Err(format!("{url} is not on the download server the launcher reads"));
+        }
+        Self::get_bytes_with(&self.no_redirect, url, max).map_err(|e| e.why)
+    }
+
     fn get_bytes_with(agent: &ureq::Agent, url: &str, max: usize) -> Result<Option<Vec<u8>>, FeedError> {
         Self::get_bytes_scoped(agent, url, max).map_err(|(error, _)| error)
     }
@@ -2043,6 +2059,22 @@ pub(crate) mod tests {
         let mut enc = flate2::write::GzEncoder::new(Vec::new(), flate2::Compression::default());
         enc.write_all(data).unwrap();
         enc.finish().unwrap()
+    }
+
+    /// Listings and checksum files are read only from Blender's release folder, so a catalog
+    /// entry can't send the launcher to read another server.
+    #[test]
+    fn the_download_server_fetch_stays_on_its_server() {
+        let http = Http::new().unwrap();
+        for url in [
+            "https://example.invalid/release/",
+            "https://download.blender.org/release/../source/",
+            "https://download.blender.org/release/Blender5.3/x.sha256?y",
+            "http://download.blender.org/release/",
+            "https://download.blender.org/source/",
+        ] {
+            assert!(matches!(http.get_index_bytes(url, 10), Err(why) if why.contains("not on the download server")), "{url}");
+        }
     }
 
     /// Live: a real Craft App release asset (`cargo test -p sciencecraft-launcher-native -- --ignored`).

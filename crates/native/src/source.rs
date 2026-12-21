@@ -18,6 +18,7 @@ use std::sync::{Mutex, PoisonError};
 
 use sciencecraft_launcher_core::protocol::{LatestRelease, Source};
 use sciencecraft_launcher_core::release::{self, Release, ReleaseQuery};
+use sciencecraft_launcher_core::release_index;
 use serde::{Deserialize, Serialize};
 
 use crate::http::{Fetched, Http};
@@ -143,6 +144,9 @@ pub struct GitHubSource {
     /// Held across taking a snapshot of `cache` and writing it, so writes from several worker
     /// threads land in the order they were taken and an older snapshot never replaces a newer one.
     saving: Mutex<()>,
+    /// The last release read from each publisher download server ([`ReleaseQuery::index`]), for
+    /// the first paint and for when the server can't be reached.
+    index_answers: Mutex<BTreeMap<String, Release>>,
 }
 
 /// The cache key for `repo` under one pre-release setting. Stable keeps the repo as the key
@@ -162,7 +166,52 @@ impl GitHubSource {
             over_budget_until: Mutex::new(None),
             pages_quiet_until: Mutex::new(None),
             saving: Mutex::new(()),
+            index_answers: Mutex::new(BTreeMap::new()),
         }
+    }
+
+    /// The newest release on a publisher's download server: its newest series folder, that
+    /// folder's newest stable version, and every build the version's checksum file lists. Only
+    /// Blender's server is read ([`release_index::BLENDER_INDEX`]); its builds start `blender-`.
+    fn index_release(&self, index: &str) -> Result<Release, String> {
+        if index != release_index::BLENDER_INDEX {
+            return Err(format!("{index} isn't a download server the launcher can read"));
+        }
+        let stems = ["blender"];
+        let text = |url: &str| -> Result<String, String> {
+            let bytes = self.http.get_index_bytes(url, release_index::MAX_LISTING_BYTES)?.ok_or_else(|| format!("{url} was not found"))?;
+            String::from_utf8(bytes).map_err(|_| format!("{url} is not text"))
+        };
+        let top = release_index::listing(&text(index)?);
+        let series = release_index::newest_series(&top).ok_or("the download server lists no release folder")?;
+        let folder = format!("{index}{series}");
+        let entries = release_index::listing(&text(&folder)?);
+        let version = release_index::newest_version(&entries, &stems).ok_or("the release folder lists no build")?;
+        let sums = release_index::sums(&text(&format!("{folder}{}", release_index::sums_name(stems[0], &version)))?);
+        let found = release_index::release(&folder, &version, &entries, &sums, &stems);
+        if found.assets.is_empty() {
+            return Err(format!("no checked build of {version} is listed"));
+        }
+        self.index_answers.lock().unwrap_or_else(PoisonError::into_inner).insert(index.to_string(), found.clone());
+        Ok(found)
+    }
+
+    fn saved_index_release(&self, index: &str) -> Option<Release> {
+        self.index_answers.lock().unwrap_or_else(PoisonError::into_inner).get(index).cloned()
+    }
+
+    /// The answer for an app whose builds are on its publisher's server. It is reported as GitHub's,
+    /// the source every other app was checked with, so the footer's "checked with" line stays true
+    /// for them.
+    fn index_answer(&self, index: &str) -> Answer {
+        let latest = match self.index_release(index) {
+            Ok(found) => LatestRelease::Found(found),
+            Err(why) => {
+                log::warn!("{index}: {why}");
+                self.saved_index_release(index).map_or(LatestRelease::Failed(why), LatestRelease::Found)
+            }
+        };
+        Answer { latest, source: Source::GitHubApi }
     }
 
     fn entry(&self, query: &ReleaseQuery, prereleases: bool) -> Option<Entry> {
@@ -527,14 +576,24 @@ impl ReleaseSource for GitHubSource {
     }
 
     fn versions_within(&self, query: &ReleaseQuery, max_age: i64) -> Result<Vec<Release>, String> {
+        if let Some(index) = &query.index {
+            // The server is asked for its newest build only: that is the one version offered.
+            return self.index_release(index).or_else(|why| self.saved_index_release(index).ok_or(why)).map(|found| vec![found]);
+        }
         with_former(query, |q| self.versions_in(q, max_age), |list| list.as_ref().is_ok_and(Vec::is_empty))
     }
 
     fn latest(&self, query: &ReleaseQuery, prereleases: bool) -> Answer {
+        if let Some(index) = &query.index {
+            return self.index_answer(index);
+        }
         with_former(query, |q| self.latest_in(q, prereleases), |a| a.latest == LatestRelease::None)
     }
 
     fn cached(&self, query: &ReleaseQuery, prereleases: bool) -> Option<LatestRelease> {
+        if let Some(index) = &query.index {
+            return self.saved_index_release(index).map(LatestRelease::Found);
+        }
         with_former(query, |q| self.cached_in(q, prereleases), |c| matches!(c, None | Some(LatestRelease::None)))
     }
 
@@ -582,7 +641,7 @@ mod tests {
 
     /// PhotoCraft's own repo has the separate channel; any other repo in these tests does not.
     fn q(repo: &str) -> ReleaseQuery {
-        ReleaseQuery { repo: repo.into(), separate_nightly: repo == REPO, former_repo: None, priority: Default::default() }
+        ReleaseQuery { repo: repo.into(), separate_nightly: repo == REPO, former_repo: None, priority: Default::default(), index: None }
     }
 
     const REPO: &str = "storytold/photocraft";
@@ -1173,5 +1232,57 @@ mod tests {
         );
         assert!(matches!(answer.latest, LatestRelease::Failed(_)));
         assert_eq!(asked.get(), 1);
+    }
+
+    /// Blender's builds are read from its own download server, never from GitHub: the newest
+    /// series folder, its newest version and that version's checksums. When the server can't be
+    /// reached later, the answer it gave stands in.
+    #[test]
+    fn a_download_server_app_is_answered_from_its_server_with_checksums() {
+        let index = release_index::BLENDER_INDEX;
+        let up = std::sync::Arc::new(std::sync::atomic::AtomicBool::new(true));
+        let requests = std::sync::Arc::new(Mutex::new(Vec::new()));
+        let serving = up.clone();
+        let http = Http::new().unwrap().without_token().with_test_transport(requests.clone(), move |url, _| {
+            if !serving.load(std::sync::atomic::Ordering::SeqCst) {
+                return Err(crate::http::FeedError::failed("connection refused"));
+            }
+            let body = match url.strip_prefix(index) {
+                Some("") => {
+                    "<a href=\"Blender5.2/\">Blender5.2/</a>  01-Jun-2026 10:00  -
+<a href=\"Blender5.3/\">Blender5.3/</a>  08-Dec-2026 10:00  -
+"
+                }
+                Some("Blender5.3/") => concat!(
+                    "<a href=\"blender-5.3.1-windows-x64.zip\">blender-5.3.1-windows-x64.zip</a>  08-Dec-2026 10:09  425321584
+",
+                    "<a href=\"blender-5.3.1-windows-x64.msi\">blender-5.3.1-windows-x64.msi</a>  08-Dec-2026 10:07  383569920
+",
+                    "<a href=\"blender-5.3.1.sha256\">blender-5.3.1.sha256</a>  08-Dec-2026 10:01  777
+",
+                ),
+                Some("Blender5.3/blender-5.3.1.sha256") => concat!(
+                    "7545c1e6e505297e8ba63d2cd6939daeba6c90c91946a8f6b7ef741e334b8005  blender-5.3.1-windows-x64.zip
+",
+                    "7fee8f729b655c758097c70800d0e9c582f7308b6c619647d1cf0bfbe423e8b0  blender-5.3.1-windows-x64.msi
+",
+                ),
+                _ => return Ok(None),
+            };
+            Ok(Some(body.as_bytes().to_vec()))
+        });
+        let dir = tempfile::tempdir().unwrap();
+        let source = GitHubSource::new(http, dir.path().join("releases.json"));
+        let query = ReleaseQuery { index: Some(index.to_string()), ..q("blender/blender") };
+        let LatestRelease::Found(found) = source.latest(&query, false).latest else { panic!("no release from the server") };
+        assert_eq!(found.version.as_ref().map(ToString::to_string).as_deref(), Some("5.3.1"));
+        assert_eq!(found.assets.len(), 2);
+        assert!(found.assets.iter().all(|a| a.url.starts_with(&format!("{index}Blender5.3/")) && a.sha256.is_some() && a.size > 0));
+        assert!(requests.lock().unwrap().iter().all(|url| url.starts_with(index)), "GitHub is not asked");
+
+        up.store(false, std::sync::atomic::Ordering::SeqCst);
+        let LatestRelease::Found(again) = source.latest(&query, false).latest else { panic!("the saved answer stands in") };
+        assert_eq!(again, found);
+        assert!(matches!(source.cached(&query, false), Some(LatestRelease::Found(_))));
     }
 }

@@ -23,6 +23,9 @@
 #   download_page the publisher's own download page, for an app whose builds aren't GitHub release
 #                 files the launcher can install: its button opens this page instead of installing
 #   program       the Windows program to start when it isn't `<id>.exe` (without `.exe`)
+#   release_index a download server that lists the builds instead of GitHub releases; only
+#                 Blender's, https://download.blender.org/release/, is understood
+#   portable_only on Windows, install only the portable build, never the installer
 #   remote_icon_url, remote_icon_sha256   an icon shown but not shipped (its licence doesn't allow
 #                 bundling it): a raw.githubusercontent.com address at a pinned commit and its SHA-256
 
@@ -338,15 +341,17 @@ ink_dark = [245, 175, 110]
 repo = "blender/blender"
 kind = "community"
 publisher = "Blender Foundation"
+msi_publisher = "Blender Foundation"
 site = "https://www.blender.org"
-download_page = "https://www.blender.org/download/"
+release_index = "https://download.blender.org/release/"
+portable_only = true
 desktop_categories = ["Graphics", "3DGraphics"]
 startup_wm_class = "blender"
 groups = ["visualization"]
 
 [apps.details]
 headline = "3D creation, from modelling to the final render."
-about = "A free 3D suite for modelling, sculpting, rendering and animation. Blender publishes its builds on its own website, not on GitHub, so ScienceCraft links to its download page instead of installing it."
+about = "A free 3D suite for modelling, sculpting, rendering and animation. Blender publishes its builds on its own download server, not on GitHub: ScienceCraft installs the portable build from download.blender.org and checks it against the checksums Blender publishes there."
 platforms = "macOS, Windows, Linux"
 [[apps.details.features]]
 title = "Modelling and sculpting"

@@ -450,7 +450,7 @@ impl LauncherUi {
                         vec2((ui.available_width() - button_w - 16.0).max(120.0), 0.0),
                         egui::Label::new(
                             RichText::new(tl!(
-                                "These apps come straight from their publishers' releases on GitHub. ScienceCraft only checks that each download matches the file its publisher published. It does not make, review or support the apps and takes no responsibility for them: you install and use them at your own risk."
+                                "These apps come straight from their publishers' releases on GitHub (Blender: download.blender.org). ScienceCraft only checks that each download matches the file its publisher published. It does not make, review or support the apps and takes no responsibility for them: you install and use them at your own risk."
                             ))
                             .color(t.ink_strong),
                         )

@@ -22,6 +22,7 @@ pub mod picture;
 pub mod platform;
 pub mod protocol;
 pub mod release;
+pub mod release_index;
 pub mod rollback;
 pub mod status;
 pub mod time;

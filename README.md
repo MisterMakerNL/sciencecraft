@@ -27,7 +27,7 @@
 > apps and takes no responsibility for them: you install and use them at your own risk. The app
 > shows this notice too, until you acknowledge it.
 
-Every app below publishes its own builds on GitHub, each in its own way. ScienceCraft lists them in
+Every app below publishes its own builds, on GitHub (Blender on its own download server), each in its own way. ScienceCraft lists them in
 one window, shows which ones you have and which version, downloads each app's **official build**
 for your system from that app's own releases, checks it against its SHA-256 checksum, installs it
 and tells you when an update is out. ScienceCraft never rebuilds or changes the apps.
@@ -48,7 +48,7 @@ Every app is reviewed before it is added. Each is made by its own publisher, und
 | [InventCraft](https://github.com/Artis-98/inventcraft) | Parametric parts and assemblies | Artis-98 | Installer (.exe) |
 | [IngeTrazo](https://github.com/ingelibre/ingetrazo) | 3D modelling for architecture and engineering | IngeLibre | Installer (.exe) |
 | [KoperCAD](https://github.com/Herepiggypiggypiggy/KoperCad) | Electrical cabinet design (beta) | KoperCAD | Link to its releases (test builds only) |
-| [Blender](https://github.com/blender/blender) | 3D modelling, rendering and animation | Blender Foundation | Link to blender.org (no GitHub builds) |
+| [Blender](https://github.com/blender/blender) | 3D modelling, rendering and animation | Blender Foundation | Portable (.zip), from download.blender.org |
 | [IfcOpenShell](https://github.com/IfcOpenShell/IfcOpenShell) | IFC toolkit and the Bonsai BIM add-on for Blender | IfcOpenShell contributors | Link to Bonsai's install guide (a Blender add-on) |
 
 On Windows, an app's own installer (`.msi`, or a `setup.exe` made with Inno Setup or NSIS, run
@@ -63,8 +63,11 @@ Electrical engineering (PCBCraft, KoperCAD), Architecture (IngeTrazo, IfcOpenShe
 (Blender, IfcOpenShell) and General (OpenCADStudio). An app can be in more than one group.
 
 SolidCraft, FieldCraft, PCBCraft, cadrs and OpenCADStudio also run in a browser: their details page
-and menu have **Open in browser**. Blender and IfcOpenShell publish no builds ScienceCraft can
-install, so their button opens the publisher's own download page instead.
+and menu have **Open in browser**. Blender publishes its builds on its own download server instead of GitHub, so ScienceCraft reads
+https://download.blender.org/release/ for the newest version and installs its portable `.zip`
+(Blender's installer is for all users and needs an administrator), checked against the `.sha256`
+file Blender publishes beside it. IfcOpenShell's Bonsai is a Blender add-on, so its button opens
+Bonsai's installation guide instead.
 
 | Office app | What it is for | By | Windows install |
 |---|---|---|---|
