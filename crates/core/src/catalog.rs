@@ -58,9 +58,20 @@ pub struct CraftApp {
     /// The groups it is listed under, by [`GROUPS`] id (`mechanical`, `electrical`…). One app can be
     /// in several; an unknown id is ignored.
     pub groups: &'static [&'static str],
-    /// A smaller utility, listed on the Tools page instead of Apps.
-    pub tool: bool,
+    /// The page it is listed on, by [`SECTIONS`] id: `science` (the default), `office`, `business`
+    /// or `tool`.
+    pub section: &'static str,
+    /// Where it runs in a browser, when it has a hosted web version: shown as "Open in browser".
+    pub web_app: Option<&'static str>,
 }
+
+/// Whether the Apps page offers the origin tabs (All apps, official, Community) and "Hide community
+/// apps". Off in ScienceCraft, whose sections and groups sort the apps instead; the tests' build
+/// keeps them, so their code stays tested.
+pub const ORIGIN_TABS: bool = cfg!(feature = "sample-apps");
+
+/// The pages the catalog is split into, in header order: (id, English name; the UI translates).
+pub const SECTIONS: [(&str, &str); 4] = [("science", "Science apps"), ("office", "Office apps"), ("business", "Business apps"), ("tool", "Tools")];
 
 /// The groups the Apps and Tools pages filter by, in tab order: (id, English name; the UI
 /// translates the name). An app names its groups in `catalog/apps.toml`.
@@ -172,7 +183,8 @@ const fn app(
         site: None,
         mac_team: Some(ARTCRAFT_TEAM_ID),
         groups: &[],
-        tool: false,
+        section: "science",
+        web_app: None,
     }
 }
 

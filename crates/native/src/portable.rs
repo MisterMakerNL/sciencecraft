@@ -111,8 +111,9 @@ impl Drop for Staging {
 
 /// Unpacks a portable build into `destination`: a ZIP, or a `.tar.xz` (told apart by their first
 /// bytes, not their names). Both refuse unsafe paths, links, duplicate names and archives over
-/// [`MAX_FILES`] files or [`MAX_BYTES`] unpacked. Returns the files and every entry.
-fn extract(file: &Path, destination: &Path) -> Result<(Vec<PathBuf>, Vec<PathBuf>), String> {
+/// [`MAX_FILES`] files or [`MAX_BYTES`] unpacked. A portable build that is one program
+/// (`OpenCADStudio-…-portable.exe`) is copied in as `<app_id>.exe`. Returns the files and every entry.
+fn extract(file: &Path, destination: &Path, app_id: &str) -> Result<(Vec<PathBuf>, Vec<PathBuf>), String> {
     let mut magic = [0u8; 6];
     {
         use std::io::Read;
@@ -120,6 +121,14 @@ fn extract(file: &Path, destination: &Path) -> Result<(Vec<PathBuf>, Vec<PathBuf
         let read = opened.read(&mut magic).map_err(|e| e.to_string())?;
         if read == magic.len() && magic == XZ_MAGIC {
             return extract_tar_xz(file, destination);
+        }
+        if read >= 2 && magic[..2] == *b"MZ" {
+            let name = PathBuf::from(format!("{app_id}.exe"));
+            if std::fs::metadata(file).map_err(|e| e.to_string())?.len() > MAX_BYTES {
+                return Err("The portable program is too large.".into());
+            }
+            std::fs::copy(file, destination.join(&name)).map_err(|e| e.to_string())?;
+            return Ok((vec![name.clone()], vec![name]));
         }
     }
     extract_zip(file, destination)
@@ -381,7 +390,7 @@ fn install_with_authentication(
     let staging = Staging(staging);
     let unpacked = staging.0.join("unpacked");
     std::fs::create_dir(&unpacked).map_err(|e| e.to_string())?;
-    let (files, entries) = extract(file, &unpacked)?;
+    let (files, entries) = extract(file, &unpacked, app.id)?;
     check_layout(&files, &entries)?;
     let _held_verified_executables = authenticate.map(|verify| verify(&unpacked, &files)).transpose()?;
     // Accept both a flat layout (files at the ZIP root) and a single wrapper-folder layout,
@@ -578,7 +587,7 @@ fn replace_with(
     let unpacked = staging.join("unpacked");
     let backup = staging.join("backup");
     std::fs::create_dir_all(&unpacked).map_err(|e| e.to_string())?;
-    let (files, _) = extract(zip, &unpacked)?;
+    let (files, _) = extract(zip, &unpacked, sciencecraft_launcher_core::catalog::LAUNCHER_ID)?;
     let top = single_top_folder(&files);
     let files = files
         .into_iter()
@@ -904,7 +913,7 @@ pub(crate) mod tests {
         );
         let out = dir.path().join("out");
         std::fs::create_dir(&out).unwrap();
-        let (files, entries) = extract(&good, &out).unwrap();
+        let (files, entries) = extract(&good, &out, "inventcraft").unwrap();
         assert!(files.contains(&PathBuf::from("InventCraft").join("inventcraft.exe")), "{files:?}");
         assert!(entries.len() > files.len(), "the folder is an entry too");
         assert_eq!(std::fs::read(out.join("InventCraft").join("lib").join("data.txt")).unwrap(), b"data");
@@ -913,7 +922,21 @@ pub(crate) mod tests {
         let bad = tar_xz(dir.path(), "bad.tar.xz", &[("app/app.exe", b"program")], Some(("app/escape", "C:/Windows")));
         let out2 = dir.path().join("out2");
         std::fs::create_dir(&out2).unwrap();
-        assert!(extract(&bad, &out2).is_err(), "a link is refused");
+        assert!(extract(&bad, &out2, "app").is_err(), "a link is refused");
+    }
+
+    /// A portable build that is a single program is copied in under the app's own name.
+    #[test]
+    fn a_single_portable_program_is_copied_in_as_the_app() {
+        let dir = tempfile::tempdir().unwrap();
+        let exe = dir.path().join("OpenCADStudio-v2026.52-windows-x86_64-portable.exe");
+        std::fs::write(&exe, b"MZ a single portable program").unwrap();
+        let out = dir.path().join("out");
+        std::fs::create_dir(&out).unwrap();
+        let (files, entries) = extract(&exe, &out, "opencadstudio").unwrap();
+        assert_eq!(files, [PathBuf::from("opencadstudio.exe")]);
+        assert_eq!(entries, files);
+        assert_eq!(std::fs::read(out.join("opencadstudio.exe")).unwrap(), std::fs::read(&exe).unwrap());
     }
 
     pub(crate) fn archive(root: &Path, name: &str, files: &[(&str, &[u8])]) -> PathBuf {
@@ -1233,7 +1256,7 @@ pub(crate) mod tests {
             let zip = archive(dir.path(), name, &files);
             let output = dir.path().join(name.replace('.', "-"));
             std::fs::create_dir(&output).unwrap();
-            assert!(extract(&zip, &output).is_err(), "{name}");
+            assert!(extract(&zip, &output, "photocraft").is_err(), "{name}");
         }
         assert!(!dir.path().join("escape.exe").exists());
         assert!(validate_directory(Path::new("relative/folder")).is_err());

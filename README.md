@@ -47,13 +47,21 @@ On Linux, ScienceCraft installs the apps' AppImages, `.deb` or `.rpm` packages w
 them. On macOS it installs only builds whose signature it can check, which for now means SolidCraft;
 for the others it opens an installed copy and links to the releases.
 
-The Apps page groups them in tabs: Mechanical engineering (SolidCraft, Mitcad, InventCraft,
-cadrs), Simulation (FieldCraft), Manufacturing (CamCraft), Electrical engineering (PCBCraft,
-KoperCAD), Architecture (IngeTrazo) and General (OpenCADStudio). Smaller utilities go on the
-**Tools** page; there are none yet.
+ScienceCraft has four pages: **Science apps** (the table above), **Office apps**, **Business
+apps** and **Tools** (smaller utilities). Science apps are grouped in tabs: Mechanical engineering
+(SolidCraft, Mitcad, InventCraft, cadrs), Simulation (FieldCraft), Manufacturing (CamCraft),
+Electrical engineering (PCBCraft, KoperCAD), Architecture (IngeTrazo) and General (OpenCADStudio).
+
+| Office app | What it is for | By | Windows install |
+|---|---|---|---|
+| [GridCraft](https://github.com/storytold/gridcraft) | Spreadsheets and data | ArtCraft | Installer (.msi) |
+| [WordCraft](https://github.com/storytold/wordcraft) | Writing and document design | ArtCraft | Installer (.msi) |
+| [DeckCraft](https://github.com/storytold/deckcraft) | Presentations and slide shows | ArtCraft | Installer (.msi) |
+
+Business apps and Tools have none yet.
 
 The list lives in [`catalog/apps.toml`](catalog/apps.toml). To add a reviewed app, add one
-`[[apps]]` entry there (with its `groups`, and `tool = true` for a utility) and sign the list again (see the file's header and
+`[[apps]]` entry there (with its `groups`, its `section`: science, office, business or tool, and a `web_app` address if it has a hosted web version) and sign the list again (see the file's header and
 [`catalog/sample/README.md`](catalog/sample/README.md) for the tests' copy).
 
 ## Portable use (a USB stick)

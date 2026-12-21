@@ -202,7 +202,7 @@ fn the_page_toggle_switches_between_apps_and_fonts() {
     click(&mut h, "View");
     assert!(h.query_by_label("Styles & source").is_none());
 
-    h.get_by_role_and_label(Role::Button, "Apps").click();
+    h.get_by_role_and_label(Role::Button, "Science apps").click();
     settle(&mut h);
     assert_eq!(h.state().as_ref().map(LauncherUi::page), Some(Page::Apps));
     assert!(h.query_by_label("View").is_some());
@@ -421,7 +421,7 @@ fn screenshots() {
         store.release();
     };
     shot("apps", "en", &|h, _| {
-        h.get_by_role_and_label(Role::Button, "Apps").click();
+        h.get_by_role_and_label(Role::Button, "Science apps").click();
         settle(h);
     });
     shot("fonts-downloads-off", "en", &|_, _| {});

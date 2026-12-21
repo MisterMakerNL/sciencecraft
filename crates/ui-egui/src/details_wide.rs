@@ -127,9 +127,12 @@ impl LauncherUi {
             ui.set_width(ui.available_width());
             ui.horizontal(|ui| {
                 ui.spacing_mut().item_spacing.x = 12.0;
-                for (label, url) in
-                    [(tl!("App website"), app.website()), (tl!("Source code"), app.repo_url()), (tl!("All releases"), app.releases_url())]
-                {
+                let web = app.web_app.map(|url| (tl!("Open in browser"), url.to_owned()));
+                for (label, url) in web.into_iter().chain([
+                    (tl!("App website"), app.website()),
+                    (tl!("Source code"), app.repo_url()),
+                    (tl!("All releases"), app.releases_url()),
+                ]) {
                     if widgets::button(ui, label, Kind::Secondary, 120.0).on_hover_text(url.as_str()).clicked() {
                         widgets::open_external_link(ui.ctx(), &url);
                     }

@@ -161,14 +161,41 @@ pub trait Host {
 /// The launcher's pages, switched by the toggle at the start of the toolbar.
 #[derive(Clone, Copy, Debug, Default, PartialEq, Eq)]
 pub enum Page {
-    /// The apps in the catalog (everything not marked a tool).
+    /// Science apps: the catalog's `science` section (its default).
     #[default]
     Apps,
-    /// Smaller utility apps (`tool = true` in the catalog), installed and updated like the apps.
+    /// Office apps: the `office` section.
+    Office,
+    /// Business apps: the `business` section.
+    Business,
+    /// Smaller utilities: the `tool` section. Every section is installed and updated alike.
     Tools,
     /// Craft Font Manager (desktop only).
     Fonts,
     Extensions,
+}
+
+impl Page {
+    /// The catalog section this page lists (`catalog::SECTIONS`); `None` for Fonts and Extensions.
+    pub fn section(self) -> Option<&'static str> {
+        match self {
+            Self::Apps => Some("science"),
+            Self::Office => Some("office"),
+            Self::Business => Some("business"),
+            Self::Tools => Some("tool"),
+            Self::Fonts | Self::Extensions => None,
+        }
+    }
+
+    /// The page that lists `section` (an unknown one: Science apps).
+    pub fn of_section(section: &str) -> Self {
+        match section {
+            "office" => Self::Office,
+            "business" => Self::Business,
+            "tool" => Self::Tools,
+            _ => Self::Apps,
+        }
+    }
 }
 
 /// What a pass drew in the window's main area. Settings and the Pre-Release channel draw there
@@ -1541,9 +1568,7 @@ impl LauncherUi {
             };
             let width = if settings_page { crate::settings_shell::rail(layout.rail) } else { layout.rail };
             let rail = egui::Rect::from_center_size(room.center(), egui::vec2(width, room.height()));
-            if !settings_page
-                && !self.nightly.active
-                && (matches!(self.page, Page::Apps | Page::Tools) || (self.page == Page::Extensions && !self.flags.extensions))
+            if !settings_page && !self.nightly.active && (self.page.section().is_some() || (self.page == Page::Extensions && !self.flags.extensions))
             {
                 if self.page == Page::Extensions {
                     self.set_page(Page::Apps);
@@ -1597,7 +1622,7 @@ impl LauncherUi {
                 }
                 // A search result opened above can change the page before its branch draws.
                 self.drawn = Drawn::Page(self.page);
-                let library_page = !matches!(self.page, Page::Apps | Page::Tools);
+                let library_page = self.page.section().is_none();
                 if !library_page {
                     let top = if header_has_search { 24 } else { 12 };
                     egui::Frame::new().inner_margin(egui::Margin { left: 0, right: 0, top, bottom: 0 }).show(ui, |ui| self.toolbar(ui));
@@ -1731,9 +1756,15 @@ impl LauncherUi {
         // Escape must run even when search/filter leaves no rows (grid/table skipped).
         self.clear_pin_drag_on_escape(ui);
         if ids.is_empty() {
-            // The Tools page before any reviewed tool is in the catalog: nothing to filter out.
-            let no_tools = self.page == Page::Tools && !self.entries.iter().any(|e| e.app.tool);
-            crate::page_parts::empty(ui, if no_tools { tl!("No tools yet") } else { tl!("No apps match") });
+            // A section before any reviewed app is in it: nothing to filter out.
+            let section = self.page.section();
+            let empty_section = !self.entries.iter().any(|e| Some(e.app.section) == section);
+            let message = match (empty_section, self.page) {
+                (true, Page::Tools) => tl!("No tools yet"),
+                (true, _) => tl!("No apps here yet"),
+                (false, _) => tl!("No apps match"),
+            };
+            crate::page_parts::empty(ui, message);
         } else {
             match self.settings.view {
                 ViewMode::Grid => self.grid(ui, ids),
@@ -1849,7 +1880,9 @@ impl LauncherUi {
     pub(crate) fn catalog_mixes_origins() -> bool {
         use sciencecraft_launcher_core::catalog::AppKind;
         let apps = sciencecraft_launcher_core::hosted_catalog::apps();
-        apps.iter().any(|a| a.kind == AppKind::Official) && apps.iter().any(|a| a.kind == AppKind::Community)
+        sciencecraft_launcher_core::catalog::ORIGIN_TABS
+            && apps.iter().any(|a| a.kind == AppKind::Official)
+            && apps.iter().any(|a| a.kind == AppKind::Community)
     }
 
     /// Community apps are hidden: the setting is on and the catalog has others to show.
@@ -1865,13 +1898,13 @@ impl LauncherUi {
     /// Whether `app` is listed on the page shown: tools on Tools, every other app on Apps, and
     /// only those in the chosen group tab.
     pub(crate) fn on_this_page(&self, app: &sciencecraft_launcher_core::CraftApp) -> bool {
-        app.tool == (self.page == Page::Tools) && self.group().is_none_or(|group| app.groups.contains(&group))
+        Some(app.section) == self.page.section() && self.group().is_none_or(|group| app.groups.contains(&group))
     }
 
     /// The group tab in effect: the chosen one while it still has apps on this page, else all.
     pub(crate) fn group(&self) -> Option<&'static str> {
-        let tools = self.page == Page::Tools;
-        self.group_filter.filter(|group| self.entries.iter().any(|e| e.app.tool == tools && e.app.groups.contains(group)))
+        let section = self.page.section();
+        self.group_filter.filter(|group| self.entries.iter().any(|e| Some(e.app.section) == section && e.app.groups.contains(group)))
     }
 
     pub(crate) fn searchable(&self, entry: &AppEntry) -> bool {

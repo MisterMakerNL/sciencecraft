@@ -344,9 +344,9 @@ fn parse_other_asset_name(name: &str, stems: &[&str]) -> Option<AssetName> {
     ];
     let (kind, base) = if let Some(base) = name.strip_suffix("-installer.msi").or_else(|| name.strip_suffix(".msi")) {
         (PackageKind::Msi, base)
-    } else if let Some(base) = name.strip_suffix(".zip").or_else(|| name.strip_suffix(".tar.xz")) {
-        // A Windows zip (or .tar.xz, as InventCraft ships) is the portable build; one for any other
-        // system isn't installable.
+    } else if let Some(base) = name.strip_suffix(".zip").or_else(|| name.strip_suffix(".tar.xz")).or_else(|| name.strip_suffix("-portable.exe")) {
+        // A Windows zip (or .tar.xz, as InventCraft ships, or a single `-portable.exe`, as
+        // OpenCADStudio does) is the portable build; one for any other system isn't installable.
         (PackageKind::PortableZip, base)
     } else {
         KINDS.iter().find_map(|k| name.strip_suffix(k.suffix()).map(|b| (*k, b)))?
@@ -957,6 +957,11 @@ mod tests {
             Some("OpenCADStudio-v2026.51-windows-arm64-installer.msi")
         );
         assert_eq!(pick("mitcad", win), Some("mitcad-0.93.0-windows-x64.zip"));
+        // A single portable program counts as the portable build: with only portable formats asked for.
+        let ocs = OTHER_NAMES.iter().find(|(s, _)| *s == "opencadstudio").unwrap().1;
+        let ocs = release(ocs);
+        let portable = pick_asset(&ocs, &["opencadstudio"], win, &[PackageKind::PortableZip]).map(|(a, _)| a.name.as_str());
+        assert_eq!(portable, Some("OpenCADStudio-v2026.51-windows-x86_64-portable.exe"));
         assert_eq!(pick("mitcad", linux), Some("Mitcad-0.93.0-x86_64.AppImage"));
         assert_eq!(pick("fieldcraft", win), Some("fieldcraft-0.11.0-windows-x64.zip"));
     }
@@ -969,7 +974,6 @@ mod tests {
             "cadrs-x86_64-windows.zip",
             "cadrs-x86_64.AppImage",
             "OpenCADStudio-v2026.51-web.zip",
-            "OpenCADStudio-v2026.51-windows-x86_64-portable.exe",
             "mitcad-browser-2026.1218.733-windows-x64.zip",
             "fieldcraft-cli-0.11.0-macos-aarch64.zip",
             "fieldcraft-windows-x64.zip",

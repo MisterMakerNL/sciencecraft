@@ -87,8 +87,8 @@ struct Record {
     startup_wm_class: String,
     #[serde(default)]
     groups: Vec<String>,
-    #[serde(default)]
-    tool: bool,
+    section: Option<String>,
+    web_app: Option<String>,
     details: Option<Page>,
 }
 
@@ -254,7 +254,9 @@ impl VerifiedCatalog {
                 site: record.site.map(intern),
                 mac_team: record.mac_team.map(intern),
                 groups: intern_list(record.groups),
-                tool: record.tool,
+                section: intern(record.section.unwrap_or_else(|| "science".into())),
+                // Only an https address is offered as a link.
+                web_app: record.web_app.filter(|url| url.starts_with("https://") && !url.chars().any(char::is_control)).map(intern),
             });
         }
         for app in &SUITE {

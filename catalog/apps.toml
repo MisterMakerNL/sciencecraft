@@ -18,7 +18,8 @@
 #   desktop_categories, startup_wm_class   Linux menu integration
 #   groups        the tabs it is listed under: mechanical, simulation, manufacturing, electrical,
 #                 architecture, general (crates/core/src/catalog.rs GROUPS); one or more
-#   tool          true for a smaller utility, listed on the Tools page instead of Apps
+#   section       the page it is on: science (the default), office, business or tool
+#   web_app       the https address of its hosted web version, when it has one ("Open in browser")
 
 [[apps]]
 id = "solidcraft"
@@ -313,3 +314,87 @@ text = "Exact NURBS B-rep geometry."
 [[apps.details.features]]
 title = "Desktop and web"
 text = "Runs natively and in the browser."
+
+[[apps]]
+id = "gridcraft"
+name = "GridCraft"
+tagline = "Spreadsheets and data"
+color = [31, 157, 85]
+ink_light = [18, 112, 58]
+ink_dark = [79, 214, 138]
+repo = "storytold/gridcraft"
+kind = "official"
+publisher = "ArtCraft"
+site = "https://getartcraft.com/apps/gridcraft"
+mac_team = "DJ6XS33FX8"
+mac_bundle_name = "GridCraft"
+desktop_categories = ["Office", "Spreadsheet"]
+startup_wm_class = "ai.storyteller.gridcraft"
+section = "office"
+
+[apps.details]
+headline = "Spreadsheets in a native app."
+about = "An open-source spreadsheet by the ArtCraft team, written from scratch in Rust: formulas, charts and data on the desktop, with no subscription."
+platforms = "macOS, Windows, Linux, FreeBSD"
+[[apps.details.features]]
+title = "Formulas and charts"
+text = "Work with formulas, charts and tables of data."
+[[apps.details.features]]
+title = "Native and fast"
+text = "A desktop app without a web view or Electron."
+
+[[apps]]
+id = "wordcraft"
+name = "WordCraft"
+tagline = "Writing and document design"
+color = [63, 95, 224]
+ink_light = [42, 68, 184]
+ink_dark = [142, 162, 255]
+repo = "storytold/wordcraft"
+kind = "official"
+publisher = "ArtCraft"
+site = "https://getartcraft.com/apps/wordcraft"
+mac_team = "DJ6XS33FX8"
+mac_bundle_name = "WordCraft"
+desktop_categories = ["Office", "WordProcessor"]
+startup_wm_class = "ai.storyteller.wordcraft"
+section = "office"
+
+[apps.details]
+headline = "A word processor in a native app."
+about = "An open-source word processor by the ArtCraft team, written from scratch in Rust: write, lay out and print documents."
+platforms = "macOS, Windows, Linux, FreeBSD"
+[[apps.details.features]]
+title = "Documents"
+text = "Write and lay out documents, with print and web layouts."
+[[apps.details.features]]
+title = "Native and fast"
+text = "A desktop app without a web view or Electron."
+
+[[apps]]
+id = "deckcraft"
+name = "DeckCraft"
+tagline = "Presentations and slide shows"
+color = [240, 122, 30]
+ink_light = [168, 79, 10]
+ink_dark = [255, 160, 96]
+repo = "storytold/deckcraft"
+kind = "official"
+publisher = "ArtCraft"
+site = "https://getartcraft.com/apps/deckcraft"
+mac_team = "DJ6XS33FX8"
+mac_bundle_name = "DeckCraft"
+desktop_categories = ["Office", "Presentation"]
+startup_wm_class = "ai.storyteller.deckcraft"
+section = "office"
+
+[apps.details]
+headline = "Presentations in a native app."
+about = "An open-source presentation app by the ArtCraft team, written from scratch in Rust: build slides and present them."
+platforms = "macOS, Windows, Linux, FreeBSD"
+[[apps.details.features]]
+title = "Slides"
+text = "Build slide decks and present them."
+[[apps.details.features]]
+title = "Native and fast"
+text = "A desktop app without a web view or Electron."

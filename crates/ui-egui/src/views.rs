@@ -212,11 +212,13 @@ fn header_page_sizes(choices: &[(Option<Page>, widgets::Cell<'static>)], nightly
                 * match (page, nightly_visible) {
                     (Some(Page::Apps), true) => 78.0,
                     (Some(Page::Tools), true) => 78.0,
+                    (Some(Page::Office | Page::Business), true) => 78.0,
                     (None, true) => 85.0,
                     (Some(Page::Fonts), true) => 76.0,
                     (Some(Page::Extensions), true) => 110.0,
                     (Some(Page::Apps), false) => 106.0,
                     (Some(Page::Tools), false) => 106.0,
+                    (Some(Page::Office | Page::Business), false) => 106.0,
                     (Some(Page::Fonts), false) => 89.0,
                     (Some(Page::Extensions), false) => 154.0,
                     (None, false) => 85.0,
@@ -350,7 +352,7 @@ impl LauncherUi {
             self.launcher_update_banner(ui, &t, &r);
             ui.add_space(14.0);
         }
-        if matches!(self.page, Page::Apps | Page::Tools) && self.group_row(ui) {
+        if self.page.section().is_some() && self.group_row(ui) {
             ui.add_space(10.0);
         }
         let updates = self.entries.iter().filter(|entry| self.toolbar_update_candidate(entry)).count();
@@ -366,10 +368,11 @@ impl LauncherUi {
     /// groups to tell apart.
     fn group_row(&mut self, ui: &mut Ui) -> bool {
         let tools = self.page == Page::Tools;
+        let section = self.page.section();
         let present: Vec<&'static str> = sciencecraft_launcher_core::catalog::GROUPS
             .iter()
             .map(|(id, _)| *id)
-            .filter(|id| self.entries.iter().any(|e| e.app.tool == tools && e.app.groups.contains(id)))
+            .filter(|id| self.entries.iter().any(|e| Some(e.app.section) == section && e.app.groups.contains(id)))
             .collect();
         if present.len() < 2 {
             return false;
@@ -498,7 +501,7 @@ impl LauncherUi {
     fn toolbar_row(&mut self, ui: &mut Ui, updates: usize) -> bool {
         let mut compact = false;
         ui.horizontal(|ui| {
-            if !matches!(self.page, Page::Apps | Page::Tools) {
+            if self.page.section().is_none() {
                 return;
             }
             self.origin_tabs(ui);
@@ -1095,9 +1098,9 @@ impl LauncherUi {
         }
         match selected {
             Some(Hit::App(id)) => {
-                // A tool opens on the Tools page; the group tab is cleared so its card is there.
-                let tool = self.entry(id).is_some_and(|e| e.app.tool);
-                self.set_page(if tool { Page::Tools } else { Page::Apps });
+                // An app opens on its own section's page; the group tab is cleared so its card is there.
+                let page = self.entry(id).map_or(Page::Apps, |e| Page::of_section(e.app.section));
+                self.set_page(page);
                 self.group_filter = None;
                 self.detail_catalog_navigation = !self.visible_ids().contains(&id);
                 // An app outside the page's filters would leave the query hiding every card.
@@ -2530,6 +2533,9 @@ impl LauncherUi {
                     }
                 };
                 link(ui, tl!("Website"), entry.app.website());
+                if let Some(web) = entry.app.web_app {
+                    link(ui, tl!("Open in browser"), web.to_owned());
+                }
                 link(ui, tl!("GitHub repository"), entry.app.repo_url());
                 link(ui, tl!("All releases"), entry.app.releases_url());
             }
@@ -2668,7 +2674,9 @@ fn group_label(id: &str) -> &'static str {
 /// and Extensions when its feature flag is enabled.
 fn pages(extensions: bool) -> Vec<(Page, widgets::Cell<'static>)> {
     let mut pages = vec![
-        (Page::Apps, widgets::Cell { label: tl!("Apps"), tip: tl!("Science and engineering apps"), count: None }),
+        (Page::Apps, widgets::Cell { label: tl!("Science apps"), tip: tl!("Science and engineering apps"), count: None }),
+        (Page::Office, widgets::Cell { label: tl!("Office apps"), tip: tl!("Documents, spreadsheets and presentations"), count: None }),
+        (Page::Business, widgets::Cell { label: tl!("Business apps"), tip: tl!("Apps for running a business"), count: None }),
         (Page::Tools, widgets::Cell { label: tl!("Tools"), tip: tl!("Smaller utilities"), count: None }),
     ];
     if cfg!(not(target_arch = "wasm32")) && sciencecraft_launcher_core::catalog::FONTS_PAGE {

@@ -5545,7 +5545,9 @@ fn assert_header_at_width(h: &mut Harness<'_, Option<LauncherUi>>, bar: sciencec
         .rect();
     assert!((brand.height() - 62.0).abs() <= 1.0, "{bar:?} {width}: brand height {brand:?}");
     let header_bottom = brand.bottom();
-    let header_items = ["Apps", "Fonts", "Extensions", "Settings"];
+    // Page tabs that don't fit fold into the Browse… menu, which then stands in for them.
+    let header_items: Vec<&str> =
+        if h.query_by_label("Browse…").is_some() { vec!["Browse…", "Settings"] } else { vec!["Science apps", "Fonts", "Extensions", "Settings"] };
     let mut prev_right = brand.right();
     for label in header_items {
         let rect = h.get_by_label(label).rect();
@@ -6901,12 +6903,18 @@ fn header_fits_the_gear_the_bell_and_the_pre_release_switch() {
                     .min_by(|a, b| a.top().total_cmp(&b.top()))
                     .unwrap_or_else(|| panic!("{label} missing at {width}"))
             };
-            let controls = [
-                ("Settings", top(&h, "Settings")),
-                ("bell", top(&h, "Announcements, 1 unread")),
-                ("Apps", top(&h, "Apps")),
-                ("Nightly", top(&h, "Nightly")),
-            ];
+            // Where the page tabs don't all fit (Science, Office, Business, Tools, …), they fold into
+            // the Browse… menu, which must then fit instead.
+            let page = |h: &Harness<'static, Option<LauncherUi>>, label: &str| {
+                if h.query_by_label(label).is_some() { top(h, label) } else { top(h, "Browse…") }
+            };
+            let mut controls =
+                vec![("Settings", top(&h, "Settings")), ("bell", top(&h, "Announcements, 1 unread")), ("Apps", page(&h, "Science apps"))];
+            let nightly = page(&h, "Nightly");
+            // Folded together, Apps and Nightly are the one Browse… button: count it once.
+            if nightly != controls[2].1 {
+                controls.push(("Nightly", nightly));
+            }
             for (name, rect) in &controls {
                 assert!(rect.left() >= 0.0 && rect.right() <= width + 0.5, "{name} is clipped at {width}: {rect:?}");
                 assert!(rect.width() > 1.0, "{name} has no room at {width}: {rect:?}");
@@ -7072,7 +7080,7 @@ fn group_tabs_and_the_tools_page_filter_the_catalog() {
     assert!(visible(&h).is_empty(), "no catalog app is a tool: {:?}", visible(&h));
     h.get_by_label_contains("No tools yet");
 
-    h.get_by_role_and_label(egui::accesskit::Role::Button, "Apps").click();
+    h.get_by_role_and_label(egui::accesskit::Role::Button, "Science apps").click();
     h.run_steps(4);
     let mut back = visible(&h);
     back.sort_unstable();
@@ -8001,7 +8009,7 @@ fn feature_flags_default_off_hide_their_pages_on_stable() {
     h.run_steps(6);
 
     // Extensions is gated off by default: hidden from the Top Bar.
-    h.get_by_label("Apps");
+    h.get_by_label("Science apps");
     h.get_by_label("Fonts");
     assert!(h.query_by_label("Extensions").is_none(), "Extensions tab must stay hidden when flag is off");
 
@@ -8362,29 +8370,43 @@ fn redesigned_header_adapts_below_1200_px_and_moves_search_when_narrow() {
             .rect();
         assert!((brand.height() - 62.0).abs() <= 1.0, "{width}: brand height {brand:?}");
         let header_bottom = brand.bottom();
-        let apps = h.get_by_label("Apps").rect();
-        let fonts = h.get_by_label("Fonts").rect();
-        let ext = h.get_by_label("Extensions").rect();
+        // Page tabs that don't all fit fold into the Browse… menu, which then stands in for all three.
+        let folded = h.query_by_label("Browse…").map(|node| node.rect());
+        let (apps, fonts, ext) = match folded {
+            Some(browse) => (browse, browse, browse),
+            None => (h.get_by_label("Science apps").rect(), h.get_by_label("Fonts").rect(), h.get_by_label("Extensions").rect()),
+        };
         let settings = h.get_by_label("Settings").rect();
         let search = h.get_by_label("Search apps").rect();
         let refresh = h.get_by_label("Check for updates").rect();
         for (name, rect) in [("brand", brand), ("Apps", apps), ("Fonts", fonts), ("Extensions", ext), ("Settings", settings)] {
             assert!(rect.left() >= 0.0 && rect.right() <= width + 0.5 && rect.bottom() <= header_bottom + 0.5, "{width}: {name} {rect:?}");
         }
-        assert!(
-            brand.right() <= apps.left() + 0.5
-                && apps.right() <= fonts.left() + 0.5
-                && fonts.right() <= ext.left() + 0.5
-                && ext.right() <= settings.left() + 0.5
-        );
+        assert!(brand.right() <= apps.left() + 0.5 && ext.right() <= settings.left() + 0.5, "{width}: header order");
+        if folded.is_none() {
+            assert!(apps.right() <= fonts.left() + 0.5 && fonts.right() <= ext.left() + 0.5, "{width}: tab order");
+        }
         assert!(search.left() >= 0.0 && search.right() <= width + 0.5, "{width}: search {search:?}");
-        if width >= 960.0 {
+        // With four sections and Fonts and Extensions, the header has room for search from 1280.
+        if width >= 1280.0 {
             assert!(
                 search.bottom() <= header_bottom + 0.5 && search.left() >= ext.right() - 0.5 && search.right() <= settings.left() + 0.5,
                 "{width}: inline search {search:?}"
             );
         } else if width <= 560.0 {
-            assert!(search.top() >= header_bottom && search.bottom() <= refresh.top() + 1.0, "{width}: stacked search {search:?} above {refresh:?}");
+            // Narrow: stacked above the toolbar, or, once the tabs have folded into Browse…, back in
+            // the header's freed room, clear of everything there.
+            let in_header = search.bottom() <= header_bottom + 0.5;
+            if in_header {
+                for (name, rect) in [("brand", brand), ("pages", apps), ("Settings", settings)] {
+                    assert!(!search.shrink(1.0).intersects(rect.shrink(1.0)), "{width}: search {search:?} overlaps {name} {rect:?}");
+                }
+            } else {
+                assert!(
+                    search.top() >= header_bottom && search.bottom() <= refresh.top() + 1.0,
+                    "{width}: stacked search {search:?} above {refresh:?}"
+                );
+            }
         }
         h.check_accessibility();
     }
@@ -8543,7 +8565,7 @@ fn compact_header_menu_keeps_all_pages_and_window_controls_reachable() {
     }
     h.get_by_label("Browse…").click();
     h.run_steps(3);
-    for label in ["Apps", "Nightly", "Fonts", "Extensions"] {
+    for label in ["Science apps", "Nightly", "Fonts", "Extensions"] {
         h.get_by_label(label);
     }
     h.get_by_label("Nightly").click();
@@ -8551,7 +8573,7 @@ fn compact_header_menu_keeps_all_pages_and_window_controls_reachable() {
     h.get_by_label("Nightly settings"); // The Nightly page has no title; its toolbar marks it.
     h.get_by_label("Browse…").click();
     h.run_steps(3);
-    h.get_by_label("Apps").click();
+    h.get_by_label("Science apps").click();
     h.run_steps(4);
     h.get_by_label("View");
 }

@@ -940,8 +940,8 @@ text = "A sample feature of FigCraft."
 
 [[apps]]
 id = "wordcraft"
-icon_url = "https://sciencecraft.invalid/launcher-app-icons/wordcraft-9a41fe0cb7637c4b34b75a1f9d3a0a8893cd15690b40a43140ba3b6973d28692.png"
-icon_sha256 = "9a41fe0cb7637c4b34b75a1f9d3a0a8893cd15690b40a43140ba3b6973d28692"
+icon_url = "https://sciencecraft.invalid/launcher-app-icons/wordcraft-2620ef6438cac0d5e04490b26f482f149b051cf5a732a5b8ca5c525d5e76c7bb.png"
+icon_sha256 = "2620ef6438cac0d5e04490b26f482f149b051cf5a732a5b8ca5c525d5e76c7bb"
 name = "WordCraft"
 tagline = "Writing and document design"
 kind = "official"
@@ -1028,8 +1028,8 @@ url = "https://getartcraft.com/launcher-screenshots/v1/soundcraft/score.jpg"
 
 [[apps]]
 id = "deckcraft"
-icon_url = "https://sciencecraft.invalid/launcher-app-icons/deckcraft-dd84bf27822105decb8fb396e2ce8e83fcc83dfb0618f34133faf8c5cb47ace6.png"
-icon_sha256 = "dd84bf27822105decb8fb396e2ce8e83fcc83dfb0618f34133faf8c5cb47ace6"
+icon_url = "https://sciencecraft.invalid/launcher-app-icons/deckcraft-380d24c0371e1a3d78d530fc9a90a59c26cf8b6e7555ce9c23bf373486e13495.png"
+icon_sha256 = "380d24c0371e1a3d78d530fc9a90a59c26cf8b6e7555ce9c23bf373486e13495"
 name = "DeckCraft"
 tagline = "Presentations and slide shows"
 kind = "official"
@@ -1112,8 +1112,8 @@ url = "https://getartcraft.com/launcher-screenshots/v1/cadcraft/layout.jpg"
 
 [[apps]]
 id = "gridcraft"
-icon_url = "https://sciencecraft.invalid/launcher-app-icons/gridcraft-e1a2644dcf72f46be692901a90d40a9b31b52ec9d6dfe9822cd74897ccc61306.png"
-icon_sha256 = "e1a2644dcf72f46be692901a90d40a9b31b52ec9d6dfe9822cd74897ccc61306"
+icon_url = "https://sciencecraft.invalid/launcher-app-icons/gridcraft-52de7591f381b32a23563db7c2d9903bbac692a7051decf96df60ba855d48df8.png"
+icon_sha256 = "52de7591f381b32a23563db7c2d9903bbac692a7051decf96df60ba855d48df8"
 name = "GridCraft"
 tagline = "Spreadsheets and data"
 kind = "official"
@@ -1375,7 +1375,8 @@ text = "A sample feature of NoteCraft."
 #   desktop_categories, startup_wm_class   Linux menu integration
 #   groups        the tabs it is listed under: mechanical, simulation, manufacturing, electrical,
 #                 architecture, general (crates/core/src/catalog.rs GROUPS); one or more
-#   tool          true for a smaller utility, listed on the Tools page instead of Apps
+#   section       the page it is on: science (the default), office, business or tool
+#   web_app       the https address of its hosted web version, when it has one ("Open in browser")
 
 [[apps]]
 id = "solidcraft"
@@ -1690,3 +1691,4 @@ text = "Exact NURBS B-rep geometry."
 [[apps.details.features]]
 title = "Desktop and web"
 text = "Runs natively and in the browser."
+

@@ -82,8 +82,15 @@ def main() -> None:
     if sys.argv[1:] == ["--sample"]:
         root = catalog_dir / "sample"
         key = root / "test-signing-key.pem"
-        # The sample apps come first: tests take the first entry as an example official app.
-        source = "\n".join(((root / "extra-apps.toml").read_text(encoding="utf-8"), (catalog_dir / "apps.toml").read_text(encoding="utf-8")))
+        # The sample apps come first: tests take the first entry as an example official app. A real
+        # app that is also a sample app (WordCraft, GridCraft, DeckCraft) keeps its sample entry,
+        # which the tests were written against.
+        extra = (root / "extra-apps.toml").read_text(encoding="utf-8")
+        sample_ids = {app["id"] for app in tomllib.loads(extra)["apps"]}
+        real = (catalog_dir / "apps.toml").read_text(encoding="utf-8")
+        blocks = re.split(r"(?m)^(?=\[\[apps\]\]$)", real)
+        kept = [b for b in blocks if not (m := re.search(r'(?m)^id = "([a-z0-9-]+)"$', b)) or m.group(1) not in sample_ids]
+        source = "\n".join((extra, "".join(kept)))
     elif len(sys.argv) == 2:
         root = catalog_dir
         key = pathlib.Path(sys.argv[1])
