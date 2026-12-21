@@ -85,6 +85,20 @@ fn first_xyz(text: &str) -> Option<Version> {
     None
 }
 
+/// Whether the version a program stamps on itself (its Windows `ProductVersion`) says it is
+/// `wanted`: the same version, or, from a program that stamps only `major.minor` (Blender's
+/// `5.3`), a stable release of that series (`5.3.1`).
+pub fn stamped_matches(stamped: &str, wanted: &Version) -> bool {
+    let stamped = stamped.trim();
+    if parse(stamped).as_ref() == Some(wanted) {
+        return true;
+    }
+    let mut parts = stamped.split('.');
+    let (Some(major), Some(minor), None) = (parts.next(), parts.next(), parts.next()) else { return false };
+    let number = |p: &str| (!p.is_empty() && p.bytes().all(|b| b.is_ascii_digit())).then(|| p.parse::<u64>().ok()).flatten();
+    wanted.pre.is_empty() && number(major) == Some(wanted.major) && number(minor) == Some(wanted.minor)
+}
+
 /// A run of ASCII digits from `from`, as a number and the index just past it.
 fn digits(text: &str, from: usize) -> Option<(u64, usize)> {
     let bytes = text.as_bytes();
@@ -124,6 +138,23 @@ pub fn is_update(latest: &Version, installed: &Version) -> bool {
         return false;
     }
     is_newer(latest, installed)
+}
+
+#[cfg(test)]
+mod stamped_tests {
+    use super::*;
+
+    /// Blender stamps `5.3` on every 5.3.x build; a full stamp must still be the exact version.
+    #[test]
+    fn a_series_stamp_matches_its_releases_and_a_full_stamp_only_itself() {
+        let v531 = parse("5.3.1").unwrap();
+        assert!(stamped_matches("5.3", &v531));
+        assert!(stamped_matches("5.3.1", &v531));
+        assert!(!stamped_matches("5.3.0", &v531), "a full stamp of another patch");
+        assert!(!stamped_matches("5.2", &v531), "another series");
+        assert!(!stamped_matches("5", &v531));
+        assert!(!stamped_matches("5.3", &parse("5.3.1-rc.1").unwrap()), "a pre-release needs its full stamp");
+    }
 }
 
 #[cfg(test)]

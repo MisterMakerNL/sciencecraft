@@ -1134,5 +1134,7 @@ stencilcraft	Vinyl, stencil and laser cut studio	ვინილის, ტრ�
 	Download from website	ჩამოტვირთვა ვებსაიტიდან
 	Downloads from its own website	ჩამოიტვირთება საკუთარი ვებსაიტიდან
 blender	3D modelling, rendering and animation	3D მოდელირება, რენდერი და ანიმაცია
-ifcopenshell	IFC toolkit and the Bonsai BIM add-on for Blender	IFC ხელსაწყოები და Bonsai BIM დამატება Blender-ისთვის
 dutchman	Converts CAD designs between formats (early development)	გარდაქმნის CAD დიზაინებს ფორმატებს შორის (ადრეული განვითარება)
+bonsai	BIM add-on for Blender, from IfcOpenShell	BIM დამატება Blender-ისთვის, IfcOpenShell-ისგან
+bonsai-viewer	Stand-alone IFC model viewer, from IfcOpenShell	დამოუკიდებელი IFC მოდელების მნახველი, IfcOpenShell-ისგან
+ifcconvert	Converts IFC models to other 3D formats (command line)	გარდაქმნის IFC მოდელებს სხვა 3D ფორმატებში (ბრძანების ხაზი)

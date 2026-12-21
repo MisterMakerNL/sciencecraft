@@ -1121,5 +1121,7 @@ stencilcraft	Vinyl, stencil and laser cut studio	Estúdio de vinil, estêncil e 
 	Download from website	Baixar do site
 	Downloads from its own website	Baixado do próprio site
 blender	3D modelling, rendering and animation	Modelagem 3D, renderização e animação
-ifcopenshell	IFC toolkit and the Bonsai BIM add-on for Blender	Kit de ferramentas IFC e o complemento BIM Bonsai para Blender
 dutchman	Converts CAD designs between formats (early development)	Converte projetos CAD entre formatos (desenvolvimento inicial)
+bonsai	BIM add-on for Blender, from IfcOpenShell	Complemento BIM para o Blender, do IfcOpenShell
+bonsai-viewer	Stand-alone IFC model viewer, from IfcOpenShell	Visualizador independente de modelos IFC, do IfcOpenShell
+ifcconvert	Converts IFC models to other 3D formats (command line)	Converte modelos IFC para outros formatos 3D (linha de comando)

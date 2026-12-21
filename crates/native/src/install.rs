@@ -481,7 +481,11 @@ fn install_at_with_profile(
         #[cfg(windows)]
         PackageKind::PortableZip => {
             let mut accept = |record: &Record| {
-                if release.version.is_some() && crate::detect::windows::executable_version(&record.path).as_ref() != release.version.as_ref() {
+                // Blender stamps only `5.3` on its 5.3.1 build: a series stamp matches its releases.
+                if let Some(wanted) = release.version.as_ref()
+                    && !crate::detect::windows::executable_version_text(&record.path)
+                        .is_some_and(|stamped| version::stamped_matches(&stamped, wanted))
+                {
                     return Err("The portable executable does not match the selected version. The installation was rolled back.".into());
                 }
                 if let Some(profile) = profile {

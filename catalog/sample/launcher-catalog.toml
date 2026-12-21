@@ -1743,36 +1743,92 @@ title = "Add-ons"
 text = "Extend it with add-ons such as Bonsai for BIM."
 
 [[apps]]
-id = "ifcopenshell"
-icon_url = "https://sciencecraft.invalid/launcher-app-icons/ifcopenshell-8039fde824bcd95b2a2b977669c978cfec0d9e68c4206ecb670063c8bb4a6ce3.png"
-icon_sha256 = "8039fde824bcd95b2a2b977669c978cfec0d9e68c4206ecb670063c8bb4a6ce3"
-name = "IfcOpenShell"
-tagline = "IFC toolkit and the Bonsai BIM add-on for Blender"
+id = "bonsai"
+icon_url = "https://sciencecraft.invalid/launcher-app-icons/bonsai-626e351ab66659d74381ea0336b32a7a9a92bb30b14c8caff0b927d262cb2020.png"
+icon_sha256 = "626e351ab66659d74381ea0336b32a7a9a92bb30b14c8caff0b927d262cb2020"
+name = "Bonsai"
+tagline = "BIM add-on for Blender, from IfcOpenShell"
 color = [52, 120, 90]
 ink_light = [30, 85, 60]
 ink_dark = [130, 205, 170]
 repo = "IfcOpenShell/IfcOpenShell"
 kind = "community"
 publisher = "IfcOpenShell contributors"
-site = "https://ifcopenshell.org"
+site = "https://bonsaibim.org"
 download_page = "https://docs.bonsaibim.org/quickstart/installation.html"
 desktop_categories = ["Graphics", "Engineering"]
-startup_wm_class = "ifcopenshell"
+startup_wm_class = "bonsai"
 groups = ["architecture", "visualization"]
 
 [apps.details]
-headline = "Open BIM: read, write and view IFC models."
-about = "An open library for IFC building models, with Bonsai, its BIM add-on for Blender. Bonsai installs into Blender rather than as an app of its own, so ScienceCraft links to its installation guide."
+headline = "Open BIM inside Blender."
+about = "Bonsai adds BIM authoring to Blender: create, edit and save building models in the open IFC format. It is a Blender add-on, installed from inside Blender, so ScienceCraft links to its installation guide."
 platforms = "macOS, Windows, Linux (in Blender)"
 [[apps.details.features]]
 title = "IFC models"
-text = "Open, edit and save building models in the open IFC format."
+text = "Create, edit and save building models in the open IFC format."
 [[apps.details.features]]
-title = "BIM in Blender"
-text = "Bonsai adds BIM authoring to Blender."
+title = "In Blender"
+text = "Works inside Blender, with its modelling and rendering."
+
+[[apps]]
+id = "bonsai-viewer"
+icon_url = "https://sciencecraft.invalid/launcher-app-icons/bonsai-viewer-753d7b862302e89f18c770f0ca2d051e47fa21f4302f4033d8af9636b0461be0.png"
+icon_sha256 = "753d7b862302e89f18c770f0ca2d051e47fa21f4302f4033d8af9636b0461be0"
+name = "Bonsai Viewer"
+tagline = "Stand-alone IFC model viewer, from IfcOpenShell"
+color = [44, 104, 128]
+ink_light = [24, 72, 92]
+ink_dark = [130, 195, 220]
+repo = "IfcOpenShell/IfcOpenShell"
+kind = "community"
+publisher = "IfcOpenShell contributors"
+site = "https://ifcopenshell.org"
+download_page = "https://github.com/IfcOpenShell/IfcOpenShell/releases?q=bonsaiviewer&expanded=true"
+program = "BonsaiViewer"
+desktop_categories = ["Graphics", "Engineering", "Viewer"]
+startup_wm_class = "bonsaiviewer"
+groups = ["architecture", "visualization"]
+
+[apps.details]
+headline = "Open and inspect IFC building models."
+about = "A stand-alone viewer for IFC building models, without Blender. Its builds are published among IfcOpenShell's releases as a portable zip; for now ScienceCraft links to them."
+platforms = "macOS, Windows, Linux"
+[[apps.details.features]]
+title = "IFC viewer"
+text = "Open and inspect IFC building models."
+[[apps.details.features]]
+title = "No Blender needed"
+text = "A program of its own."
+
+[[apps]]
+id = "ifcconvert"
+icon_url = "https://sciencecraft.invalid/launcher-app-icons/ifcconvert-defe7a38426d2befe221e1dd6a58e496003f0b4851d2ace0821e56006efff4f0.png"
+icon_sha256 = "defe7a38426d2befe221e1dd6a58e496003f0b4851d2ace0821e56006efff4f0"
+name = "IfcConvert"
+tagline = "Converts IFC models to other 3D formats (command line)"
+color = [70, 110, 80]
+ink_light = [40, 80, 50]
+ink_dark = [150, 200, 160]
+repo = "IfcOpenShell/IfcOpenShell"
+kind = "community"
+publisher = "IfcOpenShell contributors"
+site = "https://docs.ifcopenshell.org/ifcconvert.html"
+download_page = "https://docs.ifcopenshell.org/ifcconvert/installation.html"
+desktop_categories = ["Graphics", "Engineering"]
+startup_wm_class = "ifcconvert"
+section = "tool"
+
+[apps.details]
+headline = "IFC to OBJ, glTF, STEP and more."
+about = "A command-line program from IfcOpenShell that converts IFC building models into other 3D formats. It has no window to open, so ScienceCraft links to its installation page."
+platforms = "macOS, Windows, Linux"
 [[apps.details.features]]
 title = "Conversion"
-text = "IfcConvert turns IFC into other 3D formats."
+text = "Turns IFC models into common 3D formats."
+[[apps.details.features]]
+title = "Command line"
+text = "For scripts and batch work."
 
 [[apps]]
 id = "dutchman"

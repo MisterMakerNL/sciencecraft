@@ -280,11 +280,15 @@ pub mod windows {
     /// Reads the ProductVersion string from a program's VERSIONINFO, in the first language that
     /// has one, without running the program or any other process.
     pub fn executable_version(path: &std::path::Path) -> Option<sciencecraft_launcher_core::version::Version> {
+        version::parse(executable_version_text(path)?.trim())
+    }
+
+    /// The `ProductVersion` the exe at `path` stamps on itself, as written (`5.3` for Blender).
+    pub fn executable_version_text(path: &std::path::Path) -> Option<String> {
         let path = dunce::canonicalize(path).ok()?;
         let info = winsafe::HVERSIONINFO::GetFileVersionInfo(path.to_str()?).ok()?;
         let listed = info.langs_and_cps().map(<[_]>::to_vec).unwrap_or_default();
-        let product = string_tables(&listed).into_iter().find_map(|table| info.str_val(table, "ProductVersion").ok())?;
-        version::parse(product.trim())
+        string_tables(&listed).into_iter().find_map(|table| info.str_val(table, "ProductVersion").ok())
     }
 
     /// The string tables to look in: the languages the file lists, then U.S. English in UTF-16,
@@ -1291,7 +1295,12 @@ mod tests {
     fn apps_without_former_names_match_and_find_their_exe_as_before() {
         let roots = roots();
         let location = PathBuf::from(r"D:\Apps\Somewhere");
-        for a in SUITE.iter().filter(|a| a.former_ids.is_empty() && a.former_names.is_empty()) {
+        // An app that names its own program (Bonsai Viewer's `BonsaiViewer.exe`) tries it first.
+        for a in SUITE.iter().filter(|a| a.program.is_some()) {
+            let first = exe_candidates(a, None, &roots).into_iter().next().unwrap();
+            assert_eq!(first, roots[0].join(a.name).join(format!("{}.exe", a.program.unwrap())), "{}", a.name);
+        }
+        for a in SUITE.iter().filter(|a| a.former_ids.is_empty() && a.former_names.is_empty() && a.program.is_none()) {
             let publisher = a.msi_publisher.unwrap_or(LEARNING_MACHINES);
             assert!(is_installer_entry(a, a.name, publisher), "{}", a.name);
             assert!(!is_installer_entry(a, a.name, "Some Other Publisher"), "{}", a.name);

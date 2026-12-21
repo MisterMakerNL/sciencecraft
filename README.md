@@ -50,7 +50,8 @@ Every app is reviewed before it is added. Each is made by its own publisher, und
 | [IngeTrazo](https://github.com/ingelibre/ingetrazo) | 3D modelling for architecture and engineering | IngeLibre | Installer (.exe) |
 | [KoperCAD](https://github.com/Herepiggypiggypiggy/KoperCad) | Electrical cabinet design (beta) | KoperCAD | Link to its releases (test builds only) |
 | [Blender](https://github.com/blender/blender) | 3D modelling, rendering and animation | Blender Foundation | Portable (.zip), from download.blender.org |
-| [IfcOpenShell](https://github.com/IfcOpenShell/IfcOpenShell) | IFC toolkit and the Bonsai BIM add-on for Blender | IfcOpenShell contributors | Link to Bonsai's install guide (a Blender add-on) |
+| [Bonsai](https://bonsaibim.org) | BIM add-on for Blender, from IfcOpenShell | IfcOpenShell contributors | Link to its install guide (installed inside Blender) |
+| [Bonsai Viewer](https://github.com/IfcOpenShell/IfcOpenShell) | Stand-alone IFC model viewer, from IfcOpenShell | IfcOpenShell contributors | Link to its releases (its program carries no version, see below) |
 
 On Windows, an app's own installer (`.msi`, or a `setup.exe` made with Inno Setup or NSIS, run
 silently) comes first, then its portable build. On Linux, ScienceCraft installs the apps' AppImages, `.deb` or `.rpm` packages where they publish
@@ -60,15 +61,22 @@ for the others it opens an installed copy and links to the releases.
 ScienceCraft has four pages: **Science apps** (the table above), **Office apps**, **Business
 apps** and **Tools** (smaller utilities). Science apps are grouped in tabs: Mechanical engineering
 (SolidCraft, Mitcad, InventCraft, cadrs), Simulation (FieldCraft), Manufacturing (CamCraft, Mitcad),
-Electrical engineering (PCBCraft, KoperCAD), Architecture (IngeTrazo, IfcOpenShell), Visualization
-(Blender, IfcOpenShell) and General (CADCraft, OpenCADStudio). An app can be in more than one group.
+Electrical engineering (PCBCraft, KoperCAD), Architecture (IngeTrazo, Bonsai, Bonsai Viewer), Visualization
+(Blender, Bonsai, Bonsai Viewer) and General (CADCraft, OpenCADStudio). An app can be in more than one group.
 
 SolidCraft, FieldCraft, PCBCraft, cadrs and OpenCADStudio also run in a browser: their details page
 and menu have **Open in browser**. Blender publishes its builds on its own download server instead of GitHub, so ScienceCraft reads
 https://download.blender.org/release/ for the newest version and installs its portable `.zip`
 (Blender's installer is for all users and needs an administrator), checked against the `.sha256`
-file Blender publishes beside it. IfcOpenShell's Bonsai is a Blender add-on, so its button opens
-Bonsai's installation guide instead.
+file Blender publishes beside it.
+
+IfcOpenShell publishes several programs from one repository, so they are listed apart. Bonsai is a
+Blender add-on, installed from inside Blender: its button opens Bonsai's installation guide.
+IfcConvert (on Tools) is a command-line program with no window to open: its button opens its
+installation page. Bonsai Viewer is a real program with a portable build, but its exe carries no
+version number, which the launcher checks after unpacking a portable build, so for now its button
+opens its releases. IfcOpenShell's Python library and its Sverchok add-on aren't programs and
+aren't listed.
 
 | Office app | What it is for | By | Windows install |
 |---|---|---|---|
@@ -78,6 +86,7 @@ Bonsai's installation guide instead.
 
 | Tool | What it is for | By | Windows install |
 |---|---|---|---|
+| [IfcConvert](https://docs.ifcopenshell.org/ifcconvert.html) | Converts IFC models to other 3D formats (command line), from IfcOpenShell | IfcOpenShell contributors | Link to its install page |
 | [Dutchman](https://github.com/dutchman-cad/dutchman) | Converts CAD designs between formats (early development) | Dutchman contributors | Installer (.msi) |
 
 Business apps has none yet.

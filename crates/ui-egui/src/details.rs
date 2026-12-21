@@ -460,7 +460,9 @@ impl LauncherUi {
     fn release_section(&self, ui: &mut Ui, entry: &AppEntry, details: &AppDetails, t: &Tokens, per_row: usize) {
         widgets::eyebrow(ui, "02", tl!("Latest release"));
         ui.add_space(4.0);
-        let Some(r) = entry.release() else {
+        // A link-only app's repository may publish other programs' releases too (IfcOpenShell's).
+        let release = entry.release().filter(|_| entry.app.download_page.is_none() || entry.installed.is_some());
+        let Some(r) = release else {
             let msg = if entry.app.download_page.is_some() {
                 tl!("Downloads from its own website")
             } else if self.is_nightly_only(entry) {
