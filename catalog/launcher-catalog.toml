@@ -32,7 +32,7 @@ ink_light = [22, 83, 174]
 ink_dark = [140, 196, 255]
 repo = "tangency-labs/solidcraft"
 kind = "community"
-publisher = "Tangency Labs"
+publisher = "SolidCraft contributors"
 site = "https://solidcraft.io"
 bundle = "io.tangencylabs.solidcraft"
 former_bundles = ["ai.storyteller.solidcraft", "ai.storyteller.solvecraft"]
@@ -44,7 +44,7 @@ groups = ["mechanical"]
 
 [apps.details]
 headline = "Parametric 3D CAD with an editable feature timeline."
-about = "A parametric solid modeller by Tangency Labs: sketch, constrain and build solids on a feature timeline, and change a dimension to rebuild the model. It also runs in the browser and can be driven by AI agents."
+about = "A parametric solid modeller by the SolidCraft contributors: sketch, constrain and build solids on a feature timeline, and change a dimension to rebuild the model. It also runs in the browser and can be driven by AI agents."
 platforms = "macOS, Windows, Linux, FreeBSD, web"
 [[apps.details.features]]
 title = "Sketches and constraints"
@@ -67,7 +67,7 @@ ink_light = [160, 64, 20]
 ink_dark = [250, 170, 130]
 repo = "tangency-labs/fieldcraft"
 kind = "community"
-publisher = "Tangency Labs"
+publisher = "FieldCraft contributors"
 site = "https://tangency-labs.github.io/fieldcraft/"
 desktop_categories = ["Science", "Engineering"]
 startup_wm_class = "fieldcraft"
@@ -75,7 +75,7 @@ groups = ["simulation"]
 
 [apps.details]
 headline = "Simulate structures, heat and fluids on your own parts."
-about = "One open-source modeller for structural, thermal and fluid simulation by Tangency Labs: bring in a parametric part and study how it behaves under load, heat or flow."
+about = "One open-source modeller for structural, thermal and fluid simulation by the FieldCraft contributors: bring in a parametric part and study how it behaves under load, heat or flow."
 platforms = "macOS, Windows, Linux"
 [[apps.details.features]]
 title = "Structures"

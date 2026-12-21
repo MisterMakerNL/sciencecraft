@@ -41,7 +41,7 @@ pub struct CraftApp {
     /// The `.app` bundle stem on macOS when it differs from `name` (`ArtCraft` for `ArtCraft Studio`).
     pub mac_bundle_name: Option<&'static str>,
     pub kind: AppKind,
-    /// Who publishes it, as the card's byline shows it (`ArtCraft`, `Tangency Labs`).
+    /// Who publishes it, as the card's byline shows it (`ArtCraft`, `SolidCraft contributors`).
     pub publisher: &'static str,
     /// The publisher its Windows installer names, when it isn't ArtCraft's (`Learning Machines LLC`).
     pub msi_publisher: Option<&'static str>,

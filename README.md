@@ -32,8 +32,8 @@ Every app is reviewed before it is added. Each is made by its own publisher, und
 
 | App | What it is for | By | Windows install |
 |---|---|---|---|
-| [SolidCraft](https://github.com/tangency-labs/solidcraft) | Parametric 3D CAD | Tangency Labs | Installer (.msi) |
-| [FieldCraft](https://github.com/tangency-labs/fieldcraft) | Structural, heat and fluid simulation | Tangency Labs | Portable (.zip) |
+| [SolidCraft](https://github.com/tangency-labs/solidcraft) | Parametric 3D CAD | SolidCraft contributors | Installer (.msi) |
+| [FieldCraft](https://github.com/tangency-labs/fieldcraft) | Structural, heat and fluid simulation | FieldCraft contributors | Portable (.zip) |
 | [PCBCraft](https://github.com/tangency-labs/pcbcraft) | Electronics and circuit board design | Tangency Labs | Portable (.zip) |
 | [CamCraft](https://github.com/NeoTech/Camcraft) | Toolpaths and G-code for CNC machines | NeoTech | Portable (.zip) |
 | [Mitcad](https://github.com/mitcad/Mitcad) | Parametric 3D CAD with wide file import | Mitcad | Portable (.zip) |

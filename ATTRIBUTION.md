@@ -48,7 +48,7 @@ redraw it. SolidCraft keeps a placeholder (see its row).
 
 | Path | Title | Author | Source | License |
 |---|---|---|---|---|
-| `catalog/icons/fieldcraft.png` | FieldCraft app icon | Tangency Labs and the FieldCraft contributors | [`tangency-labs/fieldcraft` `assets/app-icon/icon.png`](https://github.com/tangency-labs/fieldcraft/blob/785104db6e478c4f45a80d70ed2d1fcd86f327c5/assets/app-icon/icon.png) at `785104db6e47`, resized to 256 px | Apache-2.0 |
+| `catalog/icons/fieldcraft.png` | FieldCraft app icon | The FieldCraft contributors | [`tangency-labs/fieldcraft` `assets/app-icon/icon.png`](https://github.com/tangency-labs/fieldcraft/blob/785104db6e478c4f45a80d70ed2d1fcd86f327c5/assets/app-icon/icon.png) at `785104db6e47`, resized to 256 px | Apache-2.0 |
 | `catalog/icons/pcbcraft.png` | PCBCraft app icon | Tangency Labs and the PCBCraft contributors | [`tangency-labs/pcbcraft` `crates/app/assets/icon/io.tangencylabs.pcbcraft-256.png`](https://github.com/tangency-labs/pcbcraft/blob/07a2f99b871c287f34e44b1c592ef587c4dea348/crates/app/assets/icon/io.tangencylabs.pcbcraft-256.png) at `07a2f99b871c`, unchanged at 256 px | MIT OR Apache-2.0 |
 | `catalog/icons/camcraft.png` | CamCraft app icon | NeoTech and the CamCraft contributors | [`NeoTech/Camcraft` `assets/logo/icons/camcraft-256.png`](https://github.com/NeoTech/Camcraft/blob/efd1dd5727b47ffd9f96778f5647f065ab914c11/assets/logo/icons/camcraft-256.png) at `efd1dd5727b4`, unchanged at 256 px | Apache-2.0 |
 | `catalog/icons/mitcad.png` | Mitcad app icon | The Mitcad contributors | [`mitcad/Mitcad` `app/branding/png/mitcad-256.png`](https://github.com/mitcad/Mitcad/blob/307d38eee11f0711086ad9b29c4300d4fa1c1531/app/branding/png/mitcad-256.png) at `307d38eee11f`, unchanged at 256 px | MIT |
