@@ -540,6 +540,10 @@ fn install_at_with_profile(
         PackageKind::TarGz => freebsd::install_tree(app, &file, job.paths).map(|(bin, files, root)| Some(record(&version, kind, bin, files, root))),
         #[cfg(target_os = "linux")]
         PackageKind::TarGz => linux::install_tree(app, &file, job.paths).map(|path| Some(record(&version, kind, path, Vec::new(), false))),
+        // A publisher's own setup.exe (Inno Setup or NSIS), run silently; the copy is then found in
+        // Windows' list of installed apps, and the record points at its program.
+        #[cfg(windows)]
+        PackageKind::SetupExe => crate::setup_exe::install(app, &file).map(|program| Some(record(&version, kind, program, Vec::new(), false))),
         other => Err(format!("{} isn't supported on this system", other.label())),
     };
     match &result {
@@ -655,6 +659,10 @@ fn destination(
     locations: &InstallLocations,
 ) -> Result<Option<PathBuf>, String> {
     if kind == PackageKind::PortableZip && previous.is_some_and(|record| record.kind == PackageKind::PortableZip) {
+        return Ok(None);
+    }
+    // An installer chooses its own folder (it may ask for administrator rights to use Program Files).
+    if kind == PackageKind::SetupExe {
         return Ok(None);
     }
     if let Some(inst) = existing {
@@ -946,7 +954,7 @@ pub fn available_kinds() -> Vec<PackageKind> {
     #[cfg(target_os = "macos")]
     return vec![PackageKind::Dmg];
     #[cfg(windows)]
-    return vec![PackageKind::Msi, PackageKind::PortableZip];
+    return vec![PackageKind::Msi, PackageKind::SetupExe, PackageKind::PortableZip];
     #[cfg(target_os = "linux")]
     return linux::available_kinds();
     #[cfg(target_os = "freebsd")]
@@ -1136,6 +1144,8 @@ pub fn uninstall(
         return Err(format!("{} is running. Quit it, then try again.", app.name));
     }
     match installed.source {
+        #[cfg(windows)]
+        InstallSource::Launcher if record.is_some_and(|r| r.kind == PackageKind::SetupExe) => crate::setup_exe::uninstall(app),
         #[cfg(windows)]
         InstallSource::Launcher if record.is_some_and(|r| r.kind == PackageKind::PortableZip) => {
             crate::portable::remove(app, record.ok_or("the launcher has no record of these files")?)

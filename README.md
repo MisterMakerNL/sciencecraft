@@ -41,15 +41,16 @@ Every app is reviewed before it is added. Each is made by its own publisher, und
 | [SolidCraft](https://github.com/tangency-labs/solidcraft) | Parametric 3D CAD | SolidCraft contributors | Installer (.msi) |
 | [FieldCraft](https://github.com/tangency-labs/fieldcraft) | Structural, heat and fluid simulation | FieldCraft contributors | Portable (.zip) |
 | [PCBCraft](https://github.com/tangency-labs/pcbcraft) | Electronics and circuit board design | Tangency Labs | Portable (.zip) |
-| [CamCraft](https://github.com/NeoTech/Camcraft) | Toolpaths and G-code for CNC machines | NeoTech | Portable (.zip) |
-| [Mitcad](https://github.com/mitcad/Mitcad) | Parametric 3D CAD with wide file import | Mitcad | Portable (.zip) |
+| [CamCraft](https://github.com/NeoTech/Camcraft) | Toolpaths and G-code for CNC machines | NeoTech | Installer (.exe) |
+| [Mitcad](https://github.com/mitcad/Mitcad) | Parametric 3D CAD with wide file import | Mitcad | Installer (.exe) |
 | [OpenCADStudio](https://github.com/HakanSeven12/OpenCADStudio) | 2D and 3D drafting with DWG and DXF | Hakan Seven | Installer (.msi) |
-| [cadrs](https://github.com/netrondev/cadrs) | Feature-based parametric CAD | netrondev | Portable (.zip) |
-| [InventCraft](https://github.com/Artis-98/inventcraft) | Parametric parts and assemblies | Artis-98 | Portable (.tar.xz) |
-| [IngeTrazo](https://github.com/ingelibre/ingetrazo) | 3D modelling for architecture and engineering | IngeLibre | Portable (.zip) |
+| [cadrs](https://github.com/netrondev/cadrs) | Feature-based parametric CAD | netrondev | Installer (.exe) |
+| [InventCraft](https://github.com/Artis-98/inventcraft) | Parametric parts and assemblies | Artis-98 | Installer (.exe) |
+| [IngeTrazo](https://github.com/ingelibre/ingetrazo) | 3D modelling for architecture and engineering | IngeLibre | Installer (.exe) |
 | [KoperCAD](https://github.com/Herepiggypiggypiggy/KoperCad) | Electrical cabinet design (beta) | KoperCAD | Link to its releases (test builds only) |
 
-On Linux, ScienceCraft installs the apps' AppImages, `.deb` or `.rpm` packages where they publish
+On Windows, an app's own installer (`.msi`, or a `setup.exe` made with Inno Setup or NSIS, run
+silently) comes first, then its portable build. On Linux, ScienceCraft installs the apps' AppImages, `.deb` or `.rpm` packages where they publish
 them. On macOS it installs only builds whose signature it can check, which for now means SolidCraft;
 for the others it opens an installed copy and links to the releases.
 
@@ -92,12 +93,12 @@ portable build isn't installed. Apps already installed keep their format.
 
 | | Portable builds |
 |---|---|
-| Windows | `.zip` or `.tar.xz`: SolidCraft, FieldCraft, PCBCraft, CamCraft, Mitcad, cadrs, IngeTrazo and InventCraft |
+| Windows | `.zip`, `.tar.xz` or a single `.exe`: SolidCraft, FieldCraft, PCBCraft, CamCraft, Mitcad, cadrs, IngeTrazo, InventCraft and OpenCADStudio |
 | Linux | AppImages, from every app that publishes one |
 | macOS, FreeBSD | not yet: the switch is hidden there |
 
 Most apps still keep their own settings in your user profile (for example `%APPDATA%`), not on the
-stick. OpenCADStudio's portable build is a single `.exe`, which ScienceCraft can't install yet.
+stick.
 
 ## Interface languages
 

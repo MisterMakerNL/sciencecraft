@@ -19,7 +19,7 @@ use crate::model::AppEntry;
 /// depend on its package managers, so none are certain.
 fn platform_kinds(os: Os) -> &'static [PackageKind] {
     match os {
-        Os::Windows => &[PackageKind::Msi, PackageKind::PortableZip],
+        Os::Windows => &[PackageKind::Msi, PackageKind::SetupExe, PackageKind::PortableZip],
         Os::MacOs => &[PackageKind::Dmg],
         Os::FreeBsd => &[PackageKind::FreeBsdPkg, PackageKind::TarGz],
         Os::Linux => &[],
@@ -149,10 +149,11 @@ mod tests {
     #[test]
     fn a_fresh_install_tries_the_preferred_format_then_the_rest() {
         let app = &sciencecraft_launcher_core::SUITE[0];
-        assert_eq!(fresh_kinds(app, Os::Windows, &[]), [PackageKind::Msi, PackageKind::PortableZip]);
-        assert_eq!(fresh_kinds(app, Os::Windows, &[PackageKind::PortableZip]), [PackageKind::PortableZip, PackageKind::Msi]);
+        let windows = [PackageKind::Msi, PackageKind::SetupExe, PackageKind::PortableZip];
+        assert_eq!(fresh_kinds(app, Os::Windows, &[]), windows);
+        assert_eq!(fresh_kinds(app, Os::Windows, &[PackageKind::PortableZip]), [PackageKind::PortableZip, PackageKind::Msi, PackageKind::SetupExe]);
         // A preference this platform cannot install is skipped, as the backend does.
-        assert_eq!(fresh_kinds(app, Os::Windows, &[PackageKind::Deb]), [PackageKind::Msi, PackageKind::PortableZip]);
+        assert_eq!(fresh_kinds(app, Os::Windows, &[PackageKind::Deb]), windows);
         assert!(fresh_kinds(app, Os::Linux, &[PackageKind::AppImage]).is_empty());
     }
 
@@ -170,7 +171,7 @@ mod tests {
         // An MSI install updates as an MSI, even with the portable ZIP preferred.
         assert_eq!(kinds(Os::Windows, Some(InstallSource::Msi), &[PortableZip]), [Msi]);
         // Nothing installed: the preference, then the rest.
-        assert_eq!(kinds(Os::Windows, None, &[PortableZip]), [PortableZip, Msi]);
+        assert_eq!(kinds(Os::Windows, None, &[PortableZip]), [PortableZip, Msi, PackageKind::SetupExe]);
         assert_eq!(kinds(Os::MacOs, Some(InstallSource::MacApp), &[]), [Dmg]);
         // FreeBSD prefers the native package.
         assert_eq!(kinds(Os::FreeBsd, None, &[]), [PackageKind::FreeBsdPkg, PackageKind::TarGz]);

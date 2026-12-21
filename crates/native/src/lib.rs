@@ -55,6 +55,7 @@ pub mod queue;
 pub mod relocate;
 pub mod screenshots;
 pub mod self_update;
+pub mod setup_exe;
 pub mod shortcut_icons;
 pub mod shortcut_lnk;
 pub mod single_instance;

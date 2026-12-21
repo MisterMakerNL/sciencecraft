@@ -67,12 +67,16 @@ pub enum PackageKind {
     Flatpak,
     /// Linux or FreeBSD tarball (`bin/<app>`, `share/…`).
     TarGz,
+    /// A Windows `setup.exe` installer (Inno Setup or NSIS), run silently; the app is then found
+    /// in the system's list of installed apps.
+    SetupExe,
 }
 
 impl PackageKind {
     pub fn label(self) -> &'static str {
         match self {
             Self::Msi => "Installer (.msi)",
+            Self::SetupExe => "Installer (.exe)",
             Self::PortableZip => "Portable (.zip)",
             Self::Dmg => "Disk image (.dmg)",
             Self::AppImage => "AppImage",
@@ -88,6 +92,7 @@ impl PackageKind {
     fn suffix(self) -> &'static str {
         match self {
             Self::Msi => ".msi",
+            Self::SetupExe => "-setup.exe",
             Self::PortableZip => "-portable.zip",
             Self::Dmg => ".dmg",
             Self::AppImage => ".AppImage",
@@ -208,7 +213,7 @@ impl Platform {
     /// Package formats the launcher installs on this OS, in order of preference.
     pub fn default_kinds(self) -> &'static [PackageKind] {
         match self.os {
-            Os::Windows => &[PackageKind::Msi, PackageKind::PortableZip],
+            Os::Windows => &[PackageKind::Msi, PackageKind::SetupExe, PackageKind::PortableZip],
             Os::MacOs => &[PackageKind::Dmg],
             Os::Linux => &[PackageKind::AppImage, PackageKind::TarGz],
             Os::FreeBsd => &[PackageKind::FreeBsdPkg, PackageKind::TarGz],
@@ -218,7 +223,7 @@ impl Platform {
     /// Every format offered as a manual download on this OS (the web build's download menu).
     pub fn download_kinds(self) -> &'static [PackageKind] {
         match self.os {
-            Os::Windows => &[PackageKind::Msi, PackageKind::PortableZip],
+            Os::Windows => &[PackageKind::Msi, PackageKind::SetupExe, PackageKind::PortableZip],
             Os::MacOs => &[PackageKind::Dmg],
             Os::Linux => &[PackageKind::AppImage, PackageKind::Deb, PackageKind::Rpm, PackageKind::ArchPkg, PackageKind::Flatpak, PackageKind::TarGz],
             Os::FreeBsd => &[PackageKind::FreeBsdPkg, PackageKind::TarGz],
@@ -332,6 +337,9 @@ fn parse_craft_asset_name(name: &str, stems: &[&str]) -> Option<AssetName> {
 /// [`pick_asset`] ranks it like any other. Installers (`setup.exe`), CLI and web bundles and
 /// unversioned copies still read as `None`.
 fn parse_other_asset_name(name: &str, stems: &[&str]) -> Option<AssetName> {
+    if let Some(setup) = setup_exe_name(name, stems) {
+        return Some(setup);
+    }
     const KINDS: [PackageKind; 8] = [
         PackageKind::FreeBsdPkg,
         PackageKind::TarGz,
@@ -375,6 +383,37 @@ fn parse_other_asset_name(name: &str, stems: &[&str]) -> Option<AssetName> {
             continue;
         }
         return Some(AssetName { stem: (*stem).to_string(), version: version.to_string(), token, kind });
+    }
+    None
+}
+
+/// A Windows installer program, as the apps name them: `<stem>-<version>-setup.exe`,
+/// `<stem>-setup-v<version>.exe`, `<stem>-<version>-<os>-<arch>[-setup].exe` (either order, `v` or
+/// not). One that names no system or processor is a 64-bit Windows installer. A `-portable.exe`
+/// is the portable build, not an installer; an unversioned copy reads as nothing.
+fn setup_exe_name(name: &str, stems: &[&str]) -> Option<AssetName> {
+    if name.ends_with("-portable.exe") {
+        return None;
+    }
+    let base = name.strip_suffix(".exe")?;
+    for stem in stems {
+        let Some(rest) = strip_stem_prefix(base, stem, '-') else { continue };
+        let rest = rest.strip_suffix("-setup").unwrap_or(rest);
+        let rest = rest.strip_prefix("setup-").unwrap_or(rest);
+        let mut parts = rest.rsplitn(3, '-');
+        let (version, token) = match (parts.next(), parts.next(), parts.next()) {
+            (Some(last), Some(middle), Some(version)) => {
+                let Some(token) = other_token(middle, last).or_else(|| other_token(last, middle)) else { continue };
+                (version, token)
+            }
+            (Some(version), None, None) => (version, "windows-x64".to_string()),
+            _ => continue,
+        };
+        let version = version.strip_prefix('v').unwrap_or(version);
+        if !token.starts_with("windows-") || crate::version::parse(version).is_none() || !version.starts_with(|c: char| c.is_ascii_digit()) {
+            continue;
+        }
+        return Some(AssetName { stem: (*stem).to_string(), version: version.to_string(), token, kind: PackageKind::SetupExe });
     }
     None
 }
@@ -945,10 +984,11 @@ mod tests {
         let win = Platform { os: Os::Windows, arch: Arch::X64 };
         let mac = Platform { os: Os::MacOs, arch: Arch::Arm64 };
         let linux = Platform { os: Os::Linux, arch: Arch::X64 };
-        assert_eq!(pick("camcraft", win), Some("camcraft-0.32.0-win-x64.zip"));
+        // On Windows an installer comes before a portable zip (default_kinds).
+        assert_eq!(pick("camcraft", win), Some("camcraft-0.32.0-win-x64-setup.exe"));
         assert_eq!(pick("camcraft", mac), Some("camcraft-0.32.0-macos-arm64.dmg"));
         assert_eq!(pick("camcraft", linux), Some("camcraft-0.32.0-linux-x86_64.AppImage"));
-        assert_eq!(pick("cadrs", win), Some("cadrs-v0.2.12-x86_64-windows.zip"));
+        assert_eq!(pick("cadrs", win), Some("cadrs-v0.2.12-x86_64-windows-setup.exe"));
         assert_eq!(pick("cadrs", mac), Some("cadrs-v0.2.12-aarch64-macos.dmg"));
         assert_eq!(pick("cadrs", linux), Some("cadrs-v0.2.12-x86_64.AppImage"));
         assert_eq!(pick("opencadstudio", win), Some("OpenCADStudio-v2026.51-windows-x86_64-installer.msi"));
@@ -956,7 +996,7 @@ mod tests {
             pick("opencadstudio", Platform { os: Os::Windows, arch: Arch::Arm64 }),
             Some("OpenCADStudio-v2026.51-windows-arm64-installer.msi")
         );
-        assert_eq!(pick("mitcad", win), Some("mitcad-0.93.0-windows-x64.zip"));
+        assert_eq!(pick("mitcad", win), Some("mitcad-0.93.0-windows-x64.exe"));
         // A single portable program counts as the portable build: with only portable formats asked for.
         let ocs = OTHER_NAMES.iter().find(|(s, _)| *s == "opencadstudio").unwrap().1;
         let ocs = release(ocs);
@@ -967,9 +1007,8 @@ mod tests {
     }
 
     #[test]
-    fn other_naming_styles_still_skip_installers_bundles_and_unversioned_copies() {
+    fn other_naming_styles_still_skip_bundles_and_unversioned_copies() {
         for name in [
-            "camcraft-0.32.0-win-x64-setup.exe",
             "cadrs-v0.2.12-web.tar.gz",
             "cadrs-x86_64-windows.zip",
             "cadrs-x86_64.AppImage",
@@ -1014,5 +1053,28 @@ mod tests {
         // Examples, other systems' zips and installers stay out.
         assert_eq!(pick_asset(&release(&["IngeTrazo-ejemplos.zip"]), &["ingetrazo"], win, &kinds), None);
         assert_eq!(unversioned_asset("cadrs-x86_64-macos.zip", &["cadrs"]), None);
+    }
+
+    /// The apps' real `setup.exe` names read as Windows installers, with their versions; a
+    /// portable program, an unversioned copy and a CLI do not.
+    #[test]
+    fn setup_exe_installers_are_read_with_their_versions() {
+        let read = |name: &str, stem: &str| parse_asset_name(name, &[stem]).map(|n| (n.kind, n.version, n.token));
+        let setup = |version: &str| Some((PackageKind::SetupExe, version.to_string(), "windows-x64".to_string()));
+        assert_eq!(read("InventCraft-0.6.4-setup.exe", "inventcraft"), setup("0.6.4"));
+        assert_eq!(read("ingetrazo-setup-v0.6.6.exe", "ingetrazo"), setup("0.6.6"));
+        assert_eq!(read("camcraft-0.32.0-win-x64-setup.exe", "camcraft"), setup("0.32.0"));
+        assert_eq!(read("cadrs-v0.2.12-x86_64-windows-setup.exe", "cadrs"), setup("0.2.12"));
+        assert_eq!(read("mitcad-0.93.0-windows-x64.exe", "mitcad"), setup("0.93.0"));
+        assert_eq!(read("cadrs-x86_64-windows-setup.exe", "cadrs"), None, "unversioned copy");
+        assert_eq!(read("canvas-demo.exe", "kopercad"), None);
+        assert_ne!(read("OpenCADStudio-v2026.52-windows-x86_64-portable.exe", "opencadstudio").map(|r| r.0), Some(PackageKind::SetupExe));
+        // On Windows an installer is preferred to a portable zip, after an MSI.
+        let win = Platform { os: Os::Windows, arch: Arch::X64 };
+        let both = release(&["camcraft-0.32.0-win-x64-setup.exe", "camcraft-0.32.0-win-x64.zip"]);
+        assert_eq!(
+            pick_asset(&both, &["camcraft"], win, win.default_kinds()).map(|(a, _)| a.name.as_str()),
+            Some("camcraft-0.32.0-win-x64-setup.exe")
+        );
     }
 }
