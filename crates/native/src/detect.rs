@@ -152,14 +152,14 @@ fn exe_candidates(app: &CraftApp, location: Option<&Path>, program_files: &[Path
     dirs.flat_map(|d| app.exe_stems().map(move |s| d.join(format!("{s}.exe")))).collect()
 }
 
-/// The folder under `ArtCraft` that the MSI installs to when it is not the display name: the launcher
-/// installs to `ArtCraft\Launcher`, the apps to `ArtCraft\<App>`.
+/// The folder that the MSI installs to when it is not the display name: the launcher
+/// installs to `ScienceCraft\Launcher`, the Craft Apps to `ArtCraft\<App>`.
 #[cfg_attr(not(windows), allow(dead_code))]
 fn suite_folders(app: &CraftApp, roots: &[PathBuf]) -> Vec<PathBuf> {
     if app.id != sciencecraft_launcher_core::catalog::LAUNCHER_ID {
         return Vec::new();
     }
-    roots.iter().map(|root| root.join("ArtCraft").join("Launcher")).collect()
+    roots.iter().map(|root| root.join("ScienceCraft").join("Launcher")).collect()
 }
 
 /// The registry keys an MSI records its install folder in (value `InstallDir`). The launcher's package
@@ -1422,7 +1422,7 @@ mod tests {
     #[test]
     fn the_launcher_msi_installs_to_sciencecraft_launcher_and_the_apps_do_not() {
         let roots = roots();
-        let want: Vec<PathBuf> = roots.iter().map(|root| root.join("ArtCraft").join("Launcher")).collect();
+        let want: Vec<PathBuf> = roots.iter().map(|root| root.join("ScienceCraft").join("Launcher")).collect();
         assert_eq!(suite_folders(&sciencecraft_launcher_core::catalog::LAUNCHER, &roots), want);
         let photo = CraftApp::by_id("photoncraft").unwrap();
         assert!(suite_folders(photo, &roots).is_empty());

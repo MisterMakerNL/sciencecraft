@@ -23,8 +23,7 @@
 #>
 param(
   [ValidateSet('x64', 'x86', 'arm64')] [string] $Arch = 'x64',
-  [switch] $SkipBuild,
-  [string] $CatalogOutputDir
+  [switch] $SkipBuild
 )
 $ErrorActionPreference = 'Stop'
 $Root = (Resolve-Path (Join-Path $PSScriptRoot '..\..')).Path
@@ -73,29 +72,9 @@ if (-not $SkipBuild) {
   # Fail the build (rather than warn) if the icon/VERSIONINFO can't be embedded.
   $env:SCIENCECRAFT_LAUNCHER_REQUIRE_WINRES = '1'
   # The launcher and the craft-ai-mcp gateway it ships (Settings › AI agents).
-  # Cargo reports the exact core build-script OUT_DIR, including for a fresh cached build.
-  # Keep compiler diagnostics visible, but select the verified outputs from this build only.
   Invoke-Native "cargo build ($Target)" {
-    cargo build --release --locked -p $Pkg -p $Helper -p $GatewayPkg --target $Target --message-format=json-render-diagnostics |
-      ForEach-Object {
-        $message = $_ | ConvertFrom-Json
-        if ($message.reason -eq 'compiler-message') { Write-Host $message.message.rendered }
-        if ($message.reason -eq 'build-script-executed' -and
-            $message.package_id -match '#sciencecraft-launcher-core@') {
-          $script:CatalogOutputDir = $message.out_dir
-        }
-      }
+    cargo build --release --locked -p $Pkg -p $Helper -p $GatewayPkg --target $Target
   }
-} elseif (-not $CatalogOutputDir) {
-  # -SkipBuild is for a previously built binary. Never guess between stale hashed OUT_DIRs.
-  $outputs = @(Get-ChildItem -Directory -Path (Join-Path $TargetDir "$Target\release\build") -Filter 'out' -Recurse -ErrorAction SilentlyContinue |
-    Where-Object { $_.Parent.Name -like 'sciencecraft-launcher-core-*' -or $_.Parent.Parent.Name -eq 'sciencecraft-launcher-core' } |
-    ForEach-Object { $_.FullName } |
-    Where-Object { Test-Path -LiteralPath (Join-Path $_ 'catalog.toml') })
-  if ($outputs.Count -eq 1) { $CatalogOutputDir = $outputs[0] }
-}
-if (-not $CatalogOutputDir -or -not (Test-Path -LiteralPath (Join-Path $CatalogOutputDir 'catalog.toml'))) {
-  throw 'Missing verified launcher catalog build output. Build the launcher first (SCIENCECRAFT_CATALOG_DIR supports offline builds), or pass -CatalogOutputDir for the exact prebuilt binary.'
 }
 
 $Bin = Join-Path $TargetDir "$Target\release"
@@ -137,37 +116,21 @@ Copy-Item (Join-Path $Bin $GatewayExe) $Stage
 & (Join-Path $PSScriptRoot 'sign.ps1') (Join-Path $Stage $GatewayExe)
 
 # ---- MSI ---------------------------------------------------------------------------------------
-# The setup wizard's art, drawn here (System.Drawing) in a plain style of our own so the MSI shows
-# ArtCraft rather than WiX's stock bitmaps. Both must be 24-bit BMPs:
+# The setup wizard's art, drawn here (System.Drawing) so the MSI shows ScienceCraft rather than
+# WiX's stock bitmaps. Both must be 24-bit BMPs:
 #   - dialog, 493x312: the Welcome and Finish pages' backdrop. Their text sits on the right, so
-#     that stays white; the left panel is ours: the blue ArtCraft mark, the white wordmark, a mono
-#     "Launcher" label and the Craft apps' icons in a hairline grid.
+#     that stays white; the left panel is ours: the logo with the name under it.
 #   - banner, 493x58: across the top of the inner pages. The page title is drawn over its left
-#     side, so that stays white; the right end is a dark cell with the mark.
-# The ArtCraft mark and wordmark are drawn as supplied (docs/brand/LICENSE-brand.txt).
+#     side, so that stays white; the right end is a dark cell with the logo.
 function New-InstallerArt([string] $BannerOut, [string] $DialogOut) {
   Add-Type -AssemblyName System.Drawing
   $ink = [System.Drawing.ColorTranslator]::FromHtml('#121316')
-  $accent = [System.Drawing.ColorTranslator]::FromHtml('#2d81ff')
-  $muted = [System.Drawing.Color]::FromArgb(153, 242, 241, 238)
-  $line = [System.Drawing.Color]::FromArgb(38, 242, 241, 238)
-  # Official apps in the signed catalog's order. Limit the art to its five-row grid.
-  $apps = @(Get-Content -LiteralPath (Join-Path $CatalogOutputDir 'installer-apps.txt') | Select-Object -First 20)
+  $accent = [System.Drawing.ColorTranslator]::FromHtml('#1f6fe5') # the logo's blue
   $mark = [System.Drawing.Image]::FromFile((Join-Path $Root 'assets\app-icon\hicolor\256x256\apps\nl.opensourcecad.sciencecraft-launcher.png'))
-  $wordmark = [System.Drawing.Image]::FromFile((Join-Path $Root 'docs\brand\artcraft-logo-white.png'))
-  # Reuse the exact build's signature- and digest-verified icons, including offline overrides.
-  # No independent catalog parser or network fetch is needed at packaging time.
-  $icons = $apps | ForEach-Object {
-    $icon = Join-Path $CatalogOutputDir "app-icons\$_.png"
-    if (-not (Test-Path -LiteralPath $icon -PathType Leaf)) {
-      throw "Missing verified launcher icon $_ in $CatalogOutputDir; rebuild the launcher."
-    }
-    [System.Drawing.Image]::FromFile($icon)
-  }
-  # The site's label face; GDI+ draws a variable font at its default instance (Regular).
+  # GDI+ draws a variable font at its default instance (Regular).
   $fonts = New-Object System.Drawing.Text.PrivateFontCollection
   $fonts.AddFontFile((Join-Path $Root 'assets\fonts\GeistMono-Variable.ttf'))
-  $labelFont = New-Object System.Drawing.Font $fonts.Families[0], 9, ([System.Drawing.FontStyle]::Regular), ([System.Drawing.GraphicsUnit]::Pixel)
+  $nameFont = New-Object System.Drawing.Font $fonts.Families[0], 17, ([System.Drawing.FontStyle]::Regular), ([System.Drawing.GraphicsUnit]::Pixel)
   try {
     foreach ($spec in @(@($BannerOut, 493, 58), @($DialogOut, 493, 312))) {
       $bmp = New-Object System.Drawing.Bitmap $spec[1], $spec[2], ([System.Drawing.Imaging.PixelFormat]::Format24bppRgb)
@@ -187,34 +150,19 @@ function New-InstallerArt([string] $BannerOut, [string] $DialogOut) {
         } else {
           $g.FillRectangle($panel, 0, 0, 164, 312)
           $g.FillRectangle($stripe, 162, 0, 2, 312)
-          $g.DrawImage($mark, 16, 18, 44, 44)
-          $g.DrawImage($wordmark, 22, 74, 120, [int](120 * $wordmark.Height / $wordmark.Width))
-          # "LAUNCHER" in mono capitals, spaced like the site's labels (0.15 em).
-          $brush = New-Object System.Drawing.SolidBrush $muted
-          $x = 22.0
-          foreach ($ch in 'LAUNCHER'.ToCharArray()) {
-            $g.DrawString([string]$ch, $labelFont, $brush, $x, 94, [System.Drawing.StringFormat]::GenericTypographic)
-            $x += $g.MeasureString([string]$ch, $labelFont, 100, [System.Drawing.StringFormat]::GenericTypographic).Width + 1.35
-          }
-          $brush.Dispose()
-          # The suite apps in four columns of 30 px cells: x=22..142, y=118..268.
-          $pen = New-Object System.Drawing.Pen $line, 1
-          $left = 22; $top = 118; $cell = 30; $columns = 4
-          for ($i = 0; $i -lt $icons.Count; $i++) {
-            $cx = $left + ($i % $columns) * $cell
-            $cy = $top + [math]::Floor($i / $columns) * $cell
-            $g.DrawRectangle($pen, $cx, $cy, $cell, $cell)
-            $g.DrawImage($icons[$i], $cx + 5, $cy + 5, $cell - 10, $cell - 10)
-          }
-          $pen.Dispose()
+          $g.DrawImage($mark, 33, 84, 96, 96)
+          $format = New-Object System.Drawing.StringFormat
+          $format.Alignment = [System.Drawing.StringAlignment]::Center
+          $area = New-Object System.Drawing.RectangleF 0, 192, 162, 30
+          $g.DrawString('ScienceCraft', $nameFont, [System.Drawing.Brushes]::White, $area, $format)
+          $format.Dispose()
         }
       } finally { $panel.Dispose(); $stripe.Dispose(); $g.Dispose() }
       $bmp.Save($spec[0], [System.Drawing.Imaging.ImageFormat]::Bmp)
       $bmp.Dispose()
     }
   } finally {
-    $labelFont.Dispose(); $fonts.Dispose(); $mark.Dispose(); $wordmark.Dispose()
-    $icons | ForEach-Object { $_.Dispose() }
+    $nameFont.Dispose(); $fonts.Dispose(); $mark.Dispose()
   }
 }
 $Banner = Join-Path $Stage 'installer-banner.bmp'

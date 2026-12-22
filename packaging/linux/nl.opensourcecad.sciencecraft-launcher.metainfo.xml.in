@@ -12,7 +12,7 @@
   </developer>
   <description>
     <p>
-      ScienceCraft lists open-source science and engineering apps (SolidCraft, FieldCraft, PCBCraft, CamCraft, Mitcad, InventCraft, IngeTrazo, OpenCADStudio, KoperCAD and cadrs),
+      ScienceCraft lists open-source science and engineering apps (SolidCraft, FieldCraft, PCBCraft, OpenECraft, CamCraft, Mitcad, InventCraft, IngeTrazo, OpenCADStudio, KoperCAD and cadrs),
       installs each one's official build for your computer from its own GitHub releases, and keeps
       them up to date.
     </p>
@@ -35,7 +35,7 @@
     <keyword>launcher</keyword>
     <keyword>installer</keyword>
     <keyword>updater</keyword>
-    <keyword>artcraft</keyword>
+    <keyword>engineering</keyword>
   </keywords>
   <branding>
     <color type="primary" scheme_preference="light">#d9dce3</color>
