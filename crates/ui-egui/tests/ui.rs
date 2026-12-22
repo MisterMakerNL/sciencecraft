@@ -7087,7 +7087,7 @@ fn group_tabs_and_the_tools_page_filter_the_catalog() {
     snapshot(&mut h, "groups-electrical");
     let mut electrical = visible(&h);
     electrical.sort_unstable();
-    assert_eq!(electrical, ["kopercad", "pcbcraft"]);
+    assert_eq!(electrical, ["kopercad", "openecraft", "pcbcraft"]);
 
     h.get_by_role_and_label(egui::accesskit::Role::Button, "Tools").click();
     h.run_steps(4);
@@ -7105,7 +7105,7 @@ fn group_tabs_and_the_tools_page_filter_the_catalog() {
     h.run_steps(4);
     let mut back = visible(&h);
     back.sort_unstable();
-    assert_eq!(back, ["kopercad", "pcbcraft"], "the group tab is kept");
+    assert_eq!(back, ["kopercad", "openecraft", "pcbcraft"], "the group tab is kept");
 }
 
 /// Until acknowledged, the app pages say the apps come from their publishers' GitHub releases and
