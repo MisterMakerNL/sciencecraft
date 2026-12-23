@@ -6,7 +6,6 @@ name: Release
 on:
   push:
     tags: ["v*"]
-    branches: ["claude/zen-mendel-jiss6p"] # temporary: trial build
   workflow_dispatch:
 
 permissions:
