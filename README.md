@@ -20,12 +20,12 @@
 </p>
 
 > [!IMPORTANT]
-> **Status: early (v0.1.2).** Get your file from the
+> **Status: early (v0.1.3).** Get your file from the
 > [latest release](https://github.com/MisterMakerNL/sciencecraft/releases/latest): the `.msi`
 > installer or portable `.zip` for Windows, the `.dmg` for macOS, the `.AppImage`, `.deb` or `.rpm`
 > for Linux. The builds aren't code-signed yet, so Windows may warn about an unknown publisher
 > (choose **More info → Run anyway**), and macOS asks you to allow the app in **System Settings →
-> Privacy & Security**. From the next version on, ScienceCraft
+> Privacy & Security**. ScienceCraft
 > tells you when an update is out: on Linux it updates itself, and on Windows and macOS its
 > **Download** button gets the new file until the builds are signed. On FreeBSD, build from source (below).
 
