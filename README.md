@@ -10,7 +10,7 @@
 </p>
 
 <p align="center">
-  <a href="https://github.com/MisterMakerNL/sciencecraft/releases/latest"><b>Download for Windows</b></a> ·
+  <a href="https://github.com/MisterMakerNL/sciencecraft/releases/latest"><b>Download</b></a> ·
   <a href="https://www.opensourcecad.nl">OpenSourceCAD</a> ·
   <a href="https://discord.gg/38SwCMqPv">Discord</a>
 </p>
@@ -20,12 +20,13 @@
 </p>
 
 > [!IMPORTANT]
-> **Status: early (v0.1.0, Windows first).** Download the zip from the
-> [latest release](https://github.com/MisterMakerNL/sciencecraft/releases/latest), unpack it anywhere
-> and run `sciencecraft-launcher.exe`. Windows may warn that the program is from an unknown
-> publisher, because it isn't code-signed yet: choose **More info → Run anyway**. ScienceCraft
-> doesn't update itself yet; check the releases page for new versions. macOS, Linux and FreeBSD
-> builds come later; until then, build from source (below).
+> **Status: early (v0.1.1).** Get your file from the
+> [latest release](https://github.com/MisterMakerNL/sciencecraft/releases/latest): the `.msi`
+> installer or portable `.zip` for Windows, the `.dmg` for macOS, the `.AppImage`, `.deb` or `.rpm`
+> for Linux. The builds aren't code-signed yet, so Windows may warn about an unknown publisher
+> (choose **More info → Run anyway**), and macOS asks you to allow the app in **System Settings →
+> Privacy & Security**. ScienceCraft doesn't update itself yet; check the releases page for new
+> versions. On FreeBSD, build from source (below).
 
 ## What it does
 
