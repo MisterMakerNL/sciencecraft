@@ -215,6 +215,7 @@ camcraft	Toolpaths and G-code for CNC machines	Траєкторії інстру
 mitcad	Parametric 3D CAD with wide file import	Параметричний 3D CAD з імпортом багатьох форматів
 inventcraft	Parametric parts and assemblies	Параметричні деталі та збірки
 ingetrazo	3D modelling for architecture and engineering	3D-моделювання для архітектури та інженерії
+bimcraft	Building models, drawings and schedules	Моделі будівель, креслення та специфікації
 opencadstudio	2D and 3D drafting with DWG and DXF	2D- і 3D-креслення з підтримкою DWG і DXF
 kicad	Schematics and circuit board layout	Схеми та розведення друкованих плат
 kopercad	Electrical cabinet design (beta)	Проєктування електрошаф (бета)

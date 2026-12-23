@@ -292,6 +292,38 @@ title = "Opens .skp"
 text = "Bring in existing .skp models."
 
 [[apps]]
+id = "bimcraft"
+name = "BIMCraft"
+tagline = "Building models, drawings and schedules"
+color = [31, 157, 127]
+ink_light = [16, 100, 80]
+ink_dark = [120, 214, 188]
+repo = "IPedrax/BIMCraft"
+kind = "community"
+publisher = "IPedrax"
+bundle = "io.github.ipedrax.bimcraft"
+msi_publisher = "IPedrax"
+desktop_categories = ["Graphics", "Engineering"]
+startup_wm_class = "io.github.ipedrax.bimcraft"
+remote_icon_url = "https://raw.githubusercontent.com/IPedrax/BIMCraft/77029ecb9920936185e4aba80e11880d421b6b5c/assets/app-icon/bimcraft-256.png"
+remote_icon_sha256 = "91363e6c80d2e0d72b532c651017401061d14c38d852aa552383085488488e8c"
+groups = ["architecture"]
+
+[apps.details]
+headline = "Model a building once, and take the drawings from it."
+about = "Open-source building information modelling by IPedrax: walls, floors, roofs, rooms and stairs that know about each other, with plans, sections, sheets and a 3D view from the same model. It is in early development. AI agents can drive it too."
+platforms = "macOS, Windows, Linux"
+[[apps.details.features]]
+title = "One building model"
+text = "Move a wall and its doors, rooms and areas follow."
+[[apps.details.features]]
+title = "Drawings from the model"
+text = "Plans, sections, elevations, schedules and sheets stay up to date."
+[[apps.details.features]]
+title = "IFC in and out"
+text = "Exchange models with other building software in the open IFC format."
+
+[[apps]]
 id = "opencadstudio"
 name = "OpenCADStudio"
 tagline = "2D and 3D drafting with DWG and DXF"

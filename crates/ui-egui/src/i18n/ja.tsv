@@ -223,6 +223,7 @@ camcraft	Toolpaths and G-code for CNC machines	CNC 工作機械向けのツー�
 mitcad	Parametric 3D CAD with wide file import	幅広いファイル読み込みに対応したパラメトリック 3D CAD
 inventcraft	Parametric parts and assemblies	パラメトリックな部品とアセンブリ
 ingetrazo	3D modelling for architecture and engineering	建築とエンジニアリングのための 3D モデリング
+bimcraft	Building models, drawings and schedules	建物モデル、図面、集計表
 opencadstudio	2D and 3D drafting with DWG and DXF	DWG と DXF に対応した 2D・3D 製図
 kicad	Schematics and circuit board layout	回路図とプリント基板レイアウト
 kopercad	Electrical cabinet design (beta)	制御盤の電気設計（ベータ版）

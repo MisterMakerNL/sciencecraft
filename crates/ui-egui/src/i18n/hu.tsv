@@ -221,6 +221,7 @@ camcraft	Toolpaths and G-code for CNC machines	Szerszámpályák és G-kód CNC-
 mitcad	Parametric 3D CAD with wide file import	Parametrikus 3D CAD széles körű fájlimporttal
 inventcraft	Parametric parts and assemblies	Parametrikus alkatrészek és összeállítások
 ingetrazo	3D modelling for architecture and engineering	3D modellezés építészethez és mérnöki munkához
+bimcraft	Building models, drawings and schedules	Épületmodellek, tervrajzok és kimutatások
 opencadstudio	2D and 3D drafting with DWG and DXF	2D és 3D rajzolás DWG és DXF támogatással
 kicad	Schematics and circuit board layout	Kapcsolási rajzok és nyomtatott áramkörök tervezése
 kopercad	Electrical cabinet design (beta)	Elektromos szekrények tervezése (béta)

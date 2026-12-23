@@ -221,6 +221,7 @@ camcraft	Toolpaths and G-code for CNC machines	Werkzeugwege und G-Code für CNC-
 mitcad	Parametric 3D CAD with wide file import	Parametrisches 3D-CAD mit breitem Dateiimport
 inventcraft	Parametric parts and assemblies	Parametrische Teile und Baugruppen
 ingetrazo	3D modelling for architecture and engineering	3D-Modellierung für Architektur und Ingenieurwesen
+bimcraft	Building models, drawings and schedules	Gebäudemodelle, Pläne und Bauteillisten
 opencadstudio	2D and 3D drafting with DWG and DXF	2D- und 3D-Zeichnen mit DWG und DXF
 kicad	Schematics and circuit board layout	Schaltpläne und Leiterplattenlayout
 kopercad	Electrical cabinet design (beta)	Schaltschrankplanung (Beta)

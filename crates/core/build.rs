@@ -180,7 +180,7 @@ fn main() -> Result<(), Box<dyn Error>> {
     let out_icons = out.join("app-icons");
     fs::create_dir_all(&out_icons)?;
 
-    let mut apps = format!("pub const SUITE: [CraftApp; {}] = [\n", manifest.apps.len());
+    let mut apps = format!("pub static SUITE: [CraftApp; {}] = [\n", manifest.apps.len());
     let count = manifest.apps.iter().filter(|a| a.details.is_some()).count();
     let mut details = format!("pub const DETAILS: [AppDetails; {count}] = [\n");
     let mut icons = String::from("fn bundled_app_icon_png(id: &str) -> Option<&'static [u8]> {\n    Some(match id {\n");

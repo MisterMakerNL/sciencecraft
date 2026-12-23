@@ -68,6 +68,7 @@ Every app is reviewed before it is added. Each is made by its own publisher, und
 | [cadrs](https://github.com/netrondev/cadrs) | Feature-based parametric CAD | netrondev | Installer (.exe) |
 | [InventCraft](https://github.com/Artis-98/inventcraft) | Parametric parts and assemblies | Artis-98 | Installer (.exe) |
 | [IngeTrazo](https://github.com/ingelibre/ingetrazo) | 3D modelling for architecture and engineering | IngeLibre | Installer (.exe) |
+| [BIMCraft](https://github.com/IPedrax/BIMCraft) | Building models, drawings and schedules | IPedrax | Installer (.msi) |
 | [OpenECraft](https://github.com/nilres/OpenECraft) | Electrical schematics and control panels | OpenECraft contributors | Installer (.exe) |
 | [KiCad](https://github.com/KiCad/kicad-source-mirror) | Schematics and circuit board layout | KiCad | Installer (.exe), for your account only |
 | [KoperCAD](https://github.com/Herepiggypiggypiggy/KoperCad) | Electrical cabinet design (beta) | KoperCAD | Link to its releases (test builds only) |
@@ -83,7 +84,7 @@ for the others it opens an installed copy and links to the releases.
 ScienceCraft has four pages: **Science apps** (the table above), **Office apps**, **Business
 apps** and **Tools** (smaller utilities). Science apps are grouped in tabs: Mechanical engineering
 (SolidCraft, Mitcad, InventCraft, cadrs), Simulation (FieldCraft), Manufacturing (CamCraft, Mitcad),
-Electrical engineering (PCBCraft, OpenECraft, KiCad, KoperCAD), Architecture (IngeTrazo, Bonsai, Bonsai Viewer), Visualization
+Electrical engineering (PCBCraft, OpenECraft, KiCad, KoperCAD), Architecture (IngeTrazo, BIMCraft, Bonsai, Bonsai Viewer), Visualization
 (Blender, Bonsai, Bonsai Viewer) and General (CADCraft, OpenCADStudio). An app can be in more than one group.
 
 SolidCraft, FieldCraft, PCBCraft, OpenECraft, cadrs and OpenCADStudio also run in a browser: their details page
@@ -145,7 +146,7 @@ portable build isn't installed. Apps already installed keep their format.
 
 | | Portable builds |
 |---|---|
-| Windows | `.zip`, `.tar.xz` or a single `.exe`: SolidCraft, FieldCraft, PCBCraft, OpenECraft, CamCraft, Mitcad, cadrs, IngeTrazo, InventCraft and OpenCADStudio |
+| Windows | `.zip`, `.tar.xz` or a single `.exe`: SolidCraft, FieldCraft, PCBCraft, OpenECraft, CamCraft, Mitcad, cadrs, IngeTrazo, BIMCraft, InventCraft and OpenCADStudio |
 | Linux | AppImages, from every app that publishes one |
 | macOS, FreeBSD | not yet: the switch is hidden there |
 

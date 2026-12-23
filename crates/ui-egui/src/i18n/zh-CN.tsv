@@ -275,6 +275,7 @@ camcraft	Toolpaths and G-code for CNC machines	CNC 机床的刀具路径与 G �
 mitcad	Parametric 3D CAD with wide file import	支持多种文件导入的参数化 3D CAD
 inventcraft	Parametric parts and assemblies	参数化零件与装配体
 ingetrazo	3D modelling for architecture and engineering	面向建筑与工程的 3D 建模
+bimcraft	Building models, drawings and schedules	建筑模型、图纸与明细表
 opencadstudio	2D and 3D drafting with DWG and DXF	支持 DWG 与 DXF 的 2D 和 3D 绘图
 kicad	Schematics and circuit board layout	原理图与电路板布局
 kopercad	Electrical cabinet design (beta)	电气控制柜设计（测试版）

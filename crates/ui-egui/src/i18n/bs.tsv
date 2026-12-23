@@ -182,6 +182,7 @@ camcraft	Toolpaths and G-code for CNC machines	Putanje alata i G-kod za CNC maš
 mitcad	Parametric 3D CAD with wide file import	Parametarski 3D CAD sa širokim uvozom datoteka
 inventcraft	Parametric parts and assemblies	Parametarski dijelovi i sklopovi
 ingetrazo	3D modelling for architecture and engineering	3D modeliranje za arhitekturu i inženjerstvo
+bimcraft	Building models, drawings and schedules	Modeli zgrada, crteži i tabele
 opencadstudio	2D and 3D drafting with DWG and DXF	2D i 3D crtanje uz DWG i DXF
 kicad	Schematics and circuit board layout	Električne šeme i raspored štampanih ploča
 kopercad	Electrical cabinet design (beta)	Projektovanje elektroormara (beta)
