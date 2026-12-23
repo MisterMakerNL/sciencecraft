@@ -18,7 +18,7 @@ use std::sync::{Mutex, PoisonError};
 
 use sciencecraft_launcher_core::protocol::{LatestRelease, Source};
 use sciencecraft_launcher_core::release::{self, Release, ReleaseQuery};
-use sciencecraft_launcher_core::release_index;
+use sciencecraft_launcher_core::{release_index, version};
 use serde::{Deserialize, Serialize};
 
 use crate::http::{Fetched, Http};
@@ -261,7 +261,8 @@ impl GitHubSource {
         } else {
             format!("https://api.github.com/repos/{repo}/releases/latest")
         };
-        let saved = self.entry(query, prereleases);
+        // A saved pre-release never vouches for the stable track: the list has to be read again.
+        let saved = self.entry(query, prereleases).filter(|e| prereleases || !e.release.as_ref().is_some_and(release::version_is_prerelease));
         let found =
             |release: Option<Release>| Answer { latest: release.map_or(LatestRelease::None, LatestRelease::Found), source: Source::GitHubApi };
         match fetch(&url, saved.as_ref().and_then(|e| e.etag.as_deref()))? {
@@ -306,7 +307,29 @@ impl GitHubSource {
                     }
                     release
                 } else {
-                    Some(release::parse_github_release(&text, repo)?)
+                    let latest = release::parse_github_release(&text, repo)?;
+                    if release::version_is_prerelease(&latest) {
+                        // The project marks a pre-release as its latest (BIMCraft's v1.0.0-pre.1).
+                        // Installing one needs pre-releases on, so offer the newest finished one.
+                        // As above, this answer isn't the first request's alone: it keeps no ETag.
+                        multi_page = true;
+                        match fetch(&format!("https://api.github.com/repos/{repo}/releases?per_page={VERSIONS_PAGE}"), None)? {
+                            Fetched::Body { text, .. } => release::parse_github_release_list(&text, repo, false)?.or(Some(latest)),
+                            Fetched::RateLimited { reset } => {
+                                *self.limited_until.lock().unwrap_or_else(PoisonError::into_inner) = Some(retry_at(reset, crate::now()));
+                                return Ok(None);
+                            }
+                            Fetched::OverBudget { until } => {
+                                self.note_over_budget(until);
+                                return Err(over_budget_why(until, crate::now()));
+                            }
+                            Fetched::NotModified | Fetched::NotFound => {
+                                return Err("GitHub's release list changed while it was read; the newest finished release is unknown.".into());
+                            }
+                        }
+                    } else {
+                        Some(latest)
+                    }
                 };
                 if release.as_ref().is_some_and(|release| !release::ordinary_release_allowed(release)) {
                     return Err("A Nightly is not an ordinary release, so it was not cached here.".into());
@@ -417,7 +440,11 @@ impl GitHubSource {
             return Err("the latest-release redirect went somewhere that isn't github.com's".into());
         };
         if let Some(e) = self.entry(query, false)
-            && let Some(r) = e.release.as_ref().filter(|r| r.tag == tag)
+            // The redirect can name a pre-release, and nothing here lists the others: a finished
+            // release the API found earlier still stands.
+            && let Some(r) = e.release.as_ref().filter(|r| {
+                r.tag == tag || (version::parse(&tag).is_some_and(|v| !version::is_stable(&v)) && !release::version_is_prerelease(r))
+            })
         {
             return Ok(Answer { latest: LatestRelease::Found(r.clone()), source: Source::GitHubPages });
         }
@@ -1196,6 +1223,28 @@ mod tests {
             .unwrap();
         assert_eq!(sent_etag, None, "the saved nightly's ETag is not revalidated");
         assert_eq!(tag_of(&answer), Some("v1.0.0-beta.1"));
+    }
+
+    /// BIMCraft's latest release on GitHub is `v1.0.0-pre.1`, which only installs with pre-releases on.
+    #[test]
+    fn a_prerelease_marked_as_latest_gives_way_to_the_newest_finished_release() {
+        let (_temp, source) = fresh_source();
+        let query = q("IPedrax/BIMCraft");
+        let ask = |list: &str| {
+            let mut etags = Vec::new();
+            let answer = source.ask_api_with(&query, false, |url, etag| {
+                etags.push(etag.map(str::to_owned));
+                let text = if url.ends_with("/latest") { r#"{"tag_name":"v1.0.0-pre.1"}"# } else { list };
+                Ok(Fetched::Body { text: text.into(), etag: Some("tag".into()) })
+            });
+            assert!(etags.iter().all(Option::is_none), "a later finished release must not hide behind an unchanged latest one");
+            answer.unwrap().unwrap()
+        };
+        let only_unfinished = ask(r#"[{"tag_name":"v1.0.0-pre.1"}]"#);
+        assert_eq!(tag_of(&only_unfinished), Some("v1.0.0-pre.1"), "nothing finished yet: the one there is still shows");
+        let list = r#"[{"tag_name":"v1.0.0-pre.1"},{"tag_name":"v0.13.0-beta.1","prerelease":true},{"tag_name":"v0.11.0"},{"tag_name":"v0.12.0"}]"#;
+        assert_eq!(tag_of(&ask(list)), Some("v0.12.0"));
+        assert_eq!(tag_of(&ask(list)), Some("v0.12.0"), "and again on the next check");
     }
 
     #[test]

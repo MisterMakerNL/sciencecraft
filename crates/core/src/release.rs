@@ -217,6 +217,12 @@ pub fn canonical_nightly_version(release: &Release) -> Option<Version> {
     Some(parsed)
 }
 
+/// Whether the version itself says it is unfinished (`v1.0.0-pre.1`), however GitHub marks it: a
+/// project may publish such a build as its latest release.
+pub fn version_is_prerelease(release: &Release) -> bool {
+    release.version.as_ref().is_some_and(|v| !version::is_stable(v))
+}
+
 /// Whether a release has a published checksum or checksum-list asset.
 pub fn has_published_checksum(r: &Release) -> bool {
     r.sums_asset().is_some() || r.assets.iter().any(|a| a.sha256.is_some())

@@ -309,6 +309,13 @@ async fn latest(query: &release::ReleaseQuery, prereleases: bool) -> Result<Late
         if !release::ordinary_release_allowed(&found) {
             return Err(None);
         }
+        if release::version_is_prerelease(&found) {
+            // The project marks a pre-release as its latest: offer its newest finished release.
+            let url = format!("https://api.github.com/repos/{repo}/releases?per_page={PRERELEASE_PAGE}");
+            let list = release_answer(&url).await?.ok_or(None)?;
+            let finished = release::parse_github_release_list(&list, repo, false).map_err(|_| None)?;
+            return Ok(LatestRelease::Found(finished.unwrap_or(found)));
+        }
         return Ok(LatestRelease::Found(found));
     }
     // A page full of Nightlies is not "no release": keep looking, to the same bound the desktop
