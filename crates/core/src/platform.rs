@@ -349,8 +349,8 @@ fn without_windows_triple(base: &str) -> std::borrow::Cow<'_, str> {
 }
 
 fn parse_other_asset_name(name: &str, stems: &[&str]) -> Option<AssetName> {
-    if let Some(setup) = setup_exe_name(name, stems) {
-        return Some(setup);
+    if let Some(found) = setup_exe_name(name, stems).or_else(|| tauri_asset_name(name, stems)) {
+        return Some(found);
     }
     const KINDS: [PackageKind; 8] = [
         PackageKind::FreeBsdPkg,
@@ -431,6 +431,26 @@ fn setup_exe_name(name: &str, stems: &[&str]) -> Option<AssetName> {
     None
 }
 
+/// The Windows installer and AppImage names Tauri's bundler gives: `<Stem>_<version>_<arch>-setup.exe`
+/// and `<Stem>_<version>_<arch>.AppImage`. Its MSI and DMG names read as the Craft format.
+fn tauri_asset_name(name: &str, stems: &[&str]) -> Option<AssetName> {
+    let (kind, os, base) = if let Some(base) = name.strip_suffix("-setup.exe") {
+        (PackageKind::SetupExe, "windows", base)
+    } else {
+        (PackageKind::AppImage, "linux", name.strip_suffix(PackageKind::AppImage.suffix())?)
+    };
+    stems.iter().find_map(|stem| {
+        let (version, arch) = strip_stem_prefix(base, stem, '_')?.split_once('_')?;
+        let token = other_token(os, arch)?;
+        (version.starts_with(|c: char| c.is_ascii_digit()) && crate::version::parse(version).is_some()).then(|| AssetName {
+            stem: (*stem).to_string(),
+            version: version.to_string(),
+            token,
+            kind,
+        })
+    })
+}
+
 /// The Craft token (`windows-x64`, `macos-aarch64`, `linux-x86_64`) for another spelling of a
 /// system and processor, or `None` when `os` isn't a system or `arch` isn't a processor.
 fn other_token(os: &str, arch: &str) -> Option<String> {
@@ -483,9 +503,9 @@ pub fn pick_asset<'a>(release: &'a Release, stems: &[&str], platform: Platform, 
     None
 }
 
-/// Whether `name` reads as a build of an app whose files start with one of `stems`.
-pub fn names_a_build(name: &str, stems: &[&str]) -> bool {
-    parse_asset_name(name, stems).is_some() || unversioned_asset(name, stems).is_some()
+/// The format of the build `name` is, for an app whose files start with one of `stems`.
+pub fn build_kind(name: &str, stems: &[&str]) -> Option<PackageKind> {
+    parse_asset_name(name, stems).map(|asset| asset.kind).or_else(|| unversioned_asset(name, stems).map(|(kind, _)| kind))
 }
 
 /// The format and Craft token of a build named without a version: `<stem>-<os>-<arch>.<ext>`,
@@ -1114,6 +1134,7 @@ mod tests {
         assert_eq!(read("cadrs-v0.2.12-x86_64-windows-setup.exe", "cadrs"), setup("0.2.12"));
         assert_eq!(read("mitcad-0.93.0-windows-x64.exe", "mitcad"), setup("0.93.0"));
         assert_eq!(read("cadrs-x86_64-windows-setup.exe", "cadrs"), None, "unversioned copy");
+        assert_eq!(read("PureCutCNC_0.7.1_x64-setup.exe", "purecutcnc"), setup("0.7.1"));
         assert_eq!(read("canvas-demo.exe", "kopercad"), None);
         assert_ne!(read("OpenCADStudio-v2026.52-windows-x86_64-portable.exe", "opencadstudio").map(|r| r.0), Some(PackageKind::SetupExe));
         // On Windows an installer is preferred to a portable zip, after an MSI.

@@ -149,7 +149,7 @@ impl CraftApp {
     /// a system package would run its scripts as administrator.
     pub fn installs(&self, kind: crate::PackageKind) -> bool {
         if self.user_added {
-            return matches!(kind, crate::PackageKind::AppImage | crate::PackageKind::PortableZip | crate::PackageKind::SetupExe);
+            return crate::user_apps::installs_added(kind);
         }
         (kind != crate::PackageKind::Dmg || self.mac_team.is_some())
             && !(self.portable_only && matches!(kind, crate::PackageKind::Msi | crate::PackageKind::SetupExe))

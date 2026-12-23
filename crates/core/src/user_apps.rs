@@ -9,7 +9,7 @@
 use serde::{Deserialize, Serialize};
 
 use crate::catalog::{AppKind, CraftApp, LAUNCHER, SECTIONS};
-use crate::platform::names_a_build;
+use crate::platform::{PackageKind, build_kind};
 
 /// The most apps a person can add: each is one more repository to ask at every check.
 pub const MAX_USER_APPS: usize = 32;
@@ -55,15 +55,27 @@ fn valid_name(name: &str) -> bool {
         && name.bytes().all(|b| b.is_ascii_alphanumeric() || matches!(b, b'-' | b'_' | b'.'))
 }
 
+/// Whether `file` is a build an added app can use on some system: one the launcher installs
+/// ([`CraftApp::installs`]), or a macOS disk image, which it links to.
+fn is_usable(file: &str, stem: &str) -> bool {
+    build_kind(file, &[stem]).is_some_and(|kind| kind == PackageKind::Dmg || installs_added(kind))
+}
+
+/// The formats an added app is installed from: those that need no system package manager. Nobody
+/// reviewed the app, and a system package would run its scripts as administrator.
+pub(crate) fn installs_added(kind: PackageKind) -> bool {
+    matches!(kind, PackageKind::AppImage | PackageKind::PortableZip | PackageKind::SetupExe)
+}
+
 /// What the files of a release start with (`Some(None)`: the repository's own name), or `None`
-/// when none of them is a build ScienceCraft can read for any system.
+/// when none of them is a build an added app can use on any system.
 pub fn stem_of<'a>(name: &str, files: impl Iterator<Item = &'a str> + Clone) -> Option<Option<String>> {
-    if files.clone().any(|file| names_a_build(file, &[name])) {
+    if files.clone().any(|file| is_usable(file, name)) {
         return Some(None);
     }
     let mut found: Vec<(&str, usize)> = Vec::new();
     for file in files {
-        let stem = file.match_indices(['-', '_']).filter_map(|(at, _)| file.get(..at)).find(|stem| valid_name(stem) && names_a_build(file, &[stem]));
+        let stem = file.match_indices(['-', '_']).filter_map(|(at, _)| file.get(..at)).find(|stem| valid_name(stem) && is_usable(file, stem));
         let Some(stem) = stem else { continue };
         match found.iter_mut().find(|(known, _)| known.eq_ignore_ascii_case(stem)) {
             Some((_, count)) => *count += 1,
@@ -201,6 +213,33 @@ mod tests {
         assert_eq!(stem(&other), Some(Some("Tool".into())));
         assert_eq!(stem(&["notes.txt", "SHA256SUMS.txt", "source.tar.gz"]), None);
         assert_eq!(stem(&[]), None);
+        assert_eq!(stem(&["my-app-1.0.0-windows-x64.msi", "my-app-1.0.0-linux-x86_64.deb"]), None, "added, but never installable");
+    }
+
+    /// PureCutCNC's release, named by Tauri's bundler.
+    #[test]
+    fn an_added_app_packaged_by_tauri_installs_on_windows_and_linux() {
+        let names = [
+            "PureCutCNC_0.7.1_amd64.AppImage",
+            "PureCutCNC_0.7.1_amd64.deb",
+            "PureCutCNC_0.7.1_universal.dmg",
+            "PureCutCNC_0.7.1_x64-setup.exe",
+            "PureCutCNC_0.7.1_x64_en-US.msi",
+        ];
+        assert_eq!(stem_of("purecutcnc", names.into_iter()), Some(None));
+        let release = crate::release::Release {
+            assets: names.iter().map(|name| crate::release::Asset { name: (*name).into(), ..Default::default() }).collect(),
+            ..Default::default()
+        };
+        let all = merged(&[], &[added("PureCutCNC/purecutcnc")]);
+        let stems: Vec<&str> = all[0].stems().collect();
+        let pick = |os| {
+            let platform = crate::Platform { os, arch: crate::Arch::X64 };
+            let kinds: Vec<_> = platform.default_kinds().iter().copied().filter(|kind| all[0].installs(*kind)).collect();
+            crate::platform::pick_asset(&release, &stems, platform, &kinds).map(|(asset, _)| asset.name.as_str())
+        };
+        assert_eq!(pick(crate::Os::Windows), Some("PureCutCNC_0.7.1_x64-setup.exe"));
+        assert_eq!(pick(crate::Os::Linux), Some("PureCutCNC_0.7.1_amd64.AppImage"));
     }
 
     #[test]

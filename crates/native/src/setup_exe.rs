@@ -85,7 +85,8 @@ pub fn split_command(command: &str) -> Option<(PathBuf, Vec<String>)> {
 }
 
 /// The program of `app` an installed-apps entry points at: `<name>.exe` in its install folder (or
-/// that folder's `bin`), else the program its icon names when that is the app's.
+/// that folder's `bin`), else the program its icon names when that is the app's or lies in the
+/// install folder itself: Tauri's installers name the app's own program there, under any name.
 pub fn program_in(app: &CraftApp, location: Option<&str>, icon: Option<&str>) -> Option<PathBuf> {
     let names: Vec<String> = app.stems().map(str::to_owned).chain(std::iter::once(app.name.to_owned())).collect();
     if let Some(dir) = location.map(|l| l.trim().trim_matches('"')).filter(|l| !l.is_empty()) {
@@ -100,8 +101,16 @@ pub fn program_in(app: &CraftApp, location: Option<&str>, icon: Option<&str>) ->
     let icon = icon.rsplit_once(',').filter(|(_, index)| index.trim().parse::<i32>().is_ok()).map_or(icon, |(path, _)| path);
     let icon = PathBuf::from(icon.trim().trim_matches('"'));
     let stem = icon.file_stem()?.to_str()?;
-    (icon.extension().is_some_and(|e| e.eq_ignore_ascii_case("exe")) && names.iter().any(|n| n.eq_ignore_ascii_case(stem)) && icon.is_file())
-        .then_some(icon)
+    let lower = stem.to_ascii_lowercase();
+    let remover = lower.starts_with("unins") || lower.contains("setup");
+    let in_folder = location
+        .map(|l| l.trim().trim_matches('"'))
+        .filter(|l| !l.is_empty())
+        .is_some_and(|folder| !remover && icon.parent().is_some_and(|parent| parent == Path::new(folder)));
+    (icon.extension().is_some_and(|e| e.eq_ignore_ascii_case("exe"))
+        && (in_folder || names.iter().any(|n| n.eq_ignore_ascii_case(stem)))
+        && icon.is_file())
+    .then_some(icon)
 }
 
 /// What Windows' list of installed apps says about a copy a `setup.exe` installed.
@@ -241,5 +250,13 @@ mod tests {
         let icon = format!("{},0", cam.display());
         assert_eq!(program_in(app("camcraft"), None, Some(&icon)), Some(cam));
         assert_eq!(program_in(app("camcraft"), None, Some(r"C:\Windows\notepad.exe")), None, "another program");
+        // A program under another name counts only in the install folder, and never the remover.
+        for (name, found) in [("app.exe", true), ("uninstall.exe", false)] {
+            let program = dir.path().join(name);
+            std::fs::write(&program, b"MZ").unwrap();
+            let (here, icon) = (format!("\"{}\"", dir.path().display()), format!("\"{}\"", program.display()));
+            assert_eq!(program_in(app("mitcad"), Some(&here), Some(&icon)), found.then_some(program), "{name}");
+            assert_eq!(program_in(app("mitcad"), Some(r"C:\Elsewhere"), Some(&icon)), None, "{name}");
+        }
     }
 }
