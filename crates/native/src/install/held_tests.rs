@@ -51,10 +51,28 @@ fn the_folders_above_a_held_package_cannot_be_renamed() {
     assert!(std::fs::rename(&parent, dir.path().join("moved")).is_ok());
 }
 
+/// An all-users install of an official app needs ArtCraft's signature, whatever ScienceCraft's own is.
 #[test]
-fn only_a_development_build_skips_the_publisher_check_for_an_unsigned_launcher() {
-    assert!(!skips_unsigned_self(false), "a release build must refuse");
-    assert!(skips_unsigned_self(true));
+fn only_artcrafts_own_signature_passes() {
+    let (us, microsoft) = (Some(ARTCRAFT), Some(ISSUER));
+    assert!(is_artcrafts(us, us, microsoft));
+    assert!(!is_artcrafts(Some("Someone Else"), us, microsoft), "another name");
+    assert!(!is_artcrafts(us, Some("Someone Else"), microsoft), "another organisation");
+    assert!(!is_artcrafts(us, us, Some("Other Trust Services")), "the name from another authority");
+    assert!(!is_artcrafts(None, None, None), "a certificate that names nobody");
+    let nightly = crate::nightly_trust::WINDOWS_PUBLISHER.as_ref().unwrap().subject;
+    assert!(nightly.starts_with(&format!("CN={ARTCRAFT}, O={ARTCRAFT}, ")), "the same identity as the nightlies: {nightly}");
+}
+
+/// An unsigned package is refused, by a development build too.
+#[cfg(windows)]
+#[test]
+fn an_unsigned_official_package_is_refused_for_all_users() {
+    let dir = tempfile::tempdir().unwrap();
+    let (file, _) = package(dir.path(), b"package");
+    let official = CraftApp::by_id("photoncraft").unwrap();
+    assert!(check_publisher(official, &file, true).unwrap_err().contains("isn't signed"));
+    assert!(check_publisher(official, &file, false).is_ok());
 }
 
 #[test]
