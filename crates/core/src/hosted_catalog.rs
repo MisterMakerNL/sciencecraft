@@ -340,6 +340,11 @@ pub fn nightly_icon(id: &str) -> Option<&'static [u8]> {
 
 /// Bound decoded allocation before handing an authenticated PNG to an image loader.
 pub fn valid_icon(bytes: &[u8], digest: &str) -> bool {
+    png_fits(bytes) && format!("{:x}", Sha256::digest(bytes)) == digest
+}
+
+/// Whether `bytes` are a PNG of a size an icon may have, by its header.
+pub fn png_fits(bytes: &[u8]) -> bool {
     if bytes.len() > MAX_ICON_BYTES || bytes.get(..8) != Some(b"\x89PNG\r\n\x1a\n") || bytes.get(12..16) != Some(b"IHDR") {
         return false;
     }
@@ -347,7 +352,7 @@ pub fn valid_icon(bytes: &[u8], digest: &str) -> bool {
     let Ok(size) = <&[u8; 8]>::try_from(size) else { return false };
     let [a, b, c, d, e, f, g, h] = *size;
     let (w, h) = (u32::from_be_bytes([a, b, c, d]), u32::from_be_bytes([e, f, g, h]));
-    w > 0 && h > 0 && w <= 512 && h <= 512 && format!("{:x}", Sha256::digest(bytes)) == digest
+    w > 0 && h > 0 && w <= 1024 && h <= 1024
 }
 
 /// The website's public key, compiled in. The notices file is signed with it too.

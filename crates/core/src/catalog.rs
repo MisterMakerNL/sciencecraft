@@ -82,8 +82,7 @@ pub struct CraftApp {
     pub desktop_categories: &'static str,
     /// The window class its Linux build sets, when the catalog names it.
     pub startup_wm_class: Option<&'static str>,
-    /// An icon ScienceCraft may show but not ship (SolidCraft's is under its brand licence): the
-    /// address of the PNG in the app's own repository at a pinned commit, and its SHA-256. It is
+    /// The app's own icon, which ScienceCraft shows but doesn't ship: the address of the PNG in the app's own repository at a pinned commit, and its SHA-256. It is
     /// downloaded when the launcher runs and shown only when it matches; until then, the bundled
     /// placeholder.
     pub remote_icon: Option<(&'static str, &'static str)>,
@@ -384,19 +383,22 @@ mod tests {
         assert!(app.installs(crate::PackageKind::PortableZip) && app.installs(crate::PackageKind::AppImage));
     }
 
-    /// SolidCraft's icon is under its brand licence: it is fetched from its repository at a pinned
-    /// commit and checked, never shipped. The icon built in is the placeholder.
+    /// The apps' own icons, SolidCraft's under its brand licence among them, are fetched from their
+    /// own repository at a pinned commit and checked, never shipped. The icon built in is the
+    /// placeholder.
     #[test]
-    fn solidcraft_s_icon_is_downloaded_not_shipped() {
-        let solid = CraftApp::by_id("solidcraft").unwrap();
-        let (url, sha) = solid.remote_icon.expect("SolidCraft's icon comes from its repository");
-        assert!(url.starts_with("https://raw.githubusercontent.com/tangency-labs/solidcraft/"), "{url}");
-        let commit = url.trim_start_matches("https://raw.githubusercontent.com/tangency-labs/solidcraft/").split('/').next().unwrap();
-        assert!(commit.len() == 40 && commit.bytes().all(|c| c.is_ascii_hexdigit()), "pinned to a commit: {url}");
-        assert!(sha.len() == 64 && sha.bytes().all(|c| c.is_ascii_hexdigit()));
-        let bundled = app_icon_png("solidcraft").unwrap();
-        use sha2::Digest as _;
-        assert_ne!(format!("{:x}", sha2::Sha256::digest(bundled)), sha, "SolidCraft's own icon must not be built in");
+    fn icons_from_a_repository_are_pinned_and_not_shipped() {
+        assert!(CraftApp::by_id("solidcraft").unwrap().remote_icon.is_some());
+        for app in &SUITE {
+            let Some((url, sha)) = app.remote_icon else { continue };
+            let path = url.strip_prefix(&format!("https://raw.githubusercontent.com/{}/", app.repo)).unwrap_or_else(|| panic!("{url}"));
+            let commit = path.split('/').next().unwrap();
+            assert!(commit.len() == 40 && commit.bytes().all(|c| c.is_ascii_hexdigit()), "pinned to a commit: {url}");
+            assert!(sha.len() == 64 && sha.bytes().all(|c| c.is_ascii_hexdigit()));
+            use sha2::Digest as _;
+            let bundled = format!("{:x}", sha2::Sha256::digest(app_icon_png(app.id).unwrap()));
+            assert_ne!(bundled, sha, "{}'s own icon must not be built in", app.id);
+        }
     }
 
     /// CamCraft's program is camcraft-ui.exe, so its portable zip is found under that name too.

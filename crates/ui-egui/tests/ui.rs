@@ -5409,8 +5409,11 @@ fn every_page_opens_and_pages_through_its_pictures() {
     for d in &sciencecraft_launcher_core::details::DETAILS {
         let app = SUITE.iter().find(|a| a.id == d.id);
         let name = app.map(|a| a.name).unwrap_or(d.id);
-        // A tool's card is on the Tools page.
-        let page = if app.is_some_and(|a| a.section == "tool") { "Tools" } else { "Science apps" };
+        let page = match app.map(|a| a.section) {
+            Some("tool") => "Tools",
+            Some("office") => "Office apps",
+            _ => "Science apps",
+        };
         h.get_by_role_and_label(egui::accesskit::Role::Button, page).click();
         h.run_steps(4);
         h.get_by_label(&format!("{name} details")).scroll_to_me();

@@ -2171,9 +2171,9 @@ pub(crate) mod linux {
         dirs::data_dir()
     }
 
-    /// The app's 128 px icon, as bundled in `assets/app-icons`.
-    fn icon_png(app: &CraftApp) -> Option<&'static [u8]> {
-        sciencecraft_launcher_core::catalog::app_icon_png(app.id)
+    /// The app's own icon when the launcher has it, else the built-in one.
+    fn icon_png(app: &CraftApp) -> Option<Vec<u8>> {
+        crate::app_icons::best(app)
     }
 
     fn desktop_path(data: &Path, app: &CraftApp) -> PathBuf {
@@ -2200,7 +2200,7 @@ pub(crate) mod linux {
         let ours_before = |p: &Path| previous.is_some_and(|r| r.files.iter().any(|f| f == p));
         let mut written = Vec::new();
         let icon = icon_path(data, app);
-        let has_icon = match icon_png(app) {
+        let has_icon = match icon_png(app).as_deref() {
             Some(png) if !icon.exists() || ours_before(&icon) => match crate::paths::write_atomic(&icon, png) {
                 Ok(()) => {
                     written.push(icon.clone());

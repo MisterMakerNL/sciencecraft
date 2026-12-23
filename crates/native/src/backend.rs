@@ -1566,7 +1566,8 @@ impl NativeBackend {
             self.shared.emit(Event::AppAdded { result: Err("secure connections aren't available".into()) });
             return;
         };
-        let (shared, path, platform) = (self.shared.clone(), self.paths.user_apps(), self.platform);
+        let (shared, paths, platform) = (self.shared.clone(), self.paths.clone(), self.platform);
+        let path = paths.user_apps();
         std::thread::spawn(move || {
             let added = crate::user_apps::look_up(&repo, &section, |url| http.redirect_target(url), |query| source.latest(query, false).latest)
                 .and_then(|(app, release)| {
@@ -1581,13 +1582,18 @@ impl NativeBackend {
                     Ok((app, release))
                 });
             source.save();
+            let added_id = added.as_ref().ok().and_then(|(app, _)| app.id());
             let result = added.and_then(|(app, release)| {
                 let app = app.id().and_then(|id| CraftApp::by_id(&id)).ok_or("the app couldn't be added")?;
                 shared.emit(Event::CatalogUpdated);
                 publish_latest(app, LatestRelease::Found(release), Origin::GitHub, &shared, platform);
                 Ok(app.name.to_string())
             });
+            let icon_for = result.is_ok();
             shared.emit(Event::AppAdded { result });
+            if icon_for && let Some(app) = added_id.and_then(|id| CraftApp::by_id(&id)) {
+                fetch_app_icon(app, Some(&http), &paths, &shared);
+            }
         });
     }
 
@@ -3867,6 +3873,13 @@ fn count_downloads(shared: &Arc<Shared>, http: &Http, paths: &Paths, feed: Optio
     );
 }
 
+fn fetch_app_icon(app: &CraftApp, http: Option<&Http>, paths: &Paths, shared: &Shared) {
+    let get = |url: &str, max| http.map_or_else(|| Err("secure connections aren't available".into()), |http| http.get_bytes(url, max));
+    if let Some(png) = crate::app_icons::load(app, &paths.cache, get) {
+        shared.emit(Event::AppIcon { app: app.id.to_string(), png });
+    }
+}
+
 /// Clears an app's "pictures on their way" mark when the thread fetching them ends, panic or not.
 struct PicturesBusy {
     shared: Arc<Shared>,
@@ -3882,39 +3895,12 @@ impl Drop for PicturesBusy {
 impl NativeBackend {
     /// Starts fetching the pictures of an app's details page, unless they are already on their way.
     /// An app without a page, or a name that isn't an app, is ignored.
-    /// Each icon the catalog doesn't ship: the copy saved under `cache/remote-icons` when it still
-    /// matches, else downloaded from the app's repository, checked (a PNG of at most 512 px with
-    /// the catalog's SHA-256) and saved. Anything that doesn't match is dropped: the placeholder stays.
+    /// Loads every app's own icon ([`crate::app_icons`]) and tells the UI of each as it arrives.
     fn fetch_app_icons(&self) {
         let (shared, http, paths) = (self.shared.clone(), self.http.clone(), self.paths.clone());
         std::thread::spawn(move || {
             for app in sciencecraft_launcher_core::hosted_catalog::apps() {
-                let Some((url, sha256)) = app.remote_icon else { continue };
-                let saved = paths.cache.join("remote-icons").join(format!("{}-{sha256}.png", app.id));
-                let valid = |bytes: &[u8]| sciencecraft_launcher_core::hosted_catalog::valid_icon(bytes, sha256);
-                let png = match std::fs::read(&saved) {
-                    Ok(bytes) if valid(&bytes) => Some(bytes),
-                    _ => http.as_ref().and_then(|http| match http.get_bytes(url, sciencecraft_launcher_core::hosted_catalog::MAX_ICON_BYTES) {
-                        Ok(Some(bytes)) if valid(&bytes) => {
-                            if let Some(folder) = saved.parent() {
-                                let _ = std::fs::create_dir_all(folder);
-                            }
-                            let _ = crate::paths::write_atomic(&saved, &bytes);
-                            Some(bytes)
-                        }
-                        Ok(_) => {
-                            log::warn!("{}'s icon at {url} is missing or doesn't match its checksum", app.id);
-                            None
-                        }
-                        Err(e) => {
-                            log::info!("{}'s icon couldn't be downloaded: {e}", app.id);
-                            None
-                        }
-                    }),
-                };
-                if let Some(png) = png {
-                    shared.emit(Event::AppIcon { app: app.id.to_string(), png });
-                }
+                fetch_app_icon(app, http.as_ref(), &paths, &shared);
             }
         });
     }

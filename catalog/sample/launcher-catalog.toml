@@ -940,8 +940,8 @@ text = "A sample feature of FitCraft."
 
 [[apps]]
 id = "wordcraft"
-icon_url = "https://sciencecraft.invalid/launcher-app-icons/wordcraft-2620ef6438cac0d5e04490b26f482f149b051cf5a732a5b8ca5c525d5e76c7bb.png"
-icon_sha256 = "2620ef6438cac0d5e04490b26f482f149b051cf5a732a5b8ca5c525d5e76c7bb"
+icon_url = "https://sciencecraft.invalid/launcher-app-icons/wordcraft-289a65d9391261562b080fcc98aac3e0c2335941d2b75cb55df687a39fb0309e.png"
+icon_sha256 = "289a65d9391261562b080fcc98aac3e0c2335941d2b75cb55df687a39fb0309e"
 name = "WordCraft"
 tagline = "Writing and document design"
 kind = "official"
@@ -1028,8 +1028,8 @@ url = "https://getartcraft.com/launcher-screenshots/v1/spectrumcraft/score.jpg"
 
 [[apps]]
 id = "deckcraft"
-icon_url = "https://sciencecraft.invalid/launcher-app-icons/deckcraft-380d24c0371e1a3d78d530fc9a90a59c26cf8b6e7555ce9c23bf373486e13495.png"
-icon_sha256 = "380d24c0371e1a3d78d530fc9a90a59c26cf8b6e7555ce9c23bf373486e13495"
+icon_url = "https://sciencecraft.invalid/launcher-app-icons/deckcraft-f6274e0e0e6352456dd8124cccda3c7a1ec21535498b7af4e28ab2e16ec87693.png"
+icon_sha256 = "f6274e0e0e6352456dd8124cccda3c7a1ec21535498b7af4e28ab2e16ec87693"
 name = "DeckCraft"
 tagline = "Presentations and slide shows"
 kind = "official"
@@ -1072,8 +1072,8 @@ url = "https://getartcraft.com/launcher-screenshots/v1/deckcraft/format.jpg"
 
 [[apps]]
 id = "cadcraft"
-icon_url = "https://sciencecraft.invalid/launcher-app-icons/cadcraft-f7d70f060b1c5100e766f41bb6168e3eac8eb70c21914c5840cd4d8910052341.png"
-icon_sha256 = "f7d70f060b1c5100e766f41bb6168e3eac8eb70c21914c5840cd4d8910052341"
+icon_url = "https://sciencecraft.invalid/launcher-app-icons/cadcraft-3d14e0638ad502948ed5ce6c743f884ff2a9393e7e09d1405498241ff82d38f6.png"
+icon_sha256 = "3d14e0638ad502948ed5ce6c743f884ff2a9393e7e09d1405498241ff82d38f6"
 name = "CADCraft"
 tagline = "Computer-aided design and drafting"
 kind = "official"
@@ -1112,8 +1112,8 @@ url = "https://getartcraft.com/launcher-screenshots/v1/cadcraft/layout.jpg"
 
 [[apps]]
 id = "gridcraft"
-icon_url = "https://sciencecraft.invalid/launcher-app-icons/gridcraft-52de7591f381b32a23563db7c2d9903bbac692a7051decf96df60ba855d48df8.png"
-icon_sha256 = "52de7591f381b32a23563db7c2d9903bbac692a7051decf96df60ba855d48df8"
+icon_url = "https://sciencecraft.invalid/launcher-app-icons/gridcraft-486e502e4244c5dcf96086863a07de0d15258cf3d05a8d81640dc9b7b4fbaa0d.png"
+icon_sha256 = "486e502e4244c5dcf96086863a07de0d15258cf3d05a8d81640dc9b7b4fbaa0d"
 name = "GridCraft"
 tagline = "Spreadsheets and data"
 kind = "official"
@@ -1383,8 +1383,9 @@ text = "A sample feature of NotebookCraft."
 #   release_index a download server that lists the builds instead of GitHub releases; only
 #                 Blender's, https://download.blender.org/release/, is understood
 #   portable_only on Windows, install only the portable build, never the installer
-#   remote_icon_url, remote_icon_sha256   an icon shown but not shipped (its licence doesn't allow
-#                 bundling it): a raw.githubusercontent.com address at a pinned commit and its SHA-256
+#   remote_icon_url, remote_icon_sha256   the app's own icon, shown but not shipped: a PNG of at most
+#                 1024 px and 256 KiB at a raw.githubusercontent.com address with a pinned commit, and
+#                 its SHA-256. The launcher downloads it once; until then it shows icons/<id>.png
 
 [[apps]]
 id = "solidcraft"
@@ -1405,7 +1406,7 @@ msi_publisher = "SolidCraft contributors"
 mac_team = "G5QA5U5X2S"
 desktop_categories = ["Graphics", "Engineering"]
 startup_wm_class = "io.tangencylabs.solidcraft"
-# SolidCraft's icon is under its brand licence, so it is not shipped: the launcher downloads it.
+# SolidCraft's icon is under its brand licence, so it must never be shipped.
 remote_icon_url = "https://raw.githubusercontent.com/tangency-labs/solidcraft/fd5f06b5ec7bf7df2a22a7cda468246fb8e505c4/assets/icons/app/linux/exports/hicolor/256x256/apps/io.tangencylabs.solidcraft.png"
 remote_icon_sha256 = "71a3e492720571cf572faa51d86a7ff75e9d7dea0916142b51de835bf857c5af"
 groups = ["mechanical"]
@@ -1427,8 +1428,8 @@ text = "The same app on the desktop, in the browser and for AI agents."
 
 [[apps]]
 id = "fieldcraft"
-icon_url = "https://sciencecraft.invalid/launcher-app-icons/fieldcraft-f6beb1cc363f42f86f5f37184a836920008cfbe4f615aababb5a82fad4b5bdaa.png"
-icon_sha256 = "f6beb1cc363f42f86f5f37184a836920008cfbe4f615aababb5a82fad4b5bdaa"
+icon_url = "https://sciencecraft.invalid/launcher-app-icons/fieldcraft-60ad68002463c0399cc71f6bfe92c1a34cbd3b1b6dad89a6b4f72eda19a7d1cf.png"
+icon_sha256 = "60ad68002463c0399cc71f6bfe92c1a34cbd3b1b6dad89a6b4f72eda19a7d1cf"
 name = "FieldCraft"
 tagline = "Structural, heat and fluid simulation"
 color = [232, 110, 52]
@@ -1440,6 +1441,8 @@ publisher = "FieldCraft contributors"
 site = "https://tangency-labs.github.io/fieldcraft/"
 desktop_categories = ["Science", "Engineering"]
 startup_wm_class = "fieldcraft"
+remote_icon_url = "https://raw.githubusercontent.com/tangency-labs/fieldcraft/785104db6e478c4f45a80d70ed2d1fcd86f327c5/assets/app-icon/icon.png"
+remote_icon_sha256 = "a854b048b12dbb6082b95ecc956d9983ef96521b3a4f5da28dcf54cb2c649d57"
 groups = ["simulation"]
 web_app = "https://tangency-labs.github.io/fieldcraft/app/"
 
@@ -1459,8 +1462,8 @@ text = "Simulate flow around and through your design."
 
 [[apps]]
 id = "pcbcraft"
-icon_url = "https://sciencecraft.invalid/launcher-app-icons/pcbcraft-10c550513a2beed0dda55a56f789a5ec06d0a43ee55ab3e6b813a75d33996b75.png"
-icon_sha256 = "10c550513a2beed0dda55a56f789a5ec06d0a43ee55ab3e6b813a75d33996b75"
+icon_url = "https://sciencecraft.invalid/launcher-app-icons/pcbcraft-20c91fad7cbe4bd3aabc651329ab97d812ce8a94e0714de859fb04e7468b8568.png"
+icon_sha256 = "20c91fad7cbe4bd3aabc651329ab97d812ce8a94e0714de859fb04e7468b8568"
 name = "PCBCraft"
 tagline = "Electronics and circuit board design"
 color = [46, 160, 98]
@@ -1472,6 +1475,8 @@ publisher = "Tangency Labs"
 site = "https://app.pcbcraft.io"
 desktop_categories = ["Electronics", "Engineering"]
 startup_wm_class = "pcbcraft"
+remote_icon_url = "https://raw.githubusercontent.com/tangency-labs/pcbcraft/07a2f99b871c287f34e44b1c592ef587c4dea348/crates/app/assets/icon/io.tangencylabs.pcbcraft-256.png"
+remote_icon_sha256 = "7f1ed42d14eceda6a43af4ac205e1617c1852114f33a135a9ca374999044c713"
 groups = ["electrical"]
 web_app = "https://app.pcbcraft.io"
 
@@ -1491,8 +1496,8 @@ text = "AI agents can work on the design alongside you."
 
 [[apps]]
 id = "camcraft"
-icon_url = "https://sciencecraft.invalid/launcher-app-icons/camcraft-5078bf41722f8b9f3426b8fb5af11cb44f357fb974d5120ac70d866e671e1cf7.png"
-icon_sha256 = "5078bf41722f8b9f3426b8fb5af11cb44f357fb974d5120ac70d866e671e1cf7"
+icon_url = "https://sciencecraft.invalid/launcher-app-icons/camcraft-e6e73416ac4e6c000a6d495a5826cc2195f5e9caec9ed543b3e64353969b6cca.png"
+icon_sha256 = "e6e73416ac4e6c000a6d495a5826cc2195f5e9caec9ed543b3e64353969b6cca"
 name = "CamCraft"
 tagline = "Toolpaths and G-code for CNC machines"
 color = [120, 98, 214]
@@ -1505,6 +1510,8 @@ site = "https://neotech.github.io/Camcraft/"
 former_ids = ["camcraft-ui"]
 desktop_categories = ["Engineering"]
 startup_wm_class = "camcraft"
+remote_icon_url = "https://raw.githubusercontent.com/NeoTech/Camcraft/efd1dd5727b47ffd9f96778f5647f065ab914c11/assets/logo/icons/camcraft-256.png"
+remote_icon_sha256 = "a57128e72f9cf39f2e33e53409fda4453edb274992d418ac80f6cb00a31e73dd"
 groups = ["manufacturing"]
 
 [apps.details]
@@ -1523,8 +1530,8 @@ text = "Write G-code for your machine."
 
 [[apps]]
 id = "mitcad"
-icon_url = "https://sciencecraft.invalid/launcher-app-icons/mitcad-da3aae340881487794f172071b95453b98773a31a996b1d431b688c039d571f0.png"
-icon_sha256 = "da3aae340881487794f172071b95453b98773a31a996b1d431b688c039d571f0"
+icon_url = "https://sciencecraft.invalid/launcher-app-icons/mitcad-5e8542d3a3bc7ab3920ad4cd9ca9de639464343af9bd349ccb54778d4de9dfe5.png"
+icon_sha256 = "5e8542d3a3bc7ab3920ad4cd9ca9de639464343af9bd349ccb54778d4de9dfe5"
 name = "Mitcad"
 tagline = "Parametric 3D CAD with wide file import"
 color = [200, 60, 72]
@@ -1536,6 +1543,8 @@ publisher = "Mitcad"
 site = "https://mitcad.org"
 desktop_categories = ["Graphics", "Engineering"]
 startup_wm_class = "mitcad"
+remote_icon_url = "https://raw.githubusercontent.com/mitcad/Mitcad/307d38eee11f0711086ad9b29c4300d4fa1c1531/app/branding/png/mitcad-256.png"
+remote_icon_sha256 = "c3f906b4e6557dbbbb06815392e275602a9031c0929d19518df11b81e6d8248e"
 groups = ["mechanical", "manufacturing"]
 
 [apps.details]
@@ -1554,8 +1563,8 @@ text = "Standard parts, such as ISO metric fasteners."
 
 [[apps]]
 id = "inventcraft"
-icon_url = "https://sciencecraft.invalid/launcher-app-icons/inventcraft-cf28d1e0f5334b880dfd929da562c721fe8ca1f3732a79ac73f12f31f7236b7a.png"
-icon_sha256 = "cf28d1e0f5334b880dfd929da562c721fe8ca1f3732a79ac73f12f31f7236b7a"
+icon_url = "https://sciencecraft.invalid/launcher-app-icons/inventcraft-6029fa6e566fe2c1b48444a5f0d0de6199539416a7f78dc784d5a6bb20fda76d.png"
+icon_sha256 = "6029fa6e566fe2c1b48444a5f0d0de6199539416a7f78dc784d5a6bb20fda76d"
 name = "InventCraft"
 tagline = "Parametric parts and assemblies"
 color = [222, 160, 30]
@@ -1567,6 +1576,8 @@ publisher = "Artis-98"
 site = "https://ic.iiteg.com"
 desktop_categories = ["Graphics", "Engineering"]
 startup_wm_class = "inventcraft"
+remote_icon_url = "https://raw.githubusercontent.com/Artis-98/inventcraft/4e02f55521c8ebccb1febabbaffef6fccb7b7624/inventcraft/ui/brand/inventcraft-256.png"
+remote_icon_sha256 = "89efa6e42944b6c95bf394e14a9d9aef0b125cb187ed6a74b7e2700b4f07a85d"
 groups = ["mechanical"]
 
 [apps.details]
@@ -1585,8 +1596,8 @@ text = "Open Inventor and Fusion files through plugins."
 
 [[apps]]
 id = "ingetrazo"
-icon_url = "https://sciencecraft.invalid/launcher-app-icons/ingetrazo-844c60f2ad38ce8876e8b66ed348b0cbb4f82c2d8e8cbb1c290ac5378e99f0b6.png"
-icon_sha256 = "844c60f2ad38ce8876e8b66ed348b0cbb4f82c2d8e8cbb1c290ac5378e99f0b6"
+icon_url = "https://sciencecraft.invalid/launcher-app-icons/ingetrazo-0632f057cb4be7e4f39d217bf995ecdb84011e0b4e6cc872334d02d4df144404.png"
+icon_sha256 = "0632f057cb4be7e4f39d217bf995ecdb84011e0b4e6cc872334d02d4df144404"
 name = "IngeTrazo"
 tagline = "3D modelling for architecture and engineering"
 color = [30, 150, 170]
@@ -1598,6 +1609,8 @@ publisher = "IngeLibre"
 site = "https://ingetrazo.com"
 desktop_categories = ["Graphics", "Engineering"]
 startup_wm_class = "ingetrazo"
+remote_icon_url = "https://raw.githubusercontent.com/ingelibre/ingetrazo/fa8f349aab49e116ed7b456d88877bf0cb1831f7/resources/icons/ingetrazo_256.png"
+remote_icon_sha256 = "4e281dbd7f2da6c9081f0015ff3fa88f3c350fabf0cd2ed5abf0a0578f04167f"
 groups = ["architecture"]
 
 [apps.details]
@@ -1616,8 +1629,8 @@ text = "Bring in existing .skp models."
 
 [[apps]]
 id = "opencadstudio"
-icon_url = "https://sciencecraft.invalid/launcher-app-icons/opencadstudio-2035fc4e81a3ff3f3feaf3812368f628b36f1f768ad5c34daad22dea994f0c45.png"
-icon_sha256 = "2035fc4e81a3ff3f3feaf3812368f628b36f1f768ad5c34daad22dea994f0c45"
+icon_url = "https://sciencecraft.invalid/launcher-app-icons/opencadstudio-ca7265c062f07506cae8af35e59e3a23830e47e72b6d75a5d568c375f5e0e3ea.png"
+icon_sha256 = "ca7265c062f07506cae8af35e59e3a23830e47e72b6d75a5d568c375f5e0e3ea"
 name = "OpenCADStudio"
 tagline = "2D and 3D drafting with DWG and DXF"
 color = [90, 110, 130]
@@ -1628,6 +1641,8 @@ kind = "community"
 publisher = "Hakan Seven"
 desktop_categories = ["Graphics", "Engineering"]
 startup_wm_class = "opencadstudio"
+remote_icon_url = "https://raw.githubusercontent.com/HakanSeven12/OpenCADStudio/f55fb35dcdd048701fa4892d52912a452be31842/assets/app-icon.png"
+remote_icon_sha256 = "f35ad5683983c0ca7fed795fab7222dd58b521e17c493b5c1ca73dc41508af8b"
 groups = ["general"]
 web_app = "https://www.opencadstudio.com"
 
@@ -1647,8 +1662,8 @@ text = "GPU-accelerated drawing of large files."
 
 [[apps]]
 id = "kopercad"
-icon_url = "https://sciencecraft.invalid/launcher-app-icons/kopercad-c05d6afd9636066d37a3c4015e1988e5655112d5c0c7aa57bcd561cfefda18c4.png"
-icon_sha256 = "c05d6afd9636066d37a3c4015e1988e5655112d5c0c7aa57bcd561cfefda18c4"
+icon_url = "https://sciencecraft.invalid/launcher-app-icons/kopercad-38905f63c02d839c4b37923bbe63543cb2e6501984fb1084e55a9fbf2a6a713e.png"
+icon_sha256 = "38905f63c02d839c4b37923bbe63543cb2e6501984fb1084e55a9fbf2a6a713e"
 name = "KoperCAD"
 tagline = "Electrical cabinet design (beta)"
 color = [196, 112, 60]
@@ -1660,6 +1675,8 @@ publisher = "KoperCAD"
 site = "https://kopercad.com"
 desktop_categories = ["Electronics", "Engineering"]
 startup_wm_class = "kopercad"
+remote_icon_url = "https://raw.githubusercontent.com/Herepiggypiggypiggy/KoperCad/6e8b9fa2a381f3eafaef11ff9e57aebadd7fd6d9/assets/branding/icon-256.png"
+remote_icon_sha256 = "6f7e1c4ad885a32b80dd5e64b26c01b560e6a52dbef70bde51a3f68609cea9a7"
 groups = ["electrical"]
 
 [apps.details]
@@ -1678,8 +1695,8 @@ text = "Heat simulation and documents for the workshop."
 
 [[apps]]
 id = "openecraft"
-icon_url = "https://sciencecraft.invalid/launcher-app-icons/openecraft-e3118f111e521561f567438dba54fd403d3447aaff19ea7aaa2215e90b34f99b.png"
-icon_sha256 = "e3118f111e521561f567438dba54fd403d3447aaff19ea7aaa2215e90b34f99b"
+icon_url = "https://sciencecraft.invalid/launcher-app-icons/openecraft-38920a13db8d18e8386b5f102e9b7eee16828628d0e037bf66f69a680a152848.png"
+icon_sha256 = "38920a13db8d18e8386b5f102e9b7eee16828628d0e037bf66f69a680a152848"
 name = "OpenECraft"
 tagline = "Electrical schematics and control panels"
 color = [38, 100, 190]
@@ -1691,6 +1708,8 @@ publisher = "OpenECraft contributors"
 site = "https://openecraft.org"
 desktop_categories = ["Graphics", "Science", "Engineering", "Electronics"]
 startup_wm_class = "OpenECraft"
+remote_icon_url = "https://raw.githubusercontent.com/nilres/OpenECraft/2b060bb007c7b6d0f120364aa1e23dac075e4f80/assets/icon.png"
+remote_icon_sha256 = "e3118f111e521561f567438dba54fd403d3447aaff19ea7aaa2215e90b34f99b"
 groups = ["electrical"]
 web_app = "https://editor.openecraft.org"
 
@@ -1710,8 +1729,8 @@ text = "Check the project, run its circuits and write the reports."
 
 [[apps]]
 id = "cadrs"
-icon_url = "https://sciencecraft.invalid/launcher-app-icons/cadrs-7272327dd71184b2e68abac223b9711256a2745d6db8313b53c9b0391e9b40e2.png"
-icon_sha256 = "7272327dd71184b2e68abac223b9711256a2745d6db8313b53c9b0391e9b40e2"
+icon_url = "https://sciencecraft.invalid/launcher-app-icons/cadrs-523778b6d9eea9c550f027cd59dc5862bca0c6e3c959f634d0e9bfbec17a9e49.png"
+icon_sha256 = "523778b6d9eea9c550f027cd59dc5862bca0c6e3c959f634d0e9bfbec17a9e49"
 name = "cadrs"
 tagline = "Feature-based parametric CAD"
 color = [64, 72, 200]
@@ -1723,6 +1742,8 @@ publisher = "netrondev"
 site = "https://cadrs.net"
 desktop_categories = ["Graphics", "Engineering"]
 startup_wm_class = "cadrs"
+remote_icon_url = "https://raw.githubusercontent.com/netrondev/cadrs/628bfad349b52c0747ecff80cdc8df47b1de4950/assets/icons/cadrs.png"
+remote_icon_sha256 = "9e488c07ced209b030dd4bd77b0527260303608681cc2facd55ecfb0d5347056"
 groups = ["mechanical"]
 web_app = "https://cadrs.net/app/"
 
@@ -1892,3 +1913,72 @@ text = "Reads designs saved by other CAD programs."
 title = "Open models out"
 text = "Writes them as open models you can keep editing."
 
+[[apps]]
+id = "mailcraft"
+icon_url = "https://sciencecraft.invalid/launcher-app-icons/mailcraft-745c4de3992cac23c866be8973d286701f388929ff29d4ead8d343b4cdd9087a.png"
+icon_sha256 = "745c4de3992cac23c866be8973d286701f388929ff29d4ead8d343b4cdd9087a"
+name = "MailCraft"
+tagline = "Mail, calendar and contacts"
+color = [38, 132, 196]
+ink_light = [20, 92, 146]
+ink_dark = [120, 194, 240]
+repo = "UCSLabs/mailcraft"
+kind = "community"
+publisher = "MailCraft contributors"
+site = "https://mailcraft.work"
+bundle = "io.github.billsecond.mailcraft"
+msi_publisher = "MailCraft contributors"
+desktop_categories = ["Office", "Email"]
+startup_wm_class = "io.github.billsecond.mailcraft"
+remote_icon_url = "https://raw.githubusercontent.com/UCSLabs/mailcraft/b7136c823e071d14ec82e07ce69a17a5c9c366a6/assets/app-icon/hicolor/256x256/apps/io.github.billsecond.mailcraft.png"
+remote_icon_sha256 = "be68b96c4bca24d7e495c7daaece600450284dca1580b6ca1b8df476cc755f1d"
+section = "office"
+
+[apps.details]
+headline = "Mail, calendar and contacts in one native app."
+about = "An open-source mail, calendar and contacts program by the MailCraft contributors, written in Rust. It is a public beta: it reads and sends mail through IMAP, Microsoft 365 and Outlook.com accounts, and keeps your mail readable offline."
+platforms = "macOS, Windows, Linux, FreeBSD"
+[[apps.details.features]]
+title = "Mail"
+text = "Folders, conversations, rules, search and offline reading."
+[[apps.details.features]]
+title = "Calendar and contacts"
+text = "Recurring meetings, contacts and to-dos beside your mail."
+[[apps.details.features]]
+title = "Bring your archive"
+text = "Imports .eml, .mbox, .ics, .vcf and .pst files."
+
+[[apps]]
+id = "notecraft"
+icon_url = "https://sciencecraft.invalid/launcher-app-icons/notecraft-97d6f04c88441ea9960ffc08c9f3ae849fd4e3a16beebc5ad7c7e184884db684.png"
+icon_sha256 = "97d6f04c88441ea9960ffc08c9f3ae849fd4e3a16beebc5ad7c7e184884db684"
+name = "NoteCraft"
+tagline = "Notebooks, sections and pages"
+color = [126, 87, 194]
+ink_light = [92, 58, 156]
+ink_dark = [190, 160, 246]
+repo = "AlienTechSoftware/notecraft"
+kind = "community"
+publisher = "AlienTech Software"
+site = "https://notecraft.cloud"
+bundle = "com.alientechsoftware.notecraft"
+msi_publisher = "AlienTech Software"
+desktop_categories = ["Office", "Utility"]
+startup_wm_class = "com.alientechsoftware.notecraft"
+remote_icon_url = "https://raw.githubusercontent.com/AlienTechSoftware/notecraft/54e9c1ff76c9c4844569d90e18003cf6104edfe5/assets/brand/notecraft-256.png"
+remote_icon_sha256 = "9836cbf36e8927e402763e9e63eb9b2734d6b1654118cd6332692e089acfbd18"
+section = "office"
+
+[apps.details]
+headline = "Your notes, kept as plain files on your own computer."
+about = "An open-source note-taking app by AlienTech Software, written in Rust. It is an early alpha: notebooks, sections and pages are stored as ordinary folders and files, with drawing, tags and search."
+platforms = "macOS, Windows, Linux, FreeBSD"
+[[apps.details.features]]
+title = "Notebooks"
+text = "Sections and nested pages, saved as plain folders on your disk."
+[[apps.details.features]]
+title = "Write and draw"
+text = "Text, tags, equations, diagrams and ink on one page."
+[[apps.details.features]]
+title = "Many languages"
+text = "The app itself is available in 22 languages."

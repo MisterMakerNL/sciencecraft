@@ -104,6 +104,8 @@ aren't listed.
 | [GridCraft](https://github.com/storytold/gridcraft) | Spreadsheets and data | ArtCraft | Installer (.msi) |
 | [WordCraft](https://github.com/storytold/wordcraft) | Writing and document design | ArtCraft | Installer (.msi) |
 | [DeckCraft](https://github.com/storytold/deckcraft) | Presentations and slide shows | ArtCraft | Installer (.msi) |
+| [MailCraft](https://github.com/UCSLabs/mailcraft) | Mail, calendar and contacts (public beta) | MailCraft contributors | Installer (.msi) |
+| [NoteCraft](https://github.com/AlienTechSoftware/notecraft) | Notebooks, sections and pages (early alpha) | AlienTech Software | Installer (.msi) |
 
 | Tool | What it is for | By | Windows install |
 |---|---|---|---|
@@ -195,5 +197,6 @@ by the ArtCraft team, under the same licenses; ScienceCraft is not made or endor
 [`NOTICE`](NOTICE) and [`ATTRIBUTION.md`](ATTRIBUTION.md) list the third-party material it includes.
 
 The ScienceCraft logo is OpenSourceCAD's and is not covered by the code's license unless
-OpenSourceCAD says so. Each app's icon in [`catalog/icons/`](catalog/icons/) is that app's own,
-copied from its repository under its license there (ATTRIBUTION.md lists each source and license).
+OpenSourceCAD says so. Each app's icon is that app's own,
+downloaded from its repository when ScienceCraft runs (ATTRIBUTION.md lists each source and license);
+the pictures in [`catalog/icons/`](catalog/icons/) are placeholders shown until then.

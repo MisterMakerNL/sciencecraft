@@ -12,7 +12,8 @@ The third form only checks that the signed catalog matches apps.toml and the ico
 
 1. Draws a placeholder icon for every app that has none yet (catalog/icons/<id>.png, 128 x 128):
    a rounded square in the app's colour with its initial in white. Our own work, no fonts or
-   third-party artwork. Replace a placeholder with the app's real icon once its licence allows.
+   third-party artwork. The launcher shows the app's own icon instead once it has downloaded it
+   (`remote_icon_url` in apps.toml).
 2. Writes catalog/launcher-catalog.toml: apps.toml plus each icon's URL and SHA-256.
 3. Signs it with the Ed25519 key (openssl) into catalog/launcher-catalog.toml.sig.
 
@@ -40,7 +41,9 @@ RADIUS = 28
 GLYPHS = {
     "B": ["####.", "#...#", "#...#", "####.", "#...#", "#...#", "####."],
     "C": [".###.", "#...#", "#....", "#....", "#....", "#...#", ".###."],
+    "D": ["####.", "#...#", "#...#", "#...#", "#...#", "#...#", "####."],
     "F": ["#####", "#....", "#....", "####.", "#....", "#....", "#...."],
+    "G": [".###.", "#...#", "#....", "#.###", "#...#", "#...#", ".###."],
     "I": ["#####", "..#..", "..#..", "..#..", "..#..", "..#..", "#####"],
     "K": ["#...#", "#..#.", "#.#..", "##...", "#.#..", "#..#.", "#...#"],
     "M": ["#...#", "##.##", "#.#.#", "#.#.#", "#...#", "#...#", "#...#"],
@@ -48,6 +51,7 @@ GLYPHS = {
     "O": [".###.", "#...#", "#...#", "#...#", "#...#", "#...#", ".###."],
     "P": ["####.", "#...#", "#...#", "####.", "#....", "#....", "#...."],
     "S": [".####", "#....", "#....", ".###.", "....#", "....#", "####."],
+    "W": ["#...#", "#...#", "#...#", "#.#.#", "#.#.#", "##.##", "#...#"],
 }
 
 

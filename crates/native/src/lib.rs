@@ -11,6 +11,7 @@ pub mod agents;
 mod agents_access;
 pub mod ai_connections;
 pub mod ai_models;
+pub(crate) mod app_icons;
 pub mod backend;
 pub mod cache_gate;
 #[cfg(any(windows, test))]

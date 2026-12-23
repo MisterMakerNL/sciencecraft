@@ -26,8 +26,9 @@
 #   release_index a download server that lists the builds instead of GitHub releases; only
 #                 Blender's, https://download.blender.org/release/, is understood
 #   portable_only on Windows, install only the portable build, never the installer
-#   remote_icon_url, remote_icon_sha256   an icon shown but not shipped (its licence doesn't allow
-#                 bundling it): a raw.githubusercontent.com address at a pinned commit and its SHA-256
+#   remote_icon_url, remote_icon_sha256   the app's own icon, shown but not shipped: a PNG of at most
+#                 1024 px and 256 KiB at a raw.githubusercontent.com address with a pinned commit, and
+#                 its SHA-256. The launcher downloads it once; until then it shows icons/<id>.png
 
 [[apps]]
 id = "solidcraft"
@@ -46,7 +47,7 @@ msi_publisher = "SolidCraft contributors"
 mac_team = "G5QA5U5X2S"
 desktop_categories = ["Graphics", "Engineering"]
 startup_wm_class = "io.tangencylabs.solidcraft"
-# SolidCraft's icon is under its brand licence, so it is not shipped: the launcher downloads it.
+# SolidCraft's icon is under its brand licence, so it must never be shipped.
 remote_icon_url = "https://raw.githubusercontent.com/tangency-labs/solidcraft/fd5f06b5ec7bf7df2a22a7cda468246fb8e505c4/assets/icons/app/linux/exports/hicolor/256x256/apps/io.tangencylabs.solidcraft.png"
 remote_icon_sha256 = "71a3e492720571cf572faa51d86a7ff75e9d7dea0916142b51de835bf857c5af"
 groups = ["mechanical"]
@@ -81,6 +82,8 @@ mac_team = "DJ6XS33FX8"
 mac_bundle_name = "CADCraft"
 desktop_categories = ["Graphics", "Engineering", "VectorGraphics"]
 startup_wm_class = "ai.storyteller.cadcraft"
+remote_icon_url = "https://raw.githubusercontent.com/storytold/cadcraft/298515c692d8e90ad93683275c3fbb76b3a4a687/assets/app-icon/cadcraft-256.png"
+remote_icon_sha256 = "f7d70f060b1c5100e766f41bb6168e3eac8eb70c21914c5840cd4d8910052341"
 groups = ["general"]
 
 [apps.details]
@@ -110,6 +113,8 @@ publisher = "FieldCraft contributors"
 site = "https://tangency-labs.github.io/fieldcraft/"
 desktop_categories = ["Science", "Engineering"]
 startup_wm_class = "fieldcraft"
+remote_icon_url = "https://raw.githubusercontent.com/tangency-labs/fieldcraft/785104db6e478c4f45a80d70ed2d1fcd86f327c5/assets/app-icon/icon.png"
+remote_icon_sha256 = "a854b048b12dbb6082b95ecc956d9983ef96521b3a4f5da28dcf54cb2c649d57"
 groups = ["simulation"]
 web_app = "https://tangency-labs.github.io/fieldcraft/app/"
 
@@ -140,6 +145,8 @@ publisher = "Tangency Labs"
 site = "https://app.pcbcraft.io"
 desktop_categories = ["Electronics", "Engineering"]
 startup_wm_class = "pcbcraft"
+remote_icon_url = "https://raw.githubusercontent.com/tangency-labs/pcbcraft/07a2f99b871c287f34e44b1c592ef587c4dea348/crates/app/assets/icon/io.tangencylabs.pcbcraft-256.png"
+remote_icon_sha256 = "7f1ed42d14eceda6a43af4ac205e1617c1852114f33a135a9ca374999044c713"
 groups = ["electrical"]
 web_app = "https://app.pcbcraft.io"
 
@@ -171,6 +178,8 @@ site = "https://neotech.github.io/Camcraft/"
 former_ids = ["camcraft-ui"]
 desktop_categories = ["Engineering"]
 startup_wm_class = "camcraft"
+remote_icon_url = "https://raw.githubusercontent.com/NeoTech/Camcraft/efd1dd5727b47ffd9f96778f5647f065ab914c11/assets/logo/icons/camcraft-256.png"
+remote_icon_sha256 = "a57128e72f9cf39f2e33e53409fda4453edb274992d418ac80f6cb00a31e73dd"
 groups = ["manufacturing"]
 
 [apps.details]
@@ -200,6 +209,8 @@ publisher = "Mitcad"
 site = "https://mitcad.org"
 desktop_categories = ["Graphics", "Engineering"]
 startup_wm_class = "mitcad"
+remote_icon_url = "https://raw.githubusercontent.com/mitcad/Mitcad/307d38eee11f0711086ad9b29c4300d4fa1c1531/app/branding/png/mitcad-256.png"
+remote_icon_sha256 = "c3f906b4e6557dbbbb06815392e275602a9031c0929d19518df11b81e6d8248e"
 groups = ["mechanical", "manufacturing"]
 
 [apps.details]
@@ -229,6 +240,8 @@ publisher = "Artis-98"
 site = "https://ic.iiteg.com"
 desktop_categories = ["Graphics", "Engineering"]
 startup_wm_class = "inventcraft"
+remote_icon_url = "https://raw.githubusercontent.com/Artis-98/inventcraft/4e02f55521c8ebccb1febabbaffef6fccb7b7624/inventcraft/ui/brand/inventcraft-256.png"
+remote_icon_sha256 = "89efa6e42944b6c95bf394e14a9d9aef0b125cb187ed6a74b7e2700b4f07a85d"
 groups = ["mechanical"]
 
 [apps.details]
@@ -258,6 +271,8 @@ publisher = "IngeLibre"
 site = "https://ingetrazo.com"
 desktop_categories = ["Graphics", "Engineering"]
 startup_wm_class = "ingetrazo"
+remote_icon_url = "https://raw.githubusercontent.com/ingelibre/ingetrazo/fa8f349aab49e116ed7b456d88877bf0cb1831f7/resources/icons/ingetrazo_256.png"
+remote_icon_sha256 = "4e281dbd7f2da6c9081f0015ff3fa88f3c350fabf0cd2ed5abf0a0578f04167f"
 groups = ["architecture"]
 
 [apps.details]
@@ -286,6 +301,8 @@ kind = "community"
 publisher = "Hakan Seven"
 desktop_categories = ["Graphics", "Engineering"]
 startup_wm_class = "opencadstudio"
+remote_icon_url = "https://raw.githubusercontent.com/HakanSeven12/OpenCADStudio/f55fb35dcdd048701fa4892d52912a452be31842/assets/app-icon.png"
+remote_icon_sha256 = "f35ad5683983c0ca7fed795fab7222dd58b521e17c493b5c1ca73dc41508af8b"
 groups = ["general"]
 web_app = "https://www.opencadstudio.com"
 
@@ -316,6 +333,8 @@ publisher = "KoperCAD"
 site = "https://kopercad.com"
 desktop_categories = ["Electronics", "Engineering"]
 startup_wm_class = "kopercad"
+remote_icon_url = "https://raw.githubusercontent.com/Herepiggypiggypiggy/KoperCad/6e8b9fa2a381f3eafaef11ff9e57aebadd7fd6d9/assets/branding/icon-256.png"
+remote_icon_sha256 = "6f7e1c4ad885a32b80dd5e64b26c01b560e6a52dbef70bde51a3f68609cea9a7"
 groups = ["electrical"]
 
 [apps.details]
@@ -345,6 +364,8 @@ publisher = "OpenECraft contributors"
 site = "https://openecraft.org"
 desktop_categories = ["Graphics", "Science", "Engineering", "Electronics"]
 startup_wm_class = "OpenECraft"
+remote_icon_url = "https://raw.githubusercontent.com/nilres/OpenECraft/2b060bb007c7b6d0f120364aa1e23dac075e4f80/assets/icon.png"
+remote_icon_sha256 = "e3118f111e521561f567438dba54fd403d3447aaff19ea7aaa2215e90b34f99b"
 groups = ["electrical"]
 web_app = "https://editor.openecraft.org"
 
@@ -375,6 +396,8 @@ publisher = "netrondev"
 site = "https://cadrs.net"
 desktop_categories = ["Graphics", "Engineering"]
 startup_wm_class = "cadrs"
+remote_icon_url = "https://raw.githubusercontent.com/netrondev/cadrs/628bfad349b52c0747ecff80cdc8df47b1de4950/assets/icons/cadrs.png"
+remote_icon_sha256 = "9e488c07ced209b030dd4bd77b0527260303608681cc2facd55ecfb0d5347056"
 groups = ["mechanical"]
 web_app = "https://cadrs.net/app/"
 
@@ -549,6 +572,8 @@ mac_team = "DJ6XS33FX8"
 mac_bundle_name = "GridCraft"
 desktop_categories = ["Office", "Spreadsheet"]
 startup_wm_class = "ai.storyteller.gridcraft"
+remote_icon_url = "https://raw.githubusercontent.com/storytold/gridcraft/22f12917331d5c8c0672ff8eb594ec8b340f59c3/assets/app-icon/hicolor/256x256/apps/ai.storyteller.gridcraft.png"
+remote_icon_sha256 = "3d8cb180ae9ea3691051e8d2309e79baf6f69e0a86276bf50265b5867ff26e41"
 section = "office"
 
 [apps.details]
@@ -577,6 +602,8 @@ mac_team = "DJ6XS33FX8"
 mac_bundle_name = "WordCraft"
 desktop_categories = ["Office", "WordProcessor"]
 startup_wm_class = "ai.storyteller.wordcraft"
+remote_icon_url = "https://raw.githubusercontent.com/storytold/wordcraft/131e7c9af6254b5af4c3c2866ae90ff661c8b7a9/assets/app-icon/hicolor/256x256/apps/ai.storyteller.wordcraft.png"
+remote_icon_sha256 = "7c1791408282d01e8c5d0cb1f4080971eaa412c60518694a1cec1e60b23c7406"
 section = "office"
 
 [apps.details]
@@ -605,6 +632,8 @@ mac_team = "DJ6XS33FX8"
 mac_bundle_name = "DeckCraft"
 desktop_categories = ["Office", "Presentation"]
 startup_wm_class = "ai.storyteller.deckcraft"
+remote_icon_url = "https://raw.githubusercontent.com/storytold/deckcraft/3551bfe16af915d8dea1f86f8ebdd1f1e09be170/assets/app-icon/hicolor/256x256/apps/ai.storyteller.deckcraft.png"
+remote_icon_sha256 = "66343901b993332bceadf13277e6a028b80b2fb3a1e215b841c855be731e5130"
 section = "office"
 
 [apps.details]
@@ -617,3 +646,69 @@ text = "Build slide decks and present them."
 [[apps.details.features]]
 title = "Native and fast"
 text = "A desktop app without a web view or Electron."
+
+[[apps]]
+id = "mailcraft"
+name = "MailCraft"
+tagline = "Mail, calendar and contacts"
+color = [38, 132, 196]
+ink_light = [20, 92, 146]
+ink_dark = [120, 194, 240]
+repo = "UCSLabs/mailcraft"
+kind = "community"
+publisher = "MailCraft contributors"
+site = "https://mailcraft.work"
+bundle = "io.github.billsecond.mailcraft"
+msi_publisher = "MailCraft contributors"
+desktop_categories = ["Office", "Email"]
+startup_wm_class = "io.github.billsecond.mailcraft"
+remote_icon_url = "https://raw.githubusercontent.com/UCSLabs/mailcraft/b7136c823e071d14ec82e07ce69a17a5c9c366a6/assets/app-icon/hicolor/256x256/apps/io.github.billsecond.mailcraft.png"
+remote_icon_sha256 = "be68b96c4bca24d7e495c7daaece600450284dca1580b6ca1b8df476cc755f1d"
+section = "office"
+
+[apps.details]
+headline = "Mail, calendar and contacts in one native app."
+about = "An open-source mail, calendar and contacts program by the MailCraft contributors, written in Rust. It is a public beta: it reads and sends mail through IMAP, Microsoft 365 and Outlook.com accounts, and keeps your mail readable offline."
+platforms = "macOS, Windows, Linux, FreeBSD"
+[[apps.details.features]]
+title = "Mail"
+text = "Folders, conversations, rules, search and offline reading."
+[[apps.details.features]]
+title = "Calendar and contacts"
+text = "Recurring meetings, contacts and to-dos beside your mail."
+[[apps.details.features]]
+title = "Bring your archive"
+text = "Imports .eml, .mbox, .ics, .vcf and .pst files."
+
+[[apps]]
+id = "notecraft"
+name = "NoteCraft"
+tagline = "Notebooks, sections and pages"
+color = [126, 87, 194]
+ink_light = [92, 58, 156]
+ink_dark = [190, 160, 246]
+repo = "AlienTechSoftware/notecraft"
+kind = "community"
+publisher = "AlienTech Software"
+site = "https://notecraft.cloud"
+bundle = "com.alientechsoftware.notecraft"
+msi_publisher = "AlienTech Software"
+desktop_categories = ["Office", "Utility"]
+startup_wm_class = "com.alientechsoftware.notecraft"
+remote_icon_url = "https://raw.githubusercontent.com/AlienTechSoftware/notecraft/54e9c1ff76c9c4844569d90e18003cf6104edfe5/assets/brand/notecraft-256.png"
+remote_icon_sha256 = "9836cbf36e8927e402763e9e63eb9b2734d6b1654118cd6332692e089acfbd18"
+section = "office"
+
+[apps.details]
+headline = "Your notes, kept as plain files on your own computer."
+about = "An open-source note-taking app by AlienTech Software, written in Rust. It is an early alpha: notebooks, sections and pages are stored as ordinary folders and files, with drawing, tags and search."
+platforms = "macOS, Windows, Linux, FreeBSD"
+[[apps.details.features]]
+title = "Notebooks"
+text = "Sections and nested pages, saved as plain folders on your disk."
+[[apps.details.features]]
+title = "Write and draw"
+text = "Text, tags, equations, diagrams and ink on one page."
+[[apps.details.features]]
+title = "Many languages"
+text = "The app itself is available in 22 languages."

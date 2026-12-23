@@ -4,7 +4,7 @@ use egui::ImageSource;
 
 /// The 128 px icon of a Craft App ([`catalog::app_icon_png`](sciencecraft_launcher_core::catalog::app_icon_png)).
 /// Icons downloaded from the apps' own repositories (`CraftApp::remote_icon`), checked by the
-/// backend against their SHA-256: shown in place of the bundled placeholder.
+/// backend: shown in place of the bundled placeholder.
 static REMOTE: std::sync::Mutex<Vec<(String, &'static [u8])>> = std::sync::Mutex::new(Vec::new());
 
 /// Shows `png` as `id`'s icon from now on (`Event::AppIcon`).
@@ -30,6 +30,9 @@ pub fn app(id: &str) -> Option<ImageSource<'static>> {
 }
 
 fn icon_revision(id: &str) -> &'static str {
+    if remote(id).is_some() {
+        return "remote";
+    }
     sciencecraft_launcher_core::hosted_catalog::metadata(id).map_or("bundled", |m| m.icon_sha256.as_str())
 }
 
