@@ -446,8 +446,9 @@ fn release_from_value(v: &serde_json::Value, repo: &str) -> Result<Release, Stri
     })
 }
 
-/// A release known only from its tag and `SHA256SUMS.txt` (the quota-free route: the
-/// `releases/latest` redirect names the tag, and the sums list every file).
+/// A release known only from its tag and its files' checksums (the quota-free route: the
+/// `releases/latest` redirect names the tag, and `SHA256SUMS.txt` or github.com's own file list
+/// names every file).
 pub fn release_from_sums(repo: &str, tag: &str, sums: &[(String, String)]) -> Release {
     let prefix = download_prefix(repo);
     let mut assets: Vec<Asset> = sums
@@ -495,6 +496,23 @@ pub fn parse_sha256sums(text: &str) -> Vec<(String, String)> {
         .collect()
 }
 
+/// The files and SHA-256 checksums on github.com's file list for a release
+/// (`/<repo>/releases/expanded_assets/<tag>`), as [`parse_sha256sums`] returns them. They are the
+/// checksums GitHub's API reports as `digest`. A file shown without one is left out.
+pub fn parse_release_page_files(html: &str, tag: &str) -> Vec<(String, String)> {
+    let link = format!("/releases/download/{tag}/");
+    html.split("<a ")
+        .skip(1)
+        .filter_map(|file| {
+            let (_, rest) = file.split_once("href=\"")?;
+            let (href, rest) = rest.split_once('"')?;
+            let (_, name) = href.split_once(&link)?;
+            let hash = rest.split_once("value=\"sha256:")?.1.split_once('"')?.0;
+            (is_hex64(hash) && valid_file_name(name)).then(|| (hash.to_ascii_lowercase(), name.to_string()))
+        })
+        .collect()
+}
+
 /// A bare file name we'd be willing to save: only `[A-Za-z0-9._+-]`, no leading or trailing dot,
 /// and not a name Windows reserves for a device (`CON`, `nul.txt`, `COM1.msi`).
 pub fn valid_file_name(name: &str) -> bool {
@@ -525,6 +543,26 @@ mod tests {
     use super::*;
 
     const REPO: &str = "storytold/photoncraft";
+
+    #[test]
+    fn github_file_list_gives_each_file_its_own_checksum() {
+        let (a, b) = ("a".repeat(64), "B".repeat(64));
+        let row = |name: &str, hash: Option<&str>| {
+            let copy = hash.map(|h| format!(r#"<span>sha256:{h}</span><clipboard-copy value="sha256:{h}" type="button">"#)).unwrap_or_default();
+            format!(r#"<li><a href="/x/mitcad/releases/download/v0.95.0/{name}" rel="nofollow"><span>{name}</span></a>{copy}</li>"#)
+        };
+        let page = [
+            row("mitcad-0.95.0-windows-x64.exe", Some(&a)),
+            // No checksum: it must not take the next file's.
+            row("mitcad-0.95.0-windows-x64.zip", None),
+            row("Mitcad-0.95.0-x86_64.AppImage", Some(&b)),
+            r#"<li><a href="/x/mitcad/archive/refs/tags/v0.95.0.zip"><span>Source code</span></a></li>"#.to_string(),
+        ]
+        .concat();
+        let files = parse_release_page_files(&page, "v0.95.0");
+        assert_eq!(files, vec![(a, "mitcad-0.95.0-windows-x64.exe".into()), ("b".repeat(64), "Mitcad-0.95.0-x86_64.AppImage".into())]);
+        assert!(parse_release_page_files(&page, "v0.94.0").is_empty(), "another release's files are not this one's");
+    }
 
     #[test]
     fn generic_prerelease_updates_cannot_select_a_separate_nightly() {

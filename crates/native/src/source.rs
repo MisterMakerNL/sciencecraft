@@ -2,8 +2,8 @@
 //!
 //! [`GitHubSource`] asks the GitHub REST API (one request per app, revalidated with ETags) and,
 //! whenever that produces no answer, falls back to github.com's release pages: the
-//! `releases/latest` redirect names the tag and `SHA256SUMS.txt` lists every file with its
-//! checksum, which costs no API quota at all. A later [`ReleaseSource`] will ask the ArtCraft
+//! `releases/latest` redirect names the tag and `SHA256SUMS.txt` (or, for a release without one,
+//! github.com's own file list) names every file with its checksum, which costs no API quota at all. A later [`ReleaseSource`] will ask the ArtCraft
 //! catalog API for every app in one request.
 //!
 //! The fallback is not only for the API's quota. `api.github.com` is a different host from
@@ -218,7 +218,8 @@ impl GitHubSource {
         let cache = self.cache.lock().unwrap_or_else(PoisonError::into_inner);
         // New files keep one row per setting (`repo` and `repo+pre`). Old files stored one
         // row under `repo`, so that key is still read when it matches this setting.
-        let allowed = |entry: &Entry| entry.prereleases == prereleases && entry.release.as_ref().is_none_or(release::ordinary_release_allowed);
+        let usable = |r: &Release| release::ordinary_release_allowed(r) && !only_names_sums(r);
+        let allowed = |entry: &Entry| entry.prereleases == prereleases && entry.release.as_ref().is_none_or(usable);
         cache.entries.get(&cache_key(&query.repo, prereleases)).or_else(|| cache.entries.get(&query.repo)).filter(|entry| allowed(entry)).cloned()
     }
 
@@ -423,7 +424,16 @@ impl GitHubSource {
         let sums_url = format!("{}{tag}/SHA256SUMS.txt", release::download_prefix(repo));
         // Not `note_pages_error`: this one redirects to GitHub's asset CDN, so its failure says
         // nothing about whether github.com itself can be reached for the next app.
-        let sums = self.http.get_text(&sums_url)?.map(|t| release::parse_sha256sums(&t)).unwrap_or_default();
+        let mut sums = self.http.get_text(&sums_url)?.map(|t| release::parse_sha256sums(&t)).unwrap_or_default();
+        if sums.is_empty() {
+            // Many community apps publish no list; github.com's own file list has the checksums too.
+            let files_url = format!("https://github.com/{repo}/releases/expanded_assets/{tag}");
+            sums = self.http.get_text(&files_url)?.map(|t| release::parse_release_page_files(&t, &tag)).unwrap_or_default();
+        }
+        if sums.is_empty() {
+            // Not an empty release: saved as one, it would show the app as "Not available".
+            return Err(format!("the release pages name no file with a checksum for {tag}"));
+        }
         let r = release::release_from_sums(repo, &tag, &sums);
         if !release::ordinary_release_allowed(&r) {
             return Err("The latest release is a Nightly of the separate developer channel, not an ordinary release.".into());
@@ -431,6 +441,12 @@ impl GitHubSource {
         self.store(repo, Entry { etag: None, release: Some(r.clone()), prereleases: false, fetched_at: crate::now() });
         Ok(Answer { latest: LatestRelease::Found(r), source: Source::GitHubPages })
     }
+}
+
+/// Whether `release` names nothing but its checksum list. Up to 0.1.1 the release-pages route saved
+/// that for a release without one, which showed an app as "Not available".
+fn only_names_sums(release: &Release) -> bool {
+    matches!(release.assets.as_slice(), [only] if only.name == "SHA256SUMS.txt")
 }
 
 /// GitHub's quota refills within the hour, so a later reset is a bad answer.
@@ -773,6 +789,20 @@ mod tests {
         assert!(source.pages_quiet());
         let err = source.ask_pages(&q(REPO)).unwrap_err();
         assert!(err.contains("couldn't be reached a moment ago"), "{err}");
+    }
+
+    #[test]
+    fn a_saved_release_naming_only_its_checksum_list_does_not_stand_in() {
+        // What 0.1.1 saved for a release without a `SHA256SUMS.txt`.
+        let dir = tempfile::tempdir().unwrap();
+        let source = GitHubSource::new(Http::new().unwrap(), dir.path().join("releases.json"));
+        let save = |sums: &[(String, String)]| {
+            let release = Some(release::release_from_sums(REPO, "v0.6.0", sums));
+            source.store(REPO, Entry { etag: None, release, prereleases: false, fetched_at: 0 });
+            source.cached(&q(REPO), false)
+        };
+        assert_eq!(save(&[]), None);
+        assert!(save(&[("a".repeat(64), "photoncraft-0.6.0-windows-x64.msi".into())]).is_some());
     }
 
     /// The launcher's own budget holding a background request back says when GitHub is next
