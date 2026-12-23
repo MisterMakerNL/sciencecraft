@@ -2,11 +2,13 @@
 
     python -I catalog/tools/build_catalog.py <path to catalog-signing-key.pem>
     python -I catalog/tools/build_catalog.py --sample
+    python -I catalog/tools/build_catalog.py --check
 
 The second form writes the tests' catalog in catalog/sample/: this list plus the sample apps in
 catalog/sample/extra-apps.toml, signed with the test-only key catalog/sample/test-signing-key.pem.
 Run it too after changing apps.toml. Only the core crate's `sample-apps` feature, which tests turn
 on, reads it; real builds read catalog/ and trust only the real key.
+The third form only checks that the signed catalog matches apps.toml and the icons (no key needed).
 
 1. Draws a placeholder icon for every app that has none yet (catalog/icons/<id>.png, 128 x 128):
    a rounded square in the app's colour with its initial in white. Our own work, no fonts or
@@ -94,10 +96,10 @@ def main() -> None:
         source = "\n".join((extra, "".join(kept)))
     elif len(sys.argv) == 2:
         root = catalog_dir
-        key = pathlib.Path(sys.argv[1])
+        key = None if sys.argv[1] == "--check" else pathlib.Path(sys.argv[1])
         source = (catalog_dir / "apps.toml").read_text(encoding="utf-8")
     else:
-        sys.exit("usage: build_catalog.py <catalog-signing-key.pem> | --sample")
+        sys.exit("usage: build_catalog.py <catalog-signing-key.pem> | --sample | --check")
     apps = tomllib.loads(source)["apps"]
     icons = root / "icons"
     icons.mkdir(exist_ok=True)
@@ -109,6 +111,8 @@ def main() -> None:
         if root != catalog_dir and real.exists():
             icon.write_bytes(real.read_bytes())
         elif not icon.exists():
+            if key is None:
+                sys.exit(f"{app['id']} has no icon yet: run build_catalog.py with the signing key")
             icon.write_bytes(draw(app["name"][0].upper(), app["color"]))
             print(f"drew placeholder icon for {app['id']}")
         hashes[app["id"]] = hashlib.sha256(icon.read_bytes()).hexdigest()
@@ -124,6 +128,11 @@ def main() -> None:
     if len(re.findall(r"(?m)^icon_sha256 = ", catalog)) != len(apps):
         sys.exit("every [[apps]] entry needs its own `id = \"...\"` line")
     out = root / "launcher-catalog.toml"
+    if key is None:
+        if out.read_text(encoding="utf-8") != catalog:
+            sys.exit("catalog/launcher-catalog.toml is older than apps.toml or the icons: run build_catalog.py with the signing key")
+        print(f"{out.name} is up to date ({len(apps)} apps)")
+        return
     out.write_bytes(catalog.encode("utf-8"))
 
     signature = subprocess.run(
