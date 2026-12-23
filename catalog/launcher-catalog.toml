@@ -27,6 +27,8 @@
 #   release_index a download server that lists the builds instead of GitHub releases; only
 #                 Blender's, https://download.blender.org/release/, is understood
 #   portable_only on Windows, install only the portable build, never the installer
+#   per_user_setup  its Windows setup.exe (NSIS) installs for all users unless told `/currentuser`:
+#                 tell it so, so it needs no administrator
 #   remote_icon_url, remote_icon_sha256   the app's own icon, shown but not shipped: a PNG of at most
 #                 1024 px and 256 KiB at a raw.githubusercontent.com address with a pinned commit, and
 #                 its SHA-256. The launcher downloads it once; until then it shows icons/<id>.png
@@ -338,6 +340,40 @@ text = "Open and save the common CAD exchange formats."
 [[apps.details.features]]
 title = "Fast rendering"
 text = "GPU-accelerated drawing of large files."
+
+[[apps]]
+id = "kicad"
+icon_url = "https://sciencecraft.invalid/launcher-app-icons/kicad-5468d0b243a2924f3881b5ea67d247c12d3ab330f58bfcea1f5141fcd03837c8.png"
+icon_sha256 = "5468d0b243a2924f3881b5ea67d247c12d3ab330f58bfcea1f5141fcd03837c8"
+name = "KiCad"
+tagline = "Schematics and circuit board layout"
+color = [49, 77, 160]
+ink_light = [36, 60, 134]
+ink_dark = [158, 180, 246]
+repo = "KiCad/kicad-source-mirror"
+kind = "community"
+publisher = "KiCad"
+site = "https://www.kicad.org"
+per_user_setup = true
+desktop_categories = ["Science", "Electronics"]
+startup_wm_class = "kicad"
+remote_icon_url = "https://raw.githubusercontent.com/KiCad/kicad-source-mirror/dbb37d93a26b6d60541c95be4c5ef2bf992c1ab3/resources/linux/icons/hicolor/128x128/apps/kicad.png"
+remote_icon_sha256 = "375a4486619c52f8d710d5ad33b2c4f53a9bc102e31aa9cdaf7e37beb2ce08cb"
+groups = ["electrical"]
+
+[apps.details]
+headline = "Electronics design, from schematic to finished board."
+about = "A free, open-source suite for drawing schematics and laying out circuit boards, by the KiCad project. The download is large: about 1 GB on Windows and 500 MB on Linux. Some versions have no Linux build here."
+platforms = "macOS, Windows, Linux"
+[[apps.details.features]]
+title = "Schematics"
+text = "Draw the circuit and check it for electrical mistakes."
+[[apps.details.features]]
+title = "Board layout"
+text = "Place parts, route tracks and view the board in 3D."
+[[apps.details.features]]
+title = "Ready to make"
+text = "Export the files a board manufacturer needs."
 
 [[apps]]
 id = "kopercad"
