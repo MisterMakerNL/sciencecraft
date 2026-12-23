@@ -5,6 +5,7 @@
 use std::ffi::OsString;
 
 use sciencecraft_launcher_core::PackageKind;
+use sciencecraft_launcher_core::catalog::{LAUNCHER, LAUNCHER_APP_ID, LAUNCHER_PUBLISHER};
 use sciencecraft_launcher_core::platform::Platform;
 use sciencecraft_launcher_core::protocol::JobPhase;
 use sciencecraft_launcher_core::release::Release;
@@ -15,19 +16,32 @@ use crate::paths::Paths;
 
 pub use craft_update::self_update::{FINISH_FLAG, Install, PRETEND_VAR};
 
+/// ScienceCraft as `craft_update` knows an app: its own repository, file names and package id.
+const APP: craft_update::App = craft_update::App {
+    developer: LAUNCHER_PUBLISHER,
+    bundle_id_override: Some(LAUNCHER_APP_ID),
+    ..craft_update::App::new(LAUNCHER.id, LAUNCHER.name, LAUNCHER.tagline, LAUNCHER.repo)
+};
+
 /// The version this launcher counts as (see [`PRETEND_VAR`]).
 pub fn current_version() -> Option<Version> {
-    craft_update::self_update::current_version(&craft_update::suite::LAUNCHER, env!("CARGO_PKG_VERSION"))
+    craft_update::self_update::current_version(&APP, env!("CARGO_PKG_VERSION"))
 }
 
 /// How this copy is installed, if it's one the launcher knows how to replace.
 pub fn current() -> Option<Install> {
-    craft_update::self_update::current(&craft_update::suite::LAUNCHER)
+    craft_update::self_update::current(&APP)
 }
 
 /// Whether this copy can update itself: [`current`] finds it and, on Windows, it is signed.
+/// Any other copy is offered the download instead.
 pub fn is_self_updating() -> bool {
-    craft_update::self_update::is_self_updating(&craft_update::suite::LAUNCHER)
+    // craft_update replaces a macOS app only with one signed by ArtCraft's Developer ID team
+    // (`Expect::self_update`), which ScienceCraft's never is.
+    if cfg!(target_os = "macos") {
+        return false;
+    }
+    craft_update::self_update::is_self_updating(&APP)
 }
 
 fn to_update_paths(paths: &Paths) -> craft_update::Paths {
@@ -115,7 +129,7 @@ pub fn update(
         });
     };
     craft_update::self_update::update(
-        &craft_update::suite::LAUNCHER,
+        &APP,
         install,
         &update_release,
         update_platform,
@@ -161,20 +175,17 @@ fn update_kind(install: &Install) -> craft_update::PackageKind {
 /// Whether `release` has the file that updating `install` on `platform` downloads ([`kind`]),
 /// picked as [`update`] picks it. The pick reads only the file names, so the repo is left empty.
 pub fn installs_from(install: &Install, release: &Release, platform: Platform) -> bool {
-    let app = &craft_update::suite::LAUNCHER;
+    let app = &APP;
     craft_update::pick_asset(&to_update_release(release, ""), &[app.id], to_update_platform(platform), &[update_kind(install)]).is_some()
 }
 
 /// Finishes an update when this program was started as the update helper.
 pub fn finish(args: &[OsString]) -> Option<Result<(), String>> {
-    craft_update::self_update::finish(&craft_update::suite::LAUNCHER, args)
+    craft_update::self_update::finish(&APP, args)
 }
 
 #[cfg(test)]
 mod tests {
-    // Self-update runs through craft-libs' craft_update, whose built-in LAUNCHER is still ArtCraft
-    // Launcher (`artcraft-launcher-<version>-…` files). These tests check that library's choices, so
-    // their sample files carry its names; ScienceCraft keeps self-update off (catalog::SELF_UPDATE).
     use super::*;
 
     /// craft-update downloads only links in the repository the release was read from: a release
@@ -182,20 +193,20 @@ mod tests {
     /// repository, and is refused as the launcher's own.
     #[test]
     fn the_update_checks_links_against_the_repo_the_release_came_from() {
-        let app = &craft_update::suite::LAUNCHER;
+        let app = &APP;
         let sums = |name: &str| [("a".repeat(64), name.to_string())];
         let renamed = sciencecraft_launcher_core::release::release_from_sums(
-            "storytold/sciencecraft-launcher-next",
+            "example/launcher-next",
             "v0.9.0",
-            &sums("artcraft-launcher-0.9.0-linux-x86_64.AppImage"),
+            &sums("sciencecraft-launcher-0.9.0-linux-x86_64.AppImage"),
         );
-        let carried = to_update_release(&renamed, "storytold/sciencecraft-launcher-next");
+        let carried = to_update_release(&renamed, "example/launcher-next");
         assert!(craft_update::install::check_download_link(app, &carried, &carried.assets[0]).is_ok());
         let own = to_update_release(&renamed, "");
         assert!(craft_update::install::check_download_link(app, &own, &own.assets[0]).is_err());
 
         let launcher =
-            sciencecraft_launcher_core::release::release_from_sums(app.repo, "v0.9.0", &sums("artcraft-launcher-0.9.0-linux-x86_64.AppImage"));
+            sciencecraft_launcher_core::release::release_from_sums(app.repo, "v0.9.0", &sums("sciencecraft-launcher-0.9.0-linux-x86_64.AppImage"));
         let launcher = to_update_release(&launcher, app.repo);
         assert!(craft_update::install::check_download_link(app, &launcher, &launcher.assets[0]).is_ok());
     }
@@ -207,7 +218,7 @@ mod tests {
     fn a_release_without_the_installed_format_for_this_platform_does_not_install() {
         use sciencecraft_launcher_core::platform::{Arch, Os};
         use std::path::PathBuf;
-        let app = &craft_update::suite::LAUNCHER;
+        let app = &APP;
         let release = |names: &[&str]| {
             let sums: Vec<(String, String)> = names.iter().map(|n| ("a".repeat(64), (*n).to_string())).collect();
             sciencecraft_launcher_core::release::release_from_sums(app.repo, "v0.9.0", &sums)
@@ -216,11 +227,11 @@ mod tests {
         let msi = Install::Msi(PathBuf::new());
         let portable = Install::Portable(PathBuf::new());
 
-        let with_msi = release(&["artcraft-launcher-0.9.0-windows-x64.msi"]);
+        let with_msi = release(&["sciencecraft-launcher-0.9.0-windows-x64.msi"]);
         assert!(installs_from(&msi, &with_msi, windows_x64));
-        let appimage_only = release(&["artcraft-launcher-0.9.0-linux-x86_64.AppImage"]);
+        let appimage_only = release(&["sciencecraft-launcher-0.9.0-linux-x86_64.AppImage"]);
         assert!(!installs_from(&msi, &appimage_only, windows_x64));
-        let other_arch = release(&["artcraft-launcher-0.9.0-windows-arm64.msi"]);
+        let other_arch = release(&["sciencecraft-launcher-0.9.0-windows-arm64.msi"]);
         assert!(!installs_from(&msi, &other_arch, windows_x64));
         assert!(installs_from(&msi, &other_arch, Platform { os: Os::Windows, arch: Arch::Arm64 }));
         assert!(!installs_from(&portable, &with_msi, windows_x64));
@@ -255,35 +266,35 @@ mod tests {
 
         use sciencecraft_launcher_core::release::Asset;
         use sciencecraft_launcher_core::{Arch, Os};
-        // ScienceCraft v0.19.0's files, without the signatures: macOS has only the disk
+        // The files of a release, without the signatures: macOS has only the disk
         // image, and Windows has no x86 build.
         let names = [
-            "artcraft-launcher-0.19.0-freebsd-aarch64.tar.gz",
-            "artcraft-launcher-0.19.0-freebsd-x86_64.tar.gz",
-            "artcraft-launcher-0.19.0-linux-aarch64.AppImage",
-            "artcraft-launcher-0.19.0-linux-aarch64.AppImage.zsync",
-            "artcraft-launcher-0.19.0-linux-aarch64.deb",
-            "artcraft-launcher-0.19.0-linux-aarch64.flatpak",
-            "artcraft-launcher-0.19.0-linux-aarch64.oci-manifest.json",
-            "artcraft-launcher-0.19.0-linux-aarch64.pkg.tar.zst",
-            "artcraft-launcher-0.19.0-linux-aarch64.rpm",
-            "artcraft-launcher-0.19.0-linux-aarch64.tar.gz",
-            "artcraft-launcher-0.19.0-linux-riscv64.deb",
-            "artcraft-launcher-0.19.0-linux-riscv64.rpm",
-            "artcraft-launcher-0.19.0-linux-riscv64.tar.gz",
-            "artcraft-launcher-0.19.0-linux-x86_64.AppImage",
-            "artcraft-launcher-0.19.0-linux-x86_64.AppImage.zsync",
-            "artcraft-launcher-0.19.0-linux-x86_64.deb",
-            "artcraft-launcher-0.19.0-linux-x86_64.flatpak",
-            "artcraft-launcher-0.19.0-linux-x86_64.oci-manifest.json",
-            "artcraft-launcher-0.19.0-linux-x86_64.pkg.tar.zst",
-            "artcraft-launcher-0.19.0-linux-x86_64.rpm",
-            "artcraft-launcher-0.19.0-linux-x86_64.tar.gz",
-            "artcraft-launcher-0.19.0-macos-universal.dmg",
-            "artcraft-launcher-0.19.0-windows-arm64-portable.zip",
-            "artcraft-launcher-0.19.0-windows-arm64.msi",
-            "artcraft-launcher-0.19.0-windows-x64-portable.zip",
-            "artcraft-launcher-0.19.0-windows-x64.msi",
+            "sciencecraft-launcher-0.19.0-freebsd-aarch64.tar.gz",
+            "sciencecraft-launcher-0.19.0-freebsd-x86_64.tar.gz",
+            "sciencecraft-launcher-0.19.0-linux-aarch64.AppImage",
+            "sciencecraft-launcher-0.19.0-linux-aarch64.AppImage.zsync",
+            "sciencecraft-launcher-0.19.0-linux-aarch64.deb",
+            "sciencecraft-launcher-0.19.0-linux-aarch64.flatpak",
+            "sciencecraft-launcher-0.19.0-linux-aarch64.oci-manifest.json",
+            "sciencecraft-launcher-0.19.0-linux-aarch64.pkg.tar.zst",
+            "sciencecraft-launcher-0.19.0-linux-aarch64.rpm",
+            "sciencecraft-launcher-0.19.0-linux-aarch64.tar.gz",
+            "sciencecraft-launcher-0.19.0-linux-riscv64.deb",
+            "sciencecraft-launcher-0.19.0-linux-riscv64.rpm",
+            "sciencecraft-launcher-0.19.0-linux-riscv64.tar.gz",
+            "sciencecraft-launcher-0.19.0-linux-x86_64.AppImage",
+            "sciencecraft-launcher-0.19.0-linux-x86_64.AppImage.zsync",
+            "sciencecraft-launcher-0.19.0-linux-x86_64.deb",
+            "sciencecraft-launcher-0.19.0-linux-x86_64.flatpak",
+            "sciencecraft-launcher-0.19.0-linux-x86_64.oci-manifest.json",
+            "sciencecraft-launcher-0.19.0-linux-x86_64.pkg.tar.zst",
+            "sciencecraft-launcher-0.19.0-linux-x86_64.rpm",
+            "sciencecraft-launcher-0.19.0-linux-x86_64.tar.gz",
+            "sciencecraft-launcher-0.19.0-macos-universal.dmg",
+            "sciencecraft-launcher-0.19.0-windows-arm64-portable.zip",
+            "sciencecraft-launcher-0.19.0-windows-arm64.msi",
+            "sciencecraft-launcher-0.19.0-windows-x64-portable.zip",
+            "sciencecraft-launcher-0.19.0-windows-x64.msi",
             "sciencecraft-launcher-web-0.19.0.zip",
             "SHA256SUMS.txt",
         ];

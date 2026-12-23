@@ -25,8 +25,9 @@
 > installer or portable `.zip` for Windows, the `.dmg` for macOS, the `.AppImage`, `.deb` or `.rpm`
 > for Linux. The builds aren't code-signed yet, so Windows may warn about an unknown publisher
 > (choose **More info → Run anyway**), and macOS asks you to allow the app in **System Settings →
-> Privacy & Security**. ScienceCraft doesn't update itself yet; check the releases page for new
-> versions. On FreeBSD, build from source (below).
+> Privacy & Security**. From the next version on, ScienceCraft
+> tells you when an update is out: on Linux it updates itself, and on Windows and macOS its
+> **Download** button gets the new file until the builds are signed. On FreeBSD, build from source (below).
 
 ## What it does
 

@@ -268,18 +268,9 @@ pub const DISCORD_APP_URL: Option<&str> = Some("discord://-/invite/38SwCMqPv");
 /// load. Off in ScienceCraft. The tests' build keeps it on, so that code stays tested.
 pub const FONTS_PAGE: bool = cfg!(feature = "sample-apps");
 
-/// Whether the launcher looks for newer versions of itself. Off until ScienceCraft publishes its
-/// own releases: [`LAUNCHER`] still names ScienceCraft's repository, so an update from there
-/// would replace ScienceCraft with ScienceCraft. The tests' build turns it on, so the update
-/// machinery stays tested.
-pub const SELF_UPDATE: bool = cfg!(feature = "sample-apps");
-
 /// ScienceCraft itself, described like a Craft App so it can update itself with the same
 /// machinery (asset names `sciencecraft-launcher-<ver>-…`, bundle id `nl.opensourcecad.sciencecraft-launcher`,
 /// `ScienceCraft.app`). Not part of [`SUITE`].
-///
-/// Its repo and `mac_team` are still ArtCraft Launcher's, which is why [`SELF_UPDATE`] is off: set
-/// both to ScienceCraft's own before turning it on.
 pub const LAUNCHER: CraftApp = CraftApp {
     publisher: LAUNCHER_PUBLISHER,
     msi_publisher: Some(LAUNCHER_PUBLISHER),
@@ -289,9 +280,13 @@ pub const LAUNCHER: CraftApp = CraftApp {
         "ScienceCraft",
         "Installs and updates science and engineering apps",
         [[0x0b, 0x0b, 0x0c], [0x0b, 0x0b, 0x0c], [0xf2, 0xf1, 0xee]],
-        "storytold/craft-launcher",
+        LAUNCHER_REPO,
     )
 };
+    // Not ArtCraft's: the release feed can't move it to another repository.
+    kind: AppKind::Community,
+    // Its macOS builds aren't signed with a Developer ID yet.
+    mac_team: None,
 
 /// Who publishes ScienceCraft: the installers' manufacturer and vendor, and the registry key its
 /// Windows installer keeps the install folder under (`Software\OpenSourceCAD\ScienceCraft`).
@@ -302,7 +297,7 @@ pub const LAUNCHER_PUBLISHER: &str = "OpenSourceCAD";
 pub const LAUNCHER_APP_ID: &str = "nl.opensourcecad.sciencecraft-launcher";
 
 /// The launcher's own repo, checked so it can say when a newer launcher is out.
-pub const LAUNCHER_REPO: &str = "storytold/craft-launcher";
+pub const LAUNCHER_REPO: &str = "MisterMakerNL/sciencecraft";
 /// The launcher's own asset stem.
 pub const LAUNCHER_ID: &str = "sciencecraft-launcher";
 

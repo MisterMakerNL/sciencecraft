@@ -194,8 +194,7 @@ impl WebBackend {
                 events.borrow_mut().push(Event::Latest { app: app.id.to_string(), latest, from: Origin::GitHub });
                 ctx.request_repaint();
             }
-            if catalog::SELF_UPDATE
-                && let Ok(LatestRelease::Found(r)) = latest(&release::ReleaseQuery::for_app(&catalog::LAUNCHER, catalog::LAUNCHER_REPO), false).await
+            if let Ok(LatestRelease::Found(r)) = latest(&release::ReleaseQuery::for_app(&catalog::LAUNCHER, catalog::LAUNCHER_REPO), false).await
                 && let (Some(l), Some(c)) = (r.version.as_ref(), version::parse(env!("CARGO_PKG_VERSION")))
                 && version::is_newer(l, &c)
             {

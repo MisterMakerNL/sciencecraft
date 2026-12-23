@@ -1187,8 +1187,7 @@ impl NativeBackend {
                         shared.channel == sciencecraft_launcher_core::nightly::InstallChannel::Stable
                             || a.kind == sciencecraft_launcher_core::catalog::AppKind::Official
                     })
-                    // The launcher checks for its own updates only once it has releases of its own.
-                    .chain(sciencecraft_launcher_core::catalog::SELF_UPDATE.then_some(&LAUNCHER))
+                    .chain(std::iter::once(&LAUNCHER))
                     .filter(|app| {
                         shared.channel == sciencecraft_launcher_core::nightly::InstallChannel::Stable
                             || platform.is_some_and(|platform| crate::nightly_profile::for_app(app, platform).is_ok())
@@ -4025,9 +4024,7 @@ impl Backend for NativeBackend {
             Command::CheckForUpdates { force } => self.check(force),
             Command::Detect => self.detect_all(),
             Command::ListVersions { app } => {
-                let Some(def) =
-                    (if app == LAUNCHER_ID { sciencecraft_launcher_core::catalog::SELF_UPDATE.then_some(&LAUNCHER) } else { CraftApp::by_id(&app) })
-                else {
+                let Some(def) = (if app == LAUNCHER_ID { Some(&LAUNCHER) } else { CraftApp::by_id(&app) }) else {
                     return;
                 };
                 let source = self.source.clone();
@@ -6141,8 +6138,8 @@ prerelease = true
             (offered, backend.launcher_kind())
         };
         // Self-update picks files through craft-libs, whose launcher is still `artcraft-launcher` (self_update.rs).
-        let portable = release("artcraft-launcher-0.9.0-windows-x64-portable.zip");
-        let msi_only = release("artcraft-launcher-0.9.0-windows-x64.msi");
+        let portable = release("sciencecraft-launcher-0.9.0-windows-x64-portable.zip");
+        let msi_only = release("sciencecraft-launcher-0.9.0-windows-x64.msi");
         assert_eq!(offered(true, portable.clone()), (true, Some(PackageKind::PortableZip)));
         assert_eq!(offered(false, portable), (false, Some(PackageKind::PortableZip)), "a copy that can't update itself (unsigned on Windows)");
         assert_eq!(offered(true, msi_only), (false, Some(PackageKind::PortableZip)), "a release without a file for this copy");
@@ -7018,7 +7015,7 @@ prerelease = true
     fn a_launcher_release_without_a_file_for_this_copy_is_offered_as_a_download() {
         use crate::self_update::Install;
         // A launcher v0.17.0 macOS file: the disk image only, named as craft-libs' self-update expects (self_update.rs).
-        let name = "artcraft-launcher-0.17.0-macos-universal.dmg";
+        let name = "sciencecraft-launcher-0.17.0-macos-universal.dmg";
         let release = Release {
             assets: vec![Asset { name: name.into(), size: 1, url: format!("https://example.invalid/{name}"), sha256: None }],
             ..Release::default()

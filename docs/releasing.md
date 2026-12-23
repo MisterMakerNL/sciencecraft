@@ -56,7 +56,20 @@ tool. A self-signed certificate does not help: Windows doesn't trust it on other
 | macOS | `sciencecraft-launcher-<ver>-macos-universal.dmg` (Apple silicon and Intel) |
 | Linux | `sciencecraft-launcher-<ver>-linux-{x86_64,aarch64}.{AppImage,AppImage.zsync,deb,rpm,tar.gz}` |
 
-Keep the names: the launcher's own update (still off, `catalog::SELF_UPDATE`) relies on them. The
+Keep the names: the launcher's own update relies on them.
+
+### The launcher's own update
+
+ScienceCraft checks its own releases with the apps' (`self_update.rs`, through craft-libs'
+`craft_update`). A release reaches people once it is published and marked latest; a draft does not.
+
+| Installed from | What happens |
+|---|---|
+| Linux AppImage, deb, rpm, tar.gz | Downloads, checks the SHA-256, replaces itself and restarts. deb and rpm ask for the password. |
+| Windows MSI, portable zip | The same, but only when the running copy is code-signed: the new file must carry the same publisher. An unsigned copy shows the update with a Download button. |
+| macOS | Shows the update with a Download button. `craft_update` accepts only ArtCraft's Apple team, so ScienceCraft leaves its installer off (`is_self_updating`). |
+
+With "Update automatically" on, a copy that can update itself does so without asking.  The
 scripts for FreeBSD, Flatpak and the web build are in `packaging/` but not part of the workflow yet.
 
 Packaging facts the code relies on:
