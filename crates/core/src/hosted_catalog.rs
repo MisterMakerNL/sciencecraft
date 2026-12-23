@@ -105,6 +105,8 @@ struct Record {
     release_index: Option<String>,
     #[serde(default)]
     portable_only: bool,
+    #[serde(default)]
+    per_user_setup: bool,
     remote_icon_url: Option<String>,
     remote_icon_sha256: Option<String>,
     details: Option<Page>,
@@ -286,6 +288,7 @@ impl VerifiedCatalog {
                 // Only the one download server whose layout the launcher reads.
                 release_index: record.release_index.filter(|url| url == crate::release_index::BLENDER_INDEX).map(intern),
                 portable_only: record.portable_only,
+                per_user_setup: record.per_user_setup,
                 desktop_categories: intern(record.desktop_categories.iter().map(|c| format!("{c};")).collect()),
                 startup_wm_class: Some(intern(record.startup_wm_class.clone())),
                 remote_icon: record

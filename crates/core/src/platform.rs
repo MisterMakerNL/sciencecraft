@@ -349,6 +349,7 @@ fn without_windows_triple(base: &str) -> std::borrow::Cow<'_, str> {
 }
 
 fn parse_other_asset_name(name: &str, stems: &[&str]) -> Option<AssetName> {
+    let name = appimage_file_name(name);
     if let Some(found) = setup_exe_name(name, stems).or_else(|| tauri_asset_name(name, stems)) {
         return Some(found);
     }
@@ -503,6 +504,13 @@ pub fn pick_asset<'a>(release: &'a Release, stems: &[&str], platform: Platform, 
     None
 }
 
+/// The name of the AppImage a download holds: KiCad packs its AppImage in a plain `.tar`
+/// (`kicad-10.0.9-x86_64.AppImage.tar`), which installs as the AppImage inside. Any other name is
+/// returned as it is.
+pub fn appimage_file_name(name: &str) -> &str {
+    name.strip_suffix(".tar").filter(|inner| inner.ends_with(PackageKind::AppImage.suffix())).unwrap_or(name)
+}
+
 /// The format of the build `name` is, for an app whose files start with one of `stems`.
 pub fn build_kind(name: &str, stems: &[&str]) -> Option<PackageKind> {
     parse_asset_name(name, stems).map(|asset| asset.kind).or_else(|| unversioned_asset(name, stems).map(|(kind, _)| kind))
@@ -510,8 +518,16 @@ pub fn build_kind(name: &str, stems: &[&str]) -> Option<PackageKind> {
 
 /// The format and Craft token of a build named without a version: `<stem>-<os>-<arch>.<ext>`,
 /// or `<stem>-windows.<ext>` for a Windows build that names no processor (taken as 64-bit Intel,
-/// what such builds are). Only for [`pick_asset`]'s last resort; [`parse_asset_name`] reads none.
+/// what such builds are). Also a Windows `.exe` that names only its version and processor
+/// (`kicad-10.0.9-x86_64.exe`): it may be an installer or the bare program, so any clearer name wins.
+/// Only for [`pick_asset`]'s last resort; [`parse_asset_name`] reads none.
 fn unversioned_asset(name: &str, stems: &[&str]) -> Option<(PackageKind, String)> {
+    if let Some(base) = name.strip_suffix(".exe") {
+        let (version, arch) = stems.iter().find_map(|stem| strip_stem_prefix(base, stem, '-'))?.rsplit_once('-')?;
+        let version = version.strip_prefix('v').unwrap_or(version);
+        let versioned = version.starts_with(|c: char| c.is_ascii_digit()) && crate::version::parse(version).is_some();
+        return other_token("windows", arch).filter(|_| versioned).map(|token| (PackageKind::SetupExe, token));
+    }
     let (kind, base) = if let Some(base) = name.strip_suffix(".zip").or_else(|| name.strip_suffix(".tar.xz")) {
         (PackageKind::PortableZip, base)
     } else if let Some(base) = name.strip_suffix(".msi") {
@@ -1096,6 +1112,26 @@ mod tests {
         let parsed = parse_asset_name("cadrs-v0.2.12-x86_64-windows.zip", &["cadrs"]).unwrap();
         assert_eq!((parsed.version.as_str(), parsed.token.as_str(), parsed.kind), ("0.2.12", "windows-x64", PackageKind::PortableZip));
         assert_eq!(parsed.arch(), Some(Arch::X64));
+    }
+
+    #[test]
+    fn kicads_installers_and_packed_appimage_are_picked() {
+        let kicad =
+            release(&["kicad-10.0.9-arm64.exe", "kicad-10.0.9-x86_64.AppImage.tar", "kicad-10.0.9-x86_64.exe", "kicad-unified-universal-10.0.9.dmg"]);
+        let pick = |os, arch| {
+            let platform = Platform { os, arch };
+            pick_asset(&kicad, &["kicad"], platform, platform.default_kinds()).map(|(asset, kind)| (asset.name.as_str(), kind))
+        };
+        assert_eq!(pick(Os::Windows, Arch::X64), Some(("kicad-10.0.9-x86_64.exe", PackageKind::SetupExe)));
+        assert_eq!(pick(Os::Windows, Arch::Arm64), Some(("kicad-10.0.9-arm64.exe", PackageKind::SetupExe)));
+        assert_eq!(pick(Os::Linux, Arch::X64), Some(("kicad-10.0.9-x86_64.AppImage.tar", PackageKind::AppImage)));
+        assert_eq!(pick(Os::Linux, Arch::Arm64), None);
+
+        // Such an .exe may be the bare program: a build that says what it is comes first.
+        let both = release(&["cadrs-1.2.0-x64.exe", "cadrs-1.2.0-windows-x64.zip"]);
+        let windows = Platform { os: Os::Windows, arch: Arch::X64 };
+        assert_eq!(pick_asset(&both, &["cadrs"], windows, windows.default_kinds()).map(|(_, kind)| kind), Some(PackageKind::PortableZip));
+        assert_eq!(build_kind("kicad-x86_64.exe", &["kicad"]), None, "no version");
     }
 
     #[test]

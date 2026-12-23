@@ -547,7 +547,9 @@ fn install_at_with_profile(
         // A publisher's own setup.exe (Inno Setup or NSIS), run silently; the copy is then found in
         // Windows' list of installed apps, and the record points at its program.
         #[cfg(windows)]
-        PackageKind::SetupExe => crate::setup_exe::install(app, &file).map(|program| Some(record(&version, kind, program, Vec::new(), false))),
+        PackageKind::SetupExe => {
+            crate::setup_exe::install(app, &file, &version).map(|program| Some(record(&version, kind, program, Vec::new(), false)))
+        }
         other => Err(format!("{} isn't supported on this system", other.label())),
     };
     match &result {
@@ -628,7 +630,9 @@ pub fn occupied(
             folder.and_then(|f| app.mac_bundle_names().map(|n| f.join(format!("{n}.app"))).find(|t| std::fs::symlink_metadata(t).is_ok()))
         }
         #[cfg(target_os = "linux")]
-        PackageKind::AppImage => folder.or_else(crate::detect::linux::appimage_dir).map(|f| f.join(&asset.name)),
+        PackageKind::AppImage => {
+            folder.or_else(crate::detect::linux::appimage_dir).map(|f| f.join(sciencecraft_launcher_core::platform::appimage_file_name(&asset.name)))
+        }
         _ => None,
     };
     Ok(target.filter(|t| std::fs::symlink_metadata(t).is_ok()))
@@ -1149,7 +1153,7 @@ pub fn uninstall(
     }
     match installed.source {
         #[cfg(windows)]
-        InstallSource::Launcher if record.is_some_and(|r| r.kind == PackageKind::SetupExe) => crate::setup_exe::uninstall(app),
+        InstallSource::Launcher if record.is_some_and(|r| r.kind == PackageKind::SetupExe) => crate::setup_exe::uninstall(app, &path),
         #[cfg(windows)]
         InstallSource::Launcher if record.is_some_and(|r| r.kind == PackageKind::PortableZip) => {
             crate::portable::remove(app, record.ok_or("the launcher has no record of these files")?)
@@ -1990,7 +1994,7 @@ pub(crate) mod linux {
 
     pub fn install_appimage(
         file: &Path,
-        name: &str,
+        asset_name: &str,
         destination: Option<&Path>,
         previous: Option<&Record>,
         replace: bool,
@@ -2003,6 +2007,7 @@ pub(crate) mod linux {
                 dir
             }
         };
+        let name = sciencecraft_launcher_core::platform::appimage_file_name(asset_name);
         let dest = dir.join(name);
         let ours = previous.is_some_and(|r| r.kind == PackageKind::AppImage && r.path == dest);
         if std::fs::symlink_metadata(&dest).is_ok_and(|m| m.is_dir() || !(replace || ours && m.is_file())) {
@@ -2010,7 +2015,11 @@ pub(crate) mod linux {
         }
         let staging = super::staging_dir(&dir)?;
         let partial = staging.path().join(name);
-        std::fs::copy(file, &partial).map_err(|e| format!("couldn't copy the AppImage ({e})"))?;
+        if name == asset_name {
+            std::fs::copy(file, &partial).map_err(|e| format!("couldn't copy the AppImage ({e})"))?;
+        } else {
+            unpack_appimage(file, &partial)?;
+        }
         // The AppImage is the program the user just installed and must be executable; 0o755 is
         // not group/world-writable.
         std::fs::set_permissions(&partial, std::fs::Permissions::from_mode(0o755)).map_err(|e| e.to_string())?; // NOSONAR
@@ -2022,6 +2031,31 @@ pub(crate) mod linux {
             removed.push(old.path.clone());
         }
         Ok((dest, removed))
+    }
+
+    /// Writes the one AppImage in the plain `.tar` at `file` to `target`. Only its bytes are taken:
+    /// the names, links and permissions in the archive decide nothing.
+    fn unpack_appimage(file: &Path, target: &Path) -> Result<(), String> {
+        let unreadable = |e: std::io::Error| format!("couldn't unpack the AppImage ({e})");
+        let mut archive = tar::Archive::new(std::fs::File::open(file).map_err(unreadable)?);
+        let mut found = false;
+        for entry in archive.entries().map_err(unreadable)? {
+            let mut entry = entry.map_err(unreadable)?;
+            let is_appimage = entry.path().is_ok_and(|p| p.extension().is_some_and(|e| e == "AppImage"));
+            if !entry.header().entry_type().is_file() || !is_appimage {
+                continue;
+            }
+            if found {
+                return Err("The download holds more than one AppImage.".into());
+            }
+            let mut output = std::fs::OpenOptions::new().write(true).create_new(true).open(target).map_err(unreadable)?;
+            let size = entry.size();
+            if std::io::copy(&mut entry, &mut output).map_err(unreadable)? != size {
+                return Err("The AppImage in the download is incomplete.".into());
+            }
+            found = true;
+        }
+        found.then_some(()).ok_or_else(|| "The download holds no AppImage.".into())
     }
 
     /// Unpacks a release tarball (`bin/<app>`, `share/…`) into `<data>/apps/<app>`, a folder
@@ -3647,6 +3681,38 @@ mod tests {
         // ...and a per-machine update asks for what per-machine-only packages already set
         // themselves, so it changes nothing for the current releases.
         assert_eq!(msi_scope_arguments(Some(MsiScope::PerMachine)), vec!["ALLUSERS=1"]);
+    }
+
+    /// KiCad packs its AppImage in a `.tar`: the one inside is installed, whatever the archive calls it.
+    #[cfg(target_os = "linux")]
+    #[test]
+    fn an_appimage_packed_in_a_tar_is_unpacked_and_two_are_refused() {
+        use std::os::unix::fs::PermissionsExt;
+        let dir = tempfile::tempdir().unwrap();
+        let folder = dir.path().join("Applications");
+        std::fs::create_dir(&folder).unwrap();
+        let download = dir.path().join("kicad-10.0.9-x86_64.AppImage.tar");
+        let pack = |names: &[&str]| {
+            let mut tar = tar::Builder::new(std::fs::File::create(&download).unwrap());
+            for name in names {
+                let mut header = tar::Header::new_gnu();
+                header.set_size(3);
+                header.set_mode(0o600);
+                tar.append_data(&mut header, name, &b"ELF"[..]).unwrap();
+            }
+            tar.finish().unwrap();
+        };
+        let install = || linux::install_appimage(&download, "kicad-10.0.9-x86_64.AppImage.tar", Some(&folder), None, false);
+        for refused in [&["readme.txt"][..], &["a.AppImage", "b.AppImage"]] {
+            pack(refused);
+            assert!(install().is_err(), "{refused:?}");
+            assert_eq!(std::fs::read_dir(&folder).unwrap().count(), 0, "nothing is left behind");
+        }
+        pack(&["readme.txt", "build/other-name.AppImage"]);
+        let (path, _) = install().unwrap();
+        assert_eq!(path, folder.join("kicad-10.0.9-x86_64.AppImage"));
+        assert_eq!(std::fs::read(&path).unwrap(), b"ELF");
+        assert_eq!(std::fs::metadata(&path).unwrap().permissions().mode() & 0o777, 0o755);
     }
 
     #[cfg(target_os = "linux")]

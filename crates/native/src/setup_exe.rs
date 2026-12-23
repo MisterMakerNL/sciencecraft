@@ -8,7 +8,7 @@
 
 use std::path::{Path, PathBuf};
 
-use sciencecraft_launcher_core::CraftApp;
+use sciencecraft_launcher_core::{CraftApp, version};
 
 /// The installer frameworks the apps use. Any other is refused: its switches are unknown, and an
 /// installer that isn't told to be silent would wait for answers nobody gives.
@@ -44,9 +44,11 @@ pub fn framework(file: &Path) -> Result<Framework, String> {
     })
 }
 
-/// The switches that install without questions.
-pub fn install_args(framework: Framework) -> &'static [&'static str] {
+/// The switches that install without questions, for this account only when the app's installer
+/// offers that choice ([`CraftApp::per_user_setup`]).
+pub fn install_args(framework: Framework, per_user: bool) -> &'static [&'static str] {
     match framework {
+        Framework::Nsis if per_user => &["/S", "/currentuser"],
         Framework::Inno => &["/VERYSILENT", "/SUPPRESSMSGBOXES", "/NORESTART", "/SP-"],
         Framework::Nsis => &["/S"],
     }
@@ -124,13 +126,42 @@ pub struct Entry {
     pub inno: bool,
 }
 
-/// The installed-apps entry for `app` that isn't a Windows Installer (MSI) one, in the account's
-/// list or the machine's (both views).
+/// The entry of the copy an installer of version `wanted` just made: the one that says so, else the
+/// newest. Several versions of an app can be installed side by side (KiCad 9 and 10).
+#[cfg_attr(not(windows), allow(dead_code))]
+fn installed_entry(entries: Vec<Entry>, wanted: &str) -> Option<Entry> {
+    let of = |entry: &Entry| entry.version.as_deref().and_then(version::parse);
+    let wanted = version::parse(wanted);
+    if let Some(exact) = entries.iter().find(|entry| wanted.is_some() && of(entry) == wanted) {
+        return Some(exact.clone());
+    }
+    // `max_by` keeps the last of equals; the account's own entries come first, so go backwards.
+    entries.into_iter().rev().max_by(|a, b| match (of(a), of(b)) {
+        (Some(a), Some(b)) => version::compare(&a, &b),
+        (a, b) => a.is_some().cmp(&b.is_some()),
+    })
+}
+
+/// The entry to remove for the copy whose program is `program`. When none names that program, the
+/// only entry there is; with several, none: another version the person installed must stay.
+#[cfg_attr(not(windows), allow(dead_code))]
+fn entry_of(entries: Vec<Entry>, program: &Path) -> Option<Entry> {
+    let same = |entry: &Entry| entry.program.as_ref().is_some_and(|p| p.as_os_str().eq_ignore_ascii_case(program.as_os_str()));
+    if let Some(found) = entries.iter().find(|entry| same(entry)) {
+        return Some(found.clone());
+    }
+    let mut entries = entries.into_iter();
+    entries.next().filter(|_| entries.next().is_none())
+}
+
+/// The installed-apps entries for `app` that aren't Windows Installer (MSI) ones, from the
+/// account's list, then the machine's (both views).
 #[cfg(windows)]
-pub fn find(app: &CraftApp) -> Option<Entry> {
+pub fn find_all(app: &CraftApp) -> Vec<Entry> {
     use winreg::RegKey;
     use winreg::enums::{HKEY_CURRENT_USER, HKEY_LOCAL_MACHINE, KEY_READ, KEY_WOW64_32KEY, KEY_WOW64_64KEY};
     const UNINSTALL: &str = r"SOFTWARE\Microsoft\Windows\CurrentVersion\Uninstall";
+    let mut found = Vec::new();
     for (hive, view) in [(HKEY_CURRENT_USER, 0), (HKEY_LOCAL_MACHINE, KEY_WOW64_64KEY), (HKEY_LOCAL_MACHINE, KEY_WOW64_32KEY)] {
         let Ok(root) = RegKey::predef(hive).open_subkey_with_flags(UNINSTALL, KEY_READ | view) else { continue };
         for name in root.enum_keys().flatten() {
@@ -144,7 +175,7 @@ pub fn find(app: &CraftApp) -> Option<Entry> {
             }
             let location: Option<String> = key.get_value("InstallLocation").ok();
             let icon: Option<String> = key.get_value("DisplayIcon").ok();
-            return Some(Entry {
+            found.push(Entry {
                 program: program_in(app, location.as_deref(), icon.as_deref()),
                 version: key.get_value("DisplayVersion").ok(),
                 uninstall: key.get_value("UninstallString").ok(),
@@ -153,15 +184,15 @@ pub fn find(app: &CraftApp) -> Option<Entry> {
             });
         }
     }
-    None
+    found
 }
 
-/// Runs the installer at `file` silently and returns the program it installed.
+/// Runs the installer of `version` at `file` silently and returns the program it installed.
 #[cfg(windows)]
-pub fn install(app: &CraftApp, file: &Path) -> Result<PathBuf, String> {
+pub fn install(app: &CraftApp, file: &Path, version: &str) -> Result<PathBuf, String> {
     let framework = framework(file)?;
     let status = std::process::Command::new(file)
-        .args(install_args(framework))
+        .args(install_args(framework, app.per_user_setup))
         .status()
         .map_err(|e| format!("couldn't start {}'s installer ({e})", app.name))?;
     if !status.success() {
@@ -171,15 +202,16 @@ pub fn install(app: &CraftApp, file: &Path) -> Result<PathBuf, String> {
             status.code().map_or_else(|| "none".into(), |c| c.to_string())
         ));
     }
-    let entry = find(app).ok_or_else(|| format!("{}'s installer finished, but {} isn't in Windows' list of installed apps.", app.name, app.name))?;
+    let entry = installed_entry(find_all(app), version)
+        .ok_or_else(|| format!("{}'s installer finished, but {} isn't in Windows' list of installed apps.", app.name, app.name))?;
     entry.program.ok_or_else(|| format!("{} is installed, but ScienceCraft couldn't find its program. Open it from the Start menu.", app.name))
 }
 
-/// Removes the copy a `setup.exe` installed, with the uninstall command Windows recorded for it,
+/// Removes the copy a `setup.exe` installed whose program is `program`, with the uninstall command Windows recorded for it,
 /// and waits (up to a minute) until it has left the list of installed apps.
 #[cfg(windows)]
-pub fn uninstall(app: &CraftApp) -> Result<(), String> {
-    let entry = find(app).ok_or_else(|| format!("{} isn't in Windows' list of installed apps any more.", app.name))?;
+pub fn uninstall(app: &CraftApp, program: &Path) -> Result<(), String> {
+    let entry = entry_of(find_all(app), program).ok_or_else(|| format!("{} isn't in Windows' list of installed apps any more.", app.name))?;
     let (command, silent): (&str, &[&str]) = match (&entry.quiet_uninstall, &entry.uninstall) {
         (Some(quiet), _) => (quiet, &[]),
         (None, Some(plain)) => (plain, uninstall_args(if entry.inno { Framework::Inno } else { Framework::Nsis })),
@@ -190,7 +222,8 @@ pub fn uninstall(app: &CraftApp) -> Result<(), String> {
     std::process::Command::new(&program).args(&args).status().map_err(|e| format!("couldn't start {}'s uninstaller ({e})", app.name))?;
     // Both frameworks' uninstallers can hand over to a copy of themselves and return early.
     for _ in 0..120 {
-        if find(app).is_none() {
+        // By its uninstall command: the entry can outlast the program's own file.
+        if !find_all(app).iter().any(|left| left.uninstall == entry.uninstall) {
             return Ok(());
         }
         std::thread::sleep(std::time::Duration::from_millis(500));
@@ -213,6 +246,25 @@ mod tests {
         assert_eq!(framework_of(&inno), Some(Framework::Inno));
         assert_eq!(framework_of(b"MZ....NullsoftInst...."), Some(Framework::Nsis));
         assert_eq!(framework_of(b"MZ an unknown installer"), None);
+    }
+
+    #[test]
+    fn a_side_by_side_version_is_neither_opened_nor_removed() {
+        let entry = |version: &str| Entry {
+            program: Some(PathBuf::from(format!("KiCad/{version}/bin/kicad.exe"))),
+            version: Some(version.into()),
+            uninstall: None,
+            quiet_uninstall: None,
+            inno: false,
+        };
+        let (nine, ten) = (entry("9.0.9"), entry("10.0.9"));
+        let both = || vec![nine.clone(), ten.clone()];
+        assert_eq!(installed_entry(both(), "9.0.9"), Some(nine.clone()));
+        assert_eq!(installed_entry(both(), "10.0.9"), Some(ten.clone()));
+        assert_eq!(installed_entry(both(), "unknown"), Some(ten.clone()), "the newest");
+        assert_eq!(entry_of(both(), Path::new("kicad/9.0.9/BIN/kicad.exe")), Some(nine.clone()));
+        assert_eq!(entry_of(both(), Path::new("elsewhere/kicad.exe")), None, "never a guess between two");
+        assert_eq!(entry_of(vec![ten.clone()], Path::new("elsewhere/kicad.exe")), Some(ten));
     }
 
     #[test]

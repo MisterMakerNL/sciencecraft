@@ -277,6 +277,7 @@ mitcad	Parametric 3D CAD with wide file import	支援多種檔案匯入的參數
 inventcraft	Parametric parts and assemblies	參數化零件與組合件
 ingetrazo	3D modelling for architecture and engineering	適用於建築與工程的 3D 建模
 opencadstudio	2D and 3D drafting with DWG and DXF	支援 DWG 與 DXF 的 2D 與 3D 繪圖
+kicad	Schematics and circuit board layout	電路圖與電路板佈局
 kopercad	Electrical cabinet design (beta)	電氣控制箱設計（測試版）
 openecraft	Electrical schematics and control panels	電氣原理圖與控制箱
 cadrs	Feature-based parametric CAD	基於特徵的參數化 CAD

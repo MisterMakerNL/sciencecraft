@@ -77,6 +77,9 @@ pub struct CraftApp {
     /// On Windows, installs only its portable build, never its installer (Blender's installer is
     /// for all users and needs an administrator).
     pub portable_only: bool,
+    /// Its Windows `setup.exe` asks who to install for: tell it this account only (`/currentuser`),
+    /// which needs no administrator (KiCad's installs for all users unless told).
+    pub per_user_setup: bool,
     /// Its Linux menu categories as a `.desktop` file writes them (`Graphics;Engineering;`), or
     /// empty when the catalog lists none.
     pub desktop_categories: &'static str,
@@ -233,6 +236,7 @@ const fn app(
         program: None,
         release_index: None,
         portable_only: false,
+        per_user_setup: false,
         desktop_categories: "",
         startup_wm_class: None,
         remote_icon: None,
