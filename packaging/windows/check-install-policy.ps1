@@ -49,7 +49,8 @@ try {
     if ($properties['UpgradeCode'].Trim('{}') -ne $policy.upgradeCode) { throw 'Launcher upgrade identity changed.' }
     $dirs = @{}
     foreach ($row in (Read-Rows $database 'SELECT `Directory`, `Directory_Parent`, `DefaultDir` FROM `Directory`' 3)) { $dirs[$row[0]] = @($row[1],$row[2]) }
-    if ($dirs['INSTALLFOLDER'][0] -ne 'CraftSuiteFolder' -or $dirs['CraftSuiteFolder'][1] -ne 'ScienceCraft' -or
+    # A name longer than 8.3 is stored as `short|long`.
+    if ($dirs['INSTALLFOLDER'][0] -ne 'CraftSuiteFolder' -or ($dirs['CraftSuiteFolder'][1] -split '\|')[-1] -ne 'ScienceCraft' -or
         $dirs['CraftSuiteFolder'][0] -ne 'LocalProgramsFolder' -or $dirs['LocalProgramsFolder'][0] -ne 'LocalAppDataFolder') {
       throw 'Launcher new-install folder must be under the per-user ScienceCraft folder.'
     }
