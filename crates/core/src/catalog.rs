@@ -87,6 +87,8 @@ pub struct CraftApp {
     /// downloaded when the launcher runs and shown only when it matches; until then, the bundled
     /// placeholder.
     pub remote_icon: Option<(&'static str, &'static str)>,
+    /// The person added it to their own list ([`crate::user_apps`]); it isn't in the catalog.
+    pub user_added: bool,
 }
 
 /// Whether this is the tests' build (the `sample-apps` feature): settings whose banners would move
@@ -142,8 +144,13 @@ impl CraftApp {
         self.site.map_or_else(|| self.repo_url(), str::to_string)
     }
 
-    /// Whether the launcher installs this app from a `kind` package.
+    /// Whether the launcher installs this app from a `kind` package. An app the person added is
+    /// installed only from a build that needs no system package manager: nobody reviewed it, and
+    /// a system package would run its scripts as administrator.
     pub fn installs(&self, kind: crate::PackageKind) -> bool {
+        if self.user_added {
+            return matches!(kind, crate::PackageKind::AppImage | crate::PackageKind::PortableZip | crate::PackageKind::SetupExe);
+        }
         (kind != crate::PackageKind::Dmg || self.mac_team.is_some())
             && !(self.portable_only && matches!(kind, crate::PackageKind::Msi | crate::PackageKind::SetupExe))
     }
@@ -230,6 +237,7 @@ const fn app(
         desktop_categories: "",
         startup_wm_class: None,
         remote_icon: None,
+        user_added: false,
     }
 }
 
@@ -275,6 +283,10 @@ pub const LAUNCHER: CraftApp = CraftApp {
     publisher: LAUNCHER_PUBLISHER,
     msi_publisher: Some(LAUNCHER_PUBLISHER),
     bundle: Some(LAUNCHER_APP_ID),
+    // Not ArtCraft's: the release feed can't move it to another repository.
+    kind: AppKind::Community,
+    // Its macOS builds aren't signed with a Developer ID yet.
+    mac_team: None,
     ..app(
         "sciencecraft-launcher",
         "ScienceCraft",
@@ -283,10 +295,6 @@ pub const LAUNCHER: CraftApp = CraftApp {
         LAUNCHER_REPO,
     )
 };
-    // Not ArtCraft's: the release feed can't move it to another repository.
-    kind: AppKind::Community,
-    // Its macOS builds aren't signed with a Developer ID yet.
-    mac_team: None,
 
 /// Who publishes ScienceCraft: the installers' manufacturer and vendor, and the registry key its
 /// Windows installer keeps the install folder under (`Software\OpenSourceCAD\ScienceCraft`).
@@ -309,8 +317,11 @@ pub fn app_icon_png(id: &str) -> Option<&'static [u8]> {
     if let Some(icon) = crate::hosted_catalog::icon(id) {
         return Some(icon);
     }
-    bundled_app_icon_png(id)
+    bundled_app_icon_png(id).or_else(|| CraftApp::by_id(id).filter(|app| app.user_added).map(|_| ADDED_APP_ICON))
 }
+
+/// What an app the person added shows: ScienceCraft has no picture of it.
+const ADDED_APP_ICON: &[u8] = include_bytes!("../assets/added-app.png");
 
 #[cfg(test)]
 mod tests {

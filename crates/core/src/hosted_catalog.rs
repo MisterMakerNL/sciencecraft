@@ -5,7 +5,7 @@
 //! No repeated refresh can leak another snapshot or change a running install's identity.
 
 use std::collections::{HashMap, HashSet};
-use std::sync::OnceLock;
+use std::sync::{OnceLock, PoisonError, RwLock};
 
 use base64::{Engine, engine::general_purpose::STANDARD};
 use ed25519_dalek::{Signature, VerifyingKey, pkcs8::DecodePublicKey};
@@ -14,6 +14,7 @@ use sha2::{Digest, Sha256};
 
 use crate::catalog::{ARTCRAFT_TEAM_ID, AppKind, CraftApp, SUITE};
 use crate::details::{AppDetails, Feature, Shot};
+use crate::user_apps::UserApp;
 
 /// Where a newer signed catalog will be published. ScienceCraft has no website yet: `.invalid`
 /// never resolves, so the launcher uses the catalog built into it (and asks GitHub for releases).
@@ -35,6 +36,16 @@ pub const MAX_ICON_BYTES: usize = 256 << 10;
 const MAX_APPS: usize = 64;
 
 static ACTIVE: OnceLock<Snapshot> = OnceLock::new();
+
+/// The person's own apps, and the catalog with them after it. A list is kept for the life of the
+/// process, so jobs can hold on to its apps; it is made anew only when the person adds or removes
+/// an app, and once when the signed catalog arrives.
+static WITH_ADDED: RwLock<Option<Added>> = RwLock::new(None);
+
+struct Added {
+    own: Vec<UserApp>,
+    all: &'static [CraftApp],
+}
 
 struct Snapshot {
     apps: Vec<CraftApp>,
@@ -191,6 +202,10 @@ impl VerifiedCatalog {
     /// Publishes once per process with optional hosted Developer Build icons.
     pub fn activate_with_nightly_icons(self, icons: HashMap<String, Vec<u8>>, nightly_icons: HashMap<String, Vec<u8>>) {
         ACTIVE.get_or_init(|| self.into_snapshot(icons, nightly_icons));
+        let own = WITH_ADDED.read().unwrap_or_else(PoisonError::into_inner).as_ref().map(|added| added.own.clone());
+        if let Some(own) = own {
+            set_user_apps(own);
+        }
     }
 
     fn into_snapshot(self, icons: HashMap<String, Vec<u8>>, nightly_icons: HashMap<String, Vec<u8>>) -> Snapshot {
@@ -283,6 +298,7 @@ impl VerifiedCatalog {
                             && sha.bytes().all(|c| c.is_ascii_hexdigit())
                     })
                     .map(|(url, sha)| (intern(url), intern(sha.to_ascii_lowercase()))),
+                user_added: false,
             });
         }
         for app in &SUITE {
@@ -294,8 +310,19 @@ impl VerifiedCatalog {
     }
 }
 
-/// Runtime catalog, with the compiled suite as the offline/invalid-response fallback.
+/// Every app in the list: the catalog's, then the person's own.
 pub fn apps() -> &'static [CraftApp] {
+    WITH_ADDED.read().unwrap_or_else(PoisonError::into_inner).as_ref().map_or_else(catalog_apps, |added| added.all)
+}
+
+/// Puts the person's own apps after the catalog's, replacing any set before.
+pub fn set_user_apps(own: Vec<UserApp>) {
+    let list = (!own.is_empty()).then(|| Added { all: Box::leak(crate::user_apps::merged(catalog_apps(), &own).into_boxed_slice()), own });
+    *WITH_ADDED.write().unwrap_or_else(PoisonError::into_inner) = list;
+}
+
+/// The runtime catalog alone, with the compiled suite as the offline/invalid-response fallback.
+pub fn catalog_apps() -> &'static [CraftApp] {
     ACTIVE.get().map_or(&SUITE, |s| s.apps.as_slice())
 }
 pub fn details(id: &str) -> Option<&'static AppDetails> {

@@ -116,6 +116,14 @@
 	Move up	Pomjeri gore
 	Move down	Pomjeri dolje
 	Hide App	Sakrij aplikaciju
+	Add app…	Dodaj aplikaciju…
+	Add an app	Dodavanje aplikacije
+	Looking it up on GitHub…	Traženje na GitHubu…
+	The app's public repository. Its latest release must have files to install.	Javni repozitorij aplikacije. Njegovo najnovije izdanje mora imati datoteke za instalaciju.
+	ScienceCraft does not check or review apps you add. Only add an app if you trust its publisher.	ScienceCraft ne provjerava niti pregledava aplikacije koje dodate. Dodajte aplikaciju samo ako vjerujete njenom izdavaču.
+	Remove from list…	Ukloni s liste…
+	Remove {name} from the list?	Ukloniti {name} s liste?
+	If it is installed, it stays installed, but ScienceCraft no longer updates it. You can add it again later.	Ako je instalirana, ostaje instalirana, ali je ScienceCraft više ne ažurira. Kasnije je možete ponovo dodati.
 	Unhide App	Otkrij aplikaciju
 	Hidden Apps	Skrivene aplikacije
 	Apps you hid	Aplikacije koje ste sakrili
@@ -287,6 +295,15 @@ filter	Installed	Instalirano
 @plural	{n} day ago|{n} days ago	prije {n} dan|prije {n} dana|prije {n} dana
 @msg	Couldn't open {name}: {e}	Nije moguće otvoriti {name}: {e}
 @msg	Download cancelled	Preuzimanje otkazano
+@msg	{name} added to the list	{name} dodano na listu
+@msg	{name} removed from the list	{name} uklonjeno s liste
+@msg	{name} is already in the list.	{name} je već na listi.
+@msg	That isn't the address of a GitHub repository.	To nije adresa GitHub repozitorija.
+@msg	GitHub couldn't be reached. Try again later.	GitHub nije dostupan. Pokušajte ponovo kasnije.
+@msg	GitHub has no public repository {name}.	GitHub nema javni repozitorij {name}.
+@msg	{name} has not published a release yet.	{name} još nema objavljeno izdanje.
+@msg	The latest release of {name} has no file ScienceCraft can install.	Najnovije izdanje {name} nema datoteku koju ScienceCraft može instalirati.
+@msg	Your list is full. Remove an app you added first.	Vaša lista je puna. Prvo uklonite neku aplikaciju koju ste dodali.
 @msg	{name} updated to {version}	{name} je ažuriran na {version}
 @msg	{name} installed: {version}	{name} je instaliran: {version}
 @msg	{name} updated to {version} (this release publishes no checksum, so only its size was checked)	{name} je ažuriran na {version} (ovo izdanje ne objavljuje kontrolni zbir, pa je provjerena samo veličina)

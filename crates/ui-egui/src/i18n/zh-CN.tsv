@@ -308,6 +308,14 @@ fitcraft	Interface design and prototyping	界面设计与原型制作
 	Move up	上移
 	Move down	下移
 	Hide App	隐藏应用
+	Add app…	添加应用…
+	Add an app	添加一个应用
+	Looking it up on GitHub…	正在 GitHub 上查找…
+	The app's public repository. Its latest release must have files to install.	该应用的公开仓库。其最新版本必须包含可安装的文件。
+	ScienceCraft does not check or review apps you add. Only add an app if you trust its publisher.	ScienceCraft 不会检查或审核您添加的应用。仅在信任其发布者时才添加应用。
+	Remove from list…	从列表中移除…
+	Remove {name} from the list?	要从列表中移除 {name} 吗?
+	If it is installed, it stays installed, but ScienceCraft no longer updates it. You can add it again later.	如果已安装,它会保持安装状态,但 ScienceCraft 不再更新它。您以后可以重新添加。
 	Unhide App	取消隐藏应用
 	Hidden Apps	已隐藏的应用
 	Apps you hid	你隐藏的应用
@@ -359,6 +367,15 @@ fitcraft	Interface design and prototyping	界面设计与原型制作
 @msg	Couldn't open {name}: {e}	无法打开 {name}：{e}
 @msg	ScienceCraft couldn't start its window on {backend}: {e}	无法在 {backend} 上启动 ScienceCraft 的窗口：{e}
 @msg	Download cancelled	下载已取消
+@msg	{name} added to the list	已将 {name} 添加到列表
+@msg	{name} removed from the list	已从列表中移除 {name}
+@msg	{name} is already in the list.	{name} 已在列表中。
+@msg	That isn't the address of a GitHub repository.	这不是 GitHub 仓库的地址。
+@msg	GitHub couldn't be reached. Try again later.	无法连接到 GitHub。请稍后重试。
+@msg	GitHub has no public repository {name}.	GitHub 上没有公开仓库 {name}。
+@msg	{name} has not published a release yet.	{name} 尚未发布任何版本。
+@msg	The latest release of {name} has no file ScienceCraft can install.	{name} 的最新版本中没有 ScienceCraft 可以安装的文件。
+@msg	Your list is full. Remove an app you added first.	您的列表已满。请先移除一个您添加的应用。
 @msg	{name} updated to {version}	{name} 已更新至 {version}
 @msg	{name} installed: {version}	{name} 已安装：{version}
 @msg	{name} updated to {version} (this release publishes no checksum, so only its size was checked)	{name} 已更新至 {version}（此版本未发布校验和，因此只检查了文件大小）

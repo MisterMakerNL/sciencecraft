@@ -282,6 +282,9 @@ pub(crate) enum Dialog {
         app: String,
         flags: String,
     },
+    /// Adding an app of one's own, and taking it off the list again (added_apps.rs).
+    AddApp(crate::added_apps::AddApp),
+    RemoveApp(String),
 }
 
 impl Dialog {
@@ -299,6 +302,8 @@ impl Dialog {
             Dialog::LauncherUpdate(r) => ("launcher-update", &r.tag),
             Dialog::Versions(id) => ("versions", id),
             Dialog::LaunchFlags { app, .. } => ("launch-flags", app),
+            Dialog::AddApp(_) => ("add-app", ""),
+            Dialog::RemoveApp(id) => ("remove-app", id),
         }
     }
 }
@@ -1132,7 +1137,13 @@ impl LauncherUi {
     /// Returns whether app state changed.
     fn handle(&mut self, event: Event) -> bool {
         match event {
+            Event::AppAdded { result } => {
+                self.on_app_added(result);
+                true
+            }
             Event::CatalogUpdated => {
+                // Only an app the person added ever leaves the list.
+                self.entries.retain(|e| !e.app.user_added || sciencecraft_launcher_core::CraftApp::by_id(e.app.id).is_some());
                 for app in sciencecraft_launcher_core::hosted_catalog::apps().iter().filter(|a| self.platform.is_none_or(|p| a.runs_on(p.os))) {
                     if let Some(entry) = self.entries.iter_mut().find(|e| e.app.id == app.id) {
                         entry.app = app;
@@ -1334,7 +1345,7 @@ impl LauncherUi {
     }
 
     /// Toast for a side action that never owned the app's job phase (desktop shortcut, etc.).
-    fn on_notice(&mut self, result: Result<String, String>) {
+    pub(crate) fn on_notice(&mut self, result: Result<String, String>) {
         match result {
             Ok(msg) => self.toast(msg, false),
             Err(e) => self.toast(e, true),

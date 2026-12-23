@@ -126,6 +126,11 @@ impl Paths {
         self.data.join("nightly-checks-v1.json")
     }
 
+    /// The apps the person added to their list.
+    pub fn user_apps(&self) -> PathBuf {
+        self.data.join("user-apps.json")
+    }
+
     pub fn manifest(&self) -> PathBuf {
         self.data.join("installed.json")
     }

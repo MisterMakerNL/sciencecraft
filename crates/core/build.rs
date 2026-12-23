@@ -196,7 +196,7 @@ fn main() -> Result<(), Box<dyn Error>> {
 
         writeln!(
             apps,
-            "CraftApp {{ id: {:?}, name: {:?}, tagline: {:?}, color: {:?}, ink_light: {:?}, ink_dark: {:?}, repo: {:?}, former_repo: {}, former_ids: {}, former_names: {}, kind: AppKind::{kind}, publisher: {:?}, msi_publisher: {}, bundle: {}, former_bundles: {}, site: {}, mac_team: {}, mac_bundle_name: {}, groups: {}, section: {:?}, web_app: {}, download_page: {}, program: {}, release_index: {}, portable_only: {}, desktop_categories: {:?}, startup_wm_class: {}, remote_icon: {} }},",
+            "CraftApp {{ id: {:?}, name: {:?}, tagline: {:?}, color: {:?}, ink_light: {:?}, ink_dark: {:?}, repo: {:?}, former_repo: {}, former_ids: {}, former_names: {}, kind: AppKind::{kind}, publisher: {:?}, msi_publisher: {}, bundle: {}, former_bundles: {}, site: {}, mac_team: {}, mac_bundle_name: {}, groups: {}, section: {:?}, web_app: {}, download_page: {}, program: {}, release_index: {}, portable_only: {}, desktop_categories: {:?}, startup_wm_class: {}, remote_icon: {}, user_added: false }},",
             app.id,
             app.name,
             app.tagline,

@@ -137,6 +137,14 @@
 	Installed apps with a newer version	Встановлені застосунки з новішою версією
 	Apps you can install	Застосунки, які можна встановити
 	Hide App	Сховати застосунок
+	Add app…	Додати застосунок…
+	Add an app	Додавання застосунку
+	Looking it up on GitHub…	Пошук на GitHub…
+	The app's public repository. Its latest release must have files to install.	Публічний репозиторій застосунку. Його останній випуск має містити файли для встановлення.
+	ScienceCraft does not check or review apps you add. Only add an app if you trust its publisher.	ScienceCraft не перевіряє й не оцінює додані вами застосунки. Додавайте застосунок, лише якщо довіряєте його видавцеві.
+	Remove from list…	Прибрати зі списку…
+	Remove {name} from the list?	Прибрати {name} зі списку?
+	If it is installed, it stays installed, but ScienceCraft no longer updates it. You can add it again later.	Якщо застосунок установлено, він залишиться встановленим, але ScienceCraft більше не оновлюватиме його. Пізніше його можна додати знову.
 	Unhide App	Показати застосунок
 	Hidden Apps	Сховані застосунки
 	Apps you hid	Застосунки, які ви сховали
@@ -317,6 +325,15 @@ filter	Installed	Встановлені
 # Message templates (@msg): toasts from the backend. {placeholders} match any text.
 @msg	Couldn't open {name}: {e}	Не вдалося відкрити {name}: {e}
 @msg	Download cancelled	Завантаження скасовано
+@msg	{name} added to the list	{name} додано до списку
+@msg	{name} removed from the list	{name} прибрано зі списку
+@msg	{name} is already in the list.	{name} уже є у списку.
+@msg	That isn't the address of a GitHub repository.	Це не адреса репозиторію GitHub.
+@msg	GitHub couldn't be reached. Try again later.	Не вдалося зв'язатися з GitHub. Спробуйте пізніше.
+@msg	GitHub has no public repository {name}.	На GitHub немає публічного репозиторію {name}.
+@msg	{name} has not published a release yet.	{name} ще не має випусків.
+@msg	The latest release of {name} has no file ScienceCraft can install.	В останньому випуску {name} немає файлу, який ScienceCraft може встановити.
+@msg	Your list is full. Remove an app you added first.	Список заповнений. Спершу приберіть один із доданих застосунків.
 @msg	{name} updated to {version}	Застосунок {name} оновлено до {version}
 @msg	{name} installed: {version}	Застосунок {name} встановлено: {version}
 @msg	{name} updated to {version} (this release publishes no checksum, so only its size was checked)	Застосунок {name} оновлено до {version} (у цьому випуску немає контрольних сум, тому перевірено лише розмір)

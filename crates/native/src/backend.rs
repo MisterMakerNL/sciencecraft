@@ -615,6 +615,13 @@ impl NativeBackend {
             std::thread::spawn(work);
         });
         let backend = Self { shared, paths, http, source, platform: native_platform(), pins, spawn };
+        if channel == sciencecraft_launcher_core::nightly::InstallChannel::Stable {
+            match crate::user_apps::load(&backend.paths.user_apps()) {
+                Ok(own) if !own.is_empty() => sciencecraft_launcher_core::hosted_catalog::set_user_apps(own),
+                Ok(_) => {}
+                Err(why) => log::warn!("{why}"),
+            }
+        }
         backend.replay_cache();
         if channel == sciencecraft_launcher_core::nightly::InstallChannel::Nightly {
             backend.replay_nightly_status(crate::now);
@@ -1551,6 +1558,62 @@ impl NativeBackend {
         }
         let (release, repo) = self.shared.launcher_release.lock().unwrap_or_else(PoisonError::into_inner).clone()?;
         crate::self_update::installs_from(&install, &release, platform).then_some((install, release, repo, platform))
+    }
+
+    /// Looks a repository up on its own thread and adds the app it publishes to the person's list.
+    fn add_app(&self, repo: String, section: String) {
+        let (Some(http), Some(source)) = (self.http.clone(), self.source.clone()) else {
+            self.shared.emit(Event::AppAdded { result: Err("secure connections aren't available".into()) });
+            return;
+        };
+        let (shared, path, platform) = (self.shared.clone(), self.paths.user_apps(), self.platform);
+        std::thread::spawn(move || {
+            let added = crate::user_apps::look_up(&repo, &section, |url| http.redirect_target(url), |query| source.latest(query, false).latest)
+                .and_then(|(app, release)| {
+                    let _changing = USER_APPS.lock().unwrap_or_else(PoisonError::into_inner);
+                    let own = crate::user_apps::with(
+                        &crate::user_apps::load(&path)?,
+                        app.clone(),
+                        sciencecraft_launcher_core::hosted_catalog::catalog_apps(),
+                    )?;
+                    crate::user_apps::save(&path, &own)?;
+                    sciencecraft_launcher_core::hosted_catalog::set_user_apps(own);
+                    Ok((app, release))
+                });
+            source.save();
+            let result = added.and_then(|(app, release)| {
+                let app = app.id().and_then(|id| CraftApp::by_id(&id)).ok_or("the app couldn't be added")?;
+                shared.emit(Event::CatalogUpdated);
+                publish_latest(app, LatestRelease::Found(release), Origin::GitHub, &shared, platform);
+                Ok(app.name.to_string())
+            });
+            shared.emit(Event::AppAdded { result });
+        });
+    }
+
+    /// Takes an app the person added off their list. Only the list changes: an installed copy, and
+    /// the launcher's record of it, stay, so adding the app again finds it.
+    fn remove_app(&self, id: &str) {
+        let removed = (|| {
+            let app = CraftApp::by_id(id).filter(|app| app.user_added).ok_or("Only apps you added can be removed from the list.")?;
+            if self.shared.jobs.lock().unwrap_or_else(PoisonError::into_inner).contains_key(id) {
+                return Err(format!("{} is still being installed or removed.", app.name));
+            }
+            let _changing = USER_APPS.lock().unwrap_or_else(PoisonError::into_inner);
+            let path = self.paths.user_apps();
+            let mut own = crate::user_apps::load(&path)?;
+            own.retain(|own| own.repo != app.repo);
+            crate::user_apps::save(&path, &own)?;
+            sciencecraft_launcher_core::hosted_catalog::set_user_apps(own);
+            Ok(app.name)
+        })();
+        match removed {
+            Ok(name) => {
+                self.shared.emit(Event::CatalogUpdated);
+                self.shared.emit(Event::Notice { app: id.to_string(), result: Ok(format!("{name} removed from the list")) });
+            }
+            Err(why) => self.shared.emit(Event::Notice { app: id.to_string(), result: Err(why) }),
+        }
     }
 
     /// Downloads the newer launcher, puts it in place and asks the UI to quit so it can start.
@@ -3178,6 +3241,9 @@ fn sweep(
     sources.into_inner().unwrap_or_else(PoisonError::into_inner)
 }
 
+/// Held while the person's own app list is read, changed and saved.
+static USER_APPS: Mutex<()> = Mutex::new(());
+
 /// Publishes one app's answer to the shared state, or handles the launcher's own update check
 /// first (it doesn't appear in the grid, so it has no card of its own to publish to). `repo` is the
 /// repo this check asked about for `app` (the feed's rename, if any).
@@ -4023,6 +4089,8 @@ impl Backend for NativeBackend {
         match command {
             Command::CheckForUpdates { force } => self.check(force),
             Command::Detect => self.detect_all(),
+            Command::AddApp { repo, section } => self.add_app(repo, section),
+            Command::RemoveApp { app } => self.remove_app(&app),
             Command::ListVersions { app } => {
                 let Some(def) = (if app == LAUNCHER_ID { Some(&LAUNCHER) } else { CraftApp::by_id(&app) }) else {
                     return;
@@ -6032,6 +6100,15 @@ prerelease = true
         assert!(requests.lock().unwrap().is_empty());
         assert!(shared.events.lock().unwrap().is_empty());
         assert_eq!(std::fs::read(cache).unwrap(), saved);
+    }
+
+    #[test]
+    fn an_app_of_the_catalog_is_not_removed_from_the_list() {
+        let dir = tempfile::tempdir().unwrap();
+        let mut backend = backend(dir.path(), Platform { os: Os::Linux, arch: Arch::X64 }, None);
+        backend.send(Command::RemoveApp { app: APP.into() });
+        assert!(matches!(&backend.poll()[..], [Event::Notice { result: Err(_), .. }]));
+        assert!(CraftApp::by_id(APP).is_some() && !dir.path().join("data/user-apps.json").exists());
     }
 
     #[test]

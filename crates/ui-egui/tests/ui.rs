@@ -3811,6 +3811,66 @@ impl Backend for Later {
     }
 }
 
+/// The dialog takes the keyboard at once, Enter adds, a refusal is shown in it with the text kept,
+/// and only success closes it.
+#[test]
+fn an_app_is_added_by_keyboard_and_a_refusal_keeps_the_dialog_open() {
+    use egui::accesskit::Role;
+    let later = Rc::new(RefCell::new(Vec::new()));
+    let sent = Rc::new(RefCell::new(Vec::new()));
+    let mut backend = Some(Later {
+        inner: Fake {
+            events: events(),
+            sent: sent.clone(),
+            manage: true,
+            pictures: Rc::default(),
+            asked: Vec::new(),
+            downloads: Default::default(),
+            clock: Rc::new(Cell::new(NOW)),
+        },
+        later: later.clone(),
+    });
+    let mut h = test_harness_builder(egui::Theme::Dark).with_size(egui::vec2(1180.0, 900.0)).build_ui_state(
+        move |ui, state: &mut Option<LauncherUi>| {
+            if state.is_none()
+                && let Some(b) = backend.take()
+            {
+                *state = Some(LauncherUi::new(ui.ctx(), Box::new(b), Settings { language: "en".into(), notify: false, ..Settings::default() }));
+            }
+            if let Some(l) = state.as_mut() {
+                l.logic(&ui.ctx().clone(), &mut NoHost);
+                l.ui(ui, &mut NoHost);
+            }
+        },
+        None,
+    );
+    h.run_steps(6);
+    h.get_by_label("Add app…").click();
+    h.run_steps(3);
+    let field = |h: &Harness<'static, Option<LauncherUi>>| h.get_by_role_and_label(Role::TextInput, "GitHub repository").value();
+    let asked = || sent.borrow().iter().filter(|c| matches!(c, Command::AddApp { .. })).count();
+    h.key_press(egui::Key::Enter);
+    h.run_steps(3);
+    assert_eq!(asked(), 0, "nothing to look up yet");
+    h.event(egui::Event::Text("someone/tool".into()));
+    h.run_steps(3);
+    h.key_press(egui::Key::Enter);
+    h.run_steps(3);
+    assert!(sent.borrow().contains(&Command::AddApp { repo: "someone/tool".into(), section: "science".into() }));
+
+    later.borrow_mut().push(Event::AppAdded { result: Err("GitHub has no public repository someone/tool.".into()) });
+    h.run_steps(4);
+    h.get_by_label("GitHub has no public repository someone/tool.");
+    assert_eq!(field(&h).as_deref(), Some("someone/tool"));
+    h.key_press(egui::Key::Enter);
+    h.run_steps(3);
+    assert_eq!(asked(), 2, "the field has the keyboard again, so Enter tries again");
+
+    later.borrow_mut().push(Event::AppAdded { result: Ok("tool".into()) });
+    h.run_steps(4);
+    assert!(h.query_by_role_and_label(Role::TextInput, "GitHub repository").is_none());
+}
+
 #[test]
 /// Settings > Storage is where a move starts, so a message that waits to be acknowledged shows
 /// over Settings, and Escape closes neither of them.

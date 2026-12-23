@@ -148,6 +148,14 @@
 	Move up	上へ
 	Move down	下へ
 	Hide App	アプリを非表示
+	Add app…	アプリを追加…
+	Add an app	アプリの追加
+	Looking it up on GitHub…	GitHub で検索しています…
+	The app's public repository. Its latest release must have files to install.	アプリの公開リポジトリです。最新リリースにインストール用のファイルが必要です。
+	ScienceCraft does not check or review apps you add. Only add an app if you trust its publisher.	ScienceCraft は、追加されたアプリの確認や審査を行いません。公開元を信頼できる場合にのみ追加してください。
+	Remove from list…	リストから削除…
+	Remove {name} from the list?	{name} をリストから削除しますか?
+	If it is installed, it stays installed, but ScienceCraft no longer updates it. You can add it again later.	インストール済みの場合はそのまま残りますが、ScienceCraft による更新は行われなくなります。後でもう一度追加できます。
 	Unhide App	アプリを再表示
 	Hidden Apps	非表示のアプリ
 	Apps you hid	非表示にしたアプリ
@@ -341,6 +349,15 @@ filter	Installed	インストール済み
 @msg	Couldn't open {name}: {e}	{name} を開けませんでした: {e}
 @msg	ScienceCraft couldn't start its window on {backend}: {e}	ScienceCraft のウィンドウを {backend} で起動できませんでした: {e}
 @msg	Download cancelled	ダウンロードをキャンセルしました
+@msg	{name} added to the list	{name} をリストに追加しました
+@msg	{name} removed from the list	{name} をリストから削除しました
+@msg	{name} is already in the list.	{name} はすでにリストにあります。
+@msg	That isn't the address of a GitHub repository.	GitHub リポジトリのアドレスではありません。
+@msg	GitHub couldn't be reached. Try again later.	GitHub に接続できませんでした。後でもう一度お試しください。
+@msg	GitHub has no public repository {name}.	GitHub に公開リポジトリ {name} はありません。
+@msg	{name} has not published a release yet.	{name} はまだリリースを公開していません。
+@msg	The latest release of {name} has no file ScienceCraft can install.	{name} の最新リリースには、ScienceCraft がインストールできるファイルがありません。
+@msg	Your list is full. Remove an app you added first.	リストがいっぱいです。先に、追加したアプリを削除してください。
 @msg	{name} updated to {version}	{name} を {version} に更新しました
 @msg	{name} installed: {version}	{name} をインストールしました: {version}
 @msg	{name} updated to {version} (this release publishes no checksum, so only its size was checked)	{name} を {version} に更新しました（このリリースはチェックサムを公開していないため、サイズのみ確認しました）

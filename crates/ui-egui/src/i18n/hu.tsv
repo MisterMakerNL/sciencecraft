@@ -146,6 +146,14 @@
 	Move up	Feljebb
 	Move down	Lejjebb
 	Hide App	Alkalmazás elrejtése
+	Add app…	Alkalmazás hozzáadása…
+	Add an app	Alkalmazás hozzáadása a listához
+	Looking it up on GitHub…	Keresés a GitHubon…
+	The app's public repository. Its latest release must have files to install.	Az alkalmazás nyilvános tárolója. A legújabb kiadásának telepíthető fájlokat kell tartalmaznia.
+	ScienceCraft does not check or review apps you add. Only add an app if you trust its publisher.	A ScienceCraft nem ellenőrzi és nem értékeli a hozzáadott alkalmazásokat. Csak akkor adjon hozzá alkalmazást, ha megbízik a kiadójában.
+	Remove from list…	Eltávolítás a listáról…
+	Remove {name} from the list?	Eltávolítja a listáról: {name}?
+	If it is installed, it stays installed, but ScienceCraft no longer updates it. You can add it again later.	Ha telepítve van, telepítve marad, de a ScienceCraft többé nem frissíti. Később újra hozzáadhatja.
 	Unhide App	Alkalmazás megjelenítése
 	Hidden Apps	Rejtett alkalmazások
 	Apps you hid	Az általad elrejtett alkalmazások
@@ -339,6 +347,15 @@ filter	Installed	Telepítve
 @msg	Couldn't open {name}: {e}	{name} nem nyitható meg: {e}
 @msg	ScienceCraft couldn't start its window on {backend}: {e}	Nem sikerült elindítani az ScienceCraft ablakát ({backend}): {e}
 @msg	Download cancelled	Letöltés megszakítva
+@msg	{name} added to the list	{name} felkerült a listára
+@msg	{name} removed from the list	{name} lekerült a listáról
+@msg	{name} is already in the list.	{name} már szerepel a listán.
+@msg	That isn't the address of a GitHub repository.	Ez nem egy GitHub-tároló címe.
+@msg	GitHub couldn't be reached. Try again later.	A GitHub nem érhető el. Próbálja újra később.
+@msg	GitHub has no public repository {name}.	A GitHubon nincs {name} nevű nyilvános tároló.
+@msg	{name} has not published a release yet.	{name} még nem tett közzé kiadást.
+@msg	The latest release of {name} has no file ScienceCraft can install.	{name} legújabb kiadásában nincs olyan fájl, amelyet a ScienceCraft telepíteni tud.
+@msg	Your list is full. Remove an app you added first.	A lista megtelt. Előbb távolítson el egy hozzáadott alkalmazást.
 @msg	{name} updated to {version}	{name} frissítve. Verzió: {version}
 @msg	{name} installed: {version}	{name} telepítve: {version}
 @msg	{name} updated to {version} (this release publishes no checksum, so only its size was checked)	{name} frissítve. Verzió: {version} (ehhez a kiadáshoz nem adtak meg ellenőrzőösszeget, ezért csak a fájl méretét ellenőriztük)

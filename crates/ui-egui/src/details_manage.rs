@@ -182,6 +182,9 @@ impl LauncherUi {
                 if widgets::button(ui, hide, Kind::Secondary, ACTION_W).clicked() {
                     self.toggle_hidden(id);
                 }
+                if entry.app.user_added && widgets::button(ui, tl!("Remove from list…"), Kind::Secondary, ACTION_W).clicked() {
+                    self.dialog = Some(Dialog::RemoveApp(id.to_string()));
+                }
             }
         });
 

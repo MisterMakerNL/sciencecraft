@@ -132,6 +132,14 @@
 	Move up	Posunout nahoru
 	Move down	Posunout dolů
 	Hide App	Skrýt aplikaci
+	Add app…	Přidat aplikaci…
+	Add an app	Přidání aplikace
+	Looking it up on GitHub…	Vyhledávání na GitHubu…
+	The app's public repository. Its latest release must have files to install.	Veřejný repozitář aplikace. Jeho nejnovější vydání musí obsahovat soubory k instalaci.
+	ScienceCraft does not check or review apps you add. Only add an app if you trust its publisher.	ScienceCraft přidané aplikace nekontroluje ani neposuzuje. Přidejte aplikaci, jen pokud důvěřujete jejímu vydavateli.
+	Remove from list…	Odebrat ze seznamu…
+	Remove {name} from the list?	Odebrat {name} ze seznamu?
+	If it is installed, it stays installed, but ScienceCraft no longer updates it. You can add it again later.	Pokud je nainstalovaná, zůstane nainstalovaná, ale ScienceCraft ji už nebude aktualizovat. Později ji můžete přidat znovu.
 	Unhide App	Zobrazit aplikaci
 	Hidden Apps	Skryté aplikace
 	Apps you hid	Aplikace, které jste skryli
@@ -311,6 +319,15 @@ filter	Installed	Nainstalováno
 @msg	Couldn't open {name}: {e}	{name} nelze otevřít: {e}
 @msg	ScienceCraft couldn't start its window on {backend}: {e}	ScienceCraft nemohl spustit své okno na {backend}: {e}
 @msg	Download cancelled	Stahování zrušeno
+@msg	{name} added to the list	{name}: přidáno do seznamu
+@msg	{name} removed from the list	{name}: odebráno ze seznamu
+@msg	{name} is already in the list.	{name} už v seznamu je.
+@msg	That isn't the address of a GitHub repository.	Toto není adresa repozitáře na GitHubu.
+@msg	GitHub couldn't be reached. Try again later.	GitHub není dostupný. Zkuste to později.
+@msg	GitHub has no public repository {name}.	GitHub nemá veřejný repozitář {name}.
+@msg	{name} has not published a release yet.	{name} zatím nemá žádné vydání.
+@msg	The latest release of {name} has no file ScienceCraft can install.	Nejnovější vydání {name} neobsahuje soubor, který ScienceCraft umí nainstalovat.
+@msg	Your list is full. Remove an app you added first.	Seznam je plný. Nejdřív odeberte některou přidanou aplikaci.
 @msg	{name} updated to {version}	Aplikace {name} byla aktualizována na verzi {version}
 @msg	{name} installed: {version}	Aplikace {name} byla nainstalována ve verzi {version}
 @msg	{name} updated to {version} (this release publishes no checksum, so only its size was checked)	Aplikace {name} byla aktualizována na verzi {version} (toto vydání neobsahuje kontrolní součet, ověřena byla pouze velikost)

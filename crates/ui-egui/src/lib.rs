@@ -16,6 +16,7 @@ macro_rules! tl {
     };
 }
 
+mod added_apps;
 mod app;
 mod back_to_top;
 mod bar;

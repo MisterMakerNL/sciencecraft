@@ -21,6 +21,16 @@ pub enum Command {
     },
     /// Look again at what's installed.
     Detect,
+    /// Add the app a public GitHub repository publishes to the person's own list, on the page
+    /// `section`. Answered with [`Event::AppAdded`].
+    AddApp {
+        repo: String,
+        section: String,
+    },
+    /// Take an app the person added off the list. An installed copy stays where it is.
+    RemoveApp {
+        app: String,
+    },
     /// Fetch published versions for the selector without starting an install.
     ListVersions {
         app: String,
@@ -349,8 +359,13 @@ pub enum WayBack {
 /// Something the backend wants the UI to know.
 #[derive(Clone, Debug, PartialEq)]
 pub enum Event {
-    /// A signed startup catalog has replaced the bundled app list.
+    /// The app list changed: a signed startup catalog replaced the bundled one, or the person
+    /// added or removed an app.
     CatalogUpdated,
+    /// What came of [`Command::AddApp`]: the app's name, or why it wasn't added.
+    AppAdded {
+        result: Result<String, String>,
+    },
     Latest {
         app: String,
         latest: LatestRelease,

@@ -26,6 +26,7 @@ pub mod release_index;
 pub mod rollback;
 pub mod status;
 pub mod time;
+pub mod user_apps;
 pub mod version;
 
 pub use catalog::{CraftApp, SUITE};

@@ -138,7 +138,8 @@ const PUBLISHER: &str = "Learning Machines LLC";
 /// installers have registered.
 #[cfg_attr(not(windows), allow(dead_code))]
 fn is_installer_entry(app: &CraftApp, display_name: &str, publisher: &str) -> bool {
-    publisher == app.msi_publisher.unwrap_or(PUBLISHER) && app.names().any(|n| n == display_name)
+    // An app the person added is never installed from an MSI, so none with its name is its copy.
+    !app.user_added && publisher == app.msi_publisher.unwrap_or(PUBLISHER) && app.names().any(|n| n == display_name)
 }
 
 /// Where a Windows install of `app` may keep its exe, in the order to try: the entry's
@@ -686,6 +687,11 @@ pub mod linux {
                 let out = crate::process::capture(&program, &args, Duration::from_secs(5))?;
                 parse_cli_version(out.trim(), app)
             }));
+        }
+        // An app the person added is installed as an AppImage only. A system package or program that
+        // happens to share its repository's name is something else, never to be updated or removed.
+        if app.user_added {
+            return None;
         }
         let order = [InstallSource::Deb, InstallSource::Rpm, InstallSource::Pacman, InstallSource::Flatpak];
         if let Some(p) = packages::find(app, &snapshot.packages, &order) {

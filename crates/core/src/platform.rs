@@ -483,6 +483,11 @@ pub fn pick_asset<'a>(release: &'a Release, stems: &[&str], platform: Platform, 
     None
 }
 
+/// Whether `name` reads as a build of an app whose files start with one of `stems`.
+pub fn names_a_build(name: &str, stems: &[&str]) -> bool {
+    parse_asset_name(name, stems).is_some() || unversioned_asset(name, stems).is_some()
+}
+
 /// The format and Craft token of a build named without a version: `<stem>-<os>-<arch>.<ext>`,
 /// or `<stem>-windows.<ext>` for a Windows build that names no processor (taken as 64-bit Intel,
 /// what such builds are). Only for [`pick_asset`]'s last resort; [`parse_asset_name`] reads none.

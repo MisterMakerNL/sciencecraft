@@ -147,6 +147,14 @@
 	Move up	W górę
 	Move down	W dół
 	Hide App	Ukryj aplikację
+	Add app…	Dodaj aplikację…
+	Add an app	Dodawanie aplikacji
+	Looking it up on GitHub…	Wyszukiwanie w GitHubie…
+	The app's public repository. Its latest release must have files to install.	Publiczne repozytorium aplikacji. Jego najnowsze wydanie musi zawierać pliki do instalacji.
+	ScienceCraft does not check or review apps you add. Only add an app if you trust its publisher.	ScienceCraft nie sprawdza ani nie ocenia dodanych aplikacji. Dodaj aplikację tylko wtedy, gdy ufasz jej wydawcy.
+	Remove from list…	Usuń z listy…
+	Remove {name} from the list?	Usunąć {name} z listy?
+	If it is installed, it stays installed, but ScienceCraft no longer updates it. You can add it again later.	Jeśli jest zainstalowana, pozostanie zainstalowana, ale ScienceCraft nie będzie jej już aktualizować. Później możesz dodać ją ponownie.
 	Unhide App	Pokaż aplikację
 	Hidden Apps	Ukryte aplikacje
 	Apps you hid	Aplikacje ukryte przez ciebie
@@ -340,6 +348,15 @@ filter	Installed	Zainstalowane
 @msg	Couldn't open {name}: {e}	Nie udało się otworzyć {name}: {e}
 @msg	ScienceCraft couldn't start its window on {backend}: {e}	Nie udało się uruchomić okna ScienceCraft na {backend}: {e}
 @msg	Download cancelled	Anulowano pobieranie
+@msg	{name} added to the list	Dodano do listy: {name}
+@msg	{name} removed from the list	Usunięto z listy: {name}
+@msg	{name} is already in the list.	{name} jest już na liście.
+@msg	That isn't the address of a GitHub repository.	To nie jest adres repozytorium GitHub.
+@msg	GitHub couldn't be reached. Try again later.	Nie można połączyć się z GitHubem. Spróbuj ponownie później.
+@msg	GitHub has no public repository {name}.	W GitHubie nie ma publicznego repozytorium {name}.
+@msg	{name} has not published a release yet.	{name} nie ma jeszcze żadnego wydania.
+@msg	The latest release of {name} has no file ScienceCraft can install.	Najnowsze wydanie {name} nie zawiera pliku, który ScienceCraft może zainstalować.
+@msg	Your list is full. Remove an app you added first.	Lista jest pełna. Najpierw usuń dodaną wcześniej aplikację.
 @msg	{name} updated to {version}	Zaktualizowano {name} do wersji {version}
 @msg	{name} installed: {version}	Zainstalowano {name} w wersji {version}
 @msg	{name} updated to {version} (this release publishes no checksum, so only its size was checked)	Zaktualizowano {name} do wersji {version} (to wydanie nie zawiera sumy kontrolnej, więc sprawdzono tylko rozmiar)

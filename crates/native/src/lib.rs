@@ -61,6 +61,7 @@ pub mod shortcut_lnk;
 pub mod single_instance;
 pub mod source;
 pub mod storage;
+pub mod user_apps;
 pub mod winget;
 
 pub use backend::NativeBackend;

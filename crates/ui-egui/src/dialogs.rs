@@ -59,6 +59,8 @@ impl LauncherUi {
             Dialog::LauncherUpdate(r) => modal.show(ctx, |ui| close = self.launcher_update_dialog(ui, r)),
             Dialog::Versions(id) => modal.show(ctx, |ui| close = self.version_dialog(ui, id)),
             Dialog::LaunchFlags { app, flags } => modal.show(ctx, |ui| close = self.launch_flags_dialog(ui, app, flags)),
+            Dialog::AddApp(add) => modal.show(ctx, |ui| close = self.add_app_dialog(ui, add)),
+            Dialog::RemoveApp(id) => modal.show(ctx, |ui| close = self.remove_app_dialog(ui, id)),
         };
         if self.dialog.as_ref().is_some_and(|active| active.key() != dialog.key()) {
             // A control inside a dialog opened a different one; don't restore the old dialog.
@@ -136,7 +138,7 @@ impl LauncherUi {
 
     /// Draws the optional icon beside a heading and an optional subtitle. The icon is decorative so
     /// assistive technology hears the title once, and an empty subtitle is omitted.
-    fn title(ui: &mut egui::Ui, icon: Option<egui::ImageSource<'static>>, title: &str, subtitle: &str) {
+    pub(crate) fn title(ui: &mut egui::Ui, icon: Option<egui::ImageSource<'static>>, title: &str, subtitle: &str) {
         let t = Tokens::get(ui.ctx());
         ui.horizontal(|ui| {
             if let Some(icon) = icon {

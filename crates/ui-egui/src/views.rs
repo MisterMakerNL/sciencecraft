@@ -546,6 +546,7 @@ impl LauncherUi {
                 ui.add_space(12.0);
                 self.sort_picker(ui);
             }
+            self.add_app_button(ui);
             // Hiding an app is only undone from here, so the way back to the hidden ones stays
             // while there are any: a toggle, lit while the hidden apps are what the page shows.
             if !self.settings.hidden.is_empty() {
@@ -2692,6 +2693,10 @@ impl LauncherUi {
         let hidden = self.settings.hidden.contains(entry.app.id);
         if ui.button(if hidden { tl!("Unhide App") } else { tl!("Hide App") }).clicked() {
             self.toggle_hidden(id);
+            ui.close();
+        }
+        if entry.app.user_added && ui.button(tl!("Remove from list…")).clicked() {
+            self.dialog = Some(Dialog::RemoveApp(id.to_string()));
             ui.close();
         }
     }

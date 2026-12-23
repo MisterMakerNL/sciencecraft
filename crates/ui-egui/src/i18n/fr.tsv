@@ -144,6 +144,14 @@
 	Move up	Monter
 	Move down	Descendre
 	Hide App	Masquer l'application
+	Add app…	Ajouter une application…
+	Add an app	Ajouter une application
+	Looking it up on GitHub…	Recherche sur GitHub…
+	The app's public repository. Its latest release must have files to install.	Le dépôt public de l'application. Sa dernière version doit contenir des fichiers à installer.
+	ScienceCraft does not check or review apps you add. Only add an app if you trust its publisher.	ScienceCraft ne vérifie pas et n'évalue pas les applications que vous ajoutez. N'ajoutez une application que si vous faites confiance à son éditeur.
+	Remove from list…	Retirer de la liste…
+	Remove {name} from the list?	Retirer {name} de la liste ?
+	If it is installed, it stays installed, but ScienceCraft no longer updates it. You can add it again later.	Si elle est installée, elle le reste, mais ScienceCraft ne la met plus à jour. Vous pourrez l'ajouter de nouveau plus tard.
 	Unhide App	Afficher l'application
 	Hidden Apps	Applications masquées
 	Apps you hid	Applications que vous avez masquées
@@ -321,6 +329,15 @@ filter	Installed	Installées
 @msg	Couldn't open {name}: {e}	Impossible d'ouvrir {name} : {e}
 @msg	ScienceCraft couldn't start its window on {backend}: {e}	Impossible de démarrer la fenêtre d'ScienceCraft avec {backend} : {e}
 @msg	Download cancelled	Téléchargement annulé
+@msg	{name} added to the list	{name} ajouté à la liste
+@msg	{name} removed from the list	{name} retiré de la liste
+@msg	{name} is already in the list.	{name} est déjà dans la liste.
+@msg	That isn't the address of a GitHub repository.	Ce n'est pas l'adresse d'un dépôt GitHub.
+@msg	GitHub couldn't be reached. Try again later.	GitHub est injoignable. Réessayez plus tard.
+@msg	GitHub has no public repository {name}.	GitHub n'a pas de dépôt public {name}.
+@msg	{name} has not published a release yet.	{name} n'a pas encore publié de version.
+@msg	The latest release of {name} has no file ScienceCraft can install.	La dernière version de {name} ne contient aucun fichier que ScienceCraft puisse installer.
+@msg	Your list is full. Remove an app you added first.	Votre liste est pleine. Retirez d'abord une application que vous avez ajoutée.
 @msg	{name} updated to {version}	{name} mis à jour vers {version}
 @msg	{name} installed: {version}	{name} installé : {version}
 @msg	{name} updated to {version} (this release publishes no checksum, so only its size was checked)	{name} mis à jour vers {version} (cette version ne publie pas de somme de contrôle : seule sa taille a été vérifiée)

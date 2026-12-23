@@ -141,6 +141,14 @@
 	Installed apps with a newer version	დაინსტალირებული აპლიკაციები, რომელთაც უფრო ახალი ვერსია აქვთ
 	Apps you can install	აპლიკაციები, რომელთა ინსტალაციაც შეგიძლიათ
 	Hide App	აპლიკაციის დამალვა
+	Add app…	აპლიკაციის დამატება…
+	Add an app	აპლიკაციის დამატება სიაში
+	Looking it up on GitHub…	მიმდინარეობს ძებნა GitHub-ზე…
+	The app's public repository. Its latest release must have files to install.	აპლიკაციის საჯარო რეპოზიტორია. მის უახლეს გამოშვებას უნდა ჰქონდეს დასაყენებელი ფაილები.
+	ScienceCraft does not check or review apps you add. Only add an app if you trust its publisher.	ScienceCraft არ ამოწმებს და არ განიხილავს თქვენ მიერ დამატებულ აპლიკაციებს. დაამატეთ აპლიკაცია მხოლოდ მაშინ, თუ ენდობით მის გამომცემელს.
+	Remove from list…	სიიდან წაშლა…
+	Remove {name} from the list?	წაიშალოს {name} სიიდან?
+	If it is installed, it stays installed, but ScienceCraft no longer updates it. You can add it again later.	თუ დაყენებულია, დაყენებული დარჩება, მაგრამ ScienceCraft მას აღარ განაახლებს. მოგვიანებით შეგიძლიათ კვლავ დაამატოთ.
 	Unhide App	აპლიკაციის გამოჩენა
 	Hidden Apps	დამალული აპლიკაციები
 	Apps you hid	თქვენ მიერ დამალული აპლიკაციები
@@ -342,6 +350,15 @@ filter	Installed	დაინსტალირებული
 @msg	Couldn't open {name}: {e}	{name} ვერ გაიხსნა: {e}
 @msg	ScienceCraft couldn't start its window on {backend}: {e}	ScienceCraft-ის ფანჯარა ვერ გაეშვა {backend}-ზე: {e}
 @msg	Download cancelled	ჩამოტვირთვა გაუქმდა
+@msg	{name} added to the list	{name} დაემატა სიას
+@msg	{name} removed from the list	{name} წაიშალა სიიდან
+@msg	{name} is already in the list.	{name} უკვე სიაშია.
+@msg	That isn't the address of a GitHub repository.	ეს არ არის GitHub-ის რეპოზიტორიის მისამართი.
+@msg	GitHub couldn't be reached. Try again later.	GitHub-თან დაკავშირება ვერ მოხერხდა. სცადეთ მოგვიანებით.
+@msg	GitHub has no public repository {name}.	GitHub-ზე არ არის საჯარო რეპოზიტორია {name}.
+@msg	{name} has not published a release yet.	{name}: გამოშვება ჯერ არ გამოქვეყნებულა.
+@msg	The latest release of {name} has no file ScienceCraft can install.	{name}: უახლეს გამოშვებაში არ არის ფაილი, რომლის დაყენებაც ScienceCraft-ს შეუძლია.
+@msg	Your list is full. Remove an app you added first.	სია სავსეა. ჯერ წაშალეთ თქვენ მიერ დამატებული რომელიმე აპლიკაცია.
 @msg	{name} updated to {version}	{name} განახლდა ვერსიამდე {version}
 @msg	{name} installed: {version}	{name} დაინსტალირდა: {version}
 @msg	{name} updated to {version} (this release publishes no checksum, so only its size was checked)	{name} განახლდა ვერსიამდე {version} (ეს გამოშვება საკონტროლო ჯამს არ აქვეყნებს, ამიტომ მხოლოდ ზომა შემოწმდა)

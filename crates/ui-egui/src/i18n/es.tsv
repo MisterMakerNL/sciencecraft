@@ -145,6 +145,14 @@
 	Move up	Subir
 	Move down	Bajar
 	Hide App	Ocultar aplicación
+	Add app…	Añadir aplicación…
+	Add an app	Añadir una aplicación
+	Looking it up on GitHub…	Buscando en GitHub…
+	The app's public repository. Its latest release must have files to install.	El repositorio público de la aplicación. Su última versión debe tener archivos para instalar.
+	ScienceCraft does not check or review apps you add. Only add an app if you trust its publisher.	ScienceCraft no comprueba ni revisa las aplicaciones que añade. Añada una aplicación solo si confía en quien la publica.
+	Remove from list…	Quitar de la lista…
+	Remove {name} from the list?	¿Quitar {name} de la lista?
+	If it is installed, it stays installed, but ScienceCraft no longer updates it. You can add it again later.	Si está instalada, seguirá instalada, pero ScienceCraft ya no la actualizará. Puede volver a añadirla más tarde.
 	Unhide App	Mostrar aplicación
 	Hidden Apps	Aplicaciones ocultas
 	Apps you hid	Aplicaciones que ocultaste
@@ -324,6 +332,15 @@ filter	Installed	Instaladas
 @msg	Couldn't open {name}: {e}	No se pudo abrir {name}: {e}
 @msg	ScienceCraft couldn't start its window on {backend}: {e}	No se pudo iniciar la ventana de ScienceCraft con {backend}: {e}
 @msg	Download cancelled	Descarga cancelada
+@msg	{name} added to the list	{name} añadida a la lista
+@msg	{name} removed from the list	{name} quitada de la lista
+@msg	{name} is already in the list.	{name} ya está en la lista.
+@msg	That isn't the address of a GitHub repository.	Esa no es la dirección de un repositorio de GitHub.
+@msg	GitHub couldn't be reached. Try again later.	No se pudo conectar con GitHub. Inténtelo de nuevo más tarde.
+@msg	GitHub has no public repository {name}.	GitHub no tiene ningún repositorio público {name}.
+@msg	{name} has not published a release yet.	{name} aún no ha publicado ninguna versión.
+@msg	The latest release of {name} has no file ScienceCraft can install.	La última versión de {name} no tiene ningún archivo que ScienceCraft pueda instalar.
+@msg	Your list is full. Remove an app you added first.	La lista está llena. Quite antes una aplicación que haya añadido.
 @msg	{name} updated to {version}	{name} actualizada a {version}
 @msg	{name} installed: {version}	{name} instalada: {version}
 @msg	{name} updated to {version} (this release publishes no checksum, so only its size was checked)	{name} actualizada a {version} (esta versión no publica la suma de comprobación, así que solo se comprobó su tamaño)
