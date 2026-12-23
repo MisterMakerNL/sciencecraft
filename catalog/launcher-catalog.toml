@@ -354,6 +354,38 @@ title = "Heat and workshop output"
 text = "Heat simulation and documents for the workshop."
 
 [[apps]]
+id = "openecraft"
+icon_url = "https://sciencecraft.invalid/launcher-app-icons/openecraft-e3118f111e521561f567438dba54fd403d3447aaff19ea7aaa2215e90b34f99b.png"
+icon_sha256 = "e3118f111e521561f567438dba54fd403d3447aaff19ea7aaa2215e90b34f99b"
+name = "OpenECraft"
+tagline = "Electrical schematics and control panels"
+color = [38, 100, 190]
+ink_light = [24, 72, 145]
+ink_dark = [130, 180, 245]
+repo = "nilres/OpenECraft"
+kind = "community"
+publisher = "OpenECraft contributors"
+site = "https://openecraft.org"
+desktop_categories = ["Graphics", "Science", "Engineering", "Electronics"]
+startup_wm_class = "OpenECraft"
+groups = ["electrical"]
+web_app = "https://editor.openecraft.org"
+
+[apps.details]
+headline = "Electrical engineering, from schematic to finished panel."
+about = "Open-source electrical design: draw the schematics, lay out the control panel in 3D and get the terminal, cable and parts lists from the same project. Also runs in the browser."
+platforms = "macOS, Windows, Linux, web"
+[[apps.details.features]]
+title = "Schematics by device"
+text = "Coils, contacts, terminals and cables stay linked, with live cross references."
+[[apps.details.features]]
+title = "Panel layout in 3D"
+text = "Place devices at real size and route the wiring."
+[[apps.details.features]]
+title = "Checks and simulation"
+text = "Check the project, run its circuits and write the reports."
+
+[[apps]]
 id = "cadrs"
 icon_url = "https://sciencecraft.invalid/launcher-app-icons/cadrs-7272327dd71184b2e68abac223b9711256a2745d6db8313b53c9b0391e9b40e2.png"
 icon_sha256 = "7272327dd71184b2e68abac223b9711256a2745d6db8313b53c9b0391e9b40e2"
