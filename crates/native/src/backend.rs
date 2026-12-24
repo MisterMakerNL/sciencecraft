@@ -1281,7 +1281,13 @@ impl NativeBackend {
     /// Starts the job, or returns `false` without starting one: the app is unknown, doesn't run
     /// on this platform, is already running a job, or the launcher is restarting into an update.
     fn start_job(&self, app_id: &str, work: Work) -> bool {
-        let Some(spawn) = self.prepare_job(app_id, work) else {
+        self.start_job_closing(app_id, work, false)
+    }
+
+    /// [`Self::start_job`], closing the app first when the person agreed to that (`close`, see
+    /// [`Command::CloseThen`]).
+    fn start_job_closing(&self, app_id: &str, work: Work, close: bool) -> bool {
+        let Some(spawn) = self.prepare_job_expecting(app_id, work, None, close) else {
             return false;
         };
         spawn();
@@ -1294,13 +1300,14 @@ impl NativeBackend {
     /// entry and the place back. A batch prepares every member before starting any, so no worker
     /// can reach a free download slot ahead of a row above it that hasn't taken its place yet.
     fn prepare_job(&self, app_id: &str, work: Work) -> Option<Box<dyn FnOnce() + Send>> {
-        self.prepare_job_expecting(app_id, work, None)
+        self.prepare_job_expecting(app_id, work, None, false)
     }
 
     /// [`Self::prepare_job`] for a Developer Build install bound to the `offer` its card showed
     /// ([`Command::InstallOffer`]): the one exact capture must still be that release, or the job
-    /// is refused before any reservation, descriptor or package request.
-    fn prepare_job_expecting(&self, app_id: &str, work: Work, offer: Option<&Release>) -> Option<Box<dyn FnOnce() + Send>> {
+    /// is refused before any reservation, descriptor or package request. With `close` the job begins by
+    /// closing the app.
+    fn prepare_job_expecting(&self, app_id: &str, work: Work, offer: Option<&Release>, close: bool) -> Option<Box<dyn FnOnce() + Send>> {
         // This is also called by bulk installs: a guard only in start_job is bypassable.
         if self.refuse_unavailable_nightly_job(app_id, &work) {
             return None;
@@ -1400,7 +1407,16 @@ impl NativeBackend {
                 let _cache = cache;
                 let existing = shared.installed.lock().unwrap_or_else(PoisonError::into_inner).get(app.id).cloned();
                 let record = shared.manifest.lock().unwrap_or_else(PoisonError::into_inner).apps.get(app.id).cloned();
-                let result = if let Work::Launch(args) = &work {
+                let closed = match &existing {
+                    Some(inst) if close => {
+                        shared.emit(Event::Progress { app: app.id.to_string(), phase: JobPhase::Closing });
+                        crate::close_app::close(app.name, std::path::Path::new(&inst.location), &stop)
+                    }
+                    _ => Ok(()),
+                };
+                let result = if let Err(e) = closed {
+                    Err(e)
+                } else if let Work::Launch(args) = &work {
                     run_nightly_launch(app, &shared, &paths, platform, &stop, args)
                 } else if uninstall && shared.channel == sciencecraft_launcher_core::nightly::InstallChannel::Nightly {
                     shared.emit(Event::Progress { app: app.id.to_owned(), phase: JobPhase::Removing });
@@ -1489,6 +1505,12 @@ impl NativeBackend {
                     job.finish_nightly(work.nightly_operation(), result);
                 } else {
                     drop(job);
+                    if crate::close_app::supported()
+                        && matches!(&result, Err(e) if *e == crate::process::still_running(app))
+                        && let Some(then) = work.request(app.id)
+                    {
+                        shared.emit(Event::StillRunning { app: app.id.to_string(), then });
+                    }
                     shared.emit(Event::JobFinished { app: app.id.to_string(), result });
                 }
             }));
@@ -1708,6 +1730,31 @@ enum Work {
 }
 
 impl Work {
+    /// The command that asks for this work again, on its own: a batch it was part of has gone on.
+    fn request(&self, app: &str) -> Option<Command> {
+        let app = app.to_string();
+        Some(match self {
+            Self::Install(_) => Command::Install { app },
+            Self::Replace(path) => Command::Replace { app, path: path.clone() },
+            Self::Chosen(chosen) => Command::InstallChosen { app, tag: chosen.tag.clone(), fallback: chosen.fallback.clone() },
+            Self::Uninstall => Command::Uninstall { app },
+            Self::Move(folder) => Command::Move { app, folder: folder.clone() },
+            Self::Launch(_) => return None,
+        })
+    }
+
+    /// The work `command` asks for, when it is one [`Self::request`] makes.
+    fn requested(command: Command) -> Option<Self> {
+        Some(match command {
+            Command::Install { .. } => Self::Install(None),
+            Command::Replace { path, .. } => Self::Replace(path),
+            Command::InstallChosen { tag, fallback, .. } => Self::Chosen(Chosen { tag, fallback }),
+            Command::Uninstall { .. } => Self::Uninstall,
+            Command::Move { folder, .. } => Self::Move(folder),
+            _ => return None,
+        })
+    }
+
     fn nightly_operation(&self) -> NightlyOperation {
         match self {
             Self::Launch(_) => NightlyOperation::Open,
@@ -4098,7 +4145,7 @@ impl Backend for NativeBackend {
             }
             Command::InstallOffer { app, offer } => {
                 if self.shared.channel == sciencecraft_launcher_core::nightly::InstallChannel::Nightly {
-                    if let Some(spawn) = self.prepare_job_expecting(&app, Work::Install(None), Some(&offer)) {
+                    if let Some(spawn) = self.prepare_job_expecting(&app, Work::Install(None), Some(&offer), false) {
                         spawn();
                     }
                 } else {
@@ -4120,6 +4167,14 @@ impl Backend for NativeBackend {
             }
             Command::Move { app, folder } => {
                 self.start_job(&app, Work::Move(folder));
+            }
+            Command::CloseThen { app, then } => {
+                // Developer Builds never ask this, so they don't answer it either.
+                if self.shared.channel == sciencecraft_launcher_core::nightly::InstallChannel::Stable
+                    && let Some(work) = Work::requested(*then)
+                {
+                    self.start_job_closing(&app, work, true);
+                }
             }
             Command::Pause { app } => {
                 if let Some(stop) = self.shared.jobs.lock().unwrap_or_else(PoisonError::into_inner).get(&app) {
@@ -6439,6 +6494,45 @@ prerelease = true
         backend.start_job(APP, Work::Uninstall);
         woke.recv_timeout(Duration::from_secs(2)).unwrap();
         wait_until(|| !backend.shared.jobs.lock().unwrap().contains_key(APP));
+    }
+
+    /// The whole way: a request for an app that is open changes nothing and asks, and the answer yes
+    /// closes the app and does what was asked.
+    #[cfg(target_os = "linux")]
+    #[test]
+    fn an_open_app_is_closed_and_the_request_goes_on_once_the_person_agrees() {
+        let Some(platform) = native_platform() else {
+            return;
+        };
+        let dir = tempfile::tempdir().unwrap();
+        let mut backend = backend(dir.path(), platform, None);
+        backend.spawn = Arc::new(|work| work());
+        let image = dir.path().join("photoncraft.AppImage");
+        std::fs::copy("/bin/sleep", &image).unwrap();
+        let mut open = std::process::Command::new(&image).arg("600").spawn().unwrap();
+        // Waited for from the side, as whatever started the app would: an ended child stays listed until then.
+        let ended = std::thread::spawn(move || open.wait().unwrap());
+        let copy = copy_of("0.4.0", InstallSource::AppImage, image.to_str().unwrap());
+        let installed = |backend: &NativeBackend| {
+            backend.shared.installed.lock().unwrap().insert(APP.into(), copy.clone());
+        };
+
+        installed(&backend);
+        backend.send(Command::Uninstall { app: APP.into() });
+        let then = backend.poll().into_iter().find_map(|event| match event {
+            Event::StillRunning { app, then } if app == APP => Some(then),
+            _ => None,
+        });
+        assert!(image.exists() && !ended.is_finished(), "nothing happens before the answer");
+
+        installed(&backend);
+        backend.send(Command::CloseThen { app: APP.into(), then: Box::new(then.expect("the person is asked")) });
+        ended.join().unwrap();
+        // This copy isn't the launcher's to remove, so nothing outside the test's folder is touched;
+        // that the removal was tried is what shows the request went on.
+        let events = backend.poll();
+        assert!(events.iter().any(|event| matches!(event, Event::Progress { phase: JobPhase::Removing, .. })), "{events:?}");
+        assert!(!events.iter().any(|event| matches!(event, Event::StillRunning { .. })), "{events:?}");
     }
 
     /// "Update all" takes every place in the download line before any worker starts, so a worker

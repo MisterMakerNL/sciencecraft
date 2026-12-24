@@ -1085,6 +1085,20 @@ mod desktop_shortcut_tests {
     }
 }
 
+/// The error of a job that stopped because `app` is open. The backend asks about exactly this error
+/// whether it may close the app ([`crate::close_app`]).
+pub(crate) fn still_running(app: &sciencecraft_launcher_core::CraftApp) -> String {
+    format!("{} is running. Quit it, then try again.", app.name)
+}
+
+/// The ids of the processes [`is_running`] finds.
+#[cfg(target_os = "macos")]
+pub(crate) fn running_ids(path: &Path) -> Vec<i32> {
+    let Some(path) = path.to_str() else { return Vec::new() };
+    let found = run_with_output("pgrep", &["-f", "--", &pgrep_pattern(path)], Duration::from_secs(5));
+    found.map(|out| out.stdout.lines().filter_map(|id| id.trim().parse().ok()).collect()).unwrap_or_default()
+}
+
 /// Whether a process started from inside `path` (an exe, an AppImage, or a `.app`) is running.
 pub fn is_running(path: &Path) -> bool {
     asked_running(path, false).unwrap_or(false)
@@ -1161,7 +1175,7 @@ mod pgrep_tests {
     }
 }
 
-fn windows_system_program(relative: &str) -> Result<PathBuf, String> {
+pub(crate) fn windows_system_program(relative: &str) -> Result<PathBuf, String> {
     let root = std::env::var_os("SystemRoot")
         .filter(|root| !root.is_empty())
         .map(PathBuf::from)

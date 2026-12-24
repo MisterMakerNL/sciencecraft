@@ -315,6 +315,7 @@ filter	Installed	Instalirano
 @msg	{name} installed: {version} (this release publishes no checksum, so only its size was checked)	{name} je instaliran: {version} (ovo izdanje ne objavljuje kontrolni zbir, pa je provjerena samo veličina)
 @msg	{name} was removed	{name} je uklonjen
 @msg	{name} is running. Quit it, then try again.	{name} je pokrenut. Zatvorite ga i pokušajte ponovo.
+@msg	{name} didn't close. It may be asking about unsaved work. Close it yourself, then try again.	{name} se nije zatvorio. Možda pita za nesačuvan rad. Zatvorite ga sami, pa pokušajte ponovo.
 @msg	{name} was installed from the {repo} repository or the AUR ({pkg}). Update it with {cmd} or sudo pacman -Syu	{name} je instaliran iz repozitorija {repo} ili AUR-a ({pkg}). Ažurirajte ga pomoću {cmd} ili sudo pacman -Syu
 @msg	{name} was installed from the {repo} repository or the AUR ({pkg}). Update it with your AUR helper (for example: yay -S {pkg}) or sudo pacman -Syu	{name} je instaliran iz repozitorija {repo} ili AUR-a ({pkg}). Ažurirajte ga svojim AUR pomoćnikom (na primjer: yay -S {pkg}) ili sudo pacman -Syu
 @msg	{name} was installed from the AUR ({pkg}). Update it with {cmd}	{name} je instaliran iz AUR-a ({pkg}). Ažurirajte ga pomoću {cmd}
@@ -839,6 +840,10 @@ straincraft	Vinyl, stencil and laser cut studio	Studio za vinil, šablone i lase
 	Moving downloads…	Moving downloads…
 	Change moves the downloads there, into a folder of the launcher's own.	Change moves the downloads there, into a folder of the launcher's own.
 	Moving…	Moving…
+	Close {name}?	Zatvoriti {name}?
+	{name} is open and has to close before ScienceCraft can continue. Save your work in {name} first: unsaved changes may be lost.	{name} je otvoren i mora se zatvoriti prije nego što ScienceCraft može nastaviti. Prvo sačuvajte svoj rad u {name}: nesačuvane promjene mogu biti izgubljene.
+	Close and continue	Zatvori i nastavi
+	Closing the app…	Zatvaranje aplikacije…
 	Installed for all users. Moving it needs the launcher's signed helper, which is not available yet.	Installed for all users. Moving it needs the launcher's signed helper, which is not available yet.
 	The system's installer keeps this copy, so the launcher can't move it.	The system's installer keeps this copy, so the launcher can't move it.
 	Wait until this app's current job has finished.	Wait until this app's current job has finished.

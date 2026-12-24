@@ -98,11 +98,52 @@ impl LauncherUi {
     /// It shows over Settings too: a move starts there, and its message must not wait until
     /// Settings closes (Settings leaves Escape alone while one waits).
     fn job_message_popup(&mut self, ctx: &egui::Context) -> bool {
+        if self.close_popup(ctx) {
+            return true;
+        }
         let Some((app, message)) = self.to_acknowledge.first().cloned() else { return false };
         let title = self.entry(&app).map_or(app.as_str(), |e| e.app.name);
         // The text is part of the id: two messages about one app are two popups.
         if Self::acknowledged(ctx, egui::Id::unique("job_message").with(&message), title, &crate::i18n::msg(&message), None) {
             self.to_acknowledge.remove(0);
+        }
+        true
+    }
+
+    /// Asks whether an open app may be closed, so the request it stopped can go on, and whether there
+    /// was such a question. Escape and a click outside answer no.
+    fn close_popup(&mut self, ctx: &egui::Context) -> bool {
+        let Some((id, then)) = self.to_close.first().cloned() else { return false };
+        let Some(name) = self.entry(&id).map(|e| e.app.name) else {
+            self.to_close.remove(0);
+            return false;
+        };
+        let t = Tokens::get(ctx);
+        let modal = crate::sheet::modal(egui::Id::unique("close_app").with(&id)).frame(crate::sheet::frame(&t).inner_margin(theme::PAD as i8));
+        let (mut agreed, mut answered) = (false, false);
+        let response = modal.show(ctx, |ui| {
+            ui.set_width(440.0f32.min(ctx.content_rect().width() - 80.0));
+            Self::title(ui, crate::icons::app(&id), &fmt(tl!("Close {name}?"), &[("name", name)]), "");
+            let text =
+                tl!("{name} is open and has to close before ScienceCraft can continue. Save your work in {name} first: unsaved changes may be lost.");
+            ui.add(egui::Label::new(RichText::new(fmt(text, &[("name", name)])).color(t.muted)).wrap());
+            ui.add_space(20.0);
+            ui.horizontal(|ui| {
+                ui.with_layout(egui::Layout::right_to_left(egui::Align::Center), |ui| {
+                    agreed = widgets::button(ui, tl!("Close and continue"), Kind::Primary, 160.0).clicked();
+                    answered = widgets::button(ui, tl!("Cancel"), Kind::Secondary, 90.0).clicked();
+                });
+            });
+        });
+        if agreed {
+            // Kept like the request itself, so Resume repeats the version chosen by name.
+            if matches!(then, Command::InstallChosen { .. }) {
+                self.chosen_installs.insert(id.clone(), then.clone());
+            }
+            self.act_command(Command::CloseThen { app: id, then: Box::new(then) });
+        }
+        if agreed || answered || response.should_close() {
+            self.to_close.remove(0);
         }
         true
     }

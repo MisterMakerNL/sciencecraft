@@ -52,14 +52,16 @@ tar = { version = "0.4", default-features = false }
 lzma-rs = { version = "0.3", default-features = false }
 
 [target.'cfg(unix)'.dependencies]
-# Held-directory operations for Nightly, and whether this user may run a file; this exact package is already locked transitively.
-rustix = { version = "=1.1.6", features = ["fs"] }
+# Held-directory operations for Nightly, whether this user may run a file, and asking an app to close; this exact package is already locked transitively.
+rustix = { version = "=1.1.6", features = ["fs", "process"] }
 flate2 = "1"
 tar = { version = "0.4", default-features = false }
 
 [target.'cfg(target_os = "macos")'.dependencies]
 plist = "1"
 objc2-foundation = { version = "0.3", default-features = false, features = ["std", "NSError", "NSFileManager", "NSString", "NSURL"] }
+# Asking an app to quit before it is updated, as its own Quit menu does.
+objc2-app-kit = { version = "0.3.2", default-features = false, features = ["std", "NSRunningApplication", "libc"] }
 
 [target.'cfg(target_os = "windows")'.dependencies]
 winreg = "0.55"

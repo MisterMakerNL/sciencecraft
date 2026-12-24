@@ -514,7 +514,9 @@ impl LauncherUi {
                     JobPhase::Verifying => (None, tl!("Verifying…").to_string()),
                     JobPhase::Queued => (None, tl!("Waiting for another download…").to_string()),
                     JobPhase::Waiting => (None, tl!("Waiting for other installs…").to_string()),
-                    JobPhase::Installing | JobPhase::Removing | JobPhase::Moving => (None, tl!("Installing, then restarting…").to_string()),
+                    JobPhase::Closing | JobPhase::Installing | JobPhase::Removing | JobPhase::Moving => {
+                        (None, tl!("Installing, then restarting…").to_string())
+                    }
                 };
                 // Another app's install can hang on a password prompt: the wait can be called off.
                 if phase == JobPhase::Waiting
@@ -2348,6 +2350,7 @@ impl LauncherUi {
             JobPhase::Verifying => (None, tl!("Verifying checksum…").into(), rgb(entry.app.color)),
             JobPhase::Queued => (None, tl!("Waiting for another download…").into(), rgb(entry.app.color)),
             JobPhase::Waiting => (None, tl!("Waiting for another app…").into(), rgb(entry.app.color)),
+            JobPhase::Closing => (None, tl!("Closing the app…").into(), rgb(entry.app.color)),
             JobPhase::Installing => (None, tl!("Installing…").into(), rgb(entry.app.color)),
             JobPhase::Removing => (None, tl!("Removing…").into(), rgb(entry.app.color)),
             JobPhase::Moving => (None, tl!("Moving…").into(), rgb(entry.app.color)),
@@ -2355,7 +2358,7 @@ impl LauncherUi {
         let downloading = matches!(phase, JobPhase::Downloading { .. } | JobPhase::Reconnecting { .. });
         // A job waiting for its download or for the installer hasn't started it yet, so it can
         // still be called off.
-        let waiting = matches!(phase, JobPhase::Queued | JobPhase::Waiting);
+        let waiting = matches!(phase, JobPhase::Queued | JobPhase::Closing | JobPhase::Waiting);
         // A move can be called off while it copies; the backend ignores it once the app has
         // been switched to the new folder. It cannot be paused.
         let moving = matches!(phase, JobPhase::Moving);

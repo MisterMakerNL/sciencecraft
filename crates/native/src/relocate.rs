@@ -178,7 +178,7 @@ pub fn move_install(
         _ => return Err(format!("{} wasn't installed as the launcher's own files, so it can't be moved from here.", app.name)),
     };
     if crate::process::is_running(&record.path) {
-        return Err(format!("{} is running. Quit it, then try again.", app.name));
+        return Err(crate::process::still_running(app));
     }
     #[cfg(windows)]
     {

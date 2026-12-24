@@ -16,6 +16,7 @@ pub mod backend;
 pub mod cache_gate;
 #[cfg(any(windows, test))]
 mod claude_desktop;
+mod close_app;
 pub mod desktop_entry;
 pub mod detect;
 mod download_counts;

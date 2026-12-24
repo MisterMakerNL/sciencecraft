@@ -74,6 +74,13 @@ pub enum Command {
     Uninstall {
         app: String,
     },
+    /// Close `app`, which the person agreed to when [`Event::StillRunning`] asked, then send `then`,
+    /// the request that stopped because the app was open. The app is asked to close, not forced; when
+    /// it stays open nothing else happens and the job ends with an error.
+    CloseThen {
+        app: String,
+        then: Box<Command>,
+    },
     /// Move an installed copy the launcher owns into `folder`, keeping the app usable if the
     /// move stops part way. Refused for a copy the system's installer or a package manager owns.
     Move {
@@ -266,6 +273,8 @@ pub enum JobPhase {
     Verifying,
     /// Another app is downloading; this one's download starts when its turn comes.
     Queued,
+    /// Waiting for the app itself to close; it may be asking about unsaved work.
+    Closing,
     /// The system's installer is busy with another app; this one goes next.
     Waiting,
     /// Waiting on the OS installer (MSI) or copying files.
@@ -430,6 +439,12 @@ pub enum Event {
     Occupied {
         app: String,
         path: String,
+    },
+    /// `then` stopped before changing anything because `app` is open. `Command::CloseThen` closes the
+    /// app and sends it again. Followed by the job's [`Event::JobFinished`].
+    StillRunning {
+        app: String,
+        then: Command,
     },
     /// Going back from the installed `installed` (a version with no release of its own) to
     /// `chosen` stopped before changing anything: if it fails, only `fallback` can be put back, a

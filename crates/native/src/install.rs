@@ -260,7 +260,7 @@ fn install_at_with_profile(
         && inst.source.launcher_can_update()
         && process::is_running(Path::new(&inst.location))
     {
-        return Err(format!("{} is running. Quit it, then try again.", app.name));
+        return Err(crate::process::still_running(app));
     }
     if kind == PackageKind::Flatpak
         && let Some(installed) = existing.filter(|installed| installed.source == InstallSource::Flatpak && installed.externally_managed)
@@ -1149,7 +1149,7 @@ pub fn uninstall(
         InstallSource::MacApp | InstallSource::Msi | InstallSource::AppImage | InstallSource::Launcher | InstallSource::FreeBsdPkg
     ) && process::is_running(&path)
     {
-        return Err(format!("{} is running. Quit it, then try again.", app.name));
+        return Err(crate::process::still_running(app));
     }
     match installed.source {
         #[cfg(windows)]
@@ -3282,7 +3282,7 @@ pub mod windows {
         let mut check = || {
             msi_move::still(app.name, install, listed().as_ref())?;
             if install.exe.as_deref().is_some_and(process::is_running) {
-                return Err(format!("{} is running. Quit it, then try again.", app.name));
+                return Err(crate::process::still_running(app));
             }
             if !msi.is_file() {
                 return Err(format!("The installer of {} is no longer in the downloads folder.", app.name));

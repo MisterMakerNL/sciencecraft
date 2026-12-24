@@ -224,7 +224,7 @@ impl LauncherUi {
         let phase = entry.job?;
         let downloading = matches!(phase, JobPhase::Downloading { .. } | JobPhase::Reconnecting { .. });
         // Waiting for a turn has not started the job, so it can still be called off.
-        let cancellable = downloading || matches!(phase, JobPhase::Queued | JobPhase::Waiting);
+        let cancellable = downloading || matches!(phase, JobPhase::Queued | JobPhase::Closing | JobPhase::Waiting);
         if downloading && widgets::button(ui, tl!("Pause"), Kind::Secondary, 90.0).on_hover_text(tl!("Pause download")).clicked() {
             self.act_command(Command::Pause { app: id.to_string() });
         }
@@ -247,6 +247,7 @@ impl LauncherUi {
             JobPhase::Verifying => tl!("Verifying checksum…").to_owned(),
             JobPhase::Queued => tl!("Waiting for another download…").to_owned(),
             JobPhase::Waiting => tl!("Waiting for another app…").to_owned(),
+            JobPhase::Closing => tl!("Closing the app…").to_owned(),
             JobPhase::Installing => tl!("Installing…").to_owned(),
             JobPhase::Removing => tl!("Removing…").to_owned(),
             JobPhase::Moving => tl!("Moving…").to_owned(),

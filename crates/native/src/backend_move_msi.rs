@@ -101,7 +101,7 @@ pub(super) fn run(
         return Err(format!("{} changed since the launcher last looked at it. Nothing was changed. Try the move again.", app.name));
     }
     if crate::process::is_running(exe) {
-        return Err(format!("{} is running. Quit it, then try again.", app.name));
+        return Err(crate::process::still_running(app));
     }
     // The old copy is removed before the new one goes in, so on one disk it makes its own room.
     if !crate::storage::same_disk(from, picked) && crate::storage::disk_space(picked).is_some_and(|(free, _)| free < crate::storage::tree_size(from))

@@ -648,7 +648,7 @@ pub(crate) fn remove(
                 }
                 _ => {
                     if crate::process::is_running(&record.path) {
-                        return Err(format!("{} is running. Quit it, then try again.", app.name));
+                        return Err(crate::process::still_running(app));
                     }
                     let installed = installed_from_linux_system(adapter, record)?;
                     crate::install::linux::remove_package(app, &installed, stop, &mut |_| {})
@@ -660,7 +660,7 @@ pub(crate) fn remove(
     owned_installation(app, record, paths, platform)?;
     stop.check()?;
     if crate::process::is_running(&record.path) {
-        return Err(format!("{} is running. Quit it, then try again.", app.name));
+        return Err(crate::process::still_running(app));
     }
     crate::nightly_transaction::remove(lease, record, commit, &mut |_| Ok(()))
 }

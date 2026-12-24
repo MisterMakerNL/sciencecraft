@@ -175,6 +175,7 @@ fn nightly_job_progress(phase: JobPhase) -> (Option<f32>, String) {
         JobPhase::Verifying => (None, tl!("Verifying…").to_string()),
         JobPhase::Queued => (None, tl!("Waiting for another download…").to_string()),
         JobPhase::Waiting => (None, tl!("Waiting for other installs…").to_string()),
+        JobPhase::Closing => (None, tl!("Closing the app…").to_string()),
         JobPhase::Installing => (None, tl!("Installing…").to_string()),
         JobPhase::Removing => (None, tl!("Removing…").to_string()),
         JobPhase::Moving => (None, tl!("Moving…").to_string()),

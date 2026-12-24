@@ -359,6 +359,9 @@ pub struct LauncherUi {
     pub(crate) alerts: Vec<sciencecraft_launcher_core::notices::Notice>,
     /// Messages from jobs (app id, text) that stay as popups until acknowledged, oldest first.
     pub(crate) to_acknowledge: Vec<(String, String)>,
+    /// Requests that stopped because their app is open, each waiting for the answer whether the app
+    /// may be closed. Shown one at a time, over whatever is on screen.
+    pub(crate) to_close: Vec<(String, Command)>,
     pub(crate) extensions: crate::extensions::Extensions,
     pub(crate) search: String,
     pub(crate) search_open: bool,
@@ -558,6 +561,7 @@ impl LauncherUi {
             bell_new: std::collections::BTreeSet::new(),
             alerts: Vec::new(),
             to_acknowledge: Vec::new(),
+            to_close: Vec::new(),
             extensions: Default::default(),
             search: String::new(),
             search_open: false,
@@ -1236,6 +1240,11 @@ impl LauncherUi {
                 self.dialog = Some(Dialog::Replace { app, path });
                 false
             }
+            Event::StillRunning { app, then } => {
+                self.to_close.retain(|(waiting, _)| *waiting != app);
+                self.to_close.push((app, then));
+                false
+            }
             Event::GoBackFallback { app, installed, chosen, fallback } => {
                 self.dialog = Some(Dialog::GoBackFallback { app, installed, chosen, fallback });
                 false
@@ -1303,6 +1312,8 @@ impl LauncherUi {
         } else if let Some(e) = self.entry_mut(&app) {
             e.job = Some(phase);
             e.interrupted = false;
+            // Something newer is under way for this app: the question is out of date.
+            self.to_close.retain(|(waiting, _)| *waiting != app);
         }
     }
 
@@ -1333,11 +1344,15 @@ impl LauncherUi {
             Err(e) if e == CANCELLED && matches!(last, Some(JobPhase::Waiting | JobPhase::Removing)) => {
                 self.toast(tl!("Uninstall canceled"), false);
             }
+            // The person called off the wait for the app to close.
+            Err(e) if e == CANCELLED && last == Some(JobPhase::Closing) => {}
             Err(e) if e == CANCELLED => self.toast(tl!("Download canceled"), false),
             Err(e) if e == INSTALL_CANCELLED && kept => {
                 self.toast(tl!("Install canceled. The download is kept for the next try."), false);
             }
             Err(e) if e == INSTALL_CANCELLED => self.toast(tl!("Install canceled"), false),
+            // The question whether the app may be closed says it all.
+            Err(_) if self.to_close.iter().any(|(waiting, _)| *waiting == app) => {}
             // The Replace dialog, or the question about going back, says it all.
             Err(_) if matches!(&self.dialog, Some(Dialog::Replace { app: a, .. } | Dialog::GoBackFallback { app: a, .. }) if *a == app) => {}
             Err(e) => self.toast(e, true),
@@ -1655,6 +1670,7 @@ impl LauncherUi {
                             && !self.popup_open_before
                             // A job's message is drawn over Settings; Escape leaves both.
                             && self.to_acknowledge.is_empty()
+                            && self.to_close.is_empty()
                             && !egui::Popup::is_any_open(&ctx)
                             && ctx.input_mut(|i| i.consume_key(egui::Modifiers::NONE, egui::Key::Escape)))
                     {

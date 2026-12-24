@@ -6400,6 +6400,28 @@ fn an_occupied_folder_asks_before_replacing_it() {
     assert!(h.query_by_label("Replace").is_none());
 }
 
+/// The request that found the app open goes on once the person agrees, and is dropped when not.
+#[test]
+fn an_open_app_asks_before_it_is_closed() {
+    let update = Command::Install { app: "photoncraft".into() };
+    let running = "PhotonCraft is running. Quit it, then try again.";
+    for agree in [true, false] {
+        let mut ev = events();
+        ev.push(Event::StillRunning { app: "photoncraft".into(), then: update.clone() });
+        ev.push(Event::JobFinished { app: "photoncraft".into(), result: Err(running.into()) });
+        let (mut h, sent) = harness_with(ev, ViewMode::Grid, egui::Theme::Dark, true, 1.0);
+        h.run_steps(6);
+        h.get_by_label("Close PhotonCraft?");
+        assert!(h.query_by_label(running).is_none(), "the question replaces the error");
+        sent.borrow_mut().clear();
+        h.get_by_label(if agree { "Close and continue" } else { "Cancel" }).click();
+        h.run_steps(2);
+        let expected = agree.then(|| Command::CloseThen { app: "photoncraft".into(), then: Box::new(update.clone()) });
+        assert_eq!(*sent.borrow(), Vec::from_iter(expected));
+        assert!(h.query_by_label("Close PhotonCraft?").is_none());
+    }
+}
+
 #[test]
 fn an_app_not_installed_has_a_grey_icon_before_and_after_hover() {
     let (mut h, _) = harness(ViewMode::Grid, egui::Theme::Dark, true);

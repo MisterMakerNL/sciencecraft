@@ -6192,6 +6192,7 @@ dependencies = [
  "log",
  "lzma-rs",
  "mslnk",
+ "objc2-app-kit 0.3.2",
  "objc2-foundation 0.3.2",
  "plist",
  "rustix 1.1.6",

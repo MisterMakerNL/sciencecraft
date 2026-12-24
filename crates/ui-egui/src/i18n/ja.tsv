@@ -369,6 +369,7 @@ filter	Installed	インストール済み
 @msg	{name} installed: {version} (this release publishes no checksum, so only its size was checked)	{name} をインストールしました: {version}（このリリースはチェックサムを公開していないため、サイズのみ確認しました）
 @msg	{name} was removed	{name} をアンインストールしました
 @msg	{name} is running. Quit it, then try again.	{name} が実行中です。終了してから再試行してください。
+@msg	{name} didn't close. It may be asking about unsaved work. Close it yourself, then try again.	{name} が閉じませんでした。保存していない作業について確認を求めている可能性があります。ご自分で閉じてから、もう一度お試しください。
 @msg	{name} was installed from the {repo} repository or the AUR ({pkg}). Update it with {cmd} or sudo pacman -Syu	{name} は {repo} リポジトリまたは AUR からインストールされています ({pkg})。{cmd} または sudo pacman -Syu で更新してください。
 @msg	{name} was installed from the {repo} repository or the AUR ({pkg}). Update it with your AUR helper (for example: yay -S {pkg}) or sudo pacman -Syu	{name} は {repo} リポジトリまたは AUR からインストールされています ({pkg})。AUR ヘルパー (例: yay -S {pkg}) または sudo pacman -Syu で更新してください。
 @msg	{name} was installed from the AUR ({pkg}). Update it with {cmd}	{name} は AUR からインストールされています ({pkg})。{cmd} で更新してください。
@@ -868,6 +869,10 @@ straincraft	Vinyl, stencil and laser cut studio	ビニール・ステンシル�
 	Moving downloads…	Moving downloads…
 	Change moves the downloads there, into a folder of the launcher's own.	Change moves the downloads there, into a folder of the launcher's own.
 	Moving…	Moving…
+	Close {name}?	{name} を閉じますか？
+	{name} is open and has to close before ScienceCraft can continue. Save your work in {name} first: unsaved changes may be lost.	{name} が開いています。ScienceCraft が続行するには閉じる必要があります。先に {name} で作業を保存してください。保存していない変更は失われることがあります。
+	Close and continue	閉じて続行
+	Closing the app…	アプリを閉じています…
 	Installed for all users. Moving it needs the launcher's signed helper, which is not available yet.	Installed for all users. Moving it needs the launcher's signed helper, which is not available yet.
 	The system's installer keeps this copy, so the launcher can't move it.	The system's installer keeps this copy, so the launcher can't move it.
 	Wait until this app's current job has finished.	Wait until this app's current job has finished.
