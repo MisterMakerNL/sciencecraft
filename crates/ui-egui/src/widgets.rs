@@ -1077,6 +1077,26 @@ pub fn glyph_button(ui: &mut Ui, glyph: Glyph, tip: &str) -> Response {
     resp.on_hover_text(tip).on_hover_cursor(egui::CursorIcon::PointingHand)
 }
 
+/// An outlined button, `side` square, with a globe; inverts on hover like [`glyph_button`].
+pub(crate) fn globe_button(ui: &mut Ui, side: f32, tip: &str) -> Response {
+    let t = Tokens::get(ui.ctx());
+    let (rect, resp) = ui.allocate_exact_size(vec2(side, side), Sense::click());
+    let hovered = resp.hovered();
+    let corner = shape::corner(t.shape.control, rect);
+    if hovered {
+        ui.painter().rect_filled(rect, corner, t.invert_bg);
+    } else {
+        ui.painter().rect_stroke(rect, corner, t.hairline(), egui::StrokeKind::Inside);
+    }
+    if let Some(globe) = crate::icons::social("Website") {
+        let ink = if hovered { t.invert_fg } else { t.muted };
+        egui::Image::new(globe).tint(ink).paint_at(ui, Rect::from_center_size(rect.center(), vec2(16.0, 16.0)));
+    }
+    paint_focus(ui, &resp, &t);
+    resp.widget_info(|| egui::WidgetInfo::labeled(egui::Role::Button, true, tip));
+    resp.on_hover_text(tip).on_hover_cursor(egui::CursorIcon::PointingHand)
+}
+
 /// Tabler pin toggle: a solid pin head marks the pinned state, with accent ink and border.
 pub fn pin_button(ui: &mut Ui, pinned: bool, tip: &str) -> Response {
     let t = Tokens::get(ui.ctx());

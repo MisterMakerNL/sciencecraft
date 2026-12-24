@@ -89,8 +89,8 @@ Electrical engineering (PCBCraft, OpenECraft, KiCad, KoperCAD), Architecture (In
 Maps and GIS (RustGIS), Visualization
 (Blender, Bonsai, Bonsai Viewer) and General (CADCraft, OpenCADStudio). An app can be in more than one group.
 
-SolidCraft, FieldCraft, PCBCraft, OpenECraft, cadrs, RustGIS and OpenCADStudio also run in a browser: their details page
-and menu have **Open in browser**. Blender publishes its builds on its own download server instead of GitHub, so ScienceCraft reads
+SolidCraft, FieldCraft, PCBCraft, OpenECraft, cadrs, RustGIS and OpenCADStudio also run in a browser: until
+they are installed, a globe button beside **Install** opens that version, and their details page and menu have **Open in browser**. Blender publishes its builds on its own download server instead of GitHub, so ScienceCraft reads
 https://download.blender.org/release/ for the newest version and installs its portable `.zip`
 (Blender's installer is for all users and needs an administrator), checked against the `.sha256`
 file Blender publishes beside it.

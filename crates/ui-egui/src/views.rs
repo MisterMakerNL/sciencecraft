@@ -92,6 +92,22 @@ enum Primary {
     Unavailable(&'static str),
 }
 
+/// The hosted web version of an app that isn't installed, offered beside Install. An installed app
+/// has it in its `⋯` menu and on its details page.
+fn web_app(entry: &AppEntry, status: &AppStatus) -> Option<&'static str> {
+    entry.app.web_app.filter(|_| !status.is_installed())
+}
+
+/// A globe button, `side` square, that opens [`web_app`]; nothing for an app without one. Its name
+/// says which app, as many cards show one.
+fn web_app_button(ui: &mut Ui, entry: &AppEntry, status: &AppStatus, side: f32) {
+    let Some(url) = web_app(entry, status) else { return };
+    let name = format!("{}: {}", tl!("Open in browser"), entry.app.name);
+    if widgets::globe_button(ui, side, &name).clicked() {
+        widgets::open_external_link(ui.ctx(), url);
+    }
+}
+
 /// Where an app's actions are drawn.
 #[derive(Clone, Copy, Debug, PartialEq, Eq)]
 pub(crate) enum Place {
@@ -1674,6 +1690,7 @@ impl LauncherUi {
     /// free after the button, for what a card draws there (a Classic card's Pin and menu).
     fn info_then_primary(&mut self, actions: &mut Ui, entry: &AppEntry, id: &str, status: &AppStatus, action_h: f32, keep: f32) {
         let t = Tokens::get(actions.ctx());
+        let keep = keep + web_app(entry, status).map_or(0.0, |_| action_h + actions.spacing().item_spacing.x);
         // The lifetime total helps someone choose an app, so it sits with the download
         // size on cards not yet installed, and stands alone when no size is known.
         // "Available to install" is gone: the Install button already says it
@@ -1713,6 +1730,7 @@ impl LauncherUi {
         }
         let width = (actions.available_width() - keep).max(0.0);
         self.primary_button(actions, entry, id, status, width, Place::Card);
+        web_app_button(actions, entry, status, action_h);
     }
 
     fn transfer_edge(painter: &egui::Painter, rect: Rect, entry: &AppEntry, t: &Tokens) {
@@ -1949,7 +1967,11 @@ impl LauncherUi {
                                                     Primary::Unavailable(label) => widgets::button_width(ui, label, open_w),
                                                     _ => open_w,
                                                 };
-                                                ui.add_space((update_w + 8.0 + open_w - button_width).max(0.0));
+                                                // The web version's button takes the end of the update's empty place.
+                                                let side = crate::density::table_control_h(ui);
+                                                let web_w = web_app(&entry, &status).map_or(0.0, |_| side + 8.0);
+                                                ui.add_space((update_w + 8.0 + open_w - button_width - web_w).max(0.0));
+                                                web_app_button(ui, &entry, &status, side);
                                             }
                                             if let Primary::Unavailable(label) = action {
                                                 ui.add_enabled_ui(false, |ui| {
@@ -2149,6 +2171,9 @@ impl LauncherUi {
         }
         let squares = 1.0 + if show_pin { 1.0 } else { 0.0 };
         let main_w = (width - squares * (crate::density::control_h(ui) + gap)).max(120.0);
+        // The web version's button, where the main button keeps its least width beside it.
+        let web_w = crate::density::control_h(ui) + gap;
+        let show_web = web_app(entry, status).is_some() && main_w - web_w >= 120.0;
         if entry.job.is_some() {
             self.job_actions(ui, entry, &id, main_w, width);
             return;
@@ -2156,7 +2181,10 @@ impl LauncherUi {
         if self.paused_actions(ui, entry, status, width, place.links_in_menu(), place.allows_reorder()) {
             return;
         }
-        self.primary_button(ui, entry, &id, status, main_w, place);
+        self.primary_button(ui, entry, &id, status, if show_web { main_w - web_w } else { main_w }, place);
+        if show_web {
+            web_app_button(ui, entry, status, crate::density::control_h(ui));
+        }
         if show_pin {
             self.pin_toggle_button(ui, entry);
         }
@@ -2204,6 +2232,12 @@ impl LauncherUi {
             return;
         }
         self.primary_button(ui, entry, id, status, 117.0, Place::Details);
+        // There is room for words here, unlike on a card.
+        if let Some(url) = web_app(entry, status)
+            && widgets::button(ui, tl!("Open in browser"), Kind::Secondary, 117.0).on_hover_text(url).clicked()
+        {
+            widgets::open_external_link(ui.ctx(), url);
+        }
     }
 
     /// Cancel an in-progress pin reorder (Escape), restoring the pinned order from drag start

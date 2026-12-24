@@ -3518,6 +3518,27 @@ fn all_opened(h: &mut Harness<'_, Option<LauncherUi>>, label: &str) -> Vec<Strin
 }
 
 #[test]
+/// An app with a web version offers it beside Install, in the cards and in the table; an installed
+/// app keeps it in its menu.
+fn the_web_version_is_offered_beside_install() {
+    for view in [ViewMode::Grid, ViewMode::Table] {
+        let (mut h, _) = harness(view, egui::Theme::Dark, true);
+        // Tall enough to show every row, so each button can be clicked where it is.
+        h.set_size(egui::vec2(1180.0, 6000.0));
+        h.run_steps(6);
+        let mut offered = 0;
+        for app in sciencecraft_launcher_core::hosted_catalog::apps() {
+            let label = format!("Open in browser: {}", app.name);
+            if h.query_by_label(&label).is_some() {
+                assert_eq!(click_opens(&mut h, &label).as_deref(), app.web_app, "{}", app.name);
+                offered += 1;
+            }
+        }
+        assert!(offered > 0, "no web version is offered in {view:?}");
+    }
+}
+
+#[test]
 /// Settings community/social links and card menu links open their expected pages.
 fn links_open_the_right_pages() {
     let (mut h, _) = harness(ViewMode::Grid, egui::Theme::Dark, true);
