@@ -20,7 +20,7 @@
 </p>
 
 > [!IMPORTANT]
-> **Status: early (v0.1.5).** Get your file from the
+> **Status: early (v0.1.6).** Get your file from the
 > [latest release](https://github.com/MisterMakerNL/sciencecraft/releases/latest): the `.msi`
 > installer or portable `.zip` for Windows, the `.dmg` for macOS, the `.AppImage`, `.deb` or `.rpm`
 > for Linux. The builds aren't code-signed yet, so Windows may warn about an unknown publisher
