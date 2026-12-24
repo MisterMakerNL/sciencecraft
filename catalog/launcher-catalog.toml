@@ -18,7 +18,7 @@
 #                 Without `mac_team` the launcher opens an installed Mac copy but installs none.
 #   desktop_categories, startup_wm_class   Linux menu integration
 #   groups        the tabs it is listed under: mechanical, simulation, manufacturing, electrical,
-#                 architecture, visualization, general (crates/core/src/catalog.rs GROUPS); one or more
+#                 architecture, geospatial, visualization, general (crates/core/src/catalog.rs GROUPS); one or more
 #   section       the page it is on: science (the default), office, business or tool
 #   web_app       the https address of its hosted web version, when it has one ("Open in browser")
 #   download_page the publisher's own download page, for an app whose builds aren't GitHub release
@@ -309,6 +309,40 @@ title = "Opens .skp"
 text = "Bring in existing .skp models."
 
 [[apps]]
+id = "bimcraft"
+icon_url = "https://sciencecraft.invalid/launcher-app-icons/bimcraft-28cf8252a9eaf11b9c753c8194b1f5220e7eb90ddfffe67c493b054779e7f242.png"
+icon_sha256 = "28cf8252a9eaf11b9c753c8194b1f5220e7eb90ddfffe67c493b054779e7f242"
+name = "BIMCraft"
+tagline = "Building models, drawings and schedules"
+color = [31, 157, 127]
+ink_light = [16, 100, 80]
+ink_dark = [120, 214, 188]
+repo = "IPedrax/BIMCraft"
+kind = "community"
+publisher = "IPedrax"
+bundle = "io.github.ipedrax.bimcraft"
+msi_publisher = "IPedrax"
+desktop_categories = ["Graphics", "Engineering"]
+startup_wm_class = "io.github.ipedrax.bimcraft"
+remote_icon_url = "https://raw.githubusercontent.com/IPedrax/BIMCraft/77029ecb9920936185e4aba80e11880d421b6b5c/assets/app-icon/bimcraft-256.png"
+remote_icon_sha256 = "91363e6c80d2e0d72b532c651017401061d14c38d852aa552383085488488e8c"
+groups = ["architecture"]
+
+[apps.details]
+headline = "Model a building once, and take the drawings from it."
+about = "Open-source building information modelling by IPedrax: walls, floors, roofs, rooms and stairs that know about each other, with plans, sections, sheets and a 3D view from the same model. It is in early development. AI agents can drive it too."
+platforms = "macOS, Windows, Linux"
+[[apps.details.features]]
+title = "One building model"
+text = "Move a wall and its doors, rooms and areas follow."
+[[apps.details.features]]
+title = "Drawings from the model"
+text = "Plans, sections, elevations, schedules and sheets stay up to date."
+[[apps.details.features]]
+title = "IFC in and out"
+text = "Exchange models with other building software in the open IFC format."
+
+[[apps]]
 id = "opencadstudio"
 icon_url = "https://sciencecraft.invalid/launcher-app-icons/opencadstudio-ca7265c062f07506cae8af35e59e3a23830e47e72b6d75a5d568c375f5e0e3ea.png"
 icon_sha256 = "ca7265c062f07506cae8af35e59e3a23830e47e72b6d75a5d568c375f5e0e3ea"
@@ -477,6 +511,41 @@ title = "Desktop and web"
 text = "Runs natively and in the browser."
 
 [[apps]]
+id = "rustgis"
+icon_url = "https://sciencecraft.invalid/launcher-app-icons/rustgis-52fe0d5aa9eb45dde97ae301ec96cc1c8eeec199a319ec39e02561e83abfab90.png"
+icon_sha256 = "52fe0d5aa9eb45dde97ae301ec96cc1c8eeec199a319ec39e02561e83abfab90"
+name = "RustGIS"
+tagline = "Maps and geographic data analysis"
+color = [184, 74, 44]
+ink_light = [150, 56, 30]
+ink_dark = [245, 166, 136]
+repo = "opengeos/RustGIS"
+kind = "community"
+publisher = "Open Geospatial Solutions"
+site = "https://rustgis.app"
+bundle = "org.rustgis.RustGIS"
+msi_publisher = "Open Geospatial Solutions"
+mac_team = "Z6ABKZWLA7"
+desktop_categories = ["Science", "Geography"]
+startup_wm_class = "org.rustgis.RustGIS"
+groups = ["geospatial"]
+web_app = "https://web.rustgis.app"
+
+[apps.details]
+headline = "Make maps and study what is on them."
+about = "An open-source geographic information system by Open Geospatial Solutions: open map layers, satellite images and elevation data, style and analyse them, and lay out maps to print or share. Also runs in the browser and can be driven by AI agents."
+platforms = "macOS, Windows, Linux, web"
+[[apps.details.features]]
+title = "Many data formats"
+text = "GeoJSON, Shapefile, GeoPackage, GeoTIFF, CSV, point clouds and web map services."
+[[apps.details.features]]
+title = "Analysis"
+text = "Buffers, overlays, terrain and more than a thousand other tools."
+[[apps.details.features]]
+title = "Maps to share"
+text = "Page layouts with legends and scale bars, 3D globes and PDF export."
+
+[[apps]]
 id = "blender"
 icon_url = "https://sciencecraft.invalid/launcher-app-icons/blender-249b124198fedf471a423293a652a29bf49b79a906752838b5a1e9e3c64c2b2c.png"
 icon_sha256 = "249b124198fedf471a423293a652a29bf49b79a906752838b5a1e9e3c64c2b2c"
@@ -494,6 +563,9 @@ release_index = "https://download.blender.org/release/"
 portable_only = true
 desktop_categories = ["Graphics", "3DGraphics"]
 startup_wm_class = "blender"
+# From 4.2.0: GitHub has only Git LFS pointers for the pictures of the newest releases.
+remote_icon_url = "https://raw.githubusercontent.com/blender/blender/a51f293548adba0dda086f5771401e8d8ab66227/release/windows/msix/Assets/Square44x44Logo.targetsize-256.png"
+remote_icon_sha256 = "b3a443ecc60c25c6e7310bf41fc4227754e5e8f3bb9fb074a547bb85677dee49"
 groups = ["visualization"]
 
 [apps.details]
@@ -509,35 +581,6 @@ text = "Realistic and real-time renders of your models."
 [[apps.details.features]]
 title = "Add-ons"
 text = "Extend it with add-ons such as Bonsai for BIM."
-
-[[apps]]
-id = "bonsai"
-icon_url = "https://sciencecraft.invalid/launcher-app-icons/bonsai-626e351ab66659d74381ea0336b32a7a9a92bb30b14c8caff0b927d262cb2020.png"
-icon_sha256 = "626e351ab66659d74381ea0336b32a7a9a92bb30b14c8caff0b927d262cb2020"
-name = "Bonsai"
-tagline = "BIM add-on for Blender, from IfcOpenShell"
-color = [52, 120, 90]
-ink_light = [30, 85, 60]
-ink_dark = [130, 205, 170]
-repo = "IfcOpenShell/IfcOpenShell"
-kind = "community"
-publisher = "IfcOpenShell contributors"
-site = "https://bonsaibim.org"
-download_page = "https://docs.bonsaibim.org/quickstart/installation.html"
-desktop_categories = ["Graphics", "Engineering"]
-startup_wm_class = "bonsai"
-groups = ["architecture", "visualization"]
-
-[apps.details]
-headline = "Open BIM inside Blender."
-about = "Bonsai adds BIM authoring to Blender: create, edit and save building models in the open IFC format. It is a Blender add-on, installed from inside Blender, so ScienceCraft links to its installation guide."
-platforms = "macOS, Windows, Linux (in Blender)"
-[[apps.details.features]]
-title = "IFC models"
-text = "Create, edit and save building models in the open IFC format."
-[[apps.details.features]]
-title = "In Blender"
-text = "Works inside Blender, with its modelling and rendering."
 
 [[apps]]
 id = "bonsai-viewer"
