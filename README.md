@@ -72,22 +72,24 @@ Every app is reviewed before it is added. Each is made by its own publisher, und
 | [OpenECraft](https://github.com/nilres/OpenECraft) | Electrical schematics and control panels | OpenECraft contributors | Installer (.exe) |
 | [KiCad](https://github.com/KiCad/kicad-source-mirror) | Schematics and circuit board layout | KiCad | Installer (.exe), for your account only |
 | [KoperCAD](https://github.com/Herepiggypiggypiggy/KoperCad) | Electrical cabinet design (beta) | KoperCAD | Link to its releases (test builds only) |
+| [RustGIS](https://github.com/opengeos/RustGIS) | Maps and geographic data analysis | Open Geospatial Solutions | Installer (.msi) |
 | [Blender](https://github.com/blender/blender) | 3D modelling, rendering and animation | Blender Foundation | Portable (.zip), from download.blender.org |
 | [Bonsai](https://bonsaibim.org) | BIM add-on for Blender, from IfcOpenShell | IfcOpenShell contributors | Link to its install guide (installed inside Blender) |
 | [Bonsai Viewer](https://github.com/IfcOpenShell/IfcOpenShell) | Stand-alone IFC model viewer, from IfcOpenShell | IfcOpenShell contributors | Link to its releases (its program carries no version, see below) |
 
 On Windows, an app's own installer (`.msi`, or a `setup.exe` made with Inno Setup or NSIS, run
 silently) comes first, then its portable build. On Linux, ScienceCraft installs the apps' AppImages, `.deb` or `.rpm` packages where they publish
-them. On macOS it installs only builds whose signature it can check, which for now means SolidCraft;
+them. On macOS it installs only builds whose signature it can check, which for now means SolidCraft and RustGIS;
 for the others it opens an installed copy and links to the releases.
 
 ScienceCraft has four pages: **Science apps** (the table above), **Office apps**, **Business
 apps** and **Tools** (smaller utilities). Science apps are grouped in tabs: Mechanical engineering
 (SolidCraft, Mitcad, InventCraft, cadrs), Simulation (FieldCraft), Manufacturing (CamCraft, Mitcad),
-Electrical engineering (PCBCraft, OpenECraft, KiCad, KoperCAD), Architecture (IngeTrazo, BIMCraft, Bonsai, Bonsai Viewer), Visualization
+Electrical engineering (PCBCraft, OpenECraft, KiCad, KoperCAD), Architecture (IngeTrazo, BIMCraft, Bonsai, Bonsai Viewer),
+Maps and GIS (RustGIS), Visualization
 (Blender, Bonsai, Bonsai Viewer) and General (CADCraft, OpenCADStudio). An app can be in more than one group.
 
-SolidCraft, FieldCraft, PCBCraft, OpenECraft, cadrs and OpenCADStudio also run in a browser: their details page
+SolidCraft, FieldCraft, PCBCraft, OpenECraft, cadrs, RustGIS and OpenCADStudio also run in a browser: their details page
 and menu have **Open in browser**. Blender publishes its builds on its own download server instead of GitHub, so ScienceCraft reads
 https://download.blender.org/release/ for the newest version and installs its portable `.zip`
 (Blender's installer is for all users and needs an administrator), checked against the `.sha256`
@@ -146,7 +148,7 @@ portable build isn't installed. Apps already installed keep their format.
 
 | | Portable builds |
 |---|---|
-| Windows | `.zip`, `.tar.xz` or a single `.exe`: SolidCraft, FieldCraft, PCBCraft, OpenECraft, CamCraft, Mitcad, cadrs, IngeTrazo, BIMCraft, InventCraft and OpenCADStudio |
+| Windows | `.zip`, `.tar.xz` or a single `.exe`: SolidCraft, FieldCraft, PCBCraft, OpenECraft, CamCraft, Mitcad, cadrs, IngeTrazo, BIMCraft, RustGIS, InventCraft and OpenCADStudio |
 | Linux | AppImages, from every app that publishes one |
 | macOS, FreeBSD | not yet: the switch is hidden there |
 

@@ -303,7 +303,9 @@ fn parse_craft_asset_name(name: &str, stems: &[&str]) -> Option<AssetName> {
             if crate::version::parse(version).is_none() || !version.starts_with(|c: char| c.is_ascii_digit()) {
                 continue;
             }
-            return Some(AssetName { stem: (*stem).to_string(), version: version.to_string(), token: format!("{os}-{arch}"), kind });
+            // RustGIS names its Windows builds like the others, but for the processor: `windows-x86_64`.
+            let token = other_token(os, arch).filter(|_| os == "windows").unwrap_or_else(|| format!("{os}-{arch}"));
+            return Some(AssetName { stem: (*stem).to_string(), version: version.to_string(), token, kind });
         }
         if let Some(rest) = strip_stem_prefix(base, stem, '_') {
             // Studio / Tauri format: <version>_<arch>[_<locale>] where <arch> may be `x86_64`.
@@ -1132,6 +1134,38 @@ mod tests {
         let windows = Platform { os: Os::Windows, arch: Arch::X64 };
         assert_eq!(pick_asset(&both, &["cadrs"], windows, windows.default_kinds()).map(|(_, kind)| kind), Some(PackageKind::PortableZip));
         assert_eq!(build_kind("kicad-x86_64.exe", &["kicad"]), None, "no version");
+    }
+
+    /// RustGIS publishes its command line tool, agent bundles, Python wheels and phone apps beside the app.
+    #[test]
+    fn only_rustgis_itself_is_picked_from_its_mixed_release() {
+        let gis = release(&[
+            "rustgis-0.12.0-1.x86_64.rpm",
+            "RustGIS-0.12.0-android-arm64.apk",
+            "rustgis-0.12.0-cp312-abi3-win_amd64.whl",
+            "RustGIS-0.12.0-linux-x86_64.AppImage",
+            "RustGIS-0.12.0-macos-aarch64.dmg",
+            "RustGIS-0.12.0-macos-x86_64.dmg",
+            "RustGIS-0.12.0-web.zip",
+            "RustGIS-0.12.0-windows-aarch64-setup.exe",
+            "RustGIS-0.12.0-windows-aarch64.msi",
+            "RustGIS-0.12.0-windows-x86_64-portable.zip",
+            "RustGIS-0.12.0-windows-x86_64-setup.exe",
+            "RustGIS-0.12.0-windows-x86_64.msi",
+            "rustgis-0.12.0.tar.gz",
+            "rustgis-cli-0.12.0-macos-aarch64.tar.gz",
+            "rustgis-mcp-0.12.0-windows-x86_64.mcpb",
+            "rustgis_0.12.0_amd64.deb",
+        ]);
+        let pick =
+            |os, arch, kinds: &[PackageKind]| pick_asset(&gis, &["rustgis"], Platform { os, arch }, kinds).map(|(asset, _)| asset.name.clone());
+        let default = |os, arch| pick(os, arch, Platform { os, arch }.default_kinds());
+        assert_eq!(default(Os::Windows, Arch::X64).as_deref(), Some("RustGIS-0.12.0-windows-x86_64.msi"));
+        assert_eq!(default(Os::Windows, Arch::Arm64).as_deref(), Some("RustGIS-0.12.0-windows-aarch64.msi"));
+        assert_eq!(pick(Os::Windows, Arch::X64, &[PackageKind::PortableZip]).as_deref(), Some("RustGIS-0.12.0-windows-x86_64-portable.zip"));
+        assert_eq!(default(Os::MacOs, Arch::Arm64).as_deref(), Some("RustGIS-0.12.0-macos-aarch64.dmg"));
+        assert_eq!(default(Os::MacOs, Arch::X64).as_deref(), Some("RustGIS-0.12.0-macos-x86_64.dmg"));
+        assert_eq!(pick(Os::Linux, Arch::X64, &[PackageKind::AppImage]).as_deref(), Some("RustGIS-0.12.0-linux-x86_64.AppImage"));
     }
 
     #[test]

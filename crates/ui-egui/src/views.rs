@@ -2719,6 +2719,7 @@ fn group_label(id: &str) -> &'static str {
         "manufacturing" => tl!("Manufacturing"),
         "electrical" => tl!("Electrical engineering"),
         "architecture" => tl!("Architecture"),
+        "geospatial" => tl!("Maps and GIS"),
         "visualization" => tl!("Visualization"),
         _ => tl!("General"),
     }

@@ -17,7 +17,7 @@
 #                 Without `mac_team` the launcher opens an installed Mac copy but installs none.
 #   desktop_categories, startup_wm_class   Linux menu integration
 #   groups        the tabs it is listed under: mechanical, simulation, manufacturing, electrical,
-#                 architecture, visualization, general (crates/core/src/catalog.rs GROUPS); one or more
+#                 architecture, geospatial, visualization, general (crates/core/src/catalog.rs GROUPS); one or more
 #   section       the page it is on: science (the default), office, business or tool
 #   web_app       the https address of its hosted web version, when it has one ("Open in browser")
 #   download_page the publisher's own download page, for an app whose builds aren't GitHub release
@@ -480,6 +480,39 @@ text = "Exact NURBS B-rep geometry."
 [[apps.details.features]]
 title = "Desktop and web"
 text = "Runs natively and in the browser."
+
+[[apps]]
+id = "rustgis"
+name = "RustGIS"
+tagline = "Maps and geographic data analysis"
+color = [184, 74, 44]
+ink_light = [150, 56, 30]
+ink_dark = [245, 166, 136]
+repo = "opengeos/RustGIS"
+kind = "community"
+publisher = "Open Geospatial Solutions"
+site = "https://rustgis.app"
+bundle = "org.rustgis.RustGIS"
+msi_publisher = "Open Geospatial Solutions"
+mac_team = "Z6ABKZWLA7"
+desktop_categories = ["Science", "Geography"]
+startup_wm_class = "org.rustgis.RustGIS"
+groups = ["geospatial"]
+web_app = "https://web.rustgis.app"
+
+[apps.details]
+headline = "Make maps and study what is on them."
+about = "An open-source geographic information system by Open Geospatial Solutions: open map layers, satellite images and elevation data, style and analyse them, and lay out maps to print or share. Also runs in the browser and can be driven by AI agents."
+platforms = "macOS, Windows, Linux, web"
+[[apps.details.features]]
+title = "Many data formats"
+text = "GeoJSON, Shapefile, GeoPackage, GeoTIFF, CSV, point clouds and web map services."
+[[apps.details.features]]
+title = "Analysis"
+text = "Buffers, overlays, terrain and more than a thousand other tools."
+[[apps.details.features]]
+title = "Maps to share"
+text = "Page layouts with legends and scale bars, 3D globes and PDF export."
 
 [[apps]]
 id = "blender"

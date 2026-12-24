@@ -183,6 +183,7 @@ mitcad	Parametric 3D CAD with wide file import	Parametarski 3D CAD sa širokim u
 inventcraft	Parametric parts and assemblies	Parametarski dijelovi i sklopovi
 ingetrazo	3D modelling for architecture and engineering	3D modeliranje za arhitekturu i inženjerstvo
 bimcraft	Building models, drawings and schedules	Modeli zgrada, crteži i tabele
+rustgis	Maps and geographic data analysis	Karte i analiza geografskih podataka
 opencadstudio	2D and 3D drafting with DWG and DXF	2D i 3D crtanje uz DWG i DXF
 kicad	Schematics and circuit board layout	Električne šeme i raspored štampanih ploča
 kopercad	Electrical cabinet design (beta)	Projektovanje elektroormara (beta)
@@ -1125,6 +1126,7 @@ straincraft	Vinyl, stencil and laser cut studio	Studio za vinil, šablone i lase
 	Couldn’t load developer builds. Check your connection and try again.	Couldn’t load developer builds. Check your connection and try again.
 	Looking for developer builds…	Looking for developer builds…
 	No developer builds are available right now.	No developer builds are available right now.
+	Maps and GIS	Karte i GIS
 	Visualization	Vizualizacija
 	Download from website	Preuzmi s web stranice
 	Downloads from its own website	Preuzima se s vlastite web stranice

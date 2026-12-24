@@ -223,6 +223,7 @@ mitcad	Parametric 3D CAD with wide file import	Parametryczny CAD 3D z importem w
 inventcraft	Parametric parts and assemblies	Parametryczne części i złożenia
 ingetrazo	3D modelling for architecture and engineering	Modelowanie 3D dla architektury i inżynierii
 bimcraft	Building models, drawings and schedules	Modele budynków, rysunki i zestawienia
+rustgis	Maps and geographic data analysis	Mapy i analiza danych geograficznych
 opencadstudio	2D and 3D drafting with DWG and DXF	Rysunek 2D i 3D z obsługą DWG i DXF
 kicad	Schematics and circuit board layout	Schematy i projekty płytek drukowanych
 kopercad	Electrical cabinet design (beta)	Projektowanie szaf sterowniczych (beta)
@@ -1153,6 +1154,7 @@ straincraft	Vinyl, stencil and laser cut studio	Studio winylu, szablonów i cię
 	Couldn’t load developer builds. Check your connection and try again.	Couldn’t load developer builds. Check your connection and try again.
 	Looking for developer builds…	Looking for developer builds…
 	No developer builds are available right now.	No developer builds are available right now.
+	Maps and GIS	Mapy i GIS
 	Visualization	Wizualizacja
 	Download from website	Pobierz ze strony
 	Downloads from its own website	Pobierany z własnej strony

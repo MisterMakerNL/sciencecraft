@@ -204,6 +204,7 @@ mitcad	Parametric 3D CAD with wide file import	Parametrický 3D CAD s širokým 
 inventcraft	Parametric parts and assemblies	Parametrické díly a sestavy
 ingetrazo	3D modelling for architecture and engineering	3D modelování pro architekturu a inženýrství
 bimcraft	Building models, drawings and schedules	Modely budov, výkresy a výkazy
+rustgis	Maps and geographic data analysis	Mapy a analýza geografických dat
 opencadstudio	2D and 3D drafting with DWG and DXF	2D a 3D kreslení s DWG a DXF
 kicad	Schematics and circuit board layout	Schémata a návrh desek plošných spojů
 kopercad	Electrical cabinet design (beta)	Návrh elektrorozváděčů (beta)
@@ -1119,6 +1120,7 @@ straincraft	Vinyl, stencil and laser cut studio	Studio pro vinyl, šablony a las
 	Couldn’t load developer builds. Check your connection and try again.	Couldn’t load developer builds. Check your connection and try again.
 	Looking for developer builds…	Looking for developer builds…
 	No developer builds are available right now.	No developer builds are available right now.
+	Maps and GIS	Mapy a GIS
 	Visualization	Vizualizace
 	Download from website	Stáhnout z webu
 	Downloads from its own website	Stahuje se z vlastního webu

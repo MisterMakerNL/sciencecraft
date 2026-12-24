@@ -7187,7 +7187,7 @@ fn the_third_party_notice_shows_until_it_is_acknowledged() {
 }
 
 /// The group tabs over the grid: toggles too, lying under the search popup, but not its buttons.
-const GROUP_TABS: [&str; 10] = [
+const GROUP_TABS: [&str; 11] = [
     "All apps",
     "All groups",
     "All tools",
@@ -7196,6 +7196,7 @@ const GROUP_TABS: [&str; 10] = [
     "Manufacturing",
     "Electrical engineering",
     "Architecture",
+    "Maps and GIS",
     "Visualization",
     "General",
 ];

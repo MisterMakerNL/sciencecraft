@@ -276,6 +276,7 @@ mitcad	Parametric 3D CAD with wide file import	支持多种文件导入的参数
 inventcraft	Parametric parts and assemblies	参数化零件与装配体
 ingetrazo	3D modelling for architecture and engineering	面向建筑与工程的 3D 建模
 bimcraft	Building models, drawings and schedules	建筑模型、图纸与明细表
+rustgis	Maps and geographic data analysis	地图与地理数据分析
 opencadstudio	2D and 3D drafting with DWG and DXF	支持 DWG 与 DXF 的 2D 和 3D 绘图
 kicad	Schematics and circuit board layout	原理图与电路板布局
 kopercad	Electrical cabinet design (beta)	电气控制柜设计（测试版）
@@ -1119,6 +1120,7 @@ straincraft	Vinyl, stencil and laser cut studio	贴纸、镂空模板与激光�
 	Couldn’t load developer builds. Check your connection and try again.	Couldn’t load developer builds. Check your connection and try again.
 	Looking for developer builds…	Looking for developer builds…
 	No developer builds are available right now.	No developer builds are available right now.
+	Maps and GIS	地图与 GIS
 	Visualization	可视化
 	Download from website	从网站下载
 	Downloads from its own website	从其官方网站下载

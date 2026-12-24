@@ -224,6 +224,7 @@ mitcad	Parametric 3D CAD with wide file import	幅広いファイル読み込み
 inventcraft	Parametric parts and assemblies	パラメトリックな部品とアセンブリ
 ingetrazo	3D modelling for architecture and engineering	建築とエンジニアリングのための 3D モデリング
 bimcraft	Building models, drawings and schedules	建物モデル、図面、集計表
+rustgis	Maps and geographic data analysis	地図と地理データの分析
 opencadstudio	2D and 3D drafting with DWG and DXF	DWG と DXF に対応した 2D・3D 製図
 kicad	Schematics and circuit board layout	回路図とプリント基板レイアウト
 kopercad	Electrical cabinet design (beta)	制御盤の電気設計（ベータ版）
@@ -1155,6 +1156,7 @@ straincraft	Vinyl, stencil and laser cut studio	ビニール・ステンシル�
 	Couldn’t load developer builds. Check your connection and try again.	Couldn’t load developer builds. Check your connection and try again.
 	Looking for developer builds…	Looking for developer builds…
 	No developer builds are available right now.	No developer builds are available right now.
+	Maps and GIS	地図と GIS
 	Visualization	ビジュアライゼーション
 	Download from website	Web サイトからダウンロード
 	Downloads from its own website	公式サイトからダウンロード

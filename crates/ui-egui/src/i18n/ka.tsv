@@ -230,6 +230,7 @@ mitcad	Parametric 3D CAD with wide file import	პარამეტრული
 inventcraft	Parametric parts and assemblies	პარამეტრული დეტალები და აწყობები
 ingetrazo	3D modelling for architecture and engineering	3D მოდელირება არქიტექტურისა და ინჟინერიისთვის
 bimcraft	Building models, drawings and schedules	შენობების მოდელები, ნახაზები და უწყისები
+rustgis	Maps and geographic data analysis	რუკები და გეოგრაფიული მონაცემების ანალიზი
 opencadstudio	2D and 3D drafting with DWG and DXF	2D და 3D ხაზვა DWG-ით და DXF-ით
 kicad	Schematics and circuit board layout	სქემები და ბეჭდური დაფების განლაგება
 kopercad	Electrical cabinet design (beta)	ელექტრო კარადების დიზაინი (ბეტა)
@@ -1152,6 +1153,7 @@ straincraft	Vinyl, stencil and laser cut studio	ვინილის, ტრა
 	Couldn’t load developer builds. Check your connection and try again.	Couldn’t load developer builds. Check your connection and try again.
 	Looking for developer builds…	Looking for developer builds…
 	No developer builds are available right now.	No developer builds are available right now.
+	Maps and GIS	რუკები და GIS
 	Visualization	ვიზუალიზაცია
 	Download from website	ჩამოტვირთვა ვებსაიტიდან
 	Downloads from its own website	ჩამოიტვირთება საკუთარი ვებსაიტიდან
