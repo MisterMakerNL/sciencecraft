@@ -557,6 +557,11 @@ fn fallback_backends() -> Option<eframe::wgpu::Backends> {
 /// `amdvlk64.dll` before the first frame. `WGPU_BACKEND` still overrides the default, and then
 /// wgpu picks the adapter itself. Direct3D 12 shaders compile with FXC ([`pin_dx12_compiler`]).
 ///
+/// It draws on the GPU Windows lists first: the one that drives the main display, or the one chosen
+/// for the launcher in Windows' graphics settings. egui asks for the high-performance GPU, which on
+/// a hybrid laptop is the discrete one, kept awake for a window that hardly needs a GPU.
+/// `WGPU_POWER_PREF` (`low`, `high` or `none`) still overrides it.
+///
 /// Direct3D 12 presents through DirectComposition rather than straight to the window. The
 /// borderless window's drop shadow moves its client area down a pixel, and a swapchain made from
 /// the window is then stretched over it vertically by the compositor, blurring every horizontal
@@ -572,14 +577,15 @@ fn wgpu_options(backends: Option<eframe::wgpu::Backends>) -> eframe::WgpuConfigu
         let named = Backends::from_env();
         setup.instance_descriptor.backends = named.or(backends).unwrap_or(Backends::DX12 | Backends::GL);
         if named.is_none() {
-            let integrated = setup.power_preference == PowerPreference::LowPower;
+            let preference = PowerPreference::from_env().unwrap_or(PowerPreference::None);
+            setup.power_preference = preference;
             setup.native_adapter_selector = Some(Arc::new(move |adapters, surface| {
                 adapters
                     .iter()
                     .filter(|a| surface.is_none_or(|s| a.is_surface_supported(s)))
                     .min_by_key(|a| {
                         let info = a.get_info();
-                        adapter_rank(info.backend, info.device_type, integrated)
+                        adapter_rank(info.backend, info.device_type, preference)
                     })
                     .cloned()
                     .ok_or_else(|| "no graphics adapter can draw to the window".to_owned())
@@ -602,19 +608,21 @@ fn pin_dx12_compiler(config: &mut eframe::WgpuConfiguration, env_choice: Option<
     }
 }
 
-/// wgpu's own adapter order (by device type, then enumeration order), except that any Direct3D 12
+/// wgpu's own adapter order (by device type for a low or high `preference`, then enumeration order;
+/// with no preference a software adapter still comes last), except that any Direct3D 12
 /// adapter, the WARP software one included, comes before GL. wgpu ranks WARP last, so on GPUs with
 /// no D3D12 driver (Intel HD 4000, Radeon TeraScale) it picked the GL one, whose legacy driver
 /// failed `Surface::configure` and wgpu panicked before the window opened.
 #[cfg(any(windows, test))]
-fn adapter_rank(backend: eframe::wgpu::Backend, device_type: eframe::wgpu::DeviceType, integrated: bool) -> (bool, u8) {
-    use eframe::wgpu::{Backend, DeviceType};
-    let device = match device_type {
-        DeviceType::DiscreteGpu => 1 + u8::from(integrated),
-        DeviceType::IntegratedGpu => 2 - u8::from(integrated),
-        DeviceType::Other => 3,
-        DeviceType::VirtualGpu => 4,
-        DeviceType::Cpu => 5,
+fn adapter_rank(backend: eframe::wgpu::Backend, device_type: eframe::wgpu::DeviceType, preference: eframe::wgpu::PowerPreference) -> (bool, u8) {
+    use eframe::wgpu::{Backend, DeviceType, PowerPreference};
+    let device = match (device_type, preference) {
+        (DeviceType::Cpu, _) => 5,
+        (_, PowerPreference::None) => 0,
+        (DeviceType::DiscreteGpu, PowerPreference::HighPerformance) | (DeviceType::IntegratedGpu, PowerPreference::LowPower) => 1,
+        (DeviceType::DiscreteGpu | DeviceType::IntegratedGpu, _) => 2,
+        (DeviceType::Other, _) => 3,
+        (DeviceType::VirtualGpu, _) => 4,
     };
     (backend != Backend::Dx12, device)
 }
@@ -653,13 +661,15 @@ fn wgpu_options(backends: Option<eframe::wgpu::Backends>) -> eframe::WgpuConfigu
     config
 }
 
-/// Returns wgpu's defaults, except that Intel Macs skip the indirect-call validation shaders
-/// ([`skips_indirect_validation`]).
+/// Returns wgpu's defaults, except that a Mac with two GPUs draws on the low-power one, unless
+/// `WGPU_POWER_PREF` says otherwise (egui asks for the other, which drains the battery), and that
+/// Intel Macs skip the indirect-call validation shaders ([`skips_indirect_validation`]).
 #[cfg(target_os = "macos")]
 fn wgpu_options(backends: Option<eframe::wgpu::Backends>) -> eframe::WgpuConfiguration {
-    use eframe::wgpu::InstanceFlags;
+    use eframe::wgpu::{InstanceFlags, PowerPreference};
     let mut config = eframe::WgpuConfiguration::default();
     if let eframe::egui_wgpu::WgpuSetup::CreateNew(setup) = &mut config.wgpu_setup {
+        setup.power_preference = PowerPreference::from_env().unwrap_or(PowerPreference::LowPower);
         if let Some(backends) = backends {
             setup.instance_descriptor.backends = backends;
         }
@@ -2044,16 +2054,23 @@ mod tests {
 
     #[test]
     fn warp_beats_a_gl_gpu_but_not_a_d3d12_gpu() {
-        use eframe::wgpu::{Backend, DeviceType};
-        // Intel HD 4000 + Radeon HD 7600M have no D3D12 driver; their GL one fails to configure.
-        let warp = adapter_rank(Backend::Dx12, DeviceType::Cpu, false);
-        assert!(warp < adapter_rank(Backend::Gl, DeviceType::IntegratedGpu, false));
-        assert!(warp < adapter_rank(Backend::Gl, DeviceType::Other, false));
-        // Hardware D3D12 still wins, in wgpu's order for the power preference.
+        use eframe::wgpu::{Backend, DeviceType, PowerPreference};
         let (discrete, integrated) = (DeviceType::DiscreteGpu, DeviceType::IntegratedGpu);
-        assert!(adapter_rank(Backend::Dx12, integrated, false) < warp);
-        assert!(adapter_rank(Backend::Dx12, discrete, false) < adapter_rank(Backend::Dx12, integrated, false));
-        assert!(adapter_rank(Backend::Dx12, integrated, true) < adapter_rank(Backend::Dx12, discrete, true));
+        for preference in [PowerPreference::None, PowerPreference::LowPower, PowerPreference::HighPerformance] {
+            // Intel HD 4000 + Radeon HD 7600M have no D3D12 driver; their GL one fails to configure.
+            let warp = adapter_rank(Backend::Dx12, DeviceType::Cpu, preference);
+            assert!(warp < adapter_rank(Backend::Gl, integrated, preference));
+            assert!(warp < adapter_rank(Backend::Gl, DeviceType::Other, preference));
+            // Hardware D3D12 still wins.
+            assert!(adapter_rank(Backend::Dx12, integrated, preference) < warp);
+            assert!(adapter_rank(Backend::Dx12, discrete, preference) < warp);
+        }
+        // Unasked, neither GPU outranks the other: the first one Windows lists, the display's, is taken.
+        let by = |preference| (adapter_rank(Backend::Dx12, integrated, preference), adapter_rank(Backend::Dx12, discrete, preference));
+        let (low, high, unasked) = (by(PowerPreference::LowPower), by(PowerPreference::HighPerformance), by(PowerPreference::None));
+        assert!(low.0 < low.1);
+        assert!(high.1 < high.0);
+        assert_eq!(unasked.0, unasked.1);
     }
 
     #[test]
