@@ -1132,6 +1132,5 @@ straincraft	Vinyl, stencil and laser cut studio	Studio za vinil, šablone i lase
 	Downloads from its own website	Preuzima se s vlastite web stranice
 blender	3D modelling, rendering and animation	3D modeliranje, renderiranje i animacija
 dutchman	Converts CAD designs between formats (early development)	Pretvara CAD dizajne između formata (rani razvoj)
-bonsai	BIM add-on for Blender, from IfcOpenShell	BIM dodatak za Blender, iz IfcOpenShella
 bonsai-viewer	Stand-alone IFC model viewer, from IfcOpenShell	Samostalni preglednik IFC modela, iz IfcOpenShella
 ifcconvert	Converts IFC models to other 3D formats (command line)	Pretvara IFC modele u druge 3D formate (komandna linija)

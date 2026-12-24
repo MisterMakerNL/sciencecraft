@@ -74,7 +74,6 @@ Every app is reviewed before it is added. Each is made by its own publisher, und
 | [KoperCAD](https://github.com/Herepiggypiggypiggy/KoperCad) | Electrical cabinet design (beta) | KoperCAD | Link to its releases (test builds only) |
 | [RustGIS](https://github.com/opengeos/RustGIS) | Maps and geographic data analysis | Open Geospatial Solutions | Installer (.msi) |
 | [Blender](https://github.com/blender/blender) | 3D modelling, rendering and animation | Blender Foundation | Portable (.zip), from download.blender.org |
-| [Bonsai](https://bonsaibim.org) | BIM add-on for Blender, from IfcOpenShell | IfcOpenShell contributors | Link to its install guide (installed inside Blender) |
 | [Bonsai Viewer](https://github.com/IfcOpenShell/IfcOpenShell) | Stand-alone IFC model viewer, from IfcOpenShell | IfcOpenShell contributors | Link to its releases (its program carries no version, see below) |
 
 On Windows, an app's own installer (`.msi`, or a `setup.exe` made with Inno Setup or NSIS, run
@@ -85,9 +84,9 @@ for the others it opens an installed copy and links to the releases.
 ScienceCraft has four pages: **Science apps** (the table above), **Office apps**, **Business
 apps** and **Tools** (smaller utilities). Science apps are grouped in tabs: Mechanical engineering
 (SolidCraft, Mitcad, InventCraft, cadrs), Simulation (FieldCraft), Manufacturing (CamCraft, Mitcad),
-Electrical engineering (PCBCraft, OpenECraft, KiCad, KoperCAD), Architecture (IngeTrazo, BIMCraft, Bonsai, Bonsai Viewer),
+Electrical engineering (PCBCraft, OpenECraft, KiCad, KoperCAD), Architecture (IngeTrazo, BIMCraft, Bonsai Viewer),
 Maps and GIS (RustGIS), Visualization
-(Blender, Bonsai, Bonsai Viewer) and General (CADCraft, OpenCADStudio). An app can be in more than one group.
+(Blender, Bonsai Viewer) and General (CADCraft, OpenCADStudio). An app can be in more than one group.
 
 SolidCraft, FieldCraft, PCBCraft, OpenECraft, cadrs, RustGIS and OpenCADStudio also run in a browser: until
 they are installed, a globe button beside **Install** opens that version, and their details page and menu have **Open in browser**. Blender publishes its builds on its own download server instead of GitHub, so ScienceCraft reads
@@ -99,8 +98,8 @@ KiCad's builds come from its GitHub mirror, `KiCad/kicad-source-mirror`. Its Win
 install for your account only, so it needs no administrator, and other KiCad versions stay as they
 are. On Linux it is an AppImage packed in a `.tar` (64-bit Intel only), which not every KiCad release has.
 
-IfcOpenShell publishes several programs from one repository, so they are listed apart. Bonsai is a
-Blender add-on, installed from inside Blender: its button opens Bonsai's installation guide.
+IfcOpenShell publishes several programs from one repository, so they are listed apart. Its Bonsai
+add-on isn't listed, as it is installed from inside Blender.
 IfcConvert (on Tools) is a command-line program with no window to open: its button opens its
 installation page. Bonsai Viewer is a real program with a portable build, but its exe carries no
 version number, which the launcher checks after unpacking a portable build, so for now its button

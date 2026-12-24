@@ -1118,6 +1118,5 @@ straincraft	Vinyl, stencil and laser cut studio	卡典西德、模板與雷射�
 	Downloads from its own website	從其官方網站下載
 blender	3D modelling, rendering and animation	3D 建模、算繪與動畫
 dutchman	Converts CAD designs between formats (early development)	在不同格式之間轉換 CAD 設計（早期開發）
-bonsai	BIM add-on for Blender, from IfcOpenShell	Blender 的 BIM 附加元件，來自 IfcOpenShell
 bonsai-viewer	Stand-alone IFC model viewer, from IfcOpenShell	獨立的 IFC 模型檢視器，來自 IfcOpenShell
 ifcconvert	Converts IFC models to other 3D formats (command line)	將 IFC 模型轉換為其他 3D 格式（命令列）

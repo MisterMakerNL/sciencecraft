@@ -1160,6 +1160,5 @@ straincraft	Vinyl, stencil and laser cut studio	Vinil-, sablon- és lézervágó
 	Downloads from its own website	Saját webhelyéről tölthető le
 blender	3D modelling, rendering and animation	3D modellezés, renderelés és animáció
 dutchman	Converts CAD designs between formats (early development)	CAD-terveket alakít át formátumok között (korai fejlesztés)
-bonsai	BIM add-on for Blender, from IfcOpenShell	BIM bővítmény Blenderhez, az IfcOpenShelltől
 bonsai-viewer	Stand-alone IFC model viewer, from IfcOpenShell	Önálló IFC-modellnézegető, az IfcOpenShelltől
 ifcconvert	Converts IFC models to other 3D formats (command line)	IFC-modelleket alakít át más 3D formátumokba (parancssor)

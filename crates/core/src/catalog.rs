@@ -64,7 +64,7 @@ pub struct CraftApp {
     /// Where it runs in a browser, when it has a hosted web version: shown as "Open in browser".
     pub web_app: Option<&'static str>,
     /// The publisher's own download page, for an app whose builds aren't GitHub release files the
-    /// launcher can install (Blender, the Bonsai add-on). While it isn't installed, its main button
+    /// launcher can install (Bonsai Viewer, IfcConvert). While it isn't installed, its main button
     /// opens this page instead of installing.
     pub download_page: Option<&'static str>,
     /// The Windows program to start when it isn't `<id>.exe` (Dutchman's `dutchman.exe` is its

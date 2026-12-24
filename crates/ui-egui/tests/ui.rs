@@ -10364,7 +10364,7 @@ fn choosing_another_theme_with_unsaved_changes_asks_first() {
     copy_tile(&mut h);
 }
 
-/// An app whose builds aren't GitHub release files (Blender) offers its publisher's download page
+/// An app whose builds the launcher can't install (Bonsai Viewer) offers its publisher's download page
 /// instead of Install or "Coming soon".
 #[test]
 fn an_app_with_its_own_download_page_links_to_it() {

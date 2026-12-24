@@ -188,17 +188,6 @@
       }
     },
     {
-      "id": "bonsai",
-      "downloadsLabel": null,
-      "installed": false,
-      "installedVersion": null,
-      "availableVersion": null,
-      "sizeMb": 0,
-      "transfer": {
-        "kind": "Available"
-      }
-    },
-    {
       "id": "bonsai-viewer",
       "downloadsLabel": null,
       "installed": false,

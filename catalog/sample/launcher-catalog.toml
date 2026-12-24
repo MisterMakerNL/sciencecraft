@@ -1884,6 +1884,9 @@ release_index = "https://download.blender.org/release/"
 portable_only = true
 desktop_categories = ["Graphics", "3DGraphics"]
 startup_wm_class = "blender"
+# From 4.2.0: GitHub has only Git LFS pointers for the pictures of the newest releases.
+remote_icon_url = "https://raw.githubusercontent.com/blender/blender/a51f293548adba0dda086f5771401e8d8ab66227/release/windows/msix/Assets/Square44x44Logo.targetsize-256.png"
+remote_icon_sha256 = "b3a443ecc60c25c6e7310bf41fc4227754e5e8f3bb9fb074a547bb85677dee49"
 groups = ["visualization"]
 
 [apps.details]
@@ -1899,35 +1902,6 @@ text = "Realistic and real-time renders of your models."
 [[apps.details.features]]
 title = "Add-ons"
 text = "Extend it with add-ons such as Bonsai for BIM."
-
-[[apps]]
-id = "bonsai"
-icon_url = "https://sciencecraft.invalid/launcher-app-icons/bonsai-626e351ab66659d74381ea0336b32a7a9a92bb30b14c8caff0b927d262cb2020.png"
-icon_sha256 = "626e351ab66659d74381ea0336b32a7a9a92bb30b14c8caff0b927d262cb2020"
-name = "Bonsai"
-tagline = "BIM add-on for Blender, from IfcOpenShell"
-color = [52, 120, 90]
-ink_light = [30, 85, 60]
-ink_dark = [130, 205, 170]
-repo = "IfcOpenShell/IfcOpenShell"
-kind = "community"
-publisher = "IfcOpenShell contributors"
-site = "https://bonsaibim.org"
-download_page = "https://docs.bonsaibim.org/quickstart/installation.html"
-desktop_categories = ["Graphics", "Engineering"]
-startup_wm_class = "bonsai"
-groups = ["architecture", "visualization"]
-
-[apps.details]
-headline = "Open BIM inside Blender."
-about = "Bonsai adds BIM authoring to Blender: create, edit and save building models in the open IFC format. It is a Blender add-on, installed from inside Blender, so ScienceCraft links to its installation guide."
-platforms = "macOS, Windows, Linux (in Blender)"
-[[apps.details.features]]
-title = "IFC models"
-text = "Create, edit and save building models in the open IFC format."
-[[apps.details.features]]
-title = "In Blender"
-text = "Works inside Blender, with its modelling and rendering."
 
 [[apps]]
 id = "bonsai-viewer"
