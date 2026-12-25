@@ -1385,6 +1385,8 @@ text = "A sample feature of NotebookCraft."
 #   portable_only on Windows, install only the portable build, never the installer
 #   per_user_setup  its Windows setup.exe (NSIS) installs for all users unless told `/currentuser`:
 #                 tell it so, so it needs no administrator
+#   no_version_stamp  its Windows program states no version, so a portable install can't check it
+#                 against the release (the checksum still is); leave it out for any other app
 #   remote_icon_url, remote_icon_sha256   the app's own icon, shown but not shipped: a PNG of at most
 #                 1024 px and 256 KiB at a raw.githubusercontent.com address with a pinned commit, and
 #                 its SHA-256. The launcher downloads it once; until then it shows icons/<id>.png
@@ -1529,6 +1531,78 @@ text = "Check toolpaths before cutting."
 [[apps.details.features]]
 title = "Post-processors"
 text = "Write G-code for your machine."
+
+[[apps]]
+id = "orcaslicer"
+icon_url = "https://sciencecraft.invalid/launcher-app-icons/orcaslicer-d56979cc123f5ce90ddfae732ee6db365f038dbb946bb913b41ee2b16cc99feb.png"
+icon_sha256 = "d56979cc123f5ce90ddfae732ee6db365f038dbb946bb913b41ee2b16cc99feb"
+name = "OrcaSlicer"
+tagline = "3D print slicer with built-in calibration"
+color = [0, 137, 123]
+ink_light = [0, 96, 86]
+ink_dark = [110, 214, 200]
+repo = "OrcaSlicer/OrcaSlicer"
+kind = "community"
+publisher = "SoftFever"
+site = "https://www.orcaslicer.com"
+former_ids = ["orca-slicer"]
+# Its Windows installer always asks for an administrator, and orca-slicer.exe states no version.
+portable_only = true
+no_version_stamp = true
+desktop_categories = ["Graphics", "3DGraphics", "Engineering"]
+startup_wm_class = "orca-slicer"
+remote_icon_url = "https://raw.githubusercontent.com/OrcaSlicer/OrcaSlicer/74449c731fb5ebcbb13dd950aa2016feef83a76c/resources/images/OrcaSlicer_192px.png"
+remote_icon_sha256 = "9f8cfa161c2e8f7b0dbdcdc23e23e82ac12fb293eb4524fd32e93911a511a913"
+groups = ["manufacturing"]
+
+[apps.details]
+headline = "Turn 3D models into print files, for printers of many brands."
+about = "A free, open-source slicer for filament 3D printers, led by SoftFever. It turns a 3D model into the G-code a printer follows. On Windows, ScienceCraft installs the portable build, which needs no administrator."
+platforms = "macOS, Windows, Linux"
+[[apps.details.features]]
+title = "Slicing"
+text = "Set layers, infill and supports, and preview the print layer by layer."
+[[apps.details.features]]
+title = "Calibration"
+text = "Print built-in tests to tune flow, temperature and pressure advance."
+[[apps.details.features]]
+title = "Printer profiles"
+text = "Start from ready-made settings for many printers and filaments."
+
+[[apps]]
+id = "prusaslicer"
+icon_url = "https://sciencecraft.invalid/launcher-app-icons/prusaslicer-f81c60b89051d18ddfcb65fd7ecf62ebad2d5f9627c82fd775adae7f1b38a3f1.png"
+icon_sha256 = "f81c60b89051d18ddfcb65fd7ecf62ebad2d5f9627c82fd775adae7f1b38a3f1"
+name = "PrusaSlicer"
+tagline = "3D print slicer for filament and resin printers"
+color = [237, 107, 33]
+ink_light = [156, 62, 8]
+ink_dark = [250, 172, 124]
+repo = "prusa3d/PrusaSlicer"
+kind = "community"
+publisher = "Prusa Research"
+site = "https://www.prusa3d.com/prusaslicer/"
+former_ids = ["prusa-slicer"]
+portable_only = true
+desktop_categories = ["Graphics", "3DGraphics", "Engineering"]
+startup_wm_class = "prusa-slicer"
+remote_icon_url = "https://raw.githubusercontent.com/prusa3d/PrusaSlicer/9d6d12461f0ac466fa3f923a266a6ba818ef464a/resources/icons/PrusaSlicer_192px.png"
+remote_icon_sha256 = "e8de677bd993fd55f3b6e16a6c33755a4afcaa5486160c88e1ccb7688e053914"
+groups = ["manufacturing"]
+
+[apps.details]
+headline = "Prepare 3D models for filament and resin printing."
+about = "A free, open-source slicer by Prusa Research, for its own printers and many others. On Windows, ScienceCraft installs the portable build. Its GitHub releases have no Linux build, so ScienceCraft can't install it on Linux."
+platforms = "macOS, Windows"
+[[apps.details.features]]
+title = "Slicing"
+text = "Set layers, infill and supports, and preview the print layer by layer."
+[[apps.details.features]]
+title = "Filament and resin"
+text = "Prepare prints for both kinds of printer."
+[[apps.details.features]]
+title = "Paint-on settings"
+text = "Paint supports and seams directly onto the model."
 
 [[apps]]
 id = "mitcad"

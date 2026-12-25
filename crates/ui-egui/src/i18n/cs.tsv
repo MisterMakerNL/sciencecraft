@@ -200,6 +200,8 @@ solidcraft	Parametric 3D CAD	Parametrické 3D CAD
 fieldcraft	Structural, heat and fluid simulation	Simulace konstrukcí, tepla a proudění
 pcbcraft	Electronics and circuit board design	Návrh elektroniky a desek plošných spojů
 camcraft	Toolpaths and G-code for CNC machines	Dráhy nástrojů a G-kód pro CNC stroje
+orcaslicer	3D print slicer with built-in calibration	Slicer pro 3D tisk s vestavěnou kalibrací
+prusaslicer	3D print slicer for filament and resin printers	Slicer pro filamentové a resinové 3D tiskárny
 mitcad	Parametric 3D CAD with wide file import	Parametrický 3D CAD s širokým importem souborů
 inventcraft	Parametric parts and assemblies	Parametrické díly a sestavy
 ingetrazo	3D modelling for architecture and engineering	3D modelování pro architekturu a inženýrství

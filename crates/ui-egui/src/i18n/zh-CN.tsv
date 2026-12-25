@@ -272,6 +272,8 @@ solidcraft	Parametric 3D CAD	参数化三维 CAD
 fieldcraft	Structural, heat and fluid simulation	结构、热与流体仿真
 pcbcraft	Electronics and circuit board design	电子与电路板设计
 camcraft	Toolpaths and G-code for CNC machines	CNC 机床的刀具路径与 G 代码
+orcaslicer	3D print slicer with built-in calibration	内置校准功能的 3D 打印切片软件
+prusaslicer	3D print slicer for filament and resin printers	适用于耗材丝和树脂打印机的 3D 打印切片软件
 mitcad	Parametric 3D CAD with wide file import	支持多种文件导入的参数化 3D CAD
 inventcraft	Parametric parts and assemblies	参数化零件与装配体
 ingetrazo	3D modelling for architecture and engineering	面向建筑与工程的 3D 建模

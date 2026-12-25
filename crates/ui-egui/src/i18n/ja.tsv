@@ -220,6 +220,8 @@ solidcraft	Parametric 3D CAD	パラメトリック3D CAD
 fieldcraft	Structural, heat and fluid simulation	構造・熱・流体シミュレーション
 pcbcraft	Electronics and circuit board design	電子回路とプリント基板の設計
 camcraft	Toolpaths and G-code for CNC machines	CNC 工作機械向けのツールパスと G コード
+orcaslicer	3D print slicer with built-in calibration	キャリブレーション機能内蔵の 3D プリント用スライサー
+prusaslicer	3D print slicer for filament and resin printers	フィラメント式・光造形 3D プリンター向けスライサー
 mitcad	Parametric 3D CAD with wide file import	幅広いファイル読み込みに対応したパラメトリック 3D CAD
 inventcraft	Parametric parts and assemblies	パラメトリックな部品とアセンブリ
 ingetrazo	3D modelling for architecture and engineering	建築とエンジニアリングのための 3D モデリング

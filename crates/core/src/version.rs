@@ -6,11 +6,11 @@ pub use semver::Version;
 
 /// Reads a version from a tag or an installed-version string.
 ///
-/// Accepts `v0.5.0`, `0.5.0`, `0.2.0-rc.1`, Debian's `0.2.0~rc.1-1`, and the two-part `0.5`
+/// Accepts `v0.5.0`, `0.5.0`, PrusaSlicer's `version_2.9.8`, `0.2.0-rc.1`, Debian's `0.2.0~rc.1-1`, and the two-part `0.5`
 /// some platforms report. Build metadata is kept but never affects ordering.
 pub fn parse(text: &str) -> Option<Version> {
     let t = text.trim();
-    let t = t.strip_prefix("artcraft-v").unwrap_or(t);
+    let t = t.strip_prefix("artcraft-v").or_else(|| t.strip_prefix("version_")).unwrap_or(t);
     let t = t.strip_prefix(['v', 'V']).unwrap_or(t);
     if t.is_empty() || t.len() > 64 {
         return None;
@@ -99,6 +99,19 @@ pub fn stamped_matches(stamped: &str, wanted: &Version) -> bool {
     wanted.pre.is_empty() && number(major) == Some(wanted.major) && number(minor) == Some(wanted.minor)
 }
 
+/// Whether the program a portable build of `app` holds may be installed as version `wanted`, by the
+/// version it stamps on itself: [`stamped_matches`], also with the app's name in front
+/// (`PrusaSlicer-2.9.8`). A program without a stamp passes only when the catalog says it has none.
+pub fn stamp_accepted(app: &crate::CraftApp, stamped: Option<&str>, wanted: &Version) -> bool {
+    match stamped.map(str::trim).filter(|s| !s.is_empty()) {
+        Some(stamped) => {
+            let bare = stamped.strip_prefix(app.name).and_then(|rest| rest.strip_prefix('-')).unwrap_or(stamped);
+            stamped_matches(bare, wanted)
+        }
+        None => app.no_version_stamp,
+    }
+}
+
 /// A run of ASCII digits from `from`, as a number and the index just past it.
 fn digits(text: &str, from: usize) -> Option<(u64, usize)> {
     let bytes = text.as_bytes();
@@ -154,6 +167,20 @@ mod stamped_tests {
         assert!(!stamped_matches("5.2", &v531), "another series");
         assert!(!stamped_matches("5", &v531));
         assert!(!stamped_matches("5.3", &parse("5.3.1-rc.1").unwrap()), "a pre-release needs its full stamp");
+    }
+
+    /// PrusaSlicer stamps its name before the version. OrcaSlicer stamps nothing, which passes only
+    /// for an app the catalog says so of; a stamp of another version never does.
+    #[test]
+    fn a_named_stamp_is_read_and_a_missing_one_passes_only_where_expected() {
+        let app = |id| crate::CraftApp::by_id(id).unwrap();
+        let (prusa, orca) = (app("prusaslicer"), app("orcaslicer"));
+        let v298 = parse("version_2.9.8").unwrap();
+        assert!(stamp_accepted(prusa, Some("PrusaSlicer-2.9.8"), &v298));
+        assert!(!stamp_accepted(prusa, Some("PrusaSlicer-2.9.7"), &v298));
+        assert!(!stamp_accepted(prusa, None, &v298));
+        assert!(stamp_accepted(orca, None, &v298) && stamp_accepted(orca, Some(""), &v298));
+        assert!(!stamp_accepted(orca, Some("2.5.4"), &v298));
     }
 }
 

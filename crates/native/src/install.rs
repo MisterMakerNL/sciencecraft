@@ -483,8 +483,7 @@ fn install_at_with_profile(
             let mut accept = |record: &Record| {
                 // Blender stamps only `5.3` on its 5.3.1 build: a series stamp matches its releases.
                 if let Some(wanted) = release.version.as_ref()
-                    && !crate::detect::windows::executable_version_text(&record.path)
-                        .is_some_and(|stamped| version::stamped_matches(&stamped, wanted))
+                    && !version::stamp_accepted(app, crate::detect::windows::executable_version_text(&record.path).as_deref(), wanted)
                 {
                     return Err("The portable executable does not match the selected version. The installation was rolled back.".into());
                 }

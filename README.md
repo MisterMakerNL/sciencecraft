@@ -63,6 +63,8 @@ Every app is reviewed before it is added. Each is made by its own publisher, und
 | [FieldCraft](https://github.com/tangency-labs/fieldcraft) | Structural, heat and fluid simulation | FieldCraft contributors | Portable (.zip) |
 | [PCBCraft](https://github.com/tangency-labs/pcbcraft) | Electronics and circuit board design | Tangency Labs | Portable (.zip) |
 | [CamCraft](https://github.com/NeoTech/Camcraft) | Toolpaths and G-code for CNC machines | NeoTech | Installer (.exe) |
+| [OrcaSlicer](https://github.com/OrcaSlicer/OrcaSlicer) | 3D print slicer with built-in calibration | SoftFever | Portable (.zip) |
+| [PrusaSlicer](https://github.com/prusa3d/PrusaSlicer) | 3D print slicer for filament and resin printers | Prusa Research | Portable (.zip) |
 | [Mitcad](https://github.com/mitcad/Mitcad) | Parametric 3D CAD with wide file import | Mitcad | Installer (.exe) |
 | [OpenCADStudio](https://github.com/HakanSeven12/OpenCADStudio) | 2D and 3D drafting with DWG and DXF | Hakan Seven | Installer (.msi) |
 | [cadrs](https://github.com/netrondev/cadrs) | Feature-based parametric CAD | netrondev | Installer (.exe) |
@@ -83,7 +85,7 @@ for the others it opens an installed copy and links to the releases.
 
 ScienceCraft has four pages: **Science apps** (the table above), **Office apps**, **Business
 apps** and **Tools** (smaller utilities). Science apps are grouped in tabs: Mechanical engineering
-(SolidCraft, Mitcad, InventCraft, cadrs), Simulation (FieldCraft), Manufacturing (CamCraft, Mitcad),
+(SolidCraft, Mitcad, InventCraft, cadrs), Simulation (FieldCraft), Manufacturing (CamCraft, OrcaSlicer, PrusaSlicer, Mitcad),
 Electrical engineering (PCBCraft, OpenECraft, KiCad, KoperCAD), Architecture (IngeTrazo, BIMCraft, Bonsai Viewer),
 Maps and GIS (RustGIS), Visualization
 (Blender, Bonsai Viewer) and General (CADCraft, OpenCADStudio). An app can be in more than one group.
@@ -97,6 +99,10 @@ file Blender publishes beside it.
 KiCad's builds come from its GitHub mirror, `KiCad/kicad-source-mirror`. Its Windows installer is told to
 install for your account only, so it needs no administrator, and other KiCad versions stay as they
 are. On Linux it is an AppImage packed in a `.tar` (64-bit Intel only), which not every KiCad release has.
+
+OrcaSlicer and PrusaSlicer install on Windows from their portable builds, so neither needs an
+administrator. OrcaSlicer's program carries no version number, so only its checksum is checked.
+PrusaSlicer publishes no Linux build on GitHub; ScienceCraft can't install it there.
 
 IfcOpenShell publishes several programs from one repository, so they are listed apart. Its Bonsai
 add-on isn't listed, as it is installed from inside Blender.
@@ -147,7 +153,7 @@ portable build isn't installed. Apps already installed keep their format.
 
 | | Portable builds |
 |---|---|
-| Windows | `.zip`, `.tar.xz` or a single `.exe`: SolidCraft, FieldCraft, PCBCraft, OpenECraft, CamCraft, Mitcad, cadrs, IngeTrazo, BIMCraft, RustGIS, InventCraft and OpenCADStudio |
+| Windows | `.zip`, `.tar.xz` or a single `.exe`: SolidCraft, FieldCraft, PCBCraft, OpenECraft, CamCraft, OrcaSlicer, PrusaSlicer, Mitcad, cadrs, IngeTrazo, BIMCraft, RustGIS, InventCraft and OpenCADStudio |
 | Linux | AppImages, from every app that publishes one |
 | macOS, FreeBSD | not yet: the switch is hidden there |
 

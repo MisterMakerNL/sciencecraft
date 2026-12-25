@@ -218,6 +218,8 @@ solidcraft	Parametric 3D CAD	Paraméteres 3D CAD
 fieldcraft	Structural, heat and fluid simulation	Szerkezeti, hő- és áramlásszimuláció
 pcbcraft	Electronics and circuit board design	Elektronika- és nyomtatottáramkör-tervezés
 camcraft	Toolpaths and G-code for CNC machines	Szerszámpályák és G-kód CNC-gépekhez
+orcaslicer	3D print slicer with built-in calibration	3D nyomtatási szeletelő beépített kalibrálással
+prusaslicer	3D print slicer for filament and resin printers	Szeletelő filamentes és gyantás 3D nyomtatókhoz
 mitcad	Parametric 3D CAD with wide file import	Parametrikus 3D CAD széles körű fájlimporttal
 inventcraft	Parametric parts and assemblies	Parametrikus alkatrészek és összeállítások
 ingetrazo	3D modelling for architecture and engineering	3D modellezés építészethez és mérnöki munkához

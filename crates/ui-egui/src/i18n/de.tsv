@@ -218,6 +218,8 @@ solidcraft	Parametric 3D CAD	Parametrisches 3D-CAD
 fieldcraft	Structural, heat and fluid simulation	Struktur-, Wärme- und Strömungssimulation
 pcbcraft	Electronics and circuit board design	Elektronik- und Leiterplattendesign
 camcraft	Toolpaths and G-code for CNC machines	Werkzeugwege und G-Code für CNC-Maschinen
+orcaslicer	3D print slicer with built-in calibration	3D-Druck-Slicer mit eingebauter Kalibrierung
+prusaslicer	3D print slicer for filament and resin printers	3D-Druck-Slicer für Filament- und Resindrucker
 mitcad	Parametric 3D CAD with wide file import	Parametrisches 3D-CAD mit breitem Dateiimport
 inventcraft	Parametric parts and assemblies	Parametrische Teile und Baugruppen
 ingetrazo	3D modelling for architecture and engineering	3D-Modellierung für Architektur und Ingenieurwesen

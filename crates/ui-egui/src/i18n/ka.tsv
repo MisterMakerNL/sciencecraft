@@ -226,6 +226,8 @@ solidcraft	Parametric 3D CAD	პარამეტრული 3D დაპრ�
 fieldcraft	Structural, heat and fluid simulation	კონსტრუქციების, სითბოს და სითხეების სიმულაცია
 pcbcraft	Electronics and circuit board design	ელექტრონიკისა და ბეჭდური დაფების დიზაინი
 camcraft	Toolpaths and G-code for CNC machines	ხელსაწყოს ტრაექტორიები და G-კოდი CNC ჩარხებისთვის
+orcaslicer	3D print slicer with built-in calibration	3D ბეჭდვის სლაისერი ჩაშენებული კალიბრაციით
+prusaslicer	3D print slicer for filament and resin printers	სლაისერი ფილამენტისა და ფისის 3D პრინტერებისთვის
 mitcad	Parametric 3D CAD with wide file import	პარამეტრული 3D CAD ფაილების ფართო იმპორტით
 inventcraft	Parametric parts and assemblies	პარამეტრული დეტალები და აწყობები
 ingetrazo	3D modelling for architecture and engineering	3D მოდელირება არქიტექტურისა და ინჟინერიისთვის

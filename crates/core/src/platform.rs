@@ -352,7 +352,7 @@ fn without_windows_triple(base: &str) -> std::borrow::Cow<'_, str> {
 
 fn parse_other_asset_name(name: &str, stems: &[&str]) -> Option<AssetName> {
     let name = appimage_file_name(name);
-    if let Some(found) = setup_exe_name(name, stems).or_else(|| tauri_asset_name(name, stems)) {
+    if let Some(found) = setup_exe_name(name, stems).or_else(|| tauri_asset_name(name, stems)).or_else(|| underscored_name(name, stems)) {
         return Some(found);
     }
     const KINDS: [PackageKind; 8] = [
@@ -454,6 +454,39 @@ fn tauri_asset_name(name: &str, stems: &[&str]) -> Option<AssetName> {
     })
 }
 
+/// OrcaSlicer's names, words between underscores with a `V` before the version:
+/// `<Stem>_Windows_V<version>_<arch>_portable.zip`, `<Stem>_Mac_universal_V<version>.dmg` and
+/// `<Stem>_Linux_AppImage_Ubuntu2404[_<arch>]_V<version>.AppImage`, where no processor means 64-bit
+/// Intel. A name with any other word in it reads as nothing.
+fn underscored_name(name: &str, stems: &[&str]) -> Option<AssetName> {
+    let (kind, os, base) = if let Some(base) = name.strip_suffix("_portable.zip") {
+        (PackageKind::PortableZip, "windows", base)
+    } else if let Some(base) = name.strip_suffix(PackageKind::Dmg.suffix()) {
+        (PackageKind::Dmg, "mac", base)
+    } else {
+        (PackageKind::AppImage, "linux", name.strip_suffix(PackageKind::AppImage.suffix())?)
+    };
+    stems.iter().find_map(|stem| {
+        let mut words = strip_stem_prefix(base, stem, '_')?.split('_');
+        if !words.next()?.eq_ignore_ascii_case(os) {
+            return None;
+        }
+        let (mut version, mut token) = (None, None);
+        for word in words {
+            let number = word.strip_prefix(['v', 'V']).filter(|v| v.starts_with(|c: char| c.is_ascii_digit()) && crate::version::parse(v).is_some());
+            if let Some(number) = number.filter(|_| version.is_none()) {
+                version = Some(number);
+            } else if let Some(found) = other_token(os, word).filter(|_| token.is_none()) {
+                token = Some(found);
+            } else if kind != PackageKind::AppImage || !(word == "AppImage" || word.starts_with("Ubuntu")) {
+                return None;
+            }
+        }
+        let token = token.or_else(|| other_token(os, "x86_64").filter(|_| kind == PackageKind::AppImage))?;
+        Some(AssetName { stem: (*stem).to_string(), version: version?.to_string(), token, kind })
+    })
+}
+
 /// The Craft token (`windows-x64`, `macos-aarch64`, `linux-x86_64`) for another spelling of a
 /// system and processor, or `None` when `os` isn't a system or `arch` isn't a processor.
 fn other_token(os: &str, arch: &str) -> Option<String> {
@@ -502,6 +535,16 @@ pub fn pick_asset<'a>(release: &'a Release, stems: &[&str], platform: Platform, 
                 return Some((asset, *kind));
             }
         }
+    }
+    // PrusaSlicer's portable `PrusaSlicer-2.9.8.zip` names no system. It is taken for the Windows
+    // build only beside a Windows installer of the same version; alone it could be anything.
+    if kinds.contains(&PackageKind::PortableZip) {
+        return parsed.iter().filter(|(_, n)| n.kind == PackageKind::SetupExe && platform.tokens().contains(&n.token.as_str())).find_map(
+            |(_, setup)| {
+                let zip = format!("{}-{}.zip", setup.stem, setup.version);
+                release.assets.iter().find(|a| a.name.eq_ignore_ascii_case(&zip)).map(|a| (a, PackageKind::PortableZip))
+            },
+        );
     }
     None
 }
@@ -1134,6 +1177,42 @@ mod tests {
         let windows = Platform { os: Os::Windows, arch: Arch::X64 };
         assert_eq!(pick_asset(&both, &["cadrs"], windows, windows.default_kinds()).map(|(_, kind)| kind), Some(PackageKind::PortableZip));
         assert_eq!(build_kind("kicad-x86_64.exe", &["kicad"]), None, "no version");
+    }
+
+    /// The slicers' release files, as OrcaSlicer 2.5.4 and PrusaSlicer 2.9.8 name them.
+    #[test]
+    fn the_slicers_builds_are_picked() {
+        let pick = |release: &Release, id: &str, os, arch| {
+            let app = crate::CraftApp::by_id(id).unwrap();
+            let platform = Platform { os, arch };
+            let kinds: Vec<PackageKind> = platform.default_kinds().iter().copied().filter(|k| app.installs(*k)).collect();
+            pick_asset(release, &app.stems().collect::<Vec<_>>(), platform, &kinds).map(|(asset, _)| asset.name.clone())
+        };
+        let orca = release(&[
+            "Debug_PDB_V2.5.4_for_developers_only.7z",
+            "OrcaSlicer-Linux-flatpak_V2.5.4_x86_64.flatpak",
+            "OrcaSlicer_Linux_AppImage_Ubuntu2404_aarch64_V2.5.4.AppImage",
+            "OrcaSlicer_Linux_AppImage_Ubuntu2404_V2.5.4.AppImage",
+            "OrcaSlicer_Mac_universal_V2.5.4.dmg",
+            "OrcaSlicer_Windows_Installer_V2.5.4_x64.exe",
+            "OrcaSlicer_Windows_V2.5.4_arm64_portable.zip",
+            "OrcaSlicer_Windows_V2.5.4_x64_portable.zip",
+        ]);
+        let of_orca = |os, arch| pick(&orca, "orcaslicer", os, arch);
+        assert_eq!(of_orca(Os::Windows, Arch::X64).as_deref(), Some("OrcaSlicer_Windows_V2.5.4_x64_portable.zip"));
+        assert_eq!(of_orca(Os::Windows, Arch::Arm64).as_deref(), Some("OrcaSlicer_Windows_V2.5.4_arm64_portable.zip"));
+        assert_eq!(of_orca(Os::Linux, Arch::X64).as_deref(), Some("OrcaSlicer_Linux_AppImage_Ubuntu2404_V2.5.4.AppImage"));
+        assert_eq!(of_orca(Os::Linux, Arch::Arm64).as_deref(), Some("OrcaSlicer_Linux_AppImage_Ubuntu2404_aarch64_V2.5.4.AppImage"));
+        let version = |name| parse_asset_name(name, &["orcaslicer"]).map(|n| n.version);
+        assert_eq!(version("OrcaSlicer_Windows_V2.5.4_x64_portable.zip").as_deref(), Some("2.5.4"), "bound to the release's version");
+        assert_eq!(version("OrcaSlicer_Windows_Symbols_V2.5.4_x64_portable.zip"), None, "an unknown word");
+
+        let prusa = release(&["PrusaSlicer-2.9.8-setup.exe", "PrusaSlicer-2.9.8.dmg", "PrusaSlicer-2.9.8.zip"]);
+        assert_eq!(pick(&prusa, "prusaslicer", Os::Windows, Arch::X64).as_deref(), Some("PrusaSlicer-2.9.8.zip"));
+        assert_eq!(pick(&prusa, "prusaslicer", Os::Linux, Arch::X64), None);
+        for others in [&["PrusaSlicer-2.9.8.zip"][..], &["PrusaSlicer-2.9.8-setup.exe", "PrusaSlicer-2.9.7.zip"]] {
+            assert_eq!(pick(&release(others), "prusaslicer", Os::Windows, Arch::X64), None, "{others:?}");
+        }
     }
 
     /// RustGIS publishes its command line tool, agent bundles, Python wheels and phone apps beside the app.

@@ -179,6 +179,8 @@ solidcraft	Parametric 3D CAD	Parametarsko 3D projektovanje
 fieldcraft	Structural, heat and fluid simulation	Simulacija konstrukcija, toplote i fluida
 pcbcraft	Electronics and circuit board design	Dizajn elektronike i štampanih ploča
 camcraft	Toolpaths and G-code for CNC machines	Putanje alata i G-kod za CNC mašine
+orcaslicer	3D print slicer with built-in calibration	Slicer za 3D štampu s ugrađenom kalibracijom
+prusaslicer	3D print slicer for filament and resin printers	Slicer za 3D štampače na filament i smolu
 mitcad	Parametric 3D CAD with wide file import	Parametarski 3D CAD sa širokim uvozom datoteka
 inventcraft	Parametric parts and assemblies	Parametarski dijelovi i sklopovi
 ingetrazo	3D modelling for architecture and engineering	3D modeliranje za arhitekturu i inženjerstvo
