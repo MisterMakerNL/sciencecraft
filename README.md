@@ -101,8 +101,7 @@ install for your account only, so it needs no administrator, and other KiCad ver
 are. On Linux it is an AppImage packed in a `.tar` (64-bit Intel only), which not every KiCad release has.
 
 OrcaSlicer and PrusaSlicer install on Windows from their portable builds, so neither needs an
-administrator. OrcaSlicer's program carries no version number, so only its checksum is checked.
-PrusaSlicer publishes no Linux build on GitHub; ScienceCraft can't install it there.
+administrator. PrusaSlicer publishes no Linux build on GitHub; ScienceCraft can't install it there.
 
 IfcOpenShell publishes several programs from one repository, so they are listed apart. Its Bonsai
 add-on isn't listed, as it is installed from inside Blender.

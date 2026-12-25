@@ -28,8 +28,6 @@
 #   portable_only on Windows, install only the portable build, never the installer
 #   per_user_setup  its Windows setup.exe (NSIS) installs for all users unless told `/currentuser`:
 #                 tell it so, so it needs no administrator
-#   no_version_stamp  its Windows program states no version, so a portable install can't check it
-#                 against the release (the checksum still is); leave it out for any other app
 #   remote_icon_url, remote_icon_sha256   the app's own icon, shown but not shipped: a PNG of at most
 #                 1024 px and 256 KiB at a raw.githubusercontent.com address with a pinned commit, and
 #                 its SHA-256. The launcher downloads it once; until then it shows icons/<id>.png
@@ -212,9 +210,8 @@ kind = "community"
 publisher = "SoftFever"
 site = "https://www.orcaslicer.com"
 former_ids = ["orca-slicer"]
-# Its Windows installer always asks for an administrator, and orca-slicer.exe states no version.
+# Its Windows installer always asks for an administrator.
 portable_only = true
-no_version_stamp = true
 desktop_categories = ["Graphics", "3DGraphics", "Engineering"]
 startup_wm_class = "orca-slicer"
 remote_icon_url = "https://raw.githubusercontent.com/OrcaSlicer/OrcaSlicer/74449c731fb5ebcbb13dd950aa2016feef83a76c/resources/images/OrcaSlicer_192px.png"

@@ -58,8 +58,6 @@ struct App {
     #[serde(default)]
     per_user_setup: bool,
     #[serde(default)]
-    no_version_stamp: bool,
-    #[serde(default)]
     desktop_categories: Vec<String>,
     startup_wm_class: Option<String>,
     remote_icon_url: Option<String>,
@@ -200,7 +198,7 @@ fn main() -> Result<(), Box<dyn Error>> {
 
         writeln!(
             apps,
-            "CraftApp {{ id: {:?}, name: {:?}, tagline: {:?}, color: {:?}, ink_light: {:?}, ink_dark: {:?}, repo: {:?}, former_repo: {}, former_ids: {}, former_names: {}, kind: AppKind::{kind}, publisher: {:?}, msi_publisher: {}, bundle: {}, former_bundles: {}, site: {}, mac_team: {}, mac_bundle_name: {}, groups: {}, section: {:?}, web_app: {}, download_page: {}, program: {}, release_index: {}, portable_only: {}, per_user_setup: {}, no_version_stamp: {}, desktop_categories: {:?}, startup_wm_class: {}, remote_icon: {}, user_added: false }},",
+            "CraftApp {{ id: {:?}, name: {:?}, tagline: {:?}, color: {:?}, ink_light: {:?}, ink_dark: {:?}, repo: {:?}, former_repo: {}, former_ids: {}, former_names: {}, kind: AppKind::{kind}, publisher: {:?}, msi_publisher: {}, bundle: {}, former_bundles: {}, site: {}, mac_team: {}, mac_bundle_name: {}, groups: {}, section: {:?}, web_app: {}, download_page: {}, program: {}, release_index: {}, portable_only: {}, per_user_setup: {}, desktop_categories: {:?}, startup_wm_class: {}, remote_icon: {}, user_added: false }},",
             app.id,
             app.name,
             app.tagline,
@@ -226,7 +224,6 @@ fn main() -> Result<(), Box<dyn Error>> {
             optional(&app.release_index),
             app.portable_only,
             app.per_user_setup,
-            app.no_version_stamp,
             app.desktop_categories.iter().map(|c| format!("{c};")).collect::<String>(),
             optional(&app.startup_wm_class),
             match (&app.remote_icon_url, &app.remote_icon_sha256) {

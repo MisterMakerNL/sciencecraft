@@ -99,16 +99,20 @@ pub fn stamped_matches(stamped: &str, wanted: &Version) -> bool {
     wanted.pre.is_empty() && number(major) == Some(wanted.major) && number(minor) == Some(wanted.minor)
 }
 
-/// Whether the program a portable build of `app` holds may be installed as version `wanted`, by the
-/// version it stamps on itself: [`stamped_matches`], also with the app's name in front
-/// (`PrusaSlicer-2.9.8`). A program without a stamp passes only when the catalog says it has none.
-pub fn stamp_accepted(app: &crate::CraftApp, stamped: Option<&str>, wanted: &Version) -> bool {
+/// Whether the program unpacked from the portable build `file` of `app` may be installed as version
+/// `wanted`, by the version it stamps on itself: [`stamped_matches`], also with the app's name in
+/// front (`PrusaSlicer-2.9.8`). Some programs stamp none (FieldCraft, PCBCraft, OrcaSlicer): then the
+/// checked download's own name must give that version. A stamp of another version is never accepted.
+pub fn stamp_accepted(app: &crate::CraftApp, file: &str, stamped: Option<&str>, wanted: &Version) -> bool {
     match stamped.map(str::trim).filter(|s| !s.is_empty()) {
         Some(stamped) => {
             let bare = stamped.strip_prefix(app.name).and_then(|rest| rest.strip_prefix('-')).unwrap_or(stamped);
             stamped_matches(bare, wanted)
         }
-        None => app.no_version_stamp,
+        None => {
+            let stems: Vec<&str> = app.stems().collect();
+            crate::platform::parse_asset_name(file, &stems).is_some_and(|name| parse(&name.version).as_ref() == Some(wanted))
+        }
     }
 }
 
@@ -169,18 +173,24 @@ mod stamped_tests {
         assert!(!stamped_matches("5.3", &parse("5.3.1-rc.1").unwrap()), "a pre-release needs its full stamp");
     }
 
-    /// PrusaSlicer stamps its name before the version. OrcaSlicer stamps nothing, which passes only
-    /// for an app the catalog says so of; a stamp of another version never does.
+    /// FieldCraft, PCBCraft and OrcaSlicer stamp no version on their programs: the download's name
+    /// decides then. PrusaSlicer stamps its name before the version. Another version never passes.
     #[test]
-    fn a_named_stamp_is_read_and_a_missing_one_passes_only_where_expected() {
-        let app = |id| crate::CraftApp::by_id(id).unwrap();
-        let (prusa, orca) = (app("prusaslicer"), app("orcaslicer"));
-        let v298 = parse("version_2.9.8").unwrap();
-        assert!(stamp_accepted(prusa, Some("PrusaSlicer-2.9.8"), &v298));
-        assert!(!stamp_accepted(prusa, Some("PrusaSlicer-2.9.7"), &v298));
-        assert!(!stamp_accepted(prusa, None, &v298));
-        assert!(stamp_accepted(orca, None, &v298) && stamp_accepted(orca, Some(""), &v298));
-        assert!(!stamp_accepted(orca, Some("2.5.4"), &v298));
+    fn a_program_without_a_stamp_goes_by_its_downloads_name() {
+        let accepted = |id, file, stamped, wanted| stamp_accepted(crate::CraftApp::by_id(id).unwrap(), file, stamped, &parse(wanted).unwrap());
+        for (id, file, version) in [
+            ("fieldcraft", "fieldcraft-0.11.0-windows-x64.zip", "0.11.0"),
+            ("pcbcraft", "pcbcraft-0.3.0-windows-x64.zip", "0.3.0"),
+            ("orcaslicer", "OrcaSlicer_Windows_V2.5.4_x64_portable.zip", "2.5.4"),
+        ] {
+            assert!(accepted(id, file, None, version) && accepted(id, file, Some(""), version), "{id}");
+            assert!(!accepted(id, file, None, "9.9.9"), "{id}: the name gives another version");
+            assert!(!accepted(id, file, Some("9.9.9"), version), "{id}: the program states another version");
+        }
+        assert!(!accepted("fieldcraft", "fieldcraft-windows-x64.zip", None, "0.11.0"), "nothing states a version");
+        let prusa = "PrusaSlicer-2.9.8.zip";
+        assert!(accepted("prusaslicer", prusa, Some("PrusaSlicer-2.9.8"), "version_2.9.8"));
+        assert!(!accepted("prusaslicer", prusa, Some("PrusaSlicer-2.9.7"), "version_2.9.8"));
     }
 }
 

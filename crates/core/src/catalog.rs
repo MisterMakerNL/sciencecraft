@@ -80,9 +80,6 @@ pub struct CraftApp {
     /// Its Windows `setup.exe` asks who to install for: tell it this account only (`/currentuser`),
     /// which needs no administrator (KiCad's installs for all users unless told).
     pub per_user_setup: bool,
-    /// Its Windows program states no version of its own (OrcaSlicer's), so a portable install can't
-    /// compare it with the release: the checksum and the release's tag vouch for it instead.
-    pub no_version_stamp: bool,
     /// Its Linux menu categories as a `.desktop` file writes them (`Graphics;Engineering;`), or
     /// empty when the catalog lists none.
     pub desktop_categories: &'static str,
@@ -241,7 +238,6 @@ const fn app(
         release_index: None,
         portable_only: false,
         per_user_setup: false,
-        no_version_stamp: false,
         desktop_categories: "",
         startup_wm_class: None,
         remote_icon: None,
