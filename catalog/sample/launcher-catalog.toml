@@ -1903,6 +1903,44 @@ title = "Desktop and web"
 text = "Runs natively and in the browser."
 
 [[apps]]
+id = "workpiece"
+icon_url = "https://sciencecraft.invalid/launcher-app-icons/workpiece-8038cae97f36fc90b94f1a2807103b141c1162c0612d4a16ed2f79153ad4c6aa.png"
+icon_sha256 = "8038cae97f36fc90b94f1a2807103b141c1162c0612d4a16ed2f79153ad4c6aa"
+name = "Workpiece"
+tagline = "Parametric 3D CAD with Python scripting"
+color = [60, 130, 220]
+ink_light = [26, 78, 180]
+ink_dark = [150, 185, 255]
+repo = "geop-cad/Workpiece"
+kind = "community"
+publisher = "Workpiece contributors"
+site = "https://workpiece.dev"
+# Its `workpiece.exe` is the command-line tool; the app is `workpiece-app.exe`.
+program = "workpiece-app"
+# Its `Workpiece-<version>-windows-x86_64.exe` is the bare program, not an installer.
+portable_only = true
+desktop_categories = ["Graphics", "Engineering"]
+startup_wm_class = "Workpiece"
+remote_icon_url = "https://raw.githubusercontent.com/geop-cad/Workpiece/55d3c025d4d4450b9a04c78d4a6ade5a985e1d32/hosts/app/assets/workpiece.png"
+remote_icon_sha256 = "cc93f26b0e1b99a2d799786028aed63e8ca6dfb342686ce96ad85f28d1d1ad93"
+groups = ["mechanical"]
+web_app = "https://workpiece.dev/app/"
+
+[apps.details]
+headline = "Parametric 3D CAD on its own NURBS kernel."
+about = "Parts are lists of editable steps, from sketches to drawings. The same part can be edited in the app, written as a Python script or changed by an AI agent. Early: the file format can still change."
+platforms = "macOS, Windows, Linux, web"
+[[apps.details.features]]
+title = "Parts and assemblies"
+text = "Constrained sketches, features you can edit later, and assemblies with mates that move."
+[[apps.details.features]]
+title = "Drawings"
+text = "ISO sheets with dimensions and parts lists, as PDF or DXF."
+[[apps.details.features]]
+title = "Python and AI agents"
+text = "Build parts from scripts, or connect an agent to the open window."
+
+[[apps]]
 id = "rustgis"
 icon_url = "https://sciencecraft.invalid/launcher-app-icons/rustgis-52fe0d5aa9eb45dde97ae301ec96cc1c8eeec199a319ec39e02561e83abfab90.png"
 icon_sha256 = "52fe0d5aa9eb45dde97ae301ec96cc1c8eeec199a319ec39e02561e83abfab90"

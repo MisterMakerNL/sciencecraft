@@ -212,6 +212,7 @@ kicad	Schematics and circuit board layout	Schémata a návrh desek plošných sp
 kopercad	Electrical cabinet design (beta)	Návrh elektrorozváděčů (beta)
 openecraft	Electrical schematics and control panels	Elektrická schémata a rozváděče
 cadrs	Feature-based parametric CAD	Parametrický CAD založený na prvcích
+workpiece	Parametric 3D CAD with Python scripting	Parametrický 3D CAD se skripty v Pythonu
 magnetcraft	Mail, calendar and contacts	Pošta, kalendář a kontakty
 notebookcraft	Notes, notebooks and canvas pages	Poznámky, poznámkové bloky a plátna
 cadcraft	Computer-aided design and drafting	Počítačem podporované navrhování a kreslení

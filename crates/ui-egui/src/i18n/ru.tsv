@@ -228,6 +228,7 @@ kicad	Schematics and circuit board layout	Схемы и разводка печ�
 kopercad	Electrical cabinet design (beta)	Проектирование электрошкафов (бета)
 openecraft	Electrical schematics and control panels	Электрические схемы и шкафы управления
 cadrs	Feature-based parametric CAD	Параметрический CAD на основе элементов
+workpiece	Parametric 3D CAD with Python scripting	Параметрический 3D CAD со скриптами на Python
 magnetcraft	Mail, calendar and contacts	Почта, календарь и контакты
 notebookcraft	Notes, notebooks and canvas pages	Заметки, блокноты и страницы-холсты
 cadcraft	Computer-aided design and drafting	Автоматизированное проектирование и черчение

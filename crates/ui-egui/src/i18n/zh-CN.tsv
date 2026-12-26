@@ -284,6 +284,7 @@ kicad	Schematics and circuit board layout	原理图与电路板布局
 kopercad	Electrical cabinet design (beta)	电气控制柜设计（测试版）
 openecraft	Electrical schematics and control panels	电气原理图与控制柜
 cadrs	Feature-based parametric CAD	基于特征的参数化 CAD
+workpiece	Parametric 3D CAD with Python scripting	支持 Python 脚本的参数化 3D CAD
 magnetcraft	Mail, calendar and contacts	邮件、日历和联系人
 notebookcraft	Notes, notebooks and canvas pages	笔记、笔记本与画布页面
 cadcraft	Computer-aided design and drafting	计算机辅助设计与制图

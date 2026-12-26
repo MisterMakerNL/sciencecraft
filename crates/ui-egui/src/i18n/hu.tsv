@@ -230,6 +230,7 @@ kicad	Schematics and circuit board layout	Kapcsolási rajzok és nyomtatott ára
 kopercad	Electrical cabinet design (beta)	Elektromos szekrények tervezése (béta)
 openecraft	Electrical schematics and control panels	Villamos kapcsolási rajzok és vezérlőszekrények
 cadrs	Feature-based parametric CAD	Jellemzőalapú parametrikus CAD
+workpiece	Parametric 3D CAD with Python scripting	Parametrikus 3D CAD Python-szkriptekkel
 magnetcraft	Mail, calendar and contacts	Levelezés, naptár és névjegyek
 notebookcraft	Notes, notebooks and canvas pages	Jegyzetek, jegyzetfüzetek és vászonoldalak
 cadcraft	Computer-aided design and drafting	Számítógépes tervezés és műszaki rajz

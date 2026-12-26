@@ -191,6 +191,7 @@ kicad	Schematics and circuit board layout	Električne šeme i raspored štampani
 kopercad	Electrical cabinet design (beta)	Projektovanje elektroormara (beta)
 openecraft	Electrical schematics and control panels	Električne šeme i upravljački ormari
 cadrs	Feature-based parametric CAD	Parametarski CAD zasnovan na značajkama
+workpiece	Parametric 3D CAD with Python scripting	Parametarski 3D CAD s Python skriptama
 cadcraft	Computer-aided design and drafting	Računarski potpomognuto projektovanje i crtanje
 spectrumcraft	Recording, editing and mixing audio	Snimanje, uređivanje i miješanje zvuka
 logcraft	Pattern-based music workstation	Radna stanica za stvaranje muzike pomoću obrazaca

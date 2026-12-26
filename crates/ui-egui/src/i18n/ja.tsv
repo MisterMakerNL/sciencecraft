@@ -232,6 +232,7 @@ kicad	Schematics and circuit board layout	回路図とプリント基板レイ�
 kopercad	Electrical cabinet design (beta)	制御盤の電気設計（ベータ版）
 openecraft	Electrical schematics and control panels	電気回路図と制御盤
 cadrs	Feature-based parametric CAD	フィーチャーベースのパラメトリック CAD
+workpiece	Parametric 3D CAD with Python scripting	Python スクリプト対応のパラメトリック 3D CAD
 magnetcraft	Mail, calendar and contacts	メール、カレンダー、連絡先
 notebookcraft	Notes, notebooks and canvas pages	ノート、ノートブック、キャンバスページ
 cadcraft	Computer-aided design and drafting	コンピューター支援設計と製図

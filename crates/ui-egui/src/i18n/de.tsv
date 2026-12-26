@@ -230,6 +230,7 @@ kicad	Schematics and circuit board layout	Schaltpläne und Leiterplattenlayout
 kopercad	Electrical cabinet design (beta)	Schaltschrankplanung (Beta)
 openecraft	Electrical schematics and control panels	Schaltpläne und Schaltschränke
 cadrs	Feature-based parametric CAD	Featurebasiertes parametrisches CAD
+workpiece	Parametric 3D CAD with Python scripting	Parametrisches 3D-CAD mit Python-Skripten
 magnetcraft	Mail, calendar and contacts	E-Mail, Kalender und Kontakte
 notebookcraft	Notes, notebooks and canvas pages	Notizen, Notizbücher und Canvas-Seiten
 cadcraft	Computer-aided design and drafting	Computergestütztes Konstruieren und Zeichnen

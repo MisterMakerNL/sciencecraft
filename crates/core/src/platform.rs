@@ -1271,6 +1271,25 @@ mod tests {
         assert_eq!(unversioned_asset("cadrs-x86_64-macos.zip", &["cadrs"]), None);
     }
 
+    /// Workpiece's `.exe` is the bare program under a name that reads as an installer: run silently
+    /// it would only open the app, so its catalog entry has to leave the portable build.
+    #[test]
+    fn workpieces_bare_program_is_never_run_as_an_installer() {
+        let workpiece = release(&[
+            "Workpiece-0.4.0-linux-x86_64",
+            "workpiece-0.4.0-linux-x86_64.tar.gz",
+            "Workpiece-0.4.0-macos-arm64.dmg",
+            "workpiece-0.4.0-py3-none-win_amd64.whl",
+            "Workpiece-0.4.0-windows-x86_64.exe",
+            "workpiece-0.4.0-windows-x86_64.zip",
+        ]);
+        let app = crate::CraftApp::by_id("workpiece").unwrap();
+        let win = Platform { os: Os::Windows, arch: Arch::X64 };
+        let kinds: Vec<PackageKind> = win.default_kinds().iter().copied().filter(|k| app.installs(*k)).collect();
+        let picked = pick_asset(&workpiece, &[app.id], win, &kinds).map(|(a, kind)| (a.name.as_str(), kind));
+        assert_eq!(picked, Some(("workpiece-0.4.0-windows-x86_64.zip", PackageKind::PortableZip)));
+    }
+
     /// The apps' real `setup.exe` names read as Windows installers, with their versions; a
     /// portable program, an unversioned copy and a CLI do not.
     #[test]

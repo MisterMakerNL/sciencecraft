@@ -238,6 +238,7 @@ kicad	Schematics and circuit board layout	სქემები და ბეჭ
 kopercad	Electrical cabinet design (beta)	ელექტრო კარადების დიზაინი (ბეტა)
 openecraft	Electrical schematics and control panels	ელექტრული სქემები და მართვის კარადები
 cadrs	Feature-based parametric CAD	ელემენტებზე დაფუძნებული პარამეტრული CAD
+workpiece	Parametric 3D CAD with Python scripting	პარამეტრული 3D CAD Python სკრიპტებით
 magnetcraft	Mail, calendar and contacts	ფოსტა, კალენდარი და კონტაქტები
 notebookcraft	Notes, notebooks and canvas pages	შენიშვნები, ბლოკნოტები და ტილოს გვერდები
 

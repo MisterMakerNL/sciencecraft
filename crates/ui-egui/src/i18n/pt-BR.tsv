@@ -218,6 +218,7 @@ kicad	Schematics and circuit board layout	Esquemas e layout de placas de circuit
 kopercad	Electrical cabinet design (beta)	Projeto de painéis elétricos (beta)
 openecraft	Electrical schematics and control panels	Esquemas elétricos e painéis de comando
 cadrs	Feature-based parametric CAD	CAD paramétrico baseado em recursos
+workpiece	Parametric 3D CAD with Python scripting	CAD 3D paramétrico com scripts em Python
 magnetcraft	Mail, calendar and contacts	E-mail, agenda e contatos
 notebookcraft	Notes, notebooks and canvas pages	Notas, cadernos e páginas de tela
 cadcraft	Computer-aided design and drafting	Desenho técnico e projeto assistido por computador (CAD)
