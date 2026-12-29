@@ -1138,6 +1138,7 @@ dwsim	Chemical process simulation	化工过程模拟
 labcraft	Graphical programming for lab instruments (early version)	实验仪器图形化编程（早期版本）
 meshroom	3D models from photos	用照片生成 3D 模型
 avogadro	Building and viewing molecules in 3D	以 3D 构建和查看分子
+openradview	Viewing CT, MRI and X-ray images	查看 CT、MRI 和 X 光图像
 figmol	Figures of proteins and medicines	制作蛋白质和药物的图片
 figdock	Molecular docking	分子对接
 seqclone	DNA and protein sequences, and cloning	DNA 与蛋白质序列及克隆

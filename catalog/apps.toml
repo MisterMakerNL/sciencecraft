@@ -758,6 +758,39 @@ title = "Images"
 text = "Save the view as a picture for a report or lesson."
 
 [[apps]]
+id = "openradview"
+name = "OpenRadView"
+tagline = "Viewing CT, MRI and X-ray images"
+color = [70, 78, 92]
+ink_light = [48, 56, 70]
+ink_dark = [196, 204, 218]
+repo = "gyorgysh/openradview"
+kind = "community"
+publisher = "gyorgy.sh"
+site = "https://openradview.com"
+# The portable zip keeps the program and its connector for AI agents together in one folder.
+portable_only = true
+desktop_categories = ["Science", "Education"]
+startup_wm_class = "OpenRadView"
+remote_icon_url = "https://raw.githubusercontent.com/gyorgysh/openradview/faed2a3082b9c52103938c0aa0966b633272e9eb/assets/brand/app-icon.png"
+remote_icon_sha256 = "a2f860a6c79b3a3ea9f33c9f1f0f4bde3d419a13d804bf893ae20c6f143ac3bd"
+groups = ["biology", "visualization"]
+
+[apps.details]
+headline = "Open a medical scan and look through it slice by slice."
+about = "An open-source viewer for CT, MRI and X-ray images, made by gyorgy.sh for personal use and education. It is not clinically validated: do not use it for diagnosis, treatment or decisions about care. Images stay on your computer unless you allow an AI agent to see a series. The maker calls the Windows and Linux builds previews. ScienceCraft installs it on Windows only; for macOS and Linux it links to the releases."
+platforms = "macOS, Windows, Linux"
+[[apps.details.features]]
+title = "Slices and 3D"
+text = "See three directions side by side, or the whole scan in 3D."
+[[apps.details.features]]
+title = "Measure and mark"
+text = "Measure distances and angles, and mark areas with a brush."
+[[apps.details.features]]
+title = "AI agents"
+text = "An agent can view the series you approve, for one session."
+
+[[apps]]
 id = "figmol"
 name = "FigMOL"
 tagline = "Figures of proteins and medicines"

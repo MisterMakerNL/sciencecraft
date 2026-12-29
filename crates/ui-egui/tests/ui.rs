@@ -10509,7 +10509,7 @@ fn the_installed_apps_tab_lists_only_installed_apps_by_group() {
     h.run_steps(4);
     let mut biology = visible(&h);
     biology.sort_unstable();
-    assert_eq!(biology, ["assaylink", "avogadro", "figdock", "figmol", "seqclone"]);
+    assert_eq!(biology, ["assaylink", "avogadro", "figdock", "figmol", "openradview", "seqclone"]);
     h.get_by_role_and_label(button, "Chemistry").click();
     h.run_steps(4);
     let mut chemistry = visible(&h);

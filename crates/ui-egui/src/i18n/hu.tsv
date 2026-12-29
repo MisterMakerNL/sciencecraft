@@ -1172,6 +1172,7 @@ dwsim	Chemical process simulation	Kémiai folyamatok szimulációja
 labcraft	Graphical programming for lab instruments (early version)	Grafikus programozás laborműszerekhez (korai verzió)
 meshroom	3D models from photos	3D-modellek fényképekből
 avogadro	Building and viewing molecules in 3D	Molekulák építése és megtekintése 3D-ben
+openradview	Viewing CT, MRI and X-ray images	CT-, MRI- és röntgenfelvételek megtekintése
 figmol	Figures of proteins and medicines	Ábrák fehérjékről és gyógyszerekről
 figdock	Molecular docking	Molekuláris dokkolás
 seqclone	DNA and protein sequences, and cloning	DNS- és fehérjeszekvenciák, klónozás

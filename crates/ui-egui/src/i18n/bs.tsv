@@ -1144,6 +1144,7 @@ dwsim	Chemical process simulation	Simulacija hemijskih procesa
 labcraft	Graphical programming for lab instruments (early version)	Grafičko programiranje laboratorijskih instrumenata (rana verzija)
 meshroom	3D models from photos	3D modeli iz fotografija
 avogadro	Building and viewing molecules in 3D	Izrada i prikaz molekula u 3D
+openradview	Viewing CT, MRI and X-ray images	Pregled CT, MRI i rendgenskih snimaka
 figmol	Figures of proteins and medicines	Slike proteina i lijekova
 figdock	Molecular docking	Molekularno uklapanje
 seqclone	DNA and protein sequences, and cloning	DNK i proteinske sekvence i kloniranje

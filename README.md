@@ -80,6 +80,7 @@ Every app is reviewed before it is added. Each is made by its own publisher, und
 | [Blender](https://github.com/blender/blender) | 3D modelling, rendering and animation | Blender Foundation | Portable (.zip), from download.blender.org |
 | [Meshroom](https://github.com/alicevision/Meshroom) | 3D models from photos | AliceVision | Portable (.zip), about 800 MB |
 | [Avogadro](https://github.com/OpenChemistry/avogadroapp) | Building and viewing molecules in 3D | Open Chemistry | From its download page: installer needs an administrator |
+| [OpenRadView](https://github.com/gyorgysh/openradview) | Viewing CT, MRI and X-ray images; not for diagnosis | gyorgy.sh | Portable (.zip) |
 | [FigMOL](https://github.com/cihebiyql/figmol) | Figures of proteins and medicines | FigMOL contributors | Coming soon: it has no build to install yet |
 | [FigDock](https://github.com/cihebiyql/figdock) | Molecular docking | FigDock contributors | Coming soon: it has no build to install yet |
 | [SeqClone](https://github.com/cihebiyql/seqclone) | DNA and protein sequences, and cloning | SeqClone contributors | Coming soon: it has no build to install yet |
@@ -101,8 +102,8 @@ apps** and **Tools** (smaller utilities). Science apps are grouped in tabs: Mech
 (SolidCraft, Mitcad, InventCraft, Meshroom), Simulation (FieldCraft, DWSIM),
 Manufacturing (CamCraft, FreazyKam, OrcaSlicer, PrusaSlicer, Mitcad),
 Electrical engineering (PCBCraft, OpenECraft, KiCad, KoperCAD), Architecture (IngeTrazo, BIMCraft),
-Maps and GIS (RustGIS), Chemistry (Avogadro, DWSIM), Biology (Avogadro, FigMOL, FigDock, SeqClone, AssayLink), Space (AstroT, Ferrosky), Visualization
-(Blender, Meshroom, Variance) and General (CADCraft, OpenCADStudio, LabCraft, Variance). An app can be in more than one group.
+Maps and GIS (RustGIS), Chemistry (Avogadro, DWSIM), Biology (Avogadro, OpenRadView, FigMOL, FigDock, SeqClone, AssayLink), Space (AstroT, Ferrosky), Visualization
+(Blender, Meshroom, OpenRadView, Variance) and General (CADCraft, OpenCADStudio, LabCraft, Variance). An app can be in more than one group.
 
 SolidCraft, FieldCraft, PCBCraft, OpenECraft, FreazyKam, RustGIS, OpenCADStudio and Variance also run in a browser: until
 they are installed, a globe button beside **Install** opens that version, and their details page and menu have **Open in browser**. Blender publishes its builds on its own download server instead of GitHub, so ScienceCraft reads
@@ -117,7 +118,7 @@ are. On Linux it is an AppImage packed in a `.tar` (64-bit Intel only), which no
 OrcaSlicer and PrusaSlicer install on Windows from their portable builds, so neither needs an
 administrator. PrusaSlicer publishes no Linux build on GitHub; ScienceCraft can't install it there.
 
-DWSIM, LabCraft and Variance install on Windows only: their Linux and macOS builds are
+DWSIM, LabCraft, OpenRadView and Variance install on Windows only: their Linux and macOS builds are
 in forms ScienceCraft can't install or check, so there it links to the releases.
 Meshroom installs on Windows only too: it has no macOS build, and its Linux build is one ScienceCraft can't install.
 
@@ -165,7 +166,7 @@ portable build isn't installed. Apps already installed keep their format.
 
 | | Portable builds |
 |---|---|
-| Windows | `.zip`, `.tar.xz` or a single `.exe`: SolidCraft, FieldCraft, PCBCraft, OpenECraft, CamCraft, OrcaSlicer, PrusaSlicer, Mitcad, IngeTrazo, BIMCraft, RustGIS, InventCraft, OpenCADStudio, DWSIM, LabCraft, Variance, AstroT and Meshroom |
+| Windows | `.zip`, `.tar.xz` or a single `.exe`: SolidCraft, FieldCraft, PCBCraft, OpenECraft, CamCraft, OrcaSlicer, PrusaSlicer, Mitcad, IngeTrazo, BIMCraft, RustGIS, InventCraft, OpenCADStudio, DWSIM, LabCraft, Variance, AstroT, Meshroom and OpenRadView |
 | Linux | AppImages, from every app that publishes one |
 | macOS, FreeBSD | not yet: the switch is hidden there |
 

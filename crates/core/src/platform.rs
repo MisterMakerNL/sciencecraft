@@ -1257,6 +1257,19 @@ mod tests {
         assert_eq!(pick("variance", &variance, Os::Windows, Arch::X64), some(variance[3], PackageKind::PortableZip));
         assert_eq!(pick("variance", &variance, Os::MacOs, Arch::Arm64), None);
 
+        let openradview = [
+            "OpenRadView-1.4.0-macos-arm64-standard.dmg",
+            "OpenRadView-1.4.0-macos-arm64-standard.zip",
+            "OpenRadView-1.4.0-source-faed2a3082b9.tar.gz",
+            "OpenRadView-1.4.0-windows-x64-setup.exe",
+            "OpenRadView-1.4.0-x86_64-pc-windows-msvc.zip",
+            "OpenRadView-1.4.0-x86_64-unknown-linux-gnu.tar.gz",
+            "openradview_1.4.0_amd64.deb",
+        ];
+        assert_eq!(pick("openradview", &openradview, Os::Windows, Arch::X64), some(openradview[4], PackageKind::PortableZip));
+        assert_eq!(pick("openradview", &openradview, Os::MacOs, Arch::Arm64), None);
+        assert_eq!(pick("openradview", &openradview, Os::Linux, Arch::X64), None);
+
         // AstroT's .msi is for all users, so the portable build is taken although the .msi comes first.
         let astrot = [
             "AstroT-1.3.0-aarch64.AppImage",

@@ -1158,6 +1158,7 @@ dwsim	Chemical process simulation	Simulação de processos químicos
 labcraft	Graphical programming for lab instruments (early version)	Programação gráfica para instrumentos de laboratório (versão inicial)
 meshroom	3D models from photos	Modelos 3D a partir de fotos
 avogadro	Building and viewing molecules in 3D	Criar e ver moléculas em 3D
+openradview	Viewing CT, MRI and X-ray images	Visualizar imagens de TC, RM e raios X
 figmol	Figures of proteins and medicines	Figuras de proteínas e medicamentos
 figdock	Molecular docking	Ancoragem molecular
 seqclone	DNA and protein sequences, and cloning	Sequências de DNA e proteínas, e clonagem
