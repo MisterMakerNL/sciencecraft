@@ -147,7 +147,8 @@ jobs:
           rustup toolchain install "$RUST_VERSION" --profile minimal
           rustup default "$RUST_VERSION"
           sudo apt-get update
-          sudo apt-get install -y --no-install-recommends appstream desktop-file-utils zsync
+          sudo apt-get install -y --no-install-recommends appstream desktop-file-utils zsync \
+            patchelf libxkbcommon-x11-0 libxkbcommon0 libxcb-xkb1
           curl --proto '=https' -fsSLo "$RUNNER_TEMP/nfpm.tar.gz" \
             "https://github.com/goreleaser/nfpm/releases/download/v$NFPM_VERSION/nfpm_${NFPM_VERSION}_Linux_${{ matrix.arch }}.tar.gz"
           echo "${{ matrix.nfpm }}  $RUNNER_TEMP/nfpm.tar.gz" | sha256sum -c -

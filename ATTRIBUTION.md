@@ -122,3 +122,12 @@ The preview fixture in `docs/mock-state.json` started as the ArtCraft Launcher D
 | Path | Title | Author | Source | Licence |
 |---|---|---|---|---|
 | `crates/ui-egui/src/widgets.rs`, `glyph_shapes` | Tabler outline pin, converted to native line geometry with round caps and joins | Paweł Kuna | Shared `craft-ui-contract/icons/tabler/pin.svg` at craft-libs `de994d8ddfbd4cb78a1b05d690bd86e41c680ca4`; Tabler v3.50.0, commit `6904efd245391ad396df17654738f52f6da8c40e`, `icons/outline/pin.svg` | MIT; license file beside it, [`crates/ui-egui/src/LICENSE-tabler-icons.txt`](crates/ui-egui/src/LICENSE-tabler-icons.txt), and in `NOTICE` |
+
+## Libraries in the Linux AppImage
+
+Copied by `packaging/linux/package.sh` from the build host's Ubuntu packages, with only their RUNPATH changed; permission notices in `NOTICE`. The other packages do not contain them.
+
+| Library | Author | Source | License |
+|---|---|---|---|
+| `libxkbcommon.so.0`, `libxkbcommon-x11.so.0` | Dan Nicholson, The Open Group and the xkbcommon contributors; parts by Silicon Graphics and Digital Equipment Corporation | <https://xkbcommon.org/>, Ubuntu `libxkbcommon0` and `libxkbcommon-x11-0` | MIT/X11; the Silicon Graphics and Digital parts under their own permissive notices |
+| `libxcb-xkb.so.1` | Bart Massey, Jamey Sharp and Josh Triplett | <https://xcb.freedesktop.org/>, Ubuntu `libxcb-xkb1` | MIT/X11 |

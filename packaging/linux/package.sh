@@ -10,7 +10,8 @@
 # Usage: packaging/linux/package.sh [--skip-build] [--formats "appimage deb rpm tar" or appimage,deb,rpm,tar]
 #
 # Needs: cargo; nfpm for deb/rpm (https://nfpm.goreleaser.com); appimagetool for the AppImage
-# (downloaded into $CARGO_TARGET_DIR if missing). Build on an old distro (CI: Ubuntu 22.04,
+# (downloaded into $CARGO_TARGET_DIR if missing), patchelf and the libraries in APPIMAGE_LIBS
+# (Debian/Ubuntu: libxkbcommon-x11-0) for it too. Build on an old distro (CI: Ubuntu 22.04,
 # glibc 2.35) so the binaries run on newer ones. RISC-V CI uses Ubuntu 24.04 (glibc 2.39)
 # and sets GLIBC_FLOOR accordingly. Set it for other build baselines too. Optional:
 # desktop-file-validate, appstreamcli, zsyncmake (the zsync package) for the AppImage's .zsync.
@@ -31,13 +32,38 @@ check_sha256() {
   printf '%s  %s\n' "$expected" "$target" | sha256sum -c -
 }
 
+# Libraries the AppImage carries, as it can't declare dependencies the way the .deb and .rpm do.
+# winit loads libxkbcommon-x11 with dlopen on X11 and panics without it, and not every desktop
+# installs it. The other two are what it links: libxkbcommon has to be the same version, and
+# libxcb-xkb is as often missing. libX11, libxcb and the GPU libraries stay the system's.
+APPIMAGE_LIBS=(libxkbcommon-x11.so.0 libxkbcommon.so.0 libxcb-xkb.so.1)
+
+# Copy APPIMAGE_LIBS into the AppDir $1 and point the launcher at them. Through the files' own
+# RUNPATH, not LD_LIBRARY_PATH, which the apps the launcher starts would inherit.
+bundle_appimage_libs() {
+  local appdir="$1" lib src abi
+  command -v patchelf >/dev/null || { echo "error: patchelf not found (needed for the AppImage)" >&2; return 1; }
+  case "$ARCH" in x86_64) abi=x86-64 ;; *) abi=AArch64 ;; esac
+  mkdir -p "$appdir/usr/lib"
+  for lib in "${APPIMAGE_LIBS[@]}"; do
+    src="$(PATH="$PATH:/usr/sbin:/sbin" ldconfig -p | awk -v lib="$lib" -v abi="$abi" '$1 == lib && index($0, abi) && !n++ { print $NF }')"
+    [[ -n "$src" ]] || { echo "error: $lib ($abi) not found (needed for the AppImage)" >&2; return 1; }
+    install -m644 "$src" "$appdir/usr/lib/$lib"
+    # The single quotes are meant: the dynamic loader expands $ORIGIN, not the shell.
+    # shellcheck disable=SC2016
+    patchelf --set-rpath '$ORIGIN' "$appdir/usr/lib/$lib"
+  done
+  # shellcheck disable=SC2016
+  patchelf --set-rpath '$ORIGIN/../lib' "$appdir/usr/bin/$PKG"
+}
+
 SKIP_BUILD=0
 FORMATS="appimage deb rpm tar"
 while [[ $# -gt 0 ]]; do
   case "$1" in
     --skip-build) SKIP_BUILD=1; shift ;;
     --formats) FORMATS="$2"; shift 2 ;;
-    -h | --help) sed -n '2,19p' "$0"; exit 0 ;;
+    -h | --help) sed -n '2,20p' "$0"; exit 0 ;;
     *) echo "unknown argument: $1" >&2; exit 2 ;;
   esac
 done
@@ -141,6 +167,7 @@ if has appimage; then
   fi
   APPDIR="$WORK/ScienceCraftLauncher.AppDir"
   cp -R "$STAGE" "$APPDIR"
+  bundle_appimage_libs "$APPDIR"
   # AppRun is a script, not a symlink: it installs the .desktop entry and icons into
   # $XDG_DATA_HOME before launching, so Wayland compositors can resolve the window's
   # app_id to our icon instead of the generic Wayland logo (opt-out env in the
