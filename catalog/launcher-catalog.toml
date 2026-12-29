@@ -18,7 +18,7 @@
 #                 Without `mac_team` the launcher opens an installed Mac copy but installs none.
 #   desktop_categories, startup_wm_class   Linux menu integration
 #   groups        the tabs it is listed under: mechanical, simulation, manufacturing, electrical,
-#                 architecture, geospatial, visualization, general (crates/core/src/catalog.rs GROUPS); one or more
+#                 architecture, geospatial, chemistry, biology, space, visualization, general (crates/core/src/catalog.rs GROUPS); one or more
 #   section       the page it is on: science (the default), office, business or tool
 #   web_app       the https address of its hosted web version, when it has one ("Open in browser")
 #   download_page the publisher's own download page, for an app whose builds aren't GitHub release
@@ -27,6 +27,8 @@
 #   release_index a download server that lists the builds instead of GitHub releases; only
 #                 Blender's, https://download.blender.org/release/, is understood
 #   portable_only on Windows, install only the portable build, never the installer
+#   coming_soon   its releases have nothing the launcher can install yet: the button says "Coming
+#                 soon" until a release does
 #   per_user_setup  its Windows setup.exe (NSIS) installs for all users unless told `/currentuser`:
 #                 tell it so, so it needs no administrator
 #   remote_icon_url, remote_icon_sha256   the app's own icon, shown but not shipped: a PNG of at most
@@ -142,6 +144,43 @@ title = "Fluids"
 text = "Simulate flow around and through your design."
 
 [[apps]]
+id = "dwsim"
+icon_url = "https://sciencecraft.invalid/launcher-app-icons/dwsim-0e32ad5853ef45c66653e70bcdca7886bf4a8b4072eb94bda351426b66f02b9e.png"
+icon_sha256 = "0e32ad5853ef45c66653e70bcdca7886bf4a8b4072eb94bda351426b66f02b9e"
+name = "DWSIM"
+tagline = "Chemical process simulation"
+color = [0, 122, 170]
+ink_light = [0, 84, 124]
+ink_dark = [120, 200, 236]
+repo = "DanWBR/dwsim11"
+kind = "community"
+publisher = "Daniel Medeiros"
+site = "https://dwsim.org"
+bundle = "org.dwsim.desktop"
+program = "DWSIM.UI.Desktop.Avalonia"
+# Its Windows installer stops to ask a question at every update and removal, even when run silently.
+portable_only = true
+desktop_categories = ["Science", "Engineering", "Education"]
+startup_wm_class = "DWSIM.UI.Desktop.Avalonia"
+remote_icon_url = "https://raw.githubusercontent.com/DanWBR/dwsim11/933713306e8374e68860dec32e16bcc72e1c9eae/packaging/assets/dwsim-256.png"
+remote_icon_sha256 = "9f8b81865e83c18e1154f9cfe42156ddd75e09f6e6eb293064fb807d7a385b70"
+groups = ["simulation", "chemistry"]
+
+[apps.details]
+headline = "Model chemical processes, steady or changing over time."
+about = "An open-source chemical process simulator by Daniel Medeiros and contributors. Build a flowsheet from streams and equipment, choose a thermodynamic model and solve it. It is a large download, about 900 MB on Windows. ScienceCraft installs it on Windows only; for macOS and Linux it links to the releases."
+platforms = "macOS, Windows, Linux"
+[[apps.details.features]]
+title = "Flowsheets"
+text = "Connect streams, reactors, columns, pumps and heat exchangers."
+[[apps.details.features]]
+title = "Thermodynamics"
+text = "Compound databases and property models for mixtures."
+[[apps.details.features]]
+title = "Steady and dynamic"
+text = "Solve a steady state, or follow a process over time."
+
+[[apps]]
 id = "pcbcraft"
 icon_url = "https://sciencecraft.invalid/launcher-app-icons/pcbcraft-20c91fad7cbe4bd3aabc651329ab97d812ce8a94e0714de859fb04e7468b8568.png"
 icon_sha256 = "20c91fad7cbe4bd3aabc651329ab97d812ce8a94e0714de859fb04e7468b8568"
@@ -208,6 +247,42 @@ text = "Check toolpaths before cutting."
 [[apps.details.features]]
 title = "Post-processors"
 text = "Write G-code for your machine."
+
+[[apps]]
+id = "freazykam"
+icon_url = "https://sciencecraft.invalid/launcher-app-icons/freazykam-ed4c5ac412db398e8641408cff2ae42dff603b873fa90249048097ab5976557e.png"
+icon_sha256 = "ed4c5ac412db398e8641408cff2ae42dff603b873fa90249048097ab5976557e"
+name = "FreazyKam"
+tagline = "2D design and toolpaths for hobby CNC (test version)"
+color = [196, 98, 40]
+ink_light = [138, 62, 16]
+ink_dark = [250, 184, 140]
+repo = "RickMcConney/FreazyKam2"
+kind = "community"
+publisher = "Rick McConney"
+site = "https://freazykam.com"
+web_app = "https://freazykam.com/app/"
+# Its desktop builds are only pre-releases so far, tagged desktop-v0.3.0.
+download_page = "https://github.com/RickMcConney/FreazyKam2/releases"
+desktop_categories = ["Graphics", "Engineering"]
+startup_wm_class = "FreazyKam"
+remote_icon_url = "https://raw.githubusercontent.com/RickMcConney/FreazyKam2/b389806e587f19b6d226e135e06151d6d8c9a083/public/icons/icon-512.png"
+remote_icon_sha256 = "cf9a66c7adbacd695e015d13e362ecf6906a88a867f6c0d27aa45b875496d7dc"
+groups = ["manufacturing"]
+
+[apps.details]
+headline = "Draw a part, plan the cuts and write the G-code."
+about = "A program by Rick McConney for makers with a CNC router. It runs in the browser or as a desktop app, and AI agents can work on the open project. Its source is public, but its licence is not open source: you may sell what you make with it, not the program itself. The desktop app is a test version, so its button opens the download page."
+platforms = "macOS, Windows, Linux"
+[[apps.details.features]]
+title = "Draw or import"
+text = "Shapes, text, gears and box joints, or SVG, DXF, STL and images."
+[[apps.details.features]]
+title = "Toolpaths"
+text = "Profiles, pockets, V-carving and reliefs, with holding tabs."
+[[apps.details.features]]
+title = "3D simulation"
+text = "Watch the material being removed before you cut."
 
 [[apps]]
 id = "orcaslicer"
@@ -481,6 +556,41 @@ title = "Ready to make"
 text = "Export the files a board manufacturer needs."
 
 [[apps]]
+id = "labcraft"
+icon_url = "https://sciencecraft.invalid/launcher-app-icons/labcraft-6f682d73436416d97af17059487d4fdd454b700cc2c4f70fabfb22e26bb33541.png"
+icon_sha256 = "6f682d73436416d97af17059487d4fdd454b700cc2c4f70fabfb22e26bb33541"
+name = "LabCraft"
+tagline = "Graphical programming for lab instruments (early version)"
+color = [214, 170, 20]
+ink_light = [122, 92, 0]
+ink_dark = [246, 212, 92]
+repo = "corail-labs/labcraft"
+kind = "community"
+publisher = "LabCraft contributors"
+msi_publisher = "LabCraft contributors"
+# Its Windows installer is for all users and needs an administrator.
+portable_only = true
+desktop_categories = ["Development", "Engineering", "Science"]
+startup_wm_class = "labcraft"
+remote_icon_url = "https://raw.githubusercontent.com/corail-labs/labcraft/69d46374dd2021e5f0cd0198fc272a8d558272c9/assets/brand/labcraft-256.png"
+remote_icon_sha256 = "f9c4059194440edc297ef6d6027dc2983d17d139a448ab8b9ae7bb078f26b4ab"
+groups = ["general"]
+
+[apps.details]
+headline = "Draw a program that runs your measurements."
+about = "An open-source graphical programming language by the LabCraft contributors, for tests and measurements: draw the program as a diagram and operate it from a front panel. It is an early version, and its file format can still change. ScienceCraft installs it on Windows only; for macOS and Linux it links to the releases."
+platforms = "macOS, Windows, Linux"
+[[apps.details.features]]
+title = "Diagrams"
+text = "Connect functions, loops and conditions with wires."
+[[apps.details.features]]
+title = "Front panels"
+text = "Buttons, values and graphs to run a test from."
+[[apps.details.features]]
+title = "Instruments"
+text = "Real devices over network and serial ports, or simulated ones."
+
+[[apps]]
 id = "kopercad"
 icon_url = "https://sciencecraft.invalid/launcher-app-icons/kopercad-38905f63c02d839c4b37923bbe63543cb2e6501984fb1084e55a9fbf2a6a713e.png"
 icon_sha256 = "38905f63c02d839c4b37923bbe63543cb2e6501984fb1084e55a9fbf2a6a713e"
@@ -493,6 +603,8 @@ repo = "Herepiggypiggypiggy/KoperCad"
 kind = "community"
 publisher = "KoperCAD"
 site = "https://kopercad.com"
+# Its only public builds are test builds without a version. Remove this line once it publishes versioned releases.
+download_page = "https://github.com/Herepiggypiggypiggy/KoperCad/releases/download/lessons-test/novoelectric-experimental-windows.zip"
 desktop_categories = ["Electronics", "Engineering"]
 startup_wm_class = "kopercad"
 remote_icon_url = "https://raw.githubusercontent.com/Herepiggypiggypiggy/KoperCad/6e8b9fa2a381f3eafaef11ff9e57aebadd7fd6d9/assets/branding/icon-256.png"
@@ -546,40 +658,6 @@ text = "Place devices at real size and route the wiring."
 [[apps.details.features]]
 title = "Checks and simulation"
 text = "Check the project, run its circuits and write the reports."
-
-[[apps]]
-id = "cadrs"
-icon_url = "https://sciencecraft.invalid/launcher-app-icons/cadrs-523778b6d9eea9c550f027cd59dc5862bca0c6e3c959f634d0e9bfbec17a9e49.png"
-icon_sha256 = "523778b6d9eea9c550f027cd59dc5862bca0c6e3c959f634d0e9bfbec17a9e49"
-name = "cadrs"
-tagline = "Feature-based parametric CAD"
-color = [64, 72, 200]
-ink_light = [40, 46, 150]
-ink_dark = [160, 168, 250]
-repo = "netrondev/cadrs"
-kind = "community"
-publisher = "netrondev"
-site = "https://cadrs.net"
-desktop_categories = ["Graphics", "Engineering"]
-startup_wm_class = "cadrs"
-remote_icon_url = "https://raw.githubusercontent.com/netrondev/cadrs/628bfad349b52c0747ecff80cdc8df47b1de4950/assets/icons/cadrs.png"
-remote_icon_sha256 = "9e488c07ced209b030dd4bd77b0527260303608681cc2facd55ecfb0d5347056"
-groups = ["mechanical"]
-web_app = "https://cadrs.net/app/"
-
-[apps.details]
-headline = "Parametric, feature-based CAD in Rust."
-about = "A parametric, feature-based CAD app built on its own NURBS B-rep kernel, also available in the browser."
-platforms = "macOS, Windows, Linux, web"
-[[apps.details.features]]
-title = "Feature-based modelling"
-text = "Parametric parts built from features."
-[[apps.details.features]]
-title = "Own geometry kernel"
-text = "Exact NURBS B-rep geometry."
-[[apps.details.features]]
-title = "Desktop and web"
-text = "Runs natively and in the browser."
 
 [[apps]]
 id = "rustgis"
@@ -654,34 +732,348 @@ title = "Add-ons"
 text = "Extend it with add-ons such as Bonsai for BIM."
 
 [[apps]]
-id = "bonsai-viewer"
-icon_url = "https://sciencecraft.invalid/launcher-app-icons/bonsai-viewer-753d7b862302e89f18c770f0ca2d051e47fa21f4302f4033d8af9636b0461be0.png"
-icon_sha256 = "753d7b862302e89f18c770f0ca2d051e47fa21f4302f4033d8af9636b0461be0"
-name = "Bonsai Viewer"
-tagline = "Stand-alone IFC model viewer, from IfcOpenShell"
-color = [44, 104, 128]
-ink_light = [24, 72, 92]
-ink_dark = [130, 195, 220]
-repo = "IfcOpenShell/IfcOpenShell"
+id = "meshroom"
+icon_url = "https://sciencecraft.invalid/launcher-app-icons/meshroom-8ec92e565af30e917e7c2c1100cabc42f5273f025245bf4dc66519b95c591923.png"
+icon_sha256 = "8ec92e565af30e917e7c2c1100cabc42f5273f025245bf4dc66519b95c591923"
+name = "Meshroom"
+tagline = "3D models from photos"
+color = [0, 114, 198]
+ink_light = [0, 80, 142]
+ink_dark = [124, 198, 248]
+repo = "alicevision/Meshroom"
 kind = "community"
-publisher = "IfcOpenShell contributors"
-site = "https://ifcopenshell.org"
-download_page = "https://github.com/IfcOpenShell/IfcOpenShell/releases?q=bonsaiviewer&expanded=true"
-program = "BonsaiViewer"
-desktop_categories = ["Graphics", "Engineering", "Viewer"]
-startup_wm_class = "bonsaiviewer"
-groups = ["architecture", "visualization"]
+publisher = "AliceVision"
+site = "https://alicevision.org"
+# Its Windows builds are zips only. The one ending in `-windows-full` is complete; the other leaves out AliceVision, which does the computing.
+portable_only = true
+desktop_categories = ["Graphics", "3DGraphics", "Photography", "Science"]
+startup_wm_class = "Meshroom"
+remote_icon_url = "https://raw.githubusercontent.com/alicevision/Meshroom/200b4dba5694c5e3f73f5a6e03cd5629230ae75d/docs/logo/logo-meshroom-128.png"
+remote_icon_sha256 = "4f7e8dd97c7c6b2cfad520147df732d14cce687709bb7c55ef90edb9de8046ec"
+groups = ["mechanical", "visualization"]
 
 [apps.details]
-headline = "Open and inspect IFC building models."
-about = "A stand-alone viewer for IFC building models, without Blender. Its builds are published among IfcOpenShell's releases as a portable zip; for now ScienceCraft links to them."
+headline = "Photograph an object from all sides and get a 3D model."
+about = "An open-source photogrammetry program by the AliceVision project. It works out where each photo was taken and builds a textured mesh. Detailed models need an NVIDIA graphics card. The mesh has no real size until you scale it. It can also run from the command line. It is a large download, about 800 MB, and takes 2.3 GB once installed. ScienceCraft installs it on Windows only; for Linux it links to the releases."
+platforms = "Windows, Linux"
+[[apps.details.features]]
+title = "From photos to mesh"
+text = "Load your photos, press Start and follow each step."
+[[apps.details.features]]
+title = "Adjustable steps"
+text = "Every step is a block you can change, replace or run again."
+[[apps.details.features]]
+title = "Usable elsewhere"
+text = "Save the model as an OBJ file for Blender and other 3D programs."
+
+[[apps]]
+id = "avogadro"
+icon_url = "https://sciencecraft.invalid/launcher-app-icons/avogadro-9274ec6fabd2bf49c68dc13bf553948c10d0cfa7c6474e74e78715160964b262.png"
+icon_sha256 = "9274ec6fabd2bf49c68dc13bf553948c10d0cfa7c6474e74e78715160964b262"
+name = "Avogadro"
+tagline = "Building and viewing molecules in 3D"
+color = [44, 108, 176]
+ink_light = [24, 76, 134]
+ink_dark = [138, 194, 248]
+repo = "OpenChemistry/avogadroapp"
+kind = "community"
+publisher = "Open Chemistry"
+site = "https://avogadro.cc"
+# Its Windows installer is for all users and needs an administrator, and there is no portable build.
+download_page = "https://github.com/OpenChemistry/avogadroapp/releases/latest"
+program = "avogadro2"
+desktop_categories = ["Science", "Chemistry", "Physics", "Education"]
+startup_wm_class = "avogadro2"
+remote_icon_url = "https://raw.githubusercontent.com/OpenChemistry/avogadroapp/77e13db9f6263cf86768169298812cb8c3674d1f/avogadro/icons/avogadro2_256.png"
+remote_icon_sha256 = "96788162d9761afdd65f3296b47e0c235c80ef8caf4394184145b8aae7eb193b"
+groups = ["chemistry", "biology"]
+
+[apps.details]
+headline = "Build a molecule, or open one and look at it from every side."
+about = "An open-source molecule editor by the Open Chemistry project. Draw a molecule atom by atom, or fetch a known protein or DNA structure from the Protein Data Bank. Scripts and AI agents can control it while it is open. Its Windows installer needs an administrator, so its button opens the download page and ScienceCraft does not update it. The files with Diagnostic in their name are for finding faults: choose the ordinary one."
 platforms = "macOS, Windows, Linux"
 [[apps.details.features]]
-title = "IFC viewer"
-text = "Open and inspect IFC building models."
+title = "Build and edit"
+text = "Place atoms and bonds, and measure distances and angles."
 [[apps.details.features]]
-title = "No Blender needed"
-text = "A program of its own."
+title = "Ways of viewing"
+text = "Balls and sticks, full-size atoms, or ribbons for proteins."
+[[apps.details.features]]
+title = "Images"
+text = "Save the view as a picture for a report or lesson."
+
+[[apps]]
+id = "openradview"
+icon_url = "https://sciencecraft.invalid/launcher-app-icons/openradview-38289d8eb1477d8261eda5ed6aade39c7d60333cc73bf0d4e2809b208a837eaa.png"
+icon_sha256 = "38289d8eb1477d8261eda5ed6aade39c7d60333cc73bf0d4e2809b208a837eaa"
+name = "OpenRadView"
+tagline = "Viewing CT, MRI and X-ray images"
+color = [70, 78, 92]
+ink_light = [48, 56, 70]
+ink_dark = [196, 204, 218]
+repo = "gyorgysh/openradview"
+kind = "community"
+publisher = "gyorgy.sh"
+site = "https://openradview.com"
+# The portable zip keeps the program and its connector for AI agents together in one folder.
+portable_only = true
+desktop_categories = ["Science", "Education"]
+startup_wm_class = "OpenRadView"
+remote_icon_url = "https://raw.githubusercontent.com/gyorgysh/openradview/faed2a3082b9c52103938c0aa0966b633272e9eb/assets/brand/app-icon.png"
+remote_icon_sha256 = "a2f860a6c79b3a3ea9f33c9f1f0f4bde3d419a13d804bf893ae20c6f143ac3bd"
+groups = ["biology", "visualization"]
+
+[apps.details]
+headline = "Open a medical scan and look through it slice by slice."
+about = "An open-source viewer for CT, MRI and X-ray images, made by gyorgy.sh for personal use and education. It is not clinically validated: do not use it for diagnosis, treatment or decisions about care. Images stay on your computer unless you allow an AI agent to see a series. The maker calls the Windows and Linux builds previews. ScienceCraft installs it on Windows only; for macOS and Linux it links to the releases."
+platforms = "macOS, Windows, Linux"
+[[apps.details.features]]
+title = "Slices and 3D"
+text = "See three directions side by side, or the whole scan in 3D."
+[[apps.details.features]]
+title = "Measure and mark"
+text = "Measure distances and angles, and mark areas with a brush."
+[[apps.details.features]]
+title = "AI agents"
+text = "An agent can view the series you approve, for one session."
+
+[[apps]]
+id = "figmol"
+icon_url = "https://sciencecraft.invalid/launcher-app-icons/figmol-db6e26c63bf48c92a0e74c658843f2a9449989b1d247f0e4790b8b79fbfc9a72.png"
+icon_sha256 = "db6e26c63bf48c92a0e74c658843f2a9449989b1d247f0e4790b8b79fbfc9a72"
+name = "FigMOL"
+tagline = "Figures of proteins and medicines"
+color = [40, 128, 184]
+ink_light = [20, 84, 128]
+ink_dark = [132, 204, 246]
+repo = "cihebiyql/figmol"
+kind = "community"
+publisher = "FigMOL contributors"
+site = "https://cihebiyql.github.io/figmol/"
+# Its releases have only a Python package so far.
+coming_soon = true
+desktop_categories = ["Science", "Chemistry", "Biology"]
+startup_wm_class = "figmol"
+groups = ["biology"]
+
+[apps.details]
+headline = "Turn a protein structure into a finished figure."
+about = "An open-source program by the FigMOL contributors for viewing proteins and the molecules bound to them, and making figures of them. AI agents can drive it too. It is very new, and so far published only as a Python package, which ScienceCraft can't install. Until there is a build it can install, its website explains how to set it up."
+platforms = "macOS, Windows, Linux"
+[[apps.details.features]]
+title = "Ready-made styles"
+text = "Templates for binding pockets, surfaces and illustrated views."
+[[apps.details.features]]
+title = "3D and 2D together"
+text = "A 3D view beside a flat diagram of the contacts."
+[[apps.details.features]]
+title = "Export"
+text = "Images, and an interactive page that opens in a browser."
+
+[[apps]]
+id = "figdock"
+icon_url = "https://sciencecraft.invalid/launcher-app-icons/figdock-ed4c5ac412db398e8641408cff2ae42dff603b873fa90249048097ab5976557e.png"
+icon_sha256 = "ed4c5ac412db398e8641408cff2ae42dff603b873fa90249048097ab5976557e"
+name = "FigDock"
+tagline = "Molecular docking"
+color = [196, 98, 40]
+ink_light = [140, 62, 18]
+ink_dark = [248, 176, 124]
+repo = "cihebiyql/figdock"
+kind = "community"
+publisher = "FigDock contributors"
+site = "https://cihebiyql.github.io/figdock/"
+# It has no releases yet, only source code.
+coming_soon = true
+desktop_categories = ["Science", "Biology"]
+startup_wm_class = "figdock"
+groups = ["biology"]
+
+[apps.details]
+headline = "See how a small molecule might fit a protein."
+about = "An open-source program for predicting how small molecules bind to a protein, and ranking the results. It comes from the makers of FigMOL and works together with it, and AI agents can drive it too. It is very new, and so far published only as source code. Until there is a build ScienceCraft can install, its website explains how to set it up."
+platforms = "macOS, Windows, Linux"
+[[apps.details.features]]
+title = "Preparation"
+text = "Cleans up the protein and the molecules before docking."
+[[apps.details.features]]
+title = "Docking"
+text = "Runs AutoDock Vina on your computer, and prepares jobs for other engines."
+[[apps.details.features]]
+title = "Checks"
+text = "Tests whether each result is physically plausible."
+
+[[apps]]
+id = "seqclone"
+icon_url = "https://sciencecraft.invalid/launcher-app-icons/seqclone-2d9b839240d8a59d9fdaeea23f070e7416f8a8e37d81af44d7ab91c8225ce9f0.png"
+icon_sha256 = "2d9b839240d8a59d9fdaeea23f070e7416f8a8e37d81af44d7ab91c8225ce9f0"
+name = "SeqClone"
+tagline = "DNA and protein sequences, and cloning"
+color = [52, 142, 92]
+ink_light = [24, 98, 58]
+ink_dark = [134, 216, 166]
+repo = "cihebiyql/seqclone"
+kind = "community"
+publisher = "SeqClone contributors"
+site = "https://cihebiyql.github.io/seqclone/"
+# It has no releases yet, only source code.
+coming_soon = true
+desktop_categories = ["Science", "Biology"]
+startup_wm_class = "seqclone"
+groups = ["biology"]
+
+[apps.details]
+headline = "From a set of sequences to a cloning plan."
+about = "An open-source program for comparing DNA and protein sequences, and planning cloning in the lab. It comes from the makers of FigMOL and works together with it, and AI agents can drive it too. It is very new, and so far published only as source code. Until there is a build ScienceCraft can install, its website explains how to set it up."
+platforms = "macOS, Windows, Linux"
+[[apps.details.features]]
+title = "Alignment"
+text = "Compare many sequences side by side, and export the figure."
+[[apps.details.features]]
+title = "Cloning"
+text = "Plans Gibson and Golden Gate cloning, with primers."
+[[apps.details.features]]
+title = "Plates"
+text = "Lays out 96 and 384-well plates for ordering."
+
+[[apps]]
+id = "assaylink"
+icon_url = "https://sciencecraft.invalid/launcher-app-icons/assaylink-306bde89f43582bb6157410b3e0e3500843ac5e91e714d5130bdd74ff859bb6f.png"
+icon_sha256 = "306bde89f43582bb6157410b3e0e3500843ac5e91e714d5130bdd74ff859bb6f"
+name = "AssayLink"
+tagline = "Analysis of lab measurements"
+color = [126, 84, 176]
+ink_light = [86, 50, 132]
+ink_dark = [204, 172, 244]
+repo = "cihebiyql/assaylink"
+kind = "community"
+publisher = "AssayLink contributors"
+site = "https://cihebiyql.github.io/assaylink/"
+# It has no releases yet, only source code.
+coming_soon = true
+desktop_categories = ["Science", "Biology"]
+startup_wm_class = "assaylink"
+groups = ["biology"]
+
+[apps.details]
+headline = "Turn lab measurements into fitted curves."
+about = "An open-source program for fitting curves to measurements of binding, heat stability, dose response and purity. It comes from the makers of FigMOL and works together with it, and AI agents can drive it too. It is very new, and so far published only as source code. Until there is a build ScienceCraft can install, its website explains how to set it up."
+platforms = "macOS, Windows, Linux"
+[[apps.details.features]]
+title = "Binding"
+text = "Fits SPR and BLI measurements."
+[[apps.details.features]]
+title = "Stability and purity"
+text = "Reads nanoDSF melting curves and SEC-HPLC peaks."
+[[apps.details.features]]
+title = "Report"
+text = "Puts the results in one page that opens offline."
+
+[[apps]]
+id = "astrot"
+icon_url = "https://sciencecraft.invalid/launcher-app-icons/astrot-a48e973c4421fe50a5c9ae477f889b75b52d23b29eed11edf665a0de6f8bd822.png"
+icon_sha256 = "a48e973c4421fe50a5c9ae477f889b75b52d23b29eed11edf665a0de6f8bd822"
+name = "AstroT"
+tagline = "Processing photos of the night sky"
+color = [58, 74, 150]
+ink_light = [44, 58, 128]
+ink_dark = [168, 184, 248]
+repo = "Ft2801/AstroT"
+kind = "community"
+publisher = "Fabio Tempera"
+site = "https://ft2801.github.io/AstroT-website"
+# Its Windows installer is for all users and needs an administrator.
+portable_only = true
+desktop_categories = ["Science", "Astronomy", "Graphics", "Photography"]
+startup_wm_class = "astrot"
+remote_icon_url = "https://raw.githubusercontent.com/Ft2801/AstroT/9db487d57d16b258f4ce15dd4a00d9dd1044c336/assets/icons/app/logo_256.png"
+remote_icon_sha256 = "8f869ee9e7adc81b0c618c46f73acf7ab7de23629b1df4ff584c4cb3902de87f"
+groups = ["space"]
+
+[apps.details]
+headline = "From raw telescope exposures to a finished photo."
+about = "An open-source program by Fabio Tempera for processing photos of the night sky. It aligns and combines exposures, brings out faint detail and measures the brightness of stars. Its commands also run without a window, for scripts and AI agents. It is very new, and a large download of about 380 MB on Windows."
+platforms = "macOS, Windows, Linux"
+[[apps.details.features]]
+title = "Align and stack"
+text = "Line up a series of exposures and combine them into one."
+[[apps.details.features]]
+title = "Bring out detail"
+text = "Stretch, sharpen, reduce noise and combine colour filters."
+[[apps.details.features]]
+title = "Measure"
+text = "Follow the brightness of a star through a series."
+
+[[apps]]
+id = "ferrosky"
+icon_url = "https://sciencecraft.invalid/launcher-app-icons/ferrosky-248f4263325bda4afb6e04b9f88fdd2a5ed142c1da01b8f4f5532617004ecb2c.png"
+icon_sha256 = "248f4263325bda4afb6e04b9f88fdd2a5ed142c1da01b8f4f5532617004ecb2c"
+name = "Ferrosky"
+tagline = "Controlling a telescope and camera"
+color = [176, 74, 44]
+ink_light = [134, 50, 26]
+ink_dark = [250, 172, 144]
+repo = "acocalypso/ferrosky"
+kind = "community"
+publisher = "Christian Wöhrle"
+# Only pre-releases so far, and its Windows installer is for all users and needs an administrator.
+download_page = "https://github.com/acocalypso/ferrosky/releases"
+program = "ferrosky-gui"
+desktop_categories = ["Science", "Astronomy"]
+startup_wm_class = "ferrosky-gui"
+remote_icon_url = "https://raw.githubusercontent.com/acocalypso/ferrosky/3faee02bb95bd2ae68fc9542c0ee8cd2ca97fed0/assets/icons/png/full-color/256.png"
+remote_icon_sha256 = "8a9e7e3d2cee42f08e2d41bf24a7832a63de5796c54064fa0401e943d377f8b7"
+groups = ["space"]
+
+[apps.details]
+headline = "Point the telescope, follow the sky and take the pictures."
+about = "An open-source program by Christian Wöhrle that controls a motorised telescope with its camera, focuser and other equipment through a night of astrophotography. It needs that equipment, but has a simulator to practise without it. AI agents can drive it too. It is very new and published only as test versions, so its button opens the download page."
+platforms = "Windows, Linux"
+[[apps.details.features]]
+title = "Point and track"
+text = "Pick an object, move the telescope to it and keep it in view."
+[[apps.details.features]]
+title = "Plan the night"
+text = "See what is well placed and line up a series of exposures."
+[[apps.details.features]]
+title = "Simulator"
+text = "Practise with a simulated telescope and camera."
+
+[[apps]]
+id = "variance"
+icon_url = "https://sciencecraft.invalid/launcher-app-icons/variance-9aed25ae21db0d19ca518e7be8829ec6ef37624667b2c432083d6d896055f9e8.png"
+icon_sha256 = "9aed25ae21db0d19ca518e7be8829ec6ef37624667b2c432083d6d896055f9e8"
+name = "Variance"
+tagline = "Statistics and scientific graphs (beta)"
+color = [18, 128, 140]
+ink_light = [10, 88, 98]
+ink_dark = [112, 208, 216]
+repo = "maximedeprince/variance"
+kind = "community"
+publisher = "Maxime Deprince"
+site = "https://variance-stats.org/"
+# Its Windows .exe is the program itself, not an installer.
+portable_only = true
+desktop_categories = ["Science", "Math", "DataVisualization"]
+startup_wm_class = "variance"
+remote_icon_url = "https://raw.githubusercontent.com/maximedeprince/variance/543ce56234f9a636eb9c13f04a5476589c8b0480/crates/variance/assets/variance.png"
+remote_icon_sha256 = "ff913b081c5b9b18b6dae4deb233f44ef27930d8c7a697c8e7cf641ac5215fe3"
+groups = ["visualization", "general"]
+web_app = "https://variance-stats.org/app/"
+
+[apps.details]
+headline = "From a table of measurements to a test and a finished graph."
+about = "An open-source program by Maxime Deprince for statistics, curve fitting and scientific graphs. Tables, results and figures stay linked, so a changed number updates them all. It is a young program: check important results. ScienceCraft installs it on Windows only; for macOS and Linux it links to the releases."
+platforms = "macOS, Windows, Linux, web"
+[[apps.details.features]]
+title = "Statistics"
+text = "Common tests, analysis of variance, regression and survival analysis."
+[[apps.details.features]]
+title = "Graphs"
+text = "Publication-ready figures, exported as image or vector file."
+[[apps.details.features]]
+title = "Check in R or Python"
+text = "Writes a script that repeats the analysis independently."
 
 [[apps]]
 id = "ifcconvert"

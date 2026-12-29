@@ -647,8 +647,6 @@ straincraft	Vinyl, stencil and laser cut studio	ვინილის, ტრა
 	Tools	ხელსაწყოები
 	Smaller utilities	მცირე უტილიტები
 	Science and engineering apps	სამეცნიერო და საინჟინრო აპები
-	All tools	ყველა ხელსაწყო
-	All groups	ყველა ჯგუფი
 	No tools yet	ხელსაწყოები ჯერ არ არის
 	Science apps	სამეცნიერო აპები
 	Office apps	საოფისე აპები
@@ -849,7 +847,8 @@ straincraft	Vinyl, stencil and laser cut studio	ვინილის, ტრა
 	Finish or cancel downloads before clearing the cache	Finish or cancel downloads before clearing the cache
 	Couldn't clear the cache: {e}	Couldn't clear the cache: {e}
 	Storage locations	Storage locations
-	Installed apps	Installed apps
+	Installed apps	დაინსტალირებული აპები
+	No apps installed yet	აპები ჯერ არ არის დაინსტალირებული
 	Portable apps	პორტატული აპები
 	Install apps only from their portable builds, into the Installed apps folder, for example on a USB stick. Apps without a portable build are not installed.	აპების დაყენება მხოლოდ მათი პორტატული ვერსიებიდან, Installed apps საქაღალდეში, მაგალითად USB ფლეშკაზე. აპები პორტატული ვერსიის გარეშე არ დაყენდება.
 	Installer cache	Installer cache
@@ -1161,9 +1160,25 @@ straincraft	Vinyl, stencil and laser cut studio	ვინილის, ტრა
 	Looking for developer builds…	Looking for developer builds…
 	No developer builds are available right now.	No developer builds are available right now.
 	Maps and GIS	რუკები და GIS
+	Chemistry	ქიმია
+	Biology	ბიოლოგია
+	Space	კოსმოსი
 	Visualization	ვიზუალიზაცია
 	Download from website	ჩამოტვირთვა ვებსაიტიდან
 	Downloads from its own website	ჩამოიტვირთება საკუთარი ვებსაიტიდან
 blender	3D modelling, rendering and animation	3D მოდელირება, რენდერი და ანიმაცია
+dwsim	Chemical process simulation	ქიმიური პროცესების სიმულაცია
+labcraft	Graphical programming for lab instruments (early version)	ლაბორატორიული ხელსაწყოების გრაფიკული პროგრამირება (ადრეული ვერსია)
+meshroom	3D models from photos	3D მოდელები ფოტოებიდან
+avogadro	Building and viewing molecules in 3D	მოლეკულების აგება და ნახვა 3D-ში
+openradview	Viewing CT, MRI and X-ray images	CT, MRI და რენტგენის სურათების ნახვა
+figmol	Figures of proteins and medicines	ცილებისა და წამლების გამოსახულებები
+figdock	Molecular docking	მოლეკულური დოკინგი
+seqclone	DNA and protein sequences, and cloning	დნმ-ისა და ცილების თანმიმდევრობები და კლონირება
+assaylink	Analysis of lab measurements	ლაბორატორიული გაზომვების ანალიზი
+astrot	Processing photos of the night sky	ღამის ცის ფოტოების დამუშავება
+ferrosky	Controlling a telescope and camera	ტელესკოპისა და კამერის მართვა
+freazykam	2D design and toolpaths for hobby CNC (test version)	2D დიზაინი და ხელსაწყოს ტრაექტორიები სამოყვარულო CNC-სთვის (სატესტო ვერსია)
+variance	Statistics and scientific graphs (beta)	სტატისტიკა და სამეცნიერო გრაფიკები (ბეტა)
 dutchman	Converts CAD designs between formats (early development)	გარდაქმნის CAD დიზაინებს ფორმატებს შორის (ადრეული განვითარება)
 ifcconvert	Converts IFC models to other 3D formats (command line)	გარდაქმნის IFC მოდელებს სხვა 3D ფორმატებში (ბრძანების ხაზი)

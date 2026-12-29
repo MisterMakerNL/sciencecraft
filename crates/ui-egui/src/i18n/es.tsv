@@ -628,8 +628,6 @@ straincraft	Vinyl, stencil and laser cut studio	Estudio de vinilo, plantillas y 
 	Tools	Herramientas
 	Smaller utilities	Utilidades más pequeñas
 	Science and engineering apps	Aplicaciones de ciencia e ingeniería
-	All tools	Todas las herramientas
-	All groups	Todos los grupos
 	No tools yet	Aún no hay herramientas
 	Science apps	Aplicaciones científicas
 	Office apps	Aplicaciones de oficina
@@ -830,7 +828,8 @@ straincraft	Vinyl, stencil and laser cut studio	Estudio de vinilo, plantillas y 
 	Finish or cancel downloads before clearing the cache	Finish or cancel downloads before clearing the cache
 	Couldn't clear the cache: {e}	Couldn't clear the cache: {e}
 	Storage locations	Storage locations
-	Installed apps	Installed apps
+	Installed apps	Aplicaciones instaladas
+	No apps installed yet	Aún no hay aplicaciones instaladas
 	Portable apps	Aplicaciones portátiles
 	Install apps only from their portable builds, into the Installed apps folder, for example on a USB stick. Apps without a portable build are not installed.	Instalar las aplicaciones solo desde sus versiones portátiles, en la carpeta Installed apps, por ejemplo en una memoria USB. Las aplicaciones sin versión portátil no se instalan.
 	Installer cache	Installer cache
@@ -1142,9 +1141,25 @@ straincraft	Vinyl, stencil and laser cut studio	Estudio de vinilo, plantillas y 
 	Looking for developer builds…	Looking for developer builds…
 	No developer builds are available right now.	No developer builds are available right now.
 	Maps and GIS	Mapas y SIG
+	Chemistry	Química
+	Biology	Biología
+	Space	Espacio
 	Visualization	Visualización
 	Download from website	Descargar del sitio web
 	Downloads from its own website	Se descarga desde su propio sitio web
 blender	3D modelling, rendering and animation	Modelado 3D, renderizado y animación
+dwsim	Chemical process simulation	Simulación de procesos químicos
+labcraft	Graphical programming for lab instruments (early version)	Programación gráfica para instrumentos de laboratorio (versión temprana)
+meshroom	3D models from photos	Modelos 3D a partir de fotos
+avogadro	Building and viewing molecules in 3D	Crear y ver moléculas en 3D
+openradview	Viewing CT, MRI and X-ray images	Ver imágenes de TC, RM y rayos X
+figmol	Figures of proteins and medicines	Figuras de proteínas y medicamentos
+figdock	Molecular docking	Acoplamiento molecular
+seqclone	DNA and protein sequences, and cloning	Secuencias de ADN y proteínas, y clonación
+assaylink	Analysis of lab measurements	Análisis de mediciones de laboratorio
+astrot	Processing photos of the night sky	Procesado de fotos del cielo nocturno
+ferrosky	Controlling a telescope and camera	Control de telescopio y cámara
+freazykam	2D design and toolpaths for hobby CNC (test version)	Diseño 2D y trayectorias para CNC de aficionado (versión de prueba)
+variance	Statistics and scientific graphs (beta)	Estadística y gráficos científicos (beta)
 dutchman	Converts CAD designs between formats (early development)	Convierte diseños CAD entre formatos (desarrollo temprano)
 ifcconvert	Converts IFC models to other 3D formats (command line)	Convierte modelos IFC a otros formatos 3D (línea de comandos)

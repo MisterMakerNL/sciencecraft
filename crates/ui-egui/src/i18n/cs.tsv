@@ -615,8 +615,6 @@ straincraft	Vinyl, stencil and laser cut studio	Studio pro vinyl, šablony a las
 	Tools	Nástroje
 	Smaller utilities	Menší pomocné programy
 	Science and engineering apps	Aplikace pro vědu a techniku
-	All tools	Všechny nástroje
-	All groups	Všechny skupiny
 	No tools yet	Zatím žádné nástroje
 	Science apps	Vědecké aplikace
 	Office apps	Kancelářské aplikace
@@ -817,7 +815,8 @@ straincraft	Vinyl, stencil and laser cut studio	Studio pro vinyl, šablony a las
 	Finish or cancel downloads before clearing the cache	Finish or cancel downloads before clearing the cache
 	Couldn't clear the cache: {e}	Couldn't clear the cache: {e}
 	Storage locations	Storage locations
-	Installed apps	Installed apps
+	Installed apps	Nainstalované aplikace
+	No apps installed yet	Zatím nejsou nainstalované žádné aplikace
 	Portable apps	Přenosné aplikace
 	Install apps only from their portable builds, into the Installed apps folder, for example on a USB stick. Apps without a portable build are not installed.	Instalovat aplikace jen z jejich přenosných verzí, do složky Installed apps, například na USB disk. Aplikace bez přenosné verze se neinstalují.
 	Installer cache	Installer cache
@@ -1128,9 +1127,25 @@ straincraft	Vinyl, stencil and laser cut studio	Studio pro vinyl, šablony a las
 	Looking for developer builds…	Looking for developer builds…
 	No developer builds are available right now.	No developer builds are available right now.
 	Maps and GIS	Mapy a GIS
+	Chemistry	Chemie
+	Biology	Biologie
+	Space	Vesmír
 	Visualization	Vizualizace
 	Download from website	Stáhnout z webu
 	Downloads from its own website	Stahuje se z vlastního webu
 blender	3D modelling, rendering and animation	3D modelování, renderování a animace
+dwsim	Chemical process simulation	Simulace chemických procesů
+labcraft	Graphical programming for lab instruments (early version)	Grafické programování laboratorních přístrojů (raná verze)
+meshroom	3D models from photos	3D modely z fotografií
+avogadro	Building and viewing molecules in 3D	Tvorba a zobrazení molekul ve 3D
+openradview	Viewing CT, MRI and X-ray images	Prohlížení snímků CT, MRI a rentgenu
+figmol	Figures of proteins and medicines	Obrázky proteinů a léčiv
+figdock	Molecular docking	Molekulární dokování
+seqclone	DNA and protein sequences, and cloning	Sekvence DNA a proteinů a klonování
+assaylink	Analysis of lab measurements	Analýza laboratorních měření
+astrot	Processing photos of the night sky	Zpracování fotografií noční oblohy
+ferrosky	Controlling a telescope and camera	Ovládání dalekohledu a kamery
+freazykam	2D design and toolpaths for hobby CNC (test version)	2D návrh a dráhy nástrojů pro hobby CNC (testovací verze)
+variance	Statistics and scientific graphs (beta)	Statistika a vědecké grafy (beta)
 dutchman	Converts CAD designs between formats (early development)	Převádí CAD návrhy mezi formáty (raný vývoj)
 ifcconvert	Converts IFC models to other 3D formats (command line)	Převádí modely IFC do jiných 3D formátů (příkazový řádek)

@@ -339,13 +339,15 @@ fn parse_craft_asset_name(name: &str, stems: &[&str]) -> Option<AssetName> {
 /// [`pick_asset`] ranks it like any other. Installers (`setup.exe`), CLI and web bundles and
 /// unversioned copies still read as `None`.
 /// A name ending in a Rust target triple for Windows (`dutchman-0.6.2-x86_64-pc-windows-msvc`),
-/// read as `<version>-windows-<arch>`.
+/// read as `<version>-windows-<arch>`. So is Meshroom's complete build (`Meshroom-2026.1.0-windows-full.zip`),
+/// which is 64-bit Intel; its plain `-windows.zip` lacks the part that computes, and reads as nothing.
 fn without_windows_triple(base: &str) -> std::borrow::Cow<'_, str> {
-    const TRIPLES: [(&str, &str); 4] = [
+    const TRIPLES: [(&str, &str); 5] = [
         ("-x86_64-pc-windows-msvc", "-windows-x64"),
         ("-x86_64-pc-windows-gnu", "-windows-x64"),
         ("-aarch64-pc-windows-msvc", "-windows-arm64"),
         ("-i686-pc-windows-msvc", "-windows-x86"),
+        ("-windows-full", "-windows-x64"),
     ];
     TRIPLES.iter().find_map(|(triple, plain)| base.strip_suffix(triple).map(|head| format!("{head}{plain}").into())).unwrap_or(base.into())
 }
@@ -1215,6 +1217,78 @@ mod tests {
         }
     }
 
+    /// The release files of DWSIM, LabCraft, Variance and AstroT, as they were on 29 December 2026.
+    #[test]
+    fn the_science_apps_builds_are_picked() {
+        let pick = |id: &str, names: &[&str], os, arch| {
+            let app = crate::CraftApp::by_id(id).unwrap();
+            let platform = Platform { os, arch };
+            let kinds: Vec<PackageKind> = platform.default_kinds().iter().copied().filter(|k| app.installs(*k)).collect();
+            pick_asset(&release(names), &app.stems().collect::<Vec<_>>(), platform, &kinds).map(|(asset, kind)| (asset.name.clone(), kind))
+        };
+        let some = |name: &str, kind| Some((name.to_string(), kind));
+
+        let dwsim = [
+            "DWSIM-11.1.0-arm64.dmg",
+            "dwsim-11.1.0-linux-x64.tar.gz",
+            "DWSIM-11.1.0-win-arm64-setup.exe",
+            "dwsim-11.1.0-win-arm64.zip",
+            "DWSIM-11.1.0-win-x64-setup.exe",
+            "dwsim-11.1.0-win-x64.zip",
+            "dwsim-mcp_11.1.0_amd64.deb",
+            "dwsim_11.1.0_amd64.deb",
+        ];
+        assert_eq!(pick("dwsim", &dwsim, Os::Windows, Arch::X64), some(dwsim[5], PackageKind::PortableZip));
+        assert_eq!(pick("dwsim", &dwsim, Os::Windows, Arch::Arm64), some(dwsim[3], PackageKind::PortableZip));
+        assert_eq!(pick("dwsim", &dwsim, Os::MacOs, Arch::Arm64), None);
+
+        let labcraft = [
+            "labcraft-0.8.0-linux-x64.tar.gz",
+            "labcraft-0.8.0-windows-x64.msi",
+            "labcraft-0.8.0-windows-x64.zip",
+            "labcraft-web-0.8.0.zip",
+            "labcraft-windows-x64.msi",
+        ];
+        assert_eq!(pick("labcraft", &labcraft, Os::Windows, Arch::X64), some(labcraft[2], PackageKind::PortableZip));
+
+        // Variance's .exe is the bare program: running it as an installer would only open it.
+        let variance =
+            ["Variance-0.5.0-linux-x64.tar.gz", "Variance-0.5.0-macos-arm64.dmg", "Variance-0.5.0-windows-x64.exe", "Variance-0.5.0-windows-x64.zip"];
+        assert_eq!(pick("variance", &variance, Os::Windows, Arch::X64), some(variance[3], PackageKind::PortableZip));
+        assert_eq!(pick("variance", &variance, Os::MacOs, Arch::Arm64), None);
+
+        let openradview = [
+            "OpenRadView-1.4.0-macos-arm64-standard.dmg",
+            "OpenRadView-1.4.0-macos-arm64-standard.zip",
+            "OpenRadView-1.4.0-source-faed2a3082b9.tar.gz",
+            "OpenRadView-1.4.0-windows-x64-setup.exe",
+            "OpenRadView-1.4.0-x86_64-pc-windows-msvc.zip",
+            "OpenRadView-1.4.0-x86_64-unknown-linux-gnu.tar.gz",
+            "openradview_1.4.0_amd64.deb",
+        ];
+        assert_eq!(pick("openradview", &openradview, Os::Windows, Arch::X64), some(openradview[4], PackageKind::PortableZip));
+        assert_eq!(pick("openradview", &openradview, Os::MacOs, Arch::Arm64), None);
+        assert_eq!(pick("openradview", &openradview, Os::Linux, Arch::X64), None);
+
+        // AstroT's .msi is for all users, so the portable build is taken although the .msi comes first.
+        let astrot = [
+            "AstroT-1.3.0-aarch64.AppImage",
+            "AstroT-1.3.0-linux-arm64.deb",
+            "AstroT-1.3.0-linux-x86_64.deb",
+            "AstroT-1.3.0-macos-arm64-portable.zip",
+            "AstroT-1.3.0-macos-arm64.dmg",
+            "AstroT-1.3.0-windows-arm64-portable.zip",
+            "AstroT-1.3.0-windows-arm64.msi",
+            "AstroT-1.3.0-windows-x86_64-portable.zip",
+            "AstroT-1.3.0-windows-x86_64.msi",
+            "AstroT-1.3.0-x86_64.AppImage",
+        ];
+        assert_eq!(pick("astrot", &astrot, Os::Windows, Arch::X64), some(astrot[7], PackageKind::PortableZip));
+        assert_eq!(pick("astrot", &astrot, Os::Windows, Arch::Arm64), some(astrot[5], PackageKind::PortableZip));
+        assert_eq!(pick("astrot", &astrot, Os::Linux, Arch::X64), some(astrot[9], PackageKind::AppImage));
+        assert_eq!(pick("astrot", &astrot, Os::MacOs, Arch::Arm64), None);
+    }
+
     /// RustGIS publishes its command line tool, agent bundles, Python wheels and phone apps beside the app.
     #[test]
     fn only_rustgis_itself_is_picked_from_its_mixed_release() {
@@ -1269,6 +1343,26 @@ mod tests {
         // Examples, other systems' zips and installers stay out.
         assert_eq!(pick_asset(&release(&["IngeTrazo-ejemplos.zip"]), &["ingetrazo"], win, &kinds), None);
         assert_eq!(unversioned_asset("cadrs-x86_64-macos.zip", &["cadrs"]), None);
+    }
+
+    /// Meshroom publishes a complete build and one without AliceVision: only the complete one is
+    /// installed, also when it is missing from a release or listed last.
+    #[test]
+    fn only_meshrooms_complete_windows_build_is_picked() {
+        let names = [
+            "Meshroom-2026.1.0-linux-full.tar.gz",
+            "Meshroom-2026.1.0-linux.tar.gz",
+            "Meshroom-2026.1.0-windows.zip",
+            "Meshroom-2026.1.0-windows-full.zip",
+        ];
+        let pick = |names: &[&str], os, arch| {
+            let platform = Platform { os, arch };
+            pick_asset(&release(names), &["meshroom"], platform, platform.default_kinds()).map(|(a, kind)| (a.name.clone(), kind))
+        };
+        assert_eq!(pick(&names, Os::Windows, Arch::X64), Some((names[3].to_string(), PackageKind::PortableZip)));
+        assert_eq!(pick(&names[..3], Os::Windows, Arch::X64), None);
+        assert_eq!(pick(&names, Os::Linux, Arch::X64), None);
+        assert_eq!(parse_asset_name(names[3], &["meshroom"]).map(|n| n.version), Some("2026.1.0".to_string()));
     }
 
     /// The apps' real `setup.exe` names read as Windows installers, with their versions; a

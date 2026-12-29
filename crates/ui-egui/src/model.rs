@@ -131,6 +131,7 @@ impl AppEntry {
             None => Latest::Pending,
             Some(LatestRelease::Failed(_)) => Latest::Failed,
             Some(LatestRelease::None) => Latest::NoRelease,
+            Some(LatestRelease::Found(_)) if self.app.coming_soon && !self.installs_here(platform) => Latest::NoRelease,
             Some(LatestRelease::Found(r)) => Latest::Found { version: r.version.as_ref(), has_asset: self.installs_here(platform) },
         };
         status::status(self.installed.as_ref(), latest)

@@ -61,8 +61,10 @@ Every app is reviewed before it is added. Each is made by its own publisher, und
 | [SolidCraft](https://github.com/tangency-labs/solidcraft) | Parametric 3D CAD | SolidCraft contributors | Installer (.msi) |
 | [CADCraft](https://github.com/storytold/cadcraft) | Computer-aided design and drafting | ArtCraft | Installer (.msi) |
 | [FieldCraft](https://github.com/tangency-labs/fieldcraft) | Structural, heat and fluid simulation | FieldCraft contributors | Portable (.zip) |
+| [DWSIM](https://github.com/DanWBR/dwsim11) | Chemical process simulation | Daniel Medeiros | Portable (.zip), about 900 MB |
 | [PCBCraft](https://github.com/tangency-labs/pcbcraft) | Electronics and circuit board design | Tangency Labs | Portable (.zip) |
 | [CamCraft](https://github.com/NeoTech/Camcraft) | Toolpaths and G-code for CNC machines | NeoTech | Installer (.exe) |
+| [FreazyKam](https://github.com/RickMcConney/FreazyKam2) | 2D design and toolpaths for hobby CNC | Rick McConney | From its download page, or in the browser: test versions, non-commercial licence |
 | [OrcaSlicer](https://github.com/OrcaSlicer/OrcaSlicer) | 3D print slicer with built-in calibration | SoftFever | Portable (.zip) |
 | [PrusaSlicer](https://github.com/prusa3d/PrusaSlicer) | 3D print slicer for filament and resin printers | Prusa Research | Portable (.zip) |
 | [Mitcad](https://github.com/mitcad/Mitcad) | Parametric 3D CAD with wide file import | Mitcad | Installer (.exe) |
@@ -72,9 +74,23 @@ Every app is reviewed before it is added. Each is made by its own publisher, und
 | [BIMCraft](https://github.com/IPedrax/BIMCraft) | Building models, drawings and schedules | IPedrax | Installer (.msi) |
 | [OpenECraft](https://github.com/nilres/OpenECraft) | Electrical schematics and control panels | OpenECraft contributors | Installer (.exe) |
 | [KiCad](https://github.com/KiCad/kicad-source-mirror) | Schematics and circuit board layout | KiCad | Installer (.exe), for your account only |
+| [LabCraft](https://github.com/corail-labs/labcraft) | Graphical programming for lab instruments (early version) | LabCraft contributors | Portable (.zip) |
 | [KoperCAD](https://github.com/Herepiggypiggypiggy/KoperCad) | Electrical cabinet design (beta) | KoperCAD | Link to its test build (.zip); Windows only |
 | [RustGIS](https://github.com/opengeos/RustGIS) | Maps and geographic data analysis | Open Geospatial Solutions | Installer (.msi) |
 | [Blender](https://github.com/blender/blender) | 3D modelling, rendering and animation | Blender Foundation | Portable (.zip), from download.blender.org |
+| [Meshroom](https://github.com/alicevision/Meshroom) | 3D models from photos | AliceVision | Portable (.zip), about 800 MB |
+| [Avogadro](https://github.com/OpenChemistry/avogadroapp) | Building and viewing molecules in 3D | Open Chemistry | From its download page: installer needs an administrator |
+| [OpenRadView](https://github.com/gyorgysh/openradview) | Viewing CT, MRI and X-ray images; not for diagnosis | gyorgy.sh | Portable (.zip) |
+| [FigMOL](https://github.com/cihebiyql/figmol) | Figures of proteins and medicines | FigMOL contributors | Coming soon: it has no build to install yet |
+| [FigDock](https://github.com/cihebiyql/figdock) | Molecular docking | FigDock contributors | Coming soon: it has no build to install yet |
+| [SeqClone](https://github.com/cihebiyql/seqclone) | DNA and protein sequences, and cloning | SeqClone contributors | Coming soon: it has no build to install yet |
+| [AssayLink](https://github.com/cihebiyql/assaylink) | Analysis of lab measurements | AssayLink contributors | Coming soon: it has no build to install yet |
+| [AstroT](https://github.com/Ft2801/AstroT) | Processing photos of the night sky | Fabio Tempera | Portable (.zip), about 380 MB |
+| [Ferrosky](https://github.com/acocalypso/ferrosky) | Controlling a telescope and camera | Christian Wöhrle | From its download page: test versions, installer needs an administrator |
+| [Variance](https://github.com/maximedeprince/variance) | Statistics and scientific graphs (beta) | Maxime Deprince | Portable (.zip) |
+
+FreazyKam is the exception to open source: its code is public, but its licence (PolyForm Noncommercial, with
+an added permission) lets you sell what you make with it, not the program itself.
 
 On Windows, an app's own installer (`.msi`, or a `setup.exe` made with Inno Setup or NSIS, run
 silently) comes first, then its portable build. On Linux, ScienceCraft installs the apps' AppImages, `.deb` or `.rpm` packages where they publish
@@ -83,12 +99,13 @@ for the others it opens an installed copy and links to the releases.
 
 ScienceCraft has four pages: **Science apps** (the table above), **Office apps**, **Business
 apps** and **Tools** (smaller utilities). Science apps are grouped in tabs: Mechanical engineering
-(SolidCraft, Mitcad, InventCraft), Simulation (FieldCraft), Manufacturing (CamCraft, OrcaSlicer, PrusaSlicer, Mitcad),
+(SolidCraft, Mitcad, InventCraft, Meshroom), Simulation (FieldCraft, DWSIM),
+Manufacturing (CamCraft, FreazyKam, OrcaSlicer, PrusaSlicer, Mitcad),
 Electrical engineering (PCBCraft, OpenECraft, KiCad, KoperCAD), Architecture (IngeTrazo, BIMCraft),
-Maps and GIS (RustGIS), Visualization
-(Blender) and General (CADCraft, OpenCADStudio). An app can be in more than one group.
+Maps and GIS (RustGIS), Chemistry (Avogadro, DWSIM), Biology (Avogadro, OpenRadView, FigMOL, FigDock, SeqClone, AssayLink), Space (AstroT, Ferrosky), Visualization
+(Blender, Meshroom, OpenRadView, Variance) and General (CADCraft, OpenCADStudio, LabCraft, Variance). An app can be in more than one group.
 
-SolidCraft, FieldCraft, PCBCraft, OpenECraft, RustGIS and OpenCADStudio also run in a browser: until
+SolidCraft, FieldCraft, PCBCraft, OpenECraft, FreazyKam, RustGIS, OpenCADStudio and Variance also run in a browser: until
 they are installed, a globe button beside **Install** opens that version, and their details page and menu have **Open in browser**. Blender publishes its builds on its own download server instead of GitHub, so ScienceCraft reads
 https://download.blender.org/release/ for the newest version and installs its portable `.zip`
 (Blender's installer is for all users and needs an administrator), checked against the `.sha256`
@@ -100,6 +117,10 @@ are. On Linux it is an AppImage packed in a `.tar` (64-bit Intel only), which no
 
 OrcaSlicer and PrusaSlicer install on Windows from their portable builds, so neither needs an
 administrator. PrusaSlicer publishes no Linux build on GitHub; ScienceCraft can't install it there.
+
+DWSIM, LabCraft, OpenRadView and Variance install on Windows only: their Linux and macOS builds are
+in forms ScienceCraft can't install or check, so there it links to the releases.
+Meshroom installs on Windows only too: it has no macOS build, and its Linux build is one ScienceCraft can't install.
 
 IfcConvert (on Tools), from IfcOpenShell, is a command-line program with no window to open: its
 button opens its installation page.
@@ -145,7 +166,7 @@ portable build isn't installed. Apps already installed keep their format.
 
 | | Portable builds |
 |---|---|
-| Windows | `.zip`, `.tar.xz` or a single `.exe`: SolidCraft, FieldCraft, PCBCraft, OpenECraft, CamCraft, OrcaSlicer, PrusaSlicer, Mitcad, IngeTrazo, BIMCraft, RustGIS, InventCraft and OpenCADStudio |
+| Windows | `.zip`, `.tar.xz` or a single `.exe`: SolidCraft, FieldCraft, PCBCraft, OpenECraft, CamCraft, OrcaSlicer, PrusaSlicer, Mitcad, IngeTrazo, BIMCraft, RustGIS, InventCraft, OpenCADStudio, DWSIM, LabCraft, Variance, AstroT, Meshroom and OpenRadView |
 | Linux | AppImages, from every app that publishes one |
 | macOS, FreeBSD | not yet: the switch is hidden there |
 

@@ -650,8 +650,6 @@ straincraft	Vinyl, stencil and laser cut studio	ビニール・ステンシル�
 	Tools	ツール
 	Smaller utilities	小さなユーティリティ
 	Science and engineering apps	科学・工学アプリ
-	All tools	すべてのツール
-	All groups	すべてのグループ
 	No tools yet	まだツールはありません
 	Science apps	科学アプリ
 	Office apps	オフィスアプリ
@@ -852,7 +850,8 @@ straincraft	Vinyl, stencil and laser cut studio	ビニール・ステンシル�
 	Finish or cancel downloads before clearing the cache	Finish or cancel downloads before clearing the cache
 	Couldn't clear the cache: {e}	Couldn't clear the cache: {e}
 	Storage locations	Storage locations
-	Installed apps	Installed apps
+	Installed apps	インストール済みアプリ
+	No apps installed yet	インストール済みのアプリはまだありません
 	Portable apps	ポータブルアプリ
 	Install apps only from their portable builds, into the Installed apps folder, for example on a USB stick. Apps without a portable build are not installed.	アプリをポータブル版からのみ Installed apps フォルダー（USB メモリーなど）にインストールします。ポータブル版のないアプリはインストールされません。
 	Installer cache	Installer cache
@@ -1164,9 +1163,25 @@ straincraft	Vinyl, stencil and laser cut studio	ビニール・ステンシル�
 	Looking for developer builds…	Looking for developer builds…
 	No developer builds are available right now.	No developer builds are available right now.
 	Maps and GIS	地図と GIS
+	Chemistry	化学
+	Biology	生物学
+	Space	宇宙
 	Visualization	ビジュアライゼーション
 	Download from website	Web サイトからダウンロード
 	Downloads from its own website	公式サイトからダウンロード
 blender	3D modelling, rendering and animation	3D モデリング、レンダリング、アニメーション
+dwsim	Chemical process simulation	化学プロセスのシミュレーション
+labcraft	Graphical programming for lab instruments (early version)	実験機器のためのグラフィカルプログラミング（初期版）
+meshroom	3D models from photos	写真から 3D モデルを作成
+avogadro	Building and viewing molecules in 3D	分子を 3D で作成・表示
+openradview	Viewing CT, MRI and X-ray images	CT・MRI・X 線画像の表示
+figmol	Figures of proteins and medicines	タンパク質と医薬品の図を作成
+figdock	Molecular docking	分子ドッキング
+seqclone	DNA and protein sequences, and cloning	DNA・タンパク質配列とクローニング
+assaylink	Analysis of lab measurements	実験室測定データの解析
+astrot	Processing photos of the night sky	夜空の写真の処理
+ferrosky	Controlling a telescope and camera	望遠鏡とカメラの制御
+freazykam	2D design and toolpaths for hobby CNC (test version)	ホビー CNC 向けの 2D 設計とツールパス（テスト版）
+variance	Statistics and scientific graphs (beta)	統計と科学グラフ（ベータ版）
 dutchman	Converts CAD designs between formats (early development)	CAD 設計を形式間で変換 (初期開発段階)
 ifcconvert	Converts IFC models to other 3D formats (command line)	IFC モデルを他の 3D 形式に変換 (コマンドライン)

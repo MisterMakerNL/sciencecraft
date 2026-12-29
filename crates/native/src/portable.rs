@@ -7,7 +7,8 @@ use crate::manifest::Record;
 use crate::paths::Paths;
 use sciencecraft_launcher_core::{Arch, CraftApp, Os, PackageKind, Platform};
 
-const MAX_FILES: usize = 10_000;
+/// AstroT 1.3.0 brings its own Python: 13,271 entries.
+const MAX_FILES: usize = 20_000;
 const MAX_BYTES: u64 = 4 * 1024 * 1024 * 1024;
 
 /// Custom destinations may have OS-managed links in their host ancestors.

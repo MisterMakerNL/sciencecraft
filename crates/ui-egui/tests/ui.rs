@@ -4005,7 +4005,7 @@ fn feed_announcements_and_alerts_show_until_dismissed() {
     h.run_steps(4);
     assert!(h.query_by_label("Announcements, 1 unread").is_none());
     assert!(h.state().as_ref().unwrap().settings.read_notices.contains("a1"));
-    h.get_by_label("All").click();
+    h.get_all_by_label("All").max_by(|a, b| a.rect().left().total_cmp(&b.rect().left())).expect("the popup, right of the group tabs").click();
     h.run_steps(4);
     h.get_all_by_label("Dismiss").last().unwrap().click();
     h.run_steps(4);
@@ -6425,7 +6425,7 @@ fn an_open_app_asks_before_it_is_closed() {
 #[test]
 fn an_app_not_installed_has_a_grey_icon_before_and_after_hover() {
     let (mut h, _) = harness(ViewMode::Grid, egui::Theme::Dark, true);
-    h.set_size(egui::vec2(1180.0, 1100.0));
+    h.set_size(egui::vec2(1180.0, 1500.0));
     h.run_steps(8);
     let installed = h.get_by_label("PhotonCraft icon").rect();
     let missing = h.get_by_label("CADCraft icon").rect();
@@ -7230,16 +7230,18 @@ fn the_third_party_notice_shows_until_it_is_acknowledged() {
 }
 
 /// The group tabs over the grid: toggles too, lying under the search popup, but not its buttons.
-const GROUP_TABS: [&str; 11] = [
+const GROUP_TABS: [&str; 13] = [
     "All apps",
-    "All groups",
-    "All tools",
+    "Installed apps",
     "Mechanical engineering",
     "Simulation",
     "Manufacturing",
     "Electrical engineering",
     "Architecture",
     "Maps and GIS",
+    "Chemistry",
+    "Biology",
+    "Space",
     "Visualization",
     "General",
 ];
@@ -10387,8 +10389,10 @@ fn choosing_another_theme_with_unsaved_changes_asks_first() {
 }
 
 /// KoperCAD publishes only for Windows: elsewhere its button says so, on Windows it downloads.
+/// Every other app with its own download page links to it on each system.
 #[test]
 fn a_windows_only_app_says_so_on_other_systems() {
+    let linked = SUITE.iter().filter(|a| a.download_page.is_some() && a.section == "science").count();
     for (os, blocked) in [(Os::Linux, 1), (Os::MacOs, 1), (Os::Windows, 0)] {
         let platform = Some(Platform { os, arch: Arch::X64 });
         let bar = sciencecraft_launcher_ui_egui::TitleBar::Native;
@@ -10396,7 +10400,7 @@ fn a_windows_only_app_says_so_on_other_systems() {
         h.set_size(egui::vec2(1500.0, 3000.0));
         h.run_steps(6);
         assert_eq!(h.query_all_by_label("Windows only").count(), blocked, "{os:?}");
-        assert_eq!(h.query_all_by_label("Download from website").count(), 1 - blocked, "{os:?}");
+        assert_eq!(h.query_all_by_label("Download from website").count(), linked - blocked, "{os:?}");
     }
 }
 
@@ -10412,4 +10416,108 @@ fn an_app_with_its_own_download_page_links_to_it() {
     let linked = SUITE.iter().filter(|a| a.download_page.is_some() && a.section == "tool").count();
     assert!(linked > 0, "the catalog has an app with its own download page");
     assert_eq!(h.query_all_by_label("Download from website").count(), linked);
+}
+
+/// FigMOL publishes only a Python package: "Coming soon", until a release has a build to install.
+#[test]
+fn an_app_without_an_installable_build_yet_is_coming_soon() {
+    use sciencecraft_launcher_core::{AppStatus, CraftApp, protocol::LatestRelease};
+    let platform = Some(Platform { os: Os::Windows, arch: Arch::X64 });
+    let status = |id: &str, file: &str| {
+        let mut entry = sciencecraft_launcher_ui_egui::model::AppEntry::new(CraftApp::by_id(id).unwrap());
+        entry.detected = true;
+        entry.latest = Some(LatestRelease::Found(Release {
+            tag: "v0.4.1".into(),
+            version: version::parse("0.4.1"),
+            assets: vec![Asset { name: file.into(), ..Asset::default() }],
+            ..Release::default()
+        }));
+        entry.status(platform, true)
+    };
+    assert_eq!(status("figmol", "figmol-0.4.1-py3-none-any.whl"), AppStatus::NoRelease);
+    assert_eq!(status("figmol", "figmol-0.4.1-windows-x64.zip"), AppStatus::Available);
+    assert_eq!(status("variance", "variance-0.4.1-py3-none-any.whl"), AppStatus::Unavailable);
+}
+
+/// The group tabs take a second row where one is too narrow, and a dropdown where two are.
+#[test]
+fn the_group_tabs_wrap_onto_a_second_row() {
+    let button = egui::accesskit::Role::Button;
+    for (width, rows) in [(1440.0, 1), (1180.0, 2), (560.0, 0)] {
+        let (mut h, _) = harness(ViewMode::Grid, egui::Theme::Dark, true);
+        h.set_size(egui::vec2(width, 1200.0));
+        h.run_steps(8);
+        let tabs: Vec<_> = GROUP_TABS[2..].iter().filter_map(|name| h.query_by_role_and_label(button, name)).map(|n| n.rect()).collect();
+        assert_eq!(tabs.len(), if rows == 0 { 0 } else { GROUP_TABS.len() - 2 }, "{width}");
+        let mut tops: Vec<_> = tabs.iter().map(|r| r.top() as i32).collect();
+        tops.dedup();
+        assert_eq!(tops.len(), rows, "{width}: {tabs:?}");
+        assert!(tabs.iter().all(|r| r.left() >= 0.0 && r.right() <= width), "{width}: {tabs:?}");
+        if rows == 2 {
+            let all = visible_ids(&h).len();
+            h.get_by_role_and_label(button, "Mechanical engineering").click();
+            h.run_steps(4);
+            let mechanical = visible_ids(&h);
+            h.get_by_role_and_label(button, "General").click();
+            h.run_steps(4);
+            assert_ne!(visible_ids(&h), mechanical, "a tab on either row works");
+            assert!(mechanical.len() < all && visible_ids(&h).len() < all);
+        }
+    }
+}
+
+fn visible_ids(h: &Harness<'static, Option<LauncherUi>>) -> Vec<&'static str> {
+    h.state().as_ref().unwrap().visible_ids_for_test()
+}
+
+/// Installed apps stands left of All apps, with the group tabs under both; under Installed apps
+/// the page and its group tabs cover only installed apps.
+#[test]
+fn the_installed_apps_tab_lists_only_installed_apps_by_group() {
+    let (mut h, _) = harness(ViewMode::Grid, egui::Theme::Dark, true);
+    h.set_size(egui::vec2(1500.0, 1300.0));
+    h.run_steps(6);
+    let button = egui::accesskit::Role::Button;
+    let visible = |h: &Harness<'static, Option<LauncherUi>>| h.state().as_ref().unwrap().visible_ids_for_test();
+    let everything = visible(&h);
+    let installed_tab = h.get_by_role_and_label(button, "Installed apps").rect();
+    let all_tab = h.get_by_role_and_label(button, "All apps").rect();
+    let group_tab = h.get_by_role_and_label(button, "Biology").rect();
+    assert!(installed_tab.right() <= all_tab.left() + 1.0, "{installed_tab:?} {all_tab:?}");
+    assert!(group_tab.top() >= all_tab.bottom(), "{group_tab:?} {all_tab:?}");
+
+    h.get_by_role_and_label(button, "Installed apps").click();
+    h.run_steps(4);
+    snapshot(&mut h, "installed-tab");
+    let installed = visible(&h);
+    assert!(!installed.is_empty() && installed.len() < everything.len(), "{installed:?}");
+    assert!(h.query_by_role_and_label(button, "Biology").is_none(), "no biology app is installed");
+    let groups = |id: &str| SUITE.iter().find(|a| a.id == id).unwrap().groups;
+    for (group, name) in sciencecraft_launcher_core::catalog::GROUPS {
+        let want: Vec<_> = installed.iter().copied().filter(|id| groups(id).contains(&group)).collect();
+        assert_eq!(h.query_by_role_and_label(button, name).is_some(), !want.is_empty(), "{name}");
+        if !want.is_empty() {
+            h.get_by_role_and_label(button, name).click();
+            h.run_steps(4);
+            assert_eq!(visible(&h), want, "{name}");
+        }
+    }
+
+    h.get_by_role_and_label(button, "All apps").click();
+    h.run_steps(4);
+    h.get_by_role_and_label(button, "Biology").click();
+    h.run_steps(4);
+    let mut biology = visible(&h);
+    biology.sort_unstable();
+    assert_eq!(biology, ["assaylink", "avogadro", "figdock", "figmol", "openradview", "seqclone"]);
+    h.get_by_role_and_label(button, "Chemistry").click();
+    h.run_steps(4);
+    let mut chemistry = visible(&h);
+    chemistry.sort_unstable();
+    assert_eq!(chemistry, ["avogadro", "dwsim"]);
+    h.get_by_role_and_label(button, "Space").click();
+    h.run_steps(4);
+    let mut space = visible(&h);
+    space.sort_unstable();
+    assert_eq!(space, ["astrot", "ferrosky"]);
 }

@@ -647,8 +647,6 @@ straincraft	Vinyl, stencil and laser cut studio	Studio für Vinyl, Schablonen un
 	Tools	Werkzeuge
 	Smaller utilities	Kleinere Hilfsprogramme
 	Science and engineering apps	Apps für Wissenschaft und Technik
-	All tools	Alle Werkzeuge
-	All groups	Alle Gruppen
 	No tools yet	Noch keine Werkzeuge
 	Science apps	Wissenschafts-Apps
 	Office apps	Büro-Apps
@@ -849,7 +847,8 @@ straincraft	Vinyl, stencil and laser cut studio	Studio für Vinyl, Schablonen un
 	Finish or cancel downloads before clearing the cache	Finish or cancel downloads before clearing the cache
 	Couldn't clear the cache: {e}	Couldn't clear the cache: {e}
 	Storage locations	Storage locations
-	Installed apps	Installed apps
+	Installed apps	Installierte Apps
+	No apps installed yet	Noch keine Apps installiert
 	Portable apps	Portable Apps
 	Install apps only from their portable builds, into the Installed apps folder, for example on a USB stick. Apps without a portable build are not installed.	Apps nur aus ihren portablen Versionen installieren, in den Ordner Installed apps, zum Beispiel auf einen USB-Stick. Apps ohne portable Version werden nicht installiert.
 	Installer cache	Installer cache
@@ -1161,9 +1160,25 @@ straincraft	Vinyl, stencil and laser cut studio	Studio für Vinyl, Schablonen un
 	Looking for developer builds…	Looking for developer builds…
 	No developer builds are available right now.	No developer builds are available right now.
 	Maps and GIS	Karten und GIS
+	Chemistry	Chemie
+	Biology	Biologie
+	Space	Weltraum
 	Visualization	Visualisierung
 	Download from website	Von der Website herunterladen
 	Downloads from its own website	Download über die eigene Website
 blender	3D modelling, rendering and animation	3D-Modellierung, Rendering und Animation
+dwsim	Chemical process simulation	Simulation chemischer Prozesse
+labcraft	Graphical programming for lab instruments (early version)	Grafische Programmierung für Laborgeräte (frühe Version)
+meshroom	3D models from photos	3D-Modelle aus Fotos
+avogadro	Building and viewing molecules in 3D	Moleküle in 3D bauen und ansehen
+openradview	Viewing CT, MRI and X-ray images	CT-, MRT- und Röntgenbilder ansehen
+figmol	Figures of proteins and medicines	Abbildungen von Proteinen und Wirkstoffen
+figdock	Molecular docking	Molekulares Docking
+seqclone	DNA and protein sequences, and cloning	DNA- und Proteinsequenzen und Klonierung
+assaylink	Analysis of lab measurements	Auswertung von Labormessungen
+astrot	Processing photos of the night sky	Bearbeitung von Fotos des Nachthimmels
+ferrosky	Controlling a telescope and camera	Steuerung von Teleskop und Kamera
+freazykam	2D design and toolpaths for hobby CNC (test version)	2D-Entwurf und Werkzeugwege für Hobby-CNC (Testversion)
+variance	Statistics and scientific graphs (beta)	Statistik und wissenschaftliche Diagramme (Beta)
 dutchman	Converts CAD designs between formats (early development)	Wandelt CAD-Entwürfe zwischen Formaten um (frühe Entwicklung)
 ifcconvert	Converts IFC models to other 3D formats (command line)	Wandelt IFC-Modelle in andere 3D-Formate um (Befehlszeile)

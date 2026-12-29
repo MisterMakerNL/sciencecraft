@@ -643,8 +643,6 @@ straincraft	Vinyl, stencil and laser cut studio	Студия винила, тр�
 	Tools	Инструменты
 	Smaller utilities	Небольшие утилиты
 	Science and engineering apps	Приложения для науки и инженерии
-	All tools	Все инструменты
-	All groups	Все группы
 	No tools yet	Инструментов пока нет
 	Science apps	Научные приложения
 	Office apps	Офисные приложения
@@ -845,7 +843,8 @@ straincraft	Vinyl, stencil and laser cut studio	Студия винила, тр�
 	Finish or cancel downloads before clearing the cache	Finish or cancel downloads before clearing the cache
 	Couldn't clear the cache: {e}	Couldn't clear the cache: {e}
 	Storage locations	Storage locations
-	Installed apps	Installed apps
+	Installed apps	Установленные приложения
+	No apps installed yet	Пока нет установленных приложений
 	Portable apps	Портативные приложения
 	Install apps only from their portable builds, into the Installed apps folder, for example on a USB stick. Apps without a portable build are not installed.	Устанавливать приложения только из их портативных версий в папку Installed apps, например на USB-флешку. Приложения без портативной версии не устанавливаются.
 	Installer cache	Installer cache
@@ -1157,9 +1156,25 @@ straincraft	Vinyl, stencil and laser cut studio	Студия винила, тр�
 	Looking for developer builds…	Looking for developer builds…
 	No developer builds are available right now.	No developer builds are available right now.
 	Maps and GIS	Карты и ГИС
+	Chemistry	Химия
+	Biology	Биология
+	Space	Космос
 	Visualization	Визуализация
 	Download from website	Скачать с сайта
 	Downloads from its own website	Скачивается с собственного сайта
 blender	3D modelling, rendering and animation	3D-моделирование, рендеринг и анимация
+dwsim	Chemical process simulation	Моделирование химических процессов
+labcraft	Graphical programming for lab instruments (early version)	Графическое программирование лабораторных приборов (ранняя версия)
+meshroom	3D models from photos	3D-модели из фотографий
+avogadro	Building and viewing molecules in 3D	Создание и просмотр молекул в 3D
+openradview	Viewing CT, MRI and X-ray images	Просмотр снимков КТ, МРТ и рентгена
+figmol	Figures of proteins and medicines	Иллюстрации белков и лекарств
+figdock	Molecular docking	Молекулярный докинг
+seqclone	DNA and protein sequences, and cloning	Последовательности ДНК и белков, клонирование
+assaylink	Analysis of lab measurements	Анализ лабораторных измерений
+astrot	Processing photos of the night sky	Обработка фотографий ночного неба
+ferrosky	Controlling a telescope and camera	Управление телескопом и камерой
+freazykam	2D design and toolpaths for hobby CNC (test version)	2D-проектирование и траектории для любительских ЧПУ (тестовая версия)
+variance	Statistics and scientific graphs (beta)	Статистика и научные графики (бета)
 dutchman	Converts CAD designs between formats (early development)	Преобразует CAD-проекты между форматами (ранняя разработка)
 ifcconvert	Converts IFC models to other 3D formats (command line)	Преобразует IFC-модели в другие 3D-форматы (командная строка)

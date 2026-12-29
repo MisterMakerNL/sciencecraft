@@ -105,6 +105,8 @@ struct Record {
     #[serde(default)]
     portable_only: bool,
     #[serde(default)]
+    coming_soon: bool,
+    #[serde(default)]
     per_user_setup: bool,
     remote_icon_url: Option<String>,
     remote_icon_sha256: Option<String>,
@@ -282,11 +284,13 @@ impl VerifiedCatalog {
                 web_app: record.web_app.filter(|url| url.starts_with("https://") && !url.chars().any(char::is_control)).map(intern),
                 // Only a file in a GitHub repository, with a well-formed SHA-256 to check it against.
                 download_page: record.download_page.filter(|url| url.starts_with("https://") && !url.chars().any(char::is_control)).map(intern),
-                // A plain file name only: no folders, no drive, no extension.
-                program: record.program.filter(|p| !p.is_empty() && p.chars().all(|c| c.is_ascii_alphanumeric() || c == '-' || c == '_')).map(intern),
+                // A plain file name only: no folders, no drive, no `.exe`.
+                // It may have dots inside (`DWSIM.UI.Desktop.Avalonia`).
+                program: record.program.filter(|p| program_name(p)).map(intern),
                 // Only the one download server whose layout the launcher reads.
                 release_index: record.release_index.filter(|url| url == crate::release_index::BLENDER_INDEX).map(intern),
                 portable_only: record.portable_only,
+                coming_soon: record.coming_soon,
                 per_user_setup: record.per_user_setup,
                 desktop_categories: intern(record.desktop_categories.iter().map(|c| format!("{c};")).collect()),
                 startup_wm_class: Some(intern(record.startup_wm_class.clone())),
@@ -457,6 +461,10 @@ fn valid_record(r: &Record) -> bool {
     })
 }
 
+/// Words of letters, digits, `-` and `_`, with single dots between them: never a path or `..`.
+fn program_name(value: &str) -> bool {
+    value.split('.').all(identifier) && !value.to_ascii_lowercase().ends_with(".exe")
+}
 fn identifier(value: &str) -> bool {
     !value.is_empty() && value.len() <= 80 && value.bytes().all(|c| c.is_ascii_alphanumeric() || matches!(c, b'-' | b'_'))
 }

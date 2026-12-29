@@ -87,10 +87,11 @@ fn first_xyz(text: &str) -> Option<Version> {
 
 /// Whether the version a program stamps on itself (its Windows `ProductVersion`) says it is
 /// `wanted`: the same version, or, from a program that stamps only `major.minor` (Blender's
-/// `5.3`), a stable release of that series (`5.3.1`).
+/// `5.3`), a stable release of that series (`5.3.1`). A .NET program adds the commit it was built
+/// from (DWSIM's `11.1.0+9337133…`), which a release named without one can't confirm or deny.
 pub fn stamped_matches(stamped: &str, wanted: &Version) -> bool {
     let stamped = stamped.trim();
-    if parse(stamped).as_ref() == Some(wanted) {
+    if parse(stamped).is_some_and(|v| v == *wanted || (wanted.build.is_empty() && compare(&v, wanted) == Ordering::Equal)) {
         return true;
     }
     let mut parts = stamped.split('.');
@@ -173,6 +174,17 @@ mod stamped_tests {
         assert!(!stamped_matches("5.3", &parse("5.3.1-rc.1").unwrap()), "a pre-release needs its full stamp");
     }
 
+    /// DWSIM 11.1.0 stamps its commit after the version; a release that names a build still needs that build.
+    #[test]
+    fn a_commit_after_the_stamped_version_does_not_matter_unless_the_release_names_one() {
+        let stamp = "11.1.0+933713306e8374e68860dec32e16bcc72e1c9eae";
+        assert!(stamped_matches(stamp, &parse("v11.1.0").unwrap()));
+        assert!(!stamped_matches(stamp, &parse("v11.1.1").unwrap()));
+        assert!(!stamped_matches(stamp, &parse("v11.1.0-rc.1").unwrap()));
+        assert!(!stamped_matches("1.2.3+build.b", &parse("1.2.3+build.a").unwrap()));
+        assert!(!stamped_matches("1.2.3", &parse("1.2.3+build.a").unwrap()));
+    }
+
     /// FieldCraft, PCBCraft and OrcaSlicer stamp no version on their programs: the download's name
     /// decides then. PrusaSlicer stamps its name before the version. Another version never passes.
     #[test]
@@ -210,7 +222,7 @@ mod tests {
         assert_eq!(v("0.5"), Version::new(0, 5, 0));
         assert_eq!(v("0.2.0~rc.1-1").to_string(), "0.2.0-rc.1");
         assert_eq!(v("0.2.0-rc.1").to_string(), "0.2.0-rc.1");
-        for bad in ["", "v", "latest", "1", "1.x.0", "0.5.", &"9".repeat(80)] {
+        for bad in ["", "v", "latest", "1", "1.x.0", "0.5.", "1.2.3.4", "content-11.0", "molecule-db-v1", &"9".repeat(80)] {
             assert_eq!(parse(bad), None, "{bad}");
         }
     }

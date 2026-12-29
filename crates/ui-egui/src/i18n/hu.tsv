@@ -648,8 +648,6 @@ straincraft	Vinyl, stencil and laser cut studio	Vinil-, sablon- és lézervágó
 	Tools	Eszközök
 	Smaller utilities	Kisebb segédprogramok
 	Science and engineering apps	Tudományos és mérnöki alkalmazások
-	All tools	Minden eszköz
-	All groups	Minden csoport
 	No tools yet	Még nincsenek eszközök
 	Science apps	Tudományos alkalmazások
 	Office apps	Irodai alkalmazások
@@ -850,7 +848,8 @@ straincraft	Vinyl, stencil and laser cut studio	Vinil-, sablon- és lézervágó
 	Finish or cancel downloads before clearing the cache	Finish or cancel downloads before clearing the cache
 	Couldn't clear the cache: {e}	Couldn't clear the cache: {e}
 	Storage locations	Storage locations
-	Installed apps	Installed apps
+	Installed apps	Telepített alkalmazások
+	No apps installed yet	Még nincs telepített alkalmazás
 	Portable apps	Hordozható alkalmazások
 	Install apps only from their portable builds, into the Installed apps folder, for example on a USB stick. Apps without a portable build are not installed.	Az alkalmazások telepítése csak a hordozható változatukból, az Installed apps mappába, például USB-meghajtóra. A hordozható változat nélküli alkalmazások nem települnek.
 	Installer cache	Installer cache
@@ -1162,9 +1161,25 @@ straincraft	Vinyl, stencil and laser cut studio	Vinil-, sablon- és lézervágó
 	Looking for developer builds…	Looking for developer builds…
 	No developer builds are available right now.	No developer builds are available right now.
 	Maps and GIS	Térképek és GIS
+	Chemistry	Kémia
+	Biology	Biológia
+	Space	Űr
 	Visualization	Vizualizáció
 	Download from website	Letöltés a webhelyről
 	Downloads from its own website	Saját webhelyéről tölthető le
 blender	3D modelling, rendering and animation	3D modellezés, renderelés és animáció
+dwsim	Chemical process simulation	Kémiai folyamatok szimulációja
+labcraft	Graphical programming for lab instruments (early version)	Grafikus programozás laborműszerekhez (korai verzió)
+meshroom	3D models from photos	3D-modellek fényképekből
+avogadro	Building and viewing molecules in 3D	Molekulák építése és megtekintése 3D-ben
+openradview	Viewing CT, MRI and X-ray images	CT-, MRI- és röntgenfelvételek megtekintése
+figmol	Figures of proteins and medicines	Ábrák fehérjékről és gyógyszerekről
+figdock	Molecular docking	Molekuláris dokkolás
+seqclone	DNA and protein sequences, and cloning	DNS- és fehérjeszekvenciák, klónozás
+assaylink	Analysis of lab measurements	Laboratóriumi mérések elemzése
+astrot	Processing photos of the night sky	Az éjszakai égbolt fotóinak feldolgozása
+ferrosky	Controlling a telescope and camera	Távcső és kamera vezérlése
+freazykam	2D design and toolpaths for hobby CNC (test version)	2D tervezés és szerszámpályák hobbi CNC-hez (tesztverzió)
+variance	Statistics and scientific graphs (beta)	Statisztika és tudományos grafikonok (béta)
 dutchman	Converts CAD designs between formats (early development)	CAD-terveket alakít át formátumok között (korai fejlesztés)
 ifcconvert	Converts IFC models to other 3D formats (command line)	IFC-modelleket alakít át más 3D formátumokba (parancssor)
