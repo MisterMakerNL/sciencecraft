@@ -1152,5 +1152,10 @@ straincraft	Vinyl, stencil and laser cut studio	Estúdio de vinil, estêncil e c
 	Download from website	Baixar do site
 	Downloads from its own website	Baixado do próprio site
 blender	3D modelling, rendering and animation	Modelagem 3D, renderização e animação
+dwsim	Chemical process simulation	Simulação de processos químicos
+labcraft	Graphical programming for lab instruments (early version)	Programação gráfica para instrumentos de laboratório (versão inicial)
+meshlab	Clean up, repair and edit 3D meshes	Limpar, reparar e editar malhas 3D
+molchanica	View, edit and simulate molecules	Visualizar, editar e simular moléculas
+variance	Statistics and scientific graphs (beta)	Estatística e gráficos científicos (beta)
 dutchman	Converts CAD designs between formats (early development)	Converte projetos CAD entre formatos (desenvolvimento inicial)
 ifcconvert	Converts IFC models to other 3D formats (command line)	Converte modelos IFC para outros formatos 3D (linha de comando)

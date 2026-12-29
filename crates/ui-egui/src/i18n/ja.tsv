@@ -1168,5 +1168,10 @@ straincraft	Vinyl, stencil and laser cut studio	ビニール・ステンシル�
 	Download from website	Web サイトからダウンロード
 	Downloads from its own website	公式サイトからダウンロード
 blender	3D modelling, rendering and animation	3D モデリング、レンダリング、アニメーション
+dwsim	Chemical process simulation	化学プロセスのシミュレーション
+labcraft	Graphical programming for lab instruments (early version)	実験機器のためのグラフィカルプログラミング（初期版）
+meshlab	Clean up, repair and edit 3D meshes	3D メッシュのクリーンアップ・修復・編集
+molchanica	View, edit and simulate molecules	分子の表示・編集・シミュレーション
+variance	Statistics and scientific graphs (beta)	統計と科学グラフ（ベータ版）
 dutchman	Converts CAD designs between formats (early development)	CAD 設計を形式間で変換 (初期開発段階)
 ifcconvert	Converts IFC models to other 3D formats (command line)	IFC モデルを他の 3D 形式に変換 (コマンドライン)

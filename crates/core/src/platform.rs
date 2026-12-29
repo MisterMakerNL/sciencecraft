@@ -352,7 +352,11 @@ fn without_windows_triple(base: &str) -> std::borrow::Cow<'_, str> {
 
 fn parse_other_asset_name(name: &str, stems: &[&str]) -> Option<AssetName> {
     let name = appimage_file_name(name);
-    if let Some(found) = setup_exe_name(name, stems).or_else(|| tauri_asset_name(name, stems)).or_else(|| underscored_name(name, stems)) {
+    if let Some(found) = setup_exe_name(name, stems)
+        .or_else(|| tauri_asset_name(name, stems))
+        .or_else(|| underscored_name(name, stems))
+        .or_else(|| underscored_version_setup(name, stems))
+    {
         return Some(found);
     }
     const KINDS: [PackageKind; 8] = [
@@ -484,6 +488,23 @@ fn underscored_name(name: &str, stems: &[&str]) -> Option<AssetName> {
         }
         let token = token.or_else(|| other_token(os, "x86_64").filter(|_| kind == PackageKind::AppImage))?;
         Some(AssetName { stem: (*stem).to_string(), version: version?.to_string(), token, kind })
+    })
+}
+
+/// Molchanica's Windows installer, whose version has underscores for dots:
+/// `<stem>_<major>_<minor>_<patch>_win_setup.exe`. Its smaller variant without the GPU library
+/// (`…_win_nocufft_setup.exe`) has one more word and reads as nothing.
+fn underscored_version_setup(name: &str, stems: &[&str]) -> Option<AssetName> {
+    let base = name.strip_suffix("_win_setup.exe")?;
+    stems.iter().find_map(|stem| {
+        let version = strip_stem_prefix(base, stem, '_')?.replace('_', ".");
+        let numeric = version.split('.').count() == 3 && version.bytes().all(|b| b.is_ascii_digit() || b == b'.');
+        (numeric && crate::version::parse(&version).is_some()).then(|| AssetName {
+            stem: (*stem).to_string(),
+            version,
+            token: "windows-x64".to_string(),
+            kind: PackageKind::SetupExe,
+        })
     })
 }
 
@@ -1213,6 +1234,75 @@ mod tests {
         for others in [&["PrusaSlicer-2.9.8.zip"][..], &["PrusaSlicer-2.9.8-setup.exe", "PrusaSlicer-2.9.7.zip"]] {
             assert_eq!(pick(&release(others), "prusaslicer", Os::Windows, Arch::X64), None, "{others:?}");
         }
+    }
+
+    /// The release files of MeshLab, DWSIM, Molchanica, LabCraft and Variance, as they were on 29 December 2026.
+    #[test]
+    fn the_science_apps_builds_are_picked() {
+        let pick = |id: &str, names: &[&str], os, arch| {
+            let app = crate::CraftApp::by_id(id).unwrap();
+            let platform = Platform { os, arch };
+            let kinds: Vec<PackageKind> = platform.default_kinds().iter().copied().filter(|k| app.installs(*k)).collect();
+            pick_asset(&release(names), &app.stems().collect::<Vec<_>>(), platform, &kinds).map(|(asset, kind)| (asset.name.clone(), kind))
+        };
+        let some = |name: &str, kind| Some((name.to_string(), kind));
+
+        let meshlab = [
+            "MeshLab-2026.12.1-linux-x86_64.AppImage",
+            "MeshLab-2026.12.1-macos-arm64.dmg",
+            "MeshLab-2026.12.1-windows-x86_64.zip",
+            "pymeshlab2-2026.12.1-cp312-abi3-win_amd64.whl",
+        ];
+        assert_eq!(pick("meshlab", &meshlab, Os::Windows, Arch::X64), some(meshlab[2], PackageKind::PortableZip));
+        assert_eq!(pick("meshlab", &meshlab, Os::Linux, Arch::X64), some(meshlab[0], PackageKind::AppImage));
+        assert_eq!(pick("meshlab", &meshlab, Os::MacOs, Arch::Arm64), some(meshlab[1], PackageKind::Dmg));
+        assert_eq!(pick("meshlab", &meshlab, Os::MacOs, Arch::X64), None, "an Intel Mac can't run it");
+        let january = parse_asset_name("MeshLab-2027.01-windows-x86_64.zip", &["meshlab"]).unwrap();
+        assert_eq!(january.version, "2027.01");
+
+        let dwsim = [
+            "DWSIM-11.1.0-arm64.dmg",
+            "dwsim-11.1.0-linux-x64.tar.gz",
+            "DWSIM-11.1.0-win-arm64-setup.exe",
+            "dwsim-11.1.0-win-arm64.zip",
+            "DWSIM-11.1.0-win-x64-setup.exe",
+            "dwsim-11.1.0-win-x64.zip",
+            "dwsim-mcp_11.1.0_amd64.deb",
+            "dwsim_11.1.0_amd64.deb",
+        ];
+        assert_eq!(pick("dwsim", &dwsim, Os::Windows, Arch::X64), some(dwsim[5], PackageKind::PortableZip));
+        assert_eq!(pick("dwsim", &dwsim, Os::Windows, Arch::Arm64), some(dwsim[3], PackageKind::PortableZip));
+        assert_eq!(pick("dwsim", &dwsim, Os::MacOs, Arch::Arm64), None);
+
+        let molchanica = [
+            "molchanica_0_6_2_linux.zip",
+            "molchanica_0_6_2_linux_nocufft.zip",
+            "molchanica_0_6_2_mac_arm64.zip",
+            "molchanica_0_6_2_win_nocufft_setup.exe",
+            "molchanica_0_6_2_win_setup.exe",
+        ];
+        assert_eq!(pick("molchanica", &molchanica, Os::Windows, Arch::X64), some(molchanica[4], PackageKind::SetupExe));
+        assert_eq!(pick("molchanica", &molchanica, Os::Linux, Arch::X64), None);
+        let version = |name| parse_asset_name(name, &["molchanica"]).map(|n| n.version);
+        assert_eq!(version(molchanica[4]).as_deref(), Some("0.6.2"), "bound to the release's version");
+        for other in [molchanica[3], "molchanica_0_6_win_setup.exe", "molchanica_db_6_2_win_setup.exe"] {
+            assert_eq!(version(other), None, "{other}");
+        }
+
+        let labcraft = [
+            "labcraft-0.8.0-linux-x64.tar.gz",
+            "labcraft-0.8.0-windows-x64.msi",
+            "labcraft-0.8.0-windows-x64.zip",
+            "labcraft-web-0.8.0.zip",
+            "labcraft-windows-x64.msi",
+        ];
+        assert_eq!(pick("labcraft", &labcraft, Os::Windows, Arch::X64), some(labcraft[2], PackageKind::PortableZip));
+
+        // Variance's .exe is the bare program: running it as an installer would only open it.
+        let variance =
+            ["Variance-0.5.0-linux-x64.tar.gz", "Variance-0.5.0-macos-arm64.dmg", "Variance-0.5.0-windows-x64.exe", "Variance-0.5.0-windows-x64.zip"];
+        assert_eq!(pick("variance", &variance, Os::Windows, Arch::X64), some(variance[3], PackageKind::PortableZip));
+        assert_eq!(pick("variance", &variance, Os::MacOs, Arch::Arm64), None);
     }
 
     /// RustGIS publishes its command line tool, agent bundles, Python wheels and phone apps beside the app.

@@ -1132,5 +1132,10 @@ straincraft	Vinyl, stencil and laser cut studio	贴纸、镂空模板与激光�
 	Download from website	从网站下载
 	Downloads from its own website	从其官方网站下载
 blender	3D modelling, rendering and animation	3D 建模、渲染和动画
+dwsim	Chemical process simulation	化工过程模拟
+labcraft	Graphical programming for lab instruments (early version)	实验仪器图形化编程（早期版本）
+meshlab	Clean up, repair and edit 3D meshes	清理、修复和编辑 3D 网格
+molchanica	View, edit and simulate molecules	查看、编辑和模拟分子
+variance	Statistics and scientific graphs (beta)	统计分析与科学图表（测试版）
 dutchman	Converts CAD designs between formats (early development)	在不同格式之间转换 CAD 设计（早期开发）
 ifcconvert	Converts IFC models to other 3D formats (command line)	将 IFC 模型转换为其他 3D 格式（命令行）

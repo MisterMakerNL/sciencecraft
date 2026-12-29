@@ -135,6 +135,41 @@ title = "Fluids"
 text = "Simulate flow around and through your design."
 
 [[apps]]
+id = "dwsim"
+name = "DWSIM"
+tagline = "Chemical process simulation"
+color = [0, 122, 170]
+ink_light = [0, 84, 124]
+ink_dark = [120, 200, 236]
+repo = "DanWBR/dwsim11"
+kind = "community"
+publisher = "Daniel Medeiros"
+site = "https://dwsim.org"
+bundle = "org.dwsim.desktop"
+program = "DWSIM.UI.Desktop.Avalonia"
+# Its Windows installer stops to ask a question at every update and removal, even when run silently.
+portable_only = true
+desktop_categories = ["Science", "Engineering", "Education"]
+startup_wm_class = "DWSIM.UI.Desktop.Avalonia"
+remote_icon_url = "https://raw.githubusercontent.com/DanWBR/dwsim11/933713306e8374e68860dec32e16bcc72e1c9eae/packaging/assets/dwsim-256.png"
+remote_icon_sha256 = "9f8b81865e83c18e1154f9cfe42156ddd75e09f6e6eb293064fb807d7a385b70"
+groups = ["simulation"]
+
+[apps.details]
+headline = "Model chemical processes, steady or changing over time."
+about = "An open-source chemical process simulator by Daniel Medeiros and contributors. Build a flowsheet from streams and equipment, choose a thermodynamic model and solve it. It is a large download, about 900 MB on Windows. ScienceCraft installs it on Windows only; for macOS and Linux it links to the releases."
+platforms = "macOS, Windows, Linux"
+[[apps.details.features]]
+title = "Flowsheets"
+text = "Connect streams, reactors, columns, pumps and heat exchangers."
+[[apps.details.features]]
+title = "Thermodynamics"
+text = "Compound databases and property models for mixtures."
+[[apps.details.features]]
+title = "Steady and dynamic"
+text = "Solve a steady state, or follow a process over time."
+
+[[apps]]
 id = "pcbcraft"
 name = "PCBCraft"
 tagline = "Electronics and circuit board design"
@@ -454,6 +489,39 @@ title = "Ready to make"
 text = "Export the files a board manufacturer needs."
 
 [[apps]]
+id = "labcraft"
+name = "LabCraft"
+tagline = "Graphical programming for lab instruments (early version)"
+color = [214, 170, 20]
+ink_light = [122, 92, 0]
+ink_dark = [246, 212, 92]
+repo = "corail-labs/labcraft"
+kind = "community"
+publisher = "LabCraft contributors"
+msi_publisher = "LabCraft contributors"
+# Its Windows installer is for all users and needs an administrator.
+portable_only = true
+desktop_categories = ["Development", "Engineering", "Science"]
+startup_wm_class = "labcraft"
+remote_icon_url = "https://raw.githubusercontent.com/corail-labs/labcraft/69d46374dd2021e5f0cd0198fc272a8d558272c9/assets/brand/labcraft-256.png"
+remote_icon_sha256 = "f9c4059194440edc297ef6d6027dc2983d17d139a448ab8b9ae7bb078f26b4ab"
+groups = ["electrical"]
+
+[apps.details]
+headline = "Draw a program that runs your measurements."
+about = "An open-source graphical programming language by the LabCraft contributors, for tests and measurements: draw the program as a diagram and operate it from a front panel. It is an early version, and its file format can still change. ScienceCraft installs it on Windows only; for macOS and Linux it links to the releases."
+platforms = "macOS, Windows, Linux"
+[[apps.details.features]]
+title = "Diagrams"
+text = "Connect functions, loops and conditions with wires."
+[[apps.details.features]]
+title = "Front panels"
+text = "Buttons, values and graphs to run a test from."
+[[apps.details.features]]
+title = "Instruments"
+text = "Real devices over network and serial ports, or simulated ones."
+
+[[apps]]
 id = "kopercad"
 name = "KoperCAD"
 tagline = "Electrical cabinet design (beta)"
@@ -585,6 +653,104 @@ text = "Realistic and real-time renders of your models."
 [[apps.details.features]]
 title = "Add-ons"
 text = "Extend it with add-ons such as Bonsai for BIM."
+
+[[apps]]
+id = "meshlab"
+name = "MeshLab"
+tagline = "Clean up, repair and edit 3D meshes"
+color = [60, 140, 190]
+ink_light = [28, 92, 134]
+ink_dark = [140, 204, 240]
+repo = "cnr-isti-vclab/meshlab2"
+kind = "community"
+publisher = "Visual Computing Lab, ISTI-CNR"
+site = "https://cnr-isti-vclab.github.io/meshlab2/"
+bundle = "net.meshlab.MeshLab"
+mac_team = "UD5NTZR656"
+desktop_categories = ["Graphics", "3DGraphics", "Viewer"]
+startup_wm_class = "MeshLab"
+remote_icon_url = "https://raw.githubusercontent.com/cnr-isti-vclab/meshlab2/1030eb47da8e566a4c555db780c751e181e65e46/img/MeshLab_Icon_512x512.png"
+remote_icon_sha256 = "b778c1ff5e6bfc798de359de258b085629e4c4379a542a6cfde937f2691fd50e"
+groups = ["visualization", "manufacturing"]
+
+[apps.details]
+headline = "Clean, repair and measure 3D scans and meshes."
+about = "The new MeshLab, rewritten from the ground up by the makers of the original at ISTI-CNR in Italy. It opens 3D scans, meshes and point clouds to clean, repair, simplify and measure them. Its interface is still changing."
+platforms = "macOS, Windows, Linux"
+[[apps.details.features]]
+title = "Repair"
+text = "Close holes, remove errors and simplify heavy meshes."
+[[apps.details.features]]
+title = "Scans and point clouds"
+text = "Turn points into a surface and transfer colours."
+[[apps.details.features]]
+title = "Undo as a tree"
+text = "Go back, try something else and keep both versions."
+
+[[apps]]
+id = "molchanica"
+name = "Molchanica"
+tagline = "View, edit and simulate molecules"
+color = [128, 84, 200]
+ink_light = [88, 50, 154]
+ink_dark = [196, 166, 248]
+repo = "David-OConnor/molchanica"
+kind = "community"
+publisher = "David O'Connor"
+site = "https://www.athanorlab.com/molchanica"
+desktop_categories = ["Science", "Chemistry", "Biology"]
+startup_wm_class = "molchanica"
+remote_icon_url = "https://raw.githubusercontent.com/David-OConnor/molchanica/472e4ddacf6dfa2327a8955c18f3dd0bb7ce2f29/resources/icon.png"
+remote_icon_sha256 = "a3af78753f642a9983e28a84c4d08170ff7e015d9547901ed1792e6822ec6514"
+groups = ["visualization", "simulation"]
+
+[apps.details]
+headline = "See molecules in 3D, change them and watch them move."
+about = "An open-source program by David O'Connor for viewing, building and simulating molecules and proteins. Some calculations use separate tools that you install from inside the program. ScienceCraft installs it on Windows only; for macOS and Linux it links to the releases."
+platforms = "macOS, Windows, Linux"
+[[apps.details.features]]
+title = "Molecules in 3D"
+text = "View proteins and small molecules, and edit their atoms and bonds."
+[[apps.details.features]]
+title = "Molecular dynamics"
+text = "Simulate how a molecule moves."
+[[apps.details.features]]
+title = "Protein design"
+text = "Work with structure and sequence prediction tools."
+
+[[apps]]
+id = "variance"
+name = "Variance"
+tagline = "Statistics and scientific graphs (beta)"
+color = [18, 128, 140]
+ink_light = [10, 88, 98]
+ink_dark = [112, 208, 216]
+repo = "maximedeprince/variance"
+kind = "community"
+publisher = "Maxime Deprince"
+site = "https://variance-stats.org/"
+# Its Windows .exe is the program itself, not an installer.
+portable_only = true
+desktop_categories = ["Science", "Math", "DataVisualization"]
+startup_wm_class = "variance"
+remote_icon_url = "https://raw.githubusercontent.com/maximedeprince/variance/543ce56234f9a636eb9c13f04a5476589c8b0480/crates/variance/assets/variance.png"
+remote_icon_sha256 = "ff913b081c5b9b18b6dae4deb233f44ef27930d8c7a697c8e7cf641ac5215fe3"
+groups = ["visualization", "general"]
+web_app = "https://variance-stats.org/app/"
+
+[apps.details]
+headline = "From a table of measurements to a test and a finished graph."
+about = "An open-source program by Maxime Deprince for statistics, curve fitting and scientific graphs. Tables, results and figures stay linked, so a changed number updates them all. It is a young program: check important results. ScienceCraft installs it on Windows only; for macOS and Linux it links to the releases."
+platforms = "macOS, Windows, Linux, web"
+[[apps.details.features]]
+title = "Statistics"
+text = "Common tests, analysis of variance, regression and survival analysis."
+[[apps.details.features]]
+title = "Graphs"
+text = "Publication-ready figures, exported as image or vector file."
+[[apps.details.features]]
+title = "Check in R or Python"
+text = "Writes a script that repeats the analysis independently."
 
 [[apps]]
 id = "ifcconvert"

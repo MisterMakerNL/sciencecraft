@@ -1166,5 +1166,10 @@ straincraft	Vinyl, stencil and laser cut studio	Vinil-, sablon- és lézervágó
 	Download from website	Letöltés a webhelyről
 	Downloads from its own website	Saját webhelyéről tölthető le
 blender	3D modelling, rendering and animation	3D modellezés, renderelés és animáció
+dwsim	Chemical process simulation	Kémiai folyamatok szimulációja
+labcraft	Graphical programming for lab instruments (early version)	Grafikus programozás laborműszerekhez (korai verzió)
+meshlab	Clean up, repair and edit 3D meshes	3D hálók tisztítása, javítása és szerkesztése
+molchanica	View, edit and simulate molecules	Molekulák megtekintése, szerkesztése és szimulációja
+variance	Statistics and scientific graphs (beta)	Statisztika és tudományos grafikonok (béta)
 dutchman	Converts CAD designs between formats (early development)	CAD-terveket alakít át formátumok között (korai fejlesztés)
 ifcconvert	Converts IFC models to other 3D formats (command line)	IFC-modelleket alakít át más 3D formátumokba (parancssor)

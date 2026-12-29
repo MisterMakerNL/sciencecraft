@@ -1138,5 +1138,10 @@ straincraft	Vinyl, stencil and laser cut studio	Studio za vinil, šablone i lase
 	Download from website	Preuzmi s web stranice
 	Downloads from its own website	Preuzima se s vlastite web stranice
 blender	3D modelling, rendering and animation	3D modeliranje, renderiranje i animacija
+dwsim	Chemical process simulation	Simulacija hemijskih procesa
+labcraft	Graphical programming for lab instruments (early version)	Grafičko programiranje laboratorijskih instrumenata (rana verzija)
+meshlab	Clean up, repair and edit 3D meshes	Čišćenje, popravka i uređivanje 3D mreža
+molchanica	View, edit and simulate molecules	Pregled, uređivanje i simulacija molekula
+variance	Statistics and scientific graphs (beta)	Statistika i naučni grafikoni (beta)
 dutchman	Converts CAD designs between formats (early development)	Pretvara CAD dizajne između formata (rani razvoj)
 ifcconvert	Converts IFC models to other 3D formats (command line)	Pretvara IFC modele u druge 3D formate (komandna linija)
