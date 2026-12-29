@@ -92,7 +92,7 @@ ScienceCraft has four pages: **Science apps** (the table above), **Office apps**
 apps** and **Tools** (smaller utilities). Science apps are grouped in tabs: Mechanical engineering
 (SolidCraft, Mitcad, InventCraft), Simulation (FieldCraft, DWSIM),
 Manufacturing (CamCraft, OrcaSlicer, PrusaSlicer, Mitcad),
-Electrical engineering (PCBCraft, OpenECraft, KiCad, LabCraft, KoperCAD), Architecture (IngeTrazo, BIMCraft),
+Electrical engineering (PCBCraft, OpenECraft, KiCad, KoperCAD), Architecture (IngeTrazo, BIMCraft),
 Maps and GIS (RustGIS), Biology (FigMOL, FigDock, SeqClone, AssayLink), Visualization
 (Blender, Variance) and General (CADCraft, OpenCADStudio, Variance). An app can be in more than one group.
 

@@ -507,7 +507,7 @@ desktop_categories = ["Development", "Engineering", "Science"]
 startup_wm_class = "labcraft"
 remote_icon_url = "https://raw.githubusercontent.com/corail-labs/labcraft/69d46374dd2021e5f0cd0198fc272a8d558272c9/assets/brand/labcraft-256.png"
 remote_icon_sha256 = "f9c4059194440edc297ef6d6027dc2983d17d139a448ab8b9ae7bb078f26b4ab"
-groups = ["electrical"]
+groups = ["general"]
 
 [apps.details]
 headline = "Draw a program that runs your measurements."
