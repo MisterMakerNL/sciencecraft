@@ -82,19 +82,21 @@ lto = "fat"
 strip = "debuginfo"
 
 # Keep the complete egui family and native event bridge on reviewed fork commits.
+# This egui is storytold/egui 327a96f9 plus one commit that closes the GPUs the app doesn't draw
+# on; go back to storytold/egui once storytold/egui#120 or an equal fix is merged there.
 [patch.crates-io]
-ecolor = { git = "https://github.com/storytold/egui.git", rev = "327a96f97134fe6b677b902a02534d4583043c4c" }
-emath = { git = "https://github.com/storytold/egui.git", rev = "327a96f97134fe6b677b902a02534d4583043c4c" }
-epaint = { git = "https://github.com/storytold/egui.git", rev = "327a96f97134fe6b677b902a02534d4583043c4c" }
-epaint_default_fonts = { git = "https://github.com/storytold/egui.git", rev = "327a96f97134fe6b677b902a02534d4583043c4c" }
-egui = { git = "https://github.com/storytold/egui.git", rev = "327a96f97134fe6b677b902a02534d4583043c4c" }
-egui-winit = { git = "https://github.com/storytold/egui.git", rev = "327a96f97134fe6b677b902a02534d4583043c4c" }
-egui-wgpu = { git = "https://github.com/storytold/egui.git", rev = "327a96f97134fe6b677b902a02534d4583043c4c" }
-egui_glow = { git = "https://github.com/storytold/egui.git", rev = "327a96f97134fe6b677b902a02534d4583043c4c" }
-egui_extras = { git = "https://github.com/storytold/egui.git", rev = "327a96f97134fe6b677b902a02534d4583043c4c" }
-egui_kittest = { git = "https://github.com/storytold/egui.git", rev = "327a96f97134fe6b677b902a02534d4583043c4c" }
-egui_system_font_provider = { git = "https://github.com/storytold/egui.git", rev = "327a96f97134fe6b677b902a02534d4583043c4c" }
-eframe = { git = "https://github.com/storytold/egui.git", rev = "327a96f97134fe6b677b902a02534d4583043c4c" }
-egui_demo_lib = { git = "https://github.com/storytold/egui.git", rev = "327a96f97134fe6b677b902a02534d4583043c4c" }
-egui_inspection = { git = "https://github.com/storytold/egui.git", rev = "327a96f97134fe6b677b902a02534d4583043c4c" }
+ecolor = { git = "https://github.com/MisterMakerNL/egui.git", rev = "2946616901eb1be55f21f4f7fb4e9392cbd8f776" }
+emath = { git = "https://github.com/MisterMakerNL/egui.git", rev = "2946616901eb1be55f21f4f7fb4e9392cbd8f776" }
+epaint = { git = "https://github.com/MisterMakerNL/egui.git", rev = "2946616901eb1be55f21f4f7fb4e9392cbd8f776" }
+epaint_default_fonts = { git = "https://github.com/MisterMakerNL/egui.git", rev = "2946616901eb1be55f21f4f7fb4e9392cbd8f776" }
+egui = { git = "https://github.com/MisterMakerNL/egui.git", rev = "2946616901eb1be55f21f4f7fb4e9392cbd8f776" }
+egui-winit = { git = "https://github.com/MisterMakerNL/egui.git", rev = "2946616901eb1be55f21f4f7fb4e9392cbd8f776" }
+egui-wgpu = { git = "https://github.com/MisterMakerNL/egui.git", rev = "2946616901eb1be55f21f4f7fb4e9392cbd8f776" }
+egui_glow = { git = "https://github.com/MisterMakerNL/egui.git", rev = "2946616901eb1be55f21f4f7fb4e9392cbd8f776" }
+egui_extras = { git = "https://github.com/MisterMakerNL/egui.git", rev = "2946616901eb1be55f21f4f7fb4e9392cbd8f776" }
+egui_kittest = { git = "https://github.com/MisterMakerNL/egui.git", rev = "2946616901eb1be55f21f4f7fb4e9392cbd8f776" }
+egui_system_font_provider = { git = "https://github.com/MisterMakerNL/egui.git", rev = "2946616901eb1be55f21f4f7fb4e9392cbd8f776" }
+eframe = { git = "https://github.com/MisterMakerNL/egui.git", rev = "2946616901eb1be55f21f4f7fb4e9392cbd8f776" }
+egui_demo_lib = { git = "https://github.com/MisterMakerNL/egui.git", rev = "2946616901eb1be55f21f4f7fb4e9392cbd8f776" }
+egui_inspection = { git = "https://github.com/MisterMakerNL/egui.git", rev = "2946616901eb1be55f21f4f7fb4e9392cbd8f776" }
 winit = { git = "https://github.com/storytold/winit.git", rev = "60d49bec0ab21a0f085dd0f89587771d42fdeda4" }
