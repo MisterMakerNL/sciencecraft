@@ -190,7 +190,6 @@ opencadstudio	2D and 3D drafting with DWG and DXF	2D i 3D crtanje uz DWG i DXF
 kicad	Schematics and circuit board layout	Električne šeme i raspored štampanih ploča
 kopercad	Electrical cabinet design (beta)	Projektovanje elektroormara (beta)
 openecraft	Electrical schematics and control panels	Električne šeme i upravljački ormari
-cadrs	Feature-based parametric CAD	Parametarski CAD zasnovan na značajkama
 cadcraft	Computer-aided design and drafting	Računarski potpomognuto projektovanje i crtanje
 spectrumcraft	Recording, editing and mixing audio	Snimanje, uređivanje i miješanje zvuka
 logcraft	Pattern-based music workstation	Radna stanica za stvaranje muzike pomoću obrazaca
@@ -224,6 +223,7 @@ month	Dec	dec
 	Installed	Instalirano
 	installed	instalirano
 	Not available here	Ovdje nije dostupno
+	Windows only	Samo za Windows
 	Updating…	Ažuriranje…
 	Update paused	Ažuriranje pauzirano
 	Download paused	Preuzimanje pauzirano
@@ -1139,5 +1139,4 @@ straincraft	Vinyl, stencil and laser cut studio	Studio za vinil, šablone i lase
 	Downloads from its own website	Preuzima se s vlastite web stranice
 blender	3D modelling, rendering and animation	3D modeliranje, renderiranje i animacija
 dutchman	Converts CAD designs between formats (early development)	Pretvara CAD dizajne između formata (rani razvoj)
-bonsai-viewer	Stand-alone IFC model viewer, from IfcOpenShell	Samostalni preglednik IFC modela, iz IfcOpenShella
 ifcconvert	Converts IFC models to other 3D formats (command line)	Pretvara IFC modele u druge 3D formate (komandna linija)

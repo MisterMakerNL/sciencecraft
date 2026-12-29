@@ -1301,7 +1301,7 @@ mod tests {
     fn apps_without_former_names_match_and_find_their_exe_as_before() {
         let roots = roots();
         let location = PathBuf::from(r"D:\Apps\Somewhere");
-        // An app that names its own program (Bonsai Viewer's `BonsaiViewer.exe`) tries it first.
+        // An app that names its own program (Dutchman's `dutchman-gui.exe`) tries it first.
         for a in SUITE.iter().filter(|a| a.program.is_some()) {
             let first = exe_candidates(a, None, &roots).into_iter().next().unwrap();
             assert_eq!(first, roots[0].join(a.name).join(format!("{}.exe", a.program.unwrap())), "{}", a.name);
@@ -1310,7 +1310,7 @@ mod tests {
             let publisher = a.msi_publisher.unwrap_or(LEARNING_MACHINES);
             assert!(is_installer_entry(a, a.name, publisher), "{}", a.name);
             assert!(!is_installer_entry(a, a.name, "Some Other Publisher"), "{}", a.name);
-            // The display name matches case-sensitively; an all-lowercase name (cadrs) has no other case to try.
+            // The display name matches case-sensitively; an all-lowercase name has no other case to try.
             if a.name != a.name.to_lowercase() {
                 assert!(!is_installer_entry(a, &a.name.to_lowercase(), publisher), "{}", a.name);
             }

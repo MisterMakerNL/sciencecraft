@@ -230,7 +230,6 @@ opencadstudio	2D and 3D drafting with DWG and DXF	Rysunek 2D i 3D z obsługą DW
 kicad	Schematics and circuit board layout	Schematy i projekty płytek drukowanych
 kopercad	Electrical cabinet design (beta)	Projektowanie szaf sterowniczych (beta)
 openecraft	Electrical schematics and control panels	Schematy elektryczne i szafy sterownicze
-cadrs	Feature-based parametric CAD	Parametryczny CAD oparty na operacjach
 magnetcraft	Mail, calendar and contacts	Poczta, kalendarz i kontakty
 notebookcraft	Notes, notebooks and canvas pages	Notatki, notatniki i strony płótna
 cadcraft	Computer-aided design and drafting	Projektowanie i kreślenie wspomagane komputerowo
@@ -268,6 +267,7 @@ month	Dec	gru
 	Installed	Zainstalowana
 	installed	zainstalowana
 	Not available here	Niedostępna w tym systemie
+	Windows only	Tylko Windows
 	Updating…	Aktualizowanie…
 	Update paused	Aktualizacja wstrzymana
 	Download paused	Pobieranie wstrzymane
@@ -1167,5 +1167,4 @@ straincraft	Vinyl, stencil and laser cut studio	Studio winylu, szablonów i cię
 	Downloads from its own website	Pobierany z własnej strony
 blender	3D modelling, rendering and animation	Modelowanie 3D, renderowanie i animacja
 dutchman	Converts CAD designs between formats (early development)	Konwertuje projekty CAD między formatami (wczesna faza rozwoju)
-bonsai-viewer	Stand-alone IFC model viewer, from IfcOpenShell	Samodzielna przeglądarka modeli IFC, od IfcOpenShell
 ifcconvert	Converts IFC models to other 3D formats (command line)	Konwertuje modele IFC do innych formatów 3D (wiersz poleceń)

@@ -229,7 +229,6 @@ opencadstudio	2D and 3D drafting with DWG and DXF	2D és 3D rajzolás DWG és DX
 kicad	Schematics and circuit board layout	Kapcsolási rajzok és nyomtatott áramkörök tervezése
 kopercad	Electrical cabinet design (beta)	Elektromos szekrények tervezése (béta)
 openecraft	Electrical schematics and control panels	Villamos kapcsolási rajzok és vezérlőszekrények
-cadrs	Feature-based parametric CAD	Jellemzőalapú parametrikus CAD
 magnetcraft	Mail, calendar and contacts	Levelezés, naptár és névjegyek
 notebookcraft	Notes, notebooks and canvas pages	Jegyzetek, jegyzetfüzetek és vászonoldalak
 cadcraft	Computer-aided design and drafting	Számítógépes tervezés és műszaki rajz
@@ -267,6 +266,7 @@ month	Dec	dec.
 	Installed	Telepítve
 	installed	telepítve
 	Not available here	Ezen a rendszeren nem érhető el
+	Windows only	Csak Windowsra
 	Updating…	Frissítés…
 	Update paused	Frissítés szüneteltetve
 	Download paused	Letöltés szüneteltetve
@@ -1167,5 +1167,4 @@ straincraft	Vinyl, stencil and laser cut studio	Vinil-, sablon- és lézervágó
 	Downloads from its own website	Saját webhelyéről tölthető le
 blender	3D modelling, rendering and animation	3D modellezés, renderelés és animáció
 dutchman	Converts CAD designs between formats (early development)	CAD-terveket alakít át formátumok között (korai fejlesztés)
-bonsai-viewer	Stand-alone IFC model viewer, from IfcOpenShell	Önálló IFC-modellnézegető, az IfcOpenShelltől
 ifcconvert	Converts IFC models to other 3D formats (command line)	IFC-modelleket alakít át más 3D formátumokba (parancssor)

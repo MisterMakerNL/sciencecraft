@@ -211,7 +211,6 @@ opencadstudio	2D and 3D drafting with DWG and DXF	2D a 3D kreslení s DWG a DXF
 kicad	Schematics and circuit board layout	Schémata a návrh desek plošných spojů
 kopercad	Electrical cabinet design (beta)	Návrh elektrorozváděčů (beta)
 openecraft	Electrical schematics and control panels	Elektrická schémata a rozváděče
-cadrs	Feature-based parametric CAD	Parametrický CAD založený na prvcích
 magnetcraft	Mail, calendar and contacts	Pošta, kalendář a kontakty
 notebookcraft	Notes, notebooks and canvas pages	Poznámky, poznámkové bloky a plátna
 cadcraft	Computer-aided design and drafting	Počítačem podporované navrhování a kreslení
@@ -247,6 +246,7 @@ month	Dec	12.
 	Installed	Nainstalováno
 	installed	nainstalováno
 	Not available here	Zde není k dispozici
+	Windows only	Pouze pro Windows
 	Updating…	Aktualizuje se…
 	Update paused	Aktualizace pozastavena
 	Download paused	Stahování pozastaveno
@@ -1133,5 +1133,4 @@ straincraft	Vinyl, stencil and laser cut studio	Studio pro vinyl, šablony a las
 	Downloads from its own website	Stahuje se z vlastního webu
 blender	3D modelling, rendering and animation	3D modelování, renderování a animace
 dutchman	Converts CAD designs between formats (early development)	Převádí CAD návrhy mezi formáty (raný vývoj)
-bonsai-viewer	Stand-alone IFC model viewer, from IfcOpenShell	Samostatný prohlížeč modelů IFC z IfcOpenShell
 ifcconvert	Converts IFC models to other 3D formats (command line)	Převádí modely IFC do jiných 3D formátů (příkazový řádek)
