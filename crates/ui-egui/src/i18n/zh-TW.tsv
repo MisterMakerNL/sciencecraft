@@ -140,6 +140,7 @@ month	Dec	12月
 	Update available	有可用更新
 	Installed	已安裝
 	Not available here	此處無法使用
+	Windows only	僅限 Windows
 	Updating…	更新中…
 	Update paused	更新已暫停
 	Download paused	下載已暫停
@@ -284,7 +285,6 @@ opencadstudio	2D and 3D drafting with DWG and DXF	支援 DWG 與 DXF 的 2D 與 
 kicad	Schematics and circuit board layout	電路圖與電路板佈局
 kopercad	Electrical cabinet design (beta)	電氣控制箱設計（測試版）
 openecraft	Electrical schematics and control panels	電氣原理圖與控制箱
-cadrs	Feature-based parametric CAD	基於特徵的參數化 CAD
 magnetcraft	Mail, calendar and contacts	郵件、行事曆與聯絡人
 notebookcraft	Notes, notebooks and canvas pages	筆記、筆記本與畫布頁面
 cadcraft	Computer-aided design and drafting	電腦輔助設計與製圖
@@ -1125,5 +1125,4 @@ straincraft	Vinyl, stencil and laser cut studio	卡典西德、模板與雷射�
 	Downloads from its own website	從其官方網站下載
 blender	3D modelling, rendering and animation	3D 建模、算繪與動畫
 dutchman	Converts CAD designs between formats (early development)	在不同格式之間轉換 CAD 設計（早期開發）
-bonsai-viewer	Stand-alone IFC model viewer, from IfcOpenShell	獨立的 IFC 模型檢視器，來自 IfcOpenShell
 ifcconvert	Converts IFC models to other 3D formats (command line)	將 IFC 模型轉換為其他 3D 格式（命令列）

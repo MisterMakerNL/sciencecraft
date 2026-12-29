@@ -122,17 +122,6 @@
       }
     },
     {
-      "id": "cadrs",
-      "downloadsLabel": null,
-      "installed": false,
-      "installedVersion": null,
-      "availableVersion": "0.2.12",
-      "sizeMb": 58,
-      "transfer": {
-        "kind": "Available"
-      }
-    },
-    {
       "id": "blender",
       "downloadsLabel": null,
       "installed": true,
@@ -183,17 +172,6 @@
       "installedVersion": null,
       "availableVersion": "0.6.2",
       "sizeMb": 260,
-      "transfer": {
-        "kind": "Available"
-      }
-    },
-    {
-      "id": "bonsai-viewer",
-      "downloadsLabel": null,
-      "installed": false,
-      "installedVersion": null,
-      "availableVersion": null,
-      "sizeMb": 0,
       "transfer": {
         "kind": "Available"
       }

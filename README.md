@@ -67,16 +67,14 @@ Every app is reviewed before it is added. Each is made by its own publisher, und
 | [PrusaSlicer](https://github.com/prusa3d/PrusaSlicer) | 3D print slicer for filament and resin printers | Prusa Research | Portable (.zip) |
 | [Mitcad](https://github.com/mitcad/Mitcad) | Parametric 3D CAD with wide file import | Mitcad | Installer (.exe) |
 | [OpenCADStudio](https://github.com/HakanSeven12/OpenCADStudio) | 2D and 3D drafting with DWG and DXF | Hakan Seven | Installer (.msi) |
-| [cadrs](https://github.com/netrondev/cadrs) | Feature-based parametric CAD | netrondev | Installer (.exe) |
 | [InventCraft](https://github.com/Artis-98/inventcraft) | Parametric parts and assemblies | Artis-98 | Installer (.exe) |
 | [IngeTrazo](https://github.com/ingelibre/ingetrazo) | 3D modelling for architecture and engineering | IngeLibre | Installer (.exe) |
 | [BIMCraft](https://github.com/IPedrax/BIMCraft) | Building models, drawings and schedules | IPedrax | Installer (.msi) |
 | [OpenECraft](https://github.com/nilres/OpenECraft) | Electrical schematics and control panels | OpenECraft contributors | Installer (.exe) |
 | [KiCad](https://github.com/KiCad/kicad-source-mirror) | Schematics and circuit board layout | KiCad | Installer (.exe), for your account only |
-| [KoperCAD](https://github.com/Herepiggypiggypiggy/KoperCad) | Electrical cabinet design (beta) | KoperCAD | Link to its releases (test builds only) |
+| [KoperCAD](https://github.com/Herepiggypiggypiggy/KoperCad) | Electrical cabinet design (beta) | KoperCAD | Link to its test build (.zip); Windows only |
 | [RustGIS](https://github.com/opengeos/RustGIS) | Maps and geographic data analysis | Open Geospatial Solutions | Installer (.msi) |
 | [Blender](https://github.com/blender/blender) | 3D modelling, rendering and animation | Blender Foundation | Portable (.zip), from download.blender.org |
-| [Bonsai Viewer](https://github.com/IfcOpenShell/IfcOpenShell) | Stand-alone IFC model viewer, from IfcOpenShell | IfcOpenShell contributors | Link to its releases (its program carries no version, see below) |
 
 On Windows, an app's own installer (`.msi`, or a `setup.exe` made with Inno Setup or NSIS, run
 silently) comes first, then its portable build. On Linux, ScienceCraft installs the apps' AppImages, `.deb` or `.rpm` packages where they publish
@@ -85,12 +83,12 @@ for the others it opens an installed copy and links to the releases.
 
 ScienceCraft has four pages: **Science apps** (the table above), **Office apps**, **Business
 apps** and **Tools** (smaller utilities). Science apps are grouped in tabs: Mechanical engineering
-(SolidCraft, Mitcad, InventCraft, cadrs), Simulation (FieldCraft), Manufacturing (CamCraft, OrcaSlicer, PrusaSlicer, Mitcad),
-Electrical engineering (PCBCraft, OpenECraft, KiCad, KoperCAD), Architecture (IngeTrazo, BIMCraft, Bonsai Viewer),
+(SolidCraft, Mitcad, InventCraft), Simulation (FieldCraft), Manufacturing (CamCraft, OrcaSlicer, PrusaSlicer, Mitcad),
+Electrical engineering (PCBCraft, OpenECraft, KiCad, KoperCAD), Architecture (IngeTrazo, BIMCraft),
 Maps and GIS (RustGIS), Visualization
-(Blender, Bonsai Viewer) and General (CADCraft, OpenCADStudio). An app can be in more than one group.
+(Blender) and General (CADCraft, OpenCADStudio). An app can be in more than one group.
 
-SolidCraft, FieldCraft, PCBCraft, OpenECraft, cadrs, RustGIS and OpenCADStudio also run in a browser: until
+SolidCraft, FieldCraft, PCBCraft, OpenECraft, RustGIS and OpenCADStudio also run in a browser: until
 they are installed, a globe button beside **Install** opens that version, and their details page and menu have **Open in browser**. Blender publishes its builds on its own download server instead of GitHub, so ScienceCraft reads
 https://download.blender.org/release/ for the newest version and installs its portable `.zip`
 (Blender's installer is for all users and needs an administrator), checked against the `.sha256`
@@ -103,13 +101,8 @@ are. On Linux it is an AppImage packed in a `.tar` (64-bit Intel only), which no
 OrcaSlicer and PrusaSlicer install on Windows from their portable builds, so neither needs an
 administrator. PrusaSlicer publishes no Linux build on GitHub; ScienceCraft can't install it there.
 
-IfcOpenShell publishes several programs from one repository, so they are listed apart. Its Bonsai
-add-on isn't listed, as it is installed from inside Blender.
-IfcConvert (on Tools) is a command-line program with no window to open: its button opens its
-installation page. Bonsai Viewer is a real program with a portable build, but its exe carries no
-version number, which the launcher checks after unpacking a portable build, so for now its button
-opens its releases. IfcOpenShell's Python library and its Sverchok add-on aren't programs and
-aren't listed.
+IfcConvert (on Tools), from IfcOpenShell, is a command-line program with no window to open: its
+button opens its installation page.
 
 | Office app | What it is for | By | Windows install |
 |---|---|---|---|
@@ -152,7 +145,7 @@ portable build isn't installed. Apps already installed keep their format.
 
 | | Portable builds |
 |---|---|
-| Windows | `.zip`, `.tar.xz` or a single `.exe`: SolidCraft, FieldCraft, PCBCraft, OpenECraft, CamCraft, OrcaSlicer, PrusaSlicer, Mitcad, cadrs, IngeTrazo, BIMCraft, RustGIS, InventCraft and OpenCADStudio |
+| Windows | `.zip`, `.tar.xz` or a single `.exe`: SolidCraft, FieldCraft, PCBCraft, OpenECraft, CamCraft, OrcaSlicer, PrusaSlicer, Mitcad, IngeTrazo, BIMCraft, RustGIS, InventCraft and OpenCADStudio |
 | Linux | AppImages, from every app that publishes one |
 | macOS, FreeBSD | not yet: the switch is hidden there |
 

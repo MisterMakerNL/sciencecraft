@@ -19,7 +19,7 @@ license: MIT OR Apache-2.0
 description: |-
   Install, update and launch science and engineering apps.
   ScienceCraft lists SolidCraft, FieldCraft, PCBCraft, OpenECraft, CamCraft,
-  Mitcad, InventCraft, IngeTrazo, OpenCADStudio, KoperCAD and cadrs, installs each one's
+  Mitcad, InventCraft, IngeTrazo, OpenCADStudio and KoperCAD, installs each one's
   official build for this computer from its own GitHub releases and keeps them up
   to date. It can live in the system tray.
 

@@ -464,6 +464,8 @@ repo = "Herepiggypiggypiggy/KoperCad"
 kind = "community"
 publisher = "KoperCAD"
 site = "https://kopercad.com"
+# Its only public builds are test builds without a version. Remove this line once it publishes versioned releases.
+download_page = "https://github.com/Herepiggypiggypiggy/KoperCad/releases/download/lessons-test/novoelectric-experimental-windows.zip"
 desktop_categories = ["Electronics", "Engineering"]
 startup_wm_class = "kopercad"
 remote_icon_url = "https://raw.githubusercontent.com/Herepiggypiggypiggy/KoperCad/6e8b9fa2a381f3eafaef11ff9e57aebadd7fd6d9/assets/branding/icon-256.png"
@@ -515,38 +517,6 @@ text = "Place devices at real size and route the wiring."
 [[apps.details.features]]
 title = "Checks and simulation"
 text = "Check the project, run its circuits and write the reports."
-
-[[apps]]
-id = "cadrs"
-name = "cadrs"
-tagline = "Feature-based parametric CAD"
-color = [64, 72, 200]
-ink_light = [40, 46, 150]
-ink_dark = [160, 168, 250]
-repo = "netrondev/cadrs"
-kind = "community"
-publisher = "netrondev"
-site = "https://cadrs.net"
-desktop_categories = ["Graphics", "Engineering"]
-startup_wm_class = "cadrs"
-remote_icon_url = "https://raw.githubusercontent.com/netrondev/cadrs/628bfad349b52c0747ecff80cdc8df47b1de4950/assets/icons/cadrs.png"
-remote_icon_sha256 = "9e488c07ced209b030dd4bd77b0527260303608681cc2facd55ecfb0d5347056"
-groups = ["mechanical"]
-web_app = "https://cadrs.net/app/"
-
-[apps.details]
-headline = "Parametric, feature-based CAD in Rust."
-about = "A parametric, feature-based CAD app built on its own NURBS B-rep kernel, also available in the browser."
-platforms = "macOS, Windows, Linux, web"
-[[apps.details.features]]
-title = "Feature-based modelling"
-text = "Parametric parts built from features."
-[[apps.details.features]]
-title = "Own geometry kernel"
-text = "Exact NURBS B-rep geometry."
-[[apps.details.features]]
-title = "Desktop and web"
-text = "Runs natively and in the browser."
 
 [[apps]]
 id = "rustgis"
@@ -615,34 +585,6 @@ text = "Realistic and real-time renders of your models."
 [[apps.details.features]]
 title = "Add-ons"
 text = "Extend it with add-ons such as Bonsai for BIM."
-
-[[apps]]
-id = "bonsai-viewer"
-name = "Bonsai Viewer"
-tagline = "Stand-alone IFC model viewer, from IfcOpenShell"
-color = [44, 104, 128]
-ink_light = [24, 72, 92]
-ink_dark = [130, 195, 220]
-repo = "IfcOpenShell/IfcOpenShell"
-kind = "community"
-publisher = "IfcOpenShell contributors"
-site = "https://ifcopenshell.org"
-download_page = "https://github.com/IfcOpenShell/IfcOpenShell/releases?q=bonsaiviewer&expanded=true"
-program = "BonsaiViewer"
-desktop_categories = ["Graphics", "Engineering", "Viewer"]
-startup_wm_class = "bonsaiviewer"
-groups = ["architecture", "visualization"]
-
-[apps.details]
-headline = "Open and inspect IFC building models."
-about = "A stand-alone viewer for IFC building models, without Blender. Its builds are published among IfcOpenShell's releases as a portable zip; for now ScienceCraft links to them."
-platforms = "macOS, Windows, Linux"
-[[apps.details.features]]
-title = "IFC viewer"
-text = "Open and inspect IFC building models."
-[[apps.details.features]]
-title = "No Blender needed"
-text = "A program of its own."
 
 [[apps]]
 id = "ifcconvert"

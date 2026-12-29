@@ -1707,6 +1707,8 @@ impl LauncherUi {
             (None, None) if *status == AppStatus::Unavailable && matches!(self.primary_action(entry, status), Primary::Download(_)) => {
                 (String::new(), None)
             }
+            // The button already says "Windows only".
+            (None, None) if self.windows_only_elsewhere(entry) => (String::new(), None),
             (None, None) if *status != AppStatus::Available => (model::entry_status_text(entry, status, self.caps.manage_apps).0, None),
             (None, None) => (String::new(), None),
         };
@@ -2111,7 +2113,18 @@ impl LauncherUi {
         if text.is_empty() { response } else { response.on_hover_text(text) }
     }
 
+    /// Whether `entry` runs only on Windows and this is another system, so nothing here can be
+    /// downloaded for it. False while the system isn't known (the web version).
+    pub(crate) fn windows_only_elsewhere(&self, entry: &AppEntry) -> bool {
+        entry.installed.is_none()
+            && self.platform.is_some_and(|p| p.os != sciencecraft_launcher_core::Os::Windows)
+            && AppDetails::by_id(entry.app.id).is_some_and(AppDetails::windows_only)
+    }
+
     fn primary_action(&self, entry: &AppEntry, status: &AppStatus) -> Primary {
+        if self.windows_only_elsewhere(entry) {
+            return Primary::Unavailable(tl!("Windows only"));
+        }
         if let Some(page) = entry.app.download_page
             && entry.installed.is_none()
         {

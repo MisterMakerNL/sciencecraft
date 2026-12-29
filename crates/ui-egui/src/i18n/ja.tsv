@@ -231,7 +231,6 @@ opencadstudio	2D and 3D drafting with DWG and DXF	DWG と DXF に対応した 2D
 kicad	Schematics and circuit board layout	回路図とプリント基板レイアウト
 kopercad	Electrical cabinet design (beta)	制御盤の電気設計（ベータ版）
 openecraft	Electrical schematics and control panels	電気回路図と制御盤
-cadrs	Feature-based parametric CAD	フィーチャーベースのパラメトリック CAD
 magnetcraft	Mail, calendar and contacts	メール、カレンダー、連絡先
 notebookcraft	Notes, notebooks and canvas pages	ノート、ノートブック、キャンバスページ
 cadcraft	Computer-aided design and drafting	コンピューター支援設計と製図
@@ -269,6 +268,7 @@ month	Dec	12月
 	Installed	インストール済み
 	installed	インストール済み
 	Not available here	このプラットフォームでは利用不可
+	Windows only	Windows 専用
 	Updating…	更新中…
 	Update paused	更新を一時停止
 	Download paused	ダウンロードを一時停止
@@ -1169,5 +1169,4 @@ straincraft	Vinyl, stencil and laser cut studio	ビニール・ステンシル�
 	Downloads from its own website	公式サイトからダウンロード
 blender	3D modelling, rendering and animation	3D モデリング、レンダリング、アニメーション
 dutchman	Converts CAD designs between formats (early development)	CAD 設計を形式間で変換 (初期開発段階)
-bonsai-viewer	Stand-alone IFC model viewer, from IfcOpenShell	単体の IFC モデルビューアー (IfcOpenShell 製)
 ifcconvert	Converts IFC models to other 3D formats (command line)	IFC モデルを他の 3D 形式に変換 (コマンドライン)

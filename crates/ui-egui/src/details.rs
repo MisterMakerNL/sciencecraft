@@ -463,7 +463,9 @@ impl LauncherUi {
         // A link-only app's repository may publish other programs' releases too (IfcOpenShell's).
         let release = entry.release().filter(|_| entry.app.download_page.is_none() || entry.installed.is_some());
         let Some(r) = release else {
-            let msg = if entry.app.download_page.is_some() {
+            let msg = if self.windows_only_elsewhere(entry) {
+                tl!("Windows only")
+            } else if entry.app.download_page.is_some() {
                 tl!("Downloads from its own website")
             } else if self.is_nightly_only(entry) {
                 tl!("Available in Developer Builds")

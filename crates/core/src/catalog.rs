@@ -64,7 +64,7 @@ pub struct CraftApp {
     /// Where it runs in a browser, when it has a hosted web version: shown as "Open in browser".
     pub web_app: Option<&'static str>,
     /// The publisher's own download page, for an app whose builds aren't GitHub release files the
-    /// launcher can install (Bonsai Viewer, IfcConvert). While it isn't installed, its main button
+    /// launcher can install (IfcConvert). While it isn't installed, its main button
     /// opens this page instead of installing.
     pub download_page: Option<&'static str>,
     /// The Windows program to start when it isn't `<id>.exe` (Dutchman's `dutchman.exe` is its
@@ -382,7 +382,7 @@ mod tests {
     /// installs none; it still installs on Windows and Linux.
     #[test]
     fn apps_without_a_mac_team_are_not_installed_on_mac() {
-        let app = CraftApp::by_id("cadrs").unwrap();
+        let app = CraftApp::by_id("mitcad").unwrap();
         assert!(app.mac_team.is_none());
         assert!(!app.installs(crate::PackageKind::Dmg));
         assert!(app.installs(crate::PackageKind::PortableZip) && app.installs(crate::PackageKind::AppImage));

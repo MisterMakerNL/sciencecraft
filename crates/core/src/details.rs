@@ -147,6 +147,12 @@ impl AppDetails {
         crate::hosted_catalog::details(id).or_else(|| DETAILS.iter().find(|d| d.id == id))
     }
 
+    /// Whether Windows is the only system named in [`Self::platforms`] ("Windows (test builds)").
+    pub fn windows_only(&self) -> bool {
+        let mut names = self.platforms.split(',').map(str::trim).filter(|name| !name.is_empty());
+        names.next().is_some_and(|name| name.split_whitespace().next() == Some("Windows")) && names.next().is_none()
+    }
+
     pub fn paragraphs(&self) -> impl Iterator<Item = &'static str> {
         self.about.split("\n\n").map(str::trim).filter(|p| !p.is_empty())
     }
@@ -156,6 +162,15 @@ impl AppDetails {
 mod tests {
     use super::*;
     use crate::{CraftApp, SUITE};
+
+    #[test]
+    fn windows_only_reads_the_platforms_line() {
+        let with = |platforms| AppDetails { platforms, ..DETAILS[0] };
+        assert!(with("Windows").windows_only() && with("Windows (test builds)").windows_only());
+        assert!(!with("macOS, Windows").windows_only() && !with("Windows, web").windows_only());
+        assert!(!with("Linux").windows_only() && !with("").windows_only());
+        assert!(AppDetails::by_id("kopercad").unwrap().windows_only());
+    }
 
     #[test]
     fn every_page_belongs_to_a_suite_app_once() {

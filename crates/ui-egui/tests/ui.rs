@@ -10386,14 +10386,30 @@ fn choosing_another_theme_with_unsaved_changes_asks_first() {
     copy_tile(&mut h);
 }
 
-/// An app whose builds the launcher can't install (Bonsai Viewer) offers its publisher's download page
+/// KoperCAD publishes only for Windows: elsewhere its button says so, on Windows it downloads.
+#[test]
+fn a_windows_only_app_says_so_on_other_systems() {
+    for (os, blocked) in [(Os::Linux, 1), (Os::MacOs, 1), (Os::Windows, 0)] {
+        let platform = Some(Platform { os, arch: Arch::X64 });
+        let bar = sciencecraft_launcher_ui_egui::TitleBar::Native;
+        let (mut h, _) = harness_full(events(), ViewMode::Grid, egui::Theme::Dark, true, 1.0, bar, Rc::default(), platform, None);
+        h.set_size(egui::vec2(1500.0, 3000.0));
+        h.run_steps(6);
+        assert_eq!(h.query_all_by_label("Windows only").count(), blocked, "{os:?}");
+        assert_eq!(h.query_all_by_label("Download from website").count(), 1 - blocked, "{os:?}");
+    }
+}
+
+/// An app whose builds the launcher can't install (IfcConvert, on Tools) offers its publisher's download page
 /// instead of Install or "Coming soon".
 #[test]
 fn an_app_with_its_own_download_page_links_to_it() {
     let (mut h, _) = harness(ViewMode::Grid, egui::Theme::Dark, true);
     h.set_size(egui::vec2(1500.0, 3000.0));
     h.run_steps(6);
-    let linked = SUITE.iter().filter(|a| a.download_page.is_some() && a.section == "science").count();
+    h.get_by_role_and_label(egui::accesskit::Role::Button, "Tools").click();
+    h.run_steps(6);
+    let linked = SUITE.iter().filter(|a| a.download_page.is_some() && a.section == "tool").count();
     assert!(linked > 0, "the catalog has an app with its own download page");
     assert_eq!(h.query_all_by_label("Download from website").count(), linked);
 }
