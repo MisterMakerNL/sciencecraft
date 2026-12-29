@@ -1,7 +1,7 @@
 # Feature names
 
-Checks of user-visible feature names under
-[standards/naming.md](https://github.com/storytold/craft-contrib/blob/main/standards/naming.md).
+Checks of user-visible feature names under the trademark rule in [AGENTS.md](../AGENTS.md) (rule 26).
+Checks made before 2026-12-29 followed the ArtCraft naming standard.
 
 | Name | Used for | Checked | Findings | Decision |
 |---|---|---|---|---|
