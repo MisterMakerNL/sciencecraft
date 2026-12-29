@@ -1133,6 +1133,7 @@ straincraft	Vinyl, stencil and laser cut studio	Studio za vinil, šablone i lase
 	Looking for developer builds…	Looking for developer builds…
 	No developer builds are available right now.	No developer builds are available right now.
 	Maps and GIS	Karte i GIS
+	Chemistry	Hemija
 	Biology	Biologija
 	Space	Svemir
 	Visualization	Vizualizacija
@@ -1141,6 +1142,7 @@ straincraft	Vinyl, stencil and laser cut studio	Studio za vinil, šablone i lase
 blender	3D modelling, rendering and animation	3D modeliranje, renderiranje i animacija
 dwsim	Chemical process simulation	Simulacija hemijskih procesa
 labcraft	Graphical programming for lab instruments (early version)	Grafičko programiranje laboratorijskih instrumenata (rana verzija)
+avogadro	Building and viewing molecules in 3D	Izrada i prikaz molekula u 3D
 figmol	Figures of proteins and medicines	Slike proteina i lijekova
 figdock	Molecular docking	Molekularno uklapanje
 seqclone	DNA and protein sequences, and cloning	DNK i proteinske sekvence i kloniranje

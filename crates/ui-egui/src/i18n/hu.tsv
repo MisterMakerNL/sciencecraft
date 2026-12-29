@@ -1161,6 +1161,7 @@ straincraft	Vinyl, stencil and laser cut studio	Vinil-, sablon- és lézervágó
 	Looking for developer builds…	Looking for developer builds…
 	No developer builds are available right now.	No developer builds are available right now.
 	Maps and GIS	Térképek és GIS
+	Chemistry	Kémia
 	Biology	Biológia
 	Space	Űr
 	Visualization	Vizualizáció
@@ -1169,6 +1170,7 @@ straincraft	Vinyl, stencil and laser cut studio	Vinil-, sablon- és lézervágó
 blender	3D modelling, rendering and animation	3D modellezés, renderelés és animáció
 dwsim	Chemical process simulation	Kémiai folyamatok szimulációja
 labcraft	Graphical programming for lab instruments (early version)	Grafikus programozás laborműszerekhez (korai verzió)
+avogadro	Building and viewing molecules in 3D	Molekulák építése és megtekintése 3D-ben
 figmol	Figures of proteins and medicines	Ábrák fehérjékről és gyógyszerekről
 figdock	Molecular docking	Molekuláris dokkolás
 seqclone	DNA and protein sequences, and cloning	DNS- és fehérjeszekvenciák, klónozás

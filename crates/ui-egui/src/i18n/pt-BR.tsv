@@ -1147,6 +1147,7 @@ straincraft	Vinyl, stencil and laser cut studio	Estúdio de vinil, estêncil e c
 	Looking for developer builds…	Looking for developer builds…
 	No developer builds are available right now.	No developer builds are available right now.
 	Maps and GIS	Mapas e SIG
+	Chemistry	Química
 	Biology	Biologia
 	Space	Espaço
 	Visualization	Visualização
@@ -1155,6 +1156,7 @@ straincraft	Vinyl, stencil and laser cut studio	Estúdio de vinil, estêncil e c
 blender	3D modelling, rendering and animation	Modelagem 3D, renderização e animação
 dwsim	Chemical process simulation	Simulação de processos químicos
 labcraft	Graphical programming for lab instruments (early version)	Programação gráfica para instrumentos de laboratório (versão inicial)
+avogadro	Building and viewing molecules in 3D	Criar e ver moléculas em 3D
 figmol	Figures of proteins and medicines	Figuras de proteínas e medicamentos
 figdock	Molecular docking	Ancoragem molecular
 seqclone	DNA and protein sequences, and cloning	Sequências de DNA e proteínas, e clonagem

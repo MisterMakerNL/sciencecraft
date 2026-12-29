@@ -1127,6 +1127,7 @@ straincraft	Vinyl, stencil and laser cut studio	Studio pro vinyl, šablony a las
 	Looking for developer builds…	Looking for developer builds…
 	No developer builds are available right now.	No developer builds are available right now.
 	Maps and GIS	Mapy a GIS
+	Chemistry	Chemie
 	Biology	Biologie
 	Space	Vesmír
 	Visualization	Vizualizace
@@ -1135,6 +1136,7 @@ straincraft	Vinyl, stencil and laser cut studio	Studio pro vinyl, šablony a las
 blender	3D modelling, rendering and animation	3D modelování, renderování a animace
 dwsim	Chemical process simulation	Simulace chemických procesů
 labcraft	Graphical programming for lab instruments (early version)	Grafické programování laboratorních přístrojů (raná verze)
+avogadro	Building and viewing molecules in 3D	Tvorba a zobrazení molekul ve 3D
 figmol	Figures of proteins and medicines	Obrázky proteinů a léčiv
 figdock	Molecular docking	Molekulární dokování
 seqclone	DNA and protein sequences, and cloning	Sekvence DNA a proteinů a klonování

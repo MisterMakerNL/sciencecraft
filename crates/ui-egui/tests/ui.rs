@@ -6425,7 +6425,7 @@ fn an_open_app_asks_before_it_is_closed() {
 #[test]
 fn an_app_not_installed_has_a_grey_icon_before_and_after_hover() {
     let (mut h, _) = harness(ViewMode::Grid, egui::Theme::Dark, true);
-    h.set_size(egui::vec2(1180.0, 1100.0));
+    h.set_size(egui::vec2(1180.0, 1500.0));
     h.run_steps(8);
     let installed = h.get_by_label("PhotonCraft icon").rect();
     let missing = h.get_by_label("CADCraft icon").rect();
@@ -7230,7 +7230,7 @@ fn the_third_party_notice_shows_until_it_is_acknowledged() {
 }
 
 /// The group tabs over the grid: toggles too, lying under the search popup, but not its buttons.
-const GROUP_TABS: [&str; 12] = [
+const GROUP_TABS: [&str; 13] = [
     "All apps",
     "Installed apps",
     "Mechanical engineering",
@@ -7239,6 +7239,7 @@ const GROUP_TABS: [&str; 12] = [
     "Electrical engineering",
     "Architecture",
     "Maps and GIS",
+    "Chemistry",
     "Biology",
     "Space",
     "Visualization",
@@ -10438,6 +10439,37 @@ fn an_app_without_an_installable_build_yet_is_coming_soon() {
     assert_eq!(status("variance", "variance-0.4.1-py3-none-any.whl"), AppStatus::Unavailable);
 }
 
+/// The group tabs take a second row where one is too narrow, and a dropdown where two are.
+#[test]
+fn the_group_tabs_wrap_onto_a_second_row() {
+    let button = egui::accesskit::Role::Button;
+    for (width, rows) in [(1440.0, 1), (1180.0, 2), (560.0, 0)] {
+        let (mut h, _) = harness(ViewMode::Grid, egui::Theme::Dark, true);
+        h.set_size(egui::vec2(width, 1200.0));
+        h.run_steps(8);
+        let tabs: Vec<_> = GROUP_TABS[2..].iter().filter_map(|name| h.query_by_role_and_label(button, name)).map(|n| n.rect()).collect();
+        assert_eq!(tabs.len(), if rows == 0 { 0 } else { GROUP_TABS.len() - 2 }, "{width}");
+        let mut tops: Vec<_> = tabs.iter().map(|r| r.top() as i32).collect();
+        tops.dedup();
+        assert_eq!(tops.len(), rows, "{width}: {tabs:?}");
+        assert!(tabs.iter().all(|r| r.left() >= 0.0 && r.right() <= width), "{width}: {tabs:?}");
+        if rows == 2 {
+            let all = visible_ids(&h).len();
+            h.get_by_role_and_label(button, "Mechanical engineering").click();
+            h.run_steps(4);
+            let mechanical = visible_ids(&h);
+            h.get_by_role_and_label(button, "General").click();
+            h.run_steps(4);
+            assert_ne!(visible_ids(&h), mechanical, "a tab on either row works");
+            assert!(mechanical.len() < all && visible_ids(&h).len() < all);
+        }
+    }
+}
+
+fn visible_ids(h: &Harness<'static, Option<LauncherUi>>) -> Vec<&'static str> {
+    h.state().as_ref().unwrap().visible_ids_for_test()
+}
+
 /// Installed apps stands left of All apps, with the group tabs under both; under Installed apps
 /// the page and its group tabs cover only installed apps.
 #[test]
@@ -10477,7 +10509,12 @@ fn the_installed_apps_tab_lists_only_installed_apps_by_group() {
     h.run_steps(4);
     let mut biology = visible(&h);
     biology.sort_unstable();
-    assert_eq!(biology, ["assaylink", "figdock", "figmol", "seqclone"]);
+    assert_eq!(biology, ["assaylink", "avogadro", "figdock", "figmol", "seqclone"]);
+    h.get_by_role_and_label(button, "Chemistry").click();
+    h.run_steps(4);
+    let mut chemistry = visible(&h);
+    chemistry.sort_unstable();
+    assert_eq!(chemistry, ["avogadro", "dwsim"]);
     h.get_by_role_and_label(button, "Space").click();
     h.run_steps(4);
     let mut space = visible(&h);

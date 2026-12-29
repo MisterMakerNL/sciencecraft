@@ -1160,6 +1160,7 @@ straincraft	Vinyl, stencil and laser cut studio	ვინილის, ტრა
 	Looking for developer builds…	Looking for developer builds…
 	No developer builds are available right now.	No developer builds are available right now.
 	Maps and GIS	რუკები და GIS
+	Chemistry	ქიმია
 	Biology	ბიოლოგია
 	Space	კოსმოსი
 	Visualization	ვიზუალიზაცია
@@ -1168,6 +1169,7 @@ straincraft	Vinyl, stencil and laser cut studio	ვინილის, ტრა
 blender	3D modelling, rendering and animation	3D მოდელირება, რენდერი და ანიმაცია
 dwsim	Chemical process simulation	ქიმიური პროცესების სიმულაცია
 labcraft	Graphical programming for lab instruments (early version)	ლაბორატორიული ხელსაწყოების გრაფიკული პროგრამირება (ადრეული ვერსია)
+avogadro	Building and viewing molecules in 3D	მოლეკულების აგება და ნახვა 3D-ში
 figmol	Figures of proteins and medicines	ცილებისა და წამლების გამოსახულებები
 figdock	Molecular docking	მოლეკულური დოკინგი
 seqclone	DNA and protein sequences, and cloning	დნმ-ისა და ცილების თანმიმდევრობები და კლონირება

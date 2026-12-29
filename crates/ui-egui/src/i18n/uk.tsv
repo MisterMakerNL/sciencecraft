@@ -1146,6 +1146,7 @@ straincraft	Vinyl, stencil and laser cut studio	Студія вінілу, тр�
 	Looking for developer builds…	Looking for developer builds…
 	No developer builds are available right now.	No developer builds are available right now.
 	Maps and GIS	Карти та ГІС
+	Chemistry	Хімія
 	Biology	Біологія
 	Space	Космос
 	Visualization	Візуалізація
@@ -1154,6 +1155,7 @@ straincraft	Vinyl, stencil and laser cut studio	Студія вінілу, тр�
 blender	3D modelling, rendering and animation	3D-моделювання, рендеринг і анімація
 dwsim	Chemical process simulation	Моделювання хімічних процесів
 labcraft	Graphical programming for lab instruments (early version)	Графічне програмування лабораторних приладів (рання версія)
+avogadro	Building and viewing molecules in 3D	Створення та перегляд молекул у 3D
 figmol	Figures of proteins and medicines	Ілюстрації білків і ліків
 figdock	Molecular docking	Молекулярний докінг
 seqclone	DNA and protein sequences, and cloning	Послідовності ДНК і білків, клонування

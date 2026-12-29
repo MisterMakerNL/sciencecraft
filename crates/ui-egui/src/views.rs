@@ -385,8 +385,9 @@ impl LauncherUi {
     }
 
     /// The group tabs under the Installed apps and All apps tabs, on a row of their own: all, then
-    /// every group with an app in the chosen one, in `catalog::GROUPS` order; a dropdown instead
-    /// where the window is too narrow for every tab. Nothing when there are no groups to tell apart.
+    /// every group with an app in the chosen one, in `catalog::GROUPS` order; on two rows where one
+    /// is too narrow for every tab, and a dropdown instead where two are. Nothing when there are no
+    /// groups to tell apart.
     fn group_row(&mut self, ui: &mut Ui) {
         let present: Vec<&'static str> =
             sciencecraft_launcher_core::catalog::GROUPS.iter().map(|(id, _)| *id).filter(|id| self.group_present(id)).collect();
@@ -406,20 +407,26 @@ impl LauncherUi {
             }))
             .collect();
         // Each tab is its label, at its widest when chosen, plus the 24 px `paint_cell` adds.
-        let needed: f32 = options.iter().map(|(_, cell)| widgets::button_label(ui, cell.label).size().x + 24.0).sum();
-        ui.horizontal(|ui| {
-            if needed <= ui.available_width() {
-                let sizes = vec![vec2(0.0, crate::bar::h(ui)); options.len()];
-                widgets::cells_with_focus(ui, &mut self.group_filter, &options, 0.0, false, &sizes);
-            } else {
-                let label = ui.label(tl!("Group")).id;
-                let shown = options.iter().find(|(value, _)| *value == self.group_filter).map_or(all, |(_, cell)| cell.label);
-                crate::settings_dialog::picker(ui, "group-filter", shown, 220.0, label, |ui| {
-                    for (value, cell) in &options {
-                        ui.selectable_value(&mut self.group_filter, *value, cell.label);
-                    }
-                });
+        let widths: Vec<f32> = options.iter().map(|(_, cell)| widgets::button_label(ui, cell.label).size().x + 24.0).collect();
+        let available = ui.available_width();
+        if let Some(first) = tabs_on_first_row(&widths, available) {
+            let sizes = vec![vec2(0.0, crate::bar::h(ui)); options.len()];
+            for (index, row) in [&options[..first], &options[first..]].into_iter().filter(|row| !row.is_empty()).enumerate() {
+                if index > 0 {
+                    ui.add_space(6.0);
+                }
+                ui.horizontal(|ui| widgets::cells_with_focus(ui, &mut self.group_filter, row, 0.0, false, &sizes[..row.len()]));
             }
+            return;
+        }
+        ui.horizontal(|ui| {
+            let label = ui.label(tl!("Group")).id;
+            let shown = options.iter().find(|(value, _)| *value == self.group_filter).map_or(all, |(_, cell)| cell.label);
+            crate::settings_dialog::picker(ui, "group-filter", shown, 220.0, label, |ui| {
+                for (value, cell) in &options {
+                    ui.selectable_value(&mut self.group_filter, *value, cell.label);
+                }
+            });
         });
     }
 
@@ -2760,6 +2767,25 @@ enum PinDropAxis {
     Vertical,
 }
 
+/// How many tabs of these `widths` go on the first row of `available` width: all of them when they
+/// fit, else the split into two rows that are as even as possible. `None` when two rows are too few.
+fn tabs_on_first_row(widths: &[f32], available: f32) -> Option<usize> {
+    let total: f32 = widths.iter().sum();
+    if total <= available {
+        return Some(widths.len());
+    }
+    let mut first = 0.0;
+    let mut best: Option<(usize, f32)> = None;
+    for (index, width) in widths.iter().enumerate() {
+        first += width;
+        let longest = first.max(total - first);
+        if longest <= available && best.is_none_or(|(_, shortest)| longest < shortest) {
+            best = Some((index + 1, longest));
+        }
+    }
+    best.map(|(count, _)| count)
+}
+
 /// A group's name on its tab, by `catalog::GROUPS` id.
 fn group_label(id: &str) -> &'static str {
     match id {
@@ -2769,6 +2795,7 @@ fn group_label(id: &str) -> &'static str {
         "electrical" => tl!("Electrical engineering"),
         "architecture" => tl!("Architecture"),
         "geospatial" => tl!("Maps and GIS"),
+        "chemistry" => tl!("Chemistry"),
         "biology" => tl!("Biology"),
         "space" => tl!("Space"),
         "visualization" => tl!("Visualization"),

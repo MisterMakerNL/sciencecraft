@@ -78,6 +78,7 @@ Every app is reviewed before it is added. Each is made by its own publisher, und
 | [KoperCAD](https://github.com/Herepiggypiggypiggy/KoperCad) | Electrical cabinet design (beta) | KoperCAD | Link to its test build (.zip); Windows only |
 | [RustGIS](https://github.com/opengeos/RustGIS) | Maps and geographic data analysis | Open Geospatial Solutions | Installer (.msi) |
 | [Blender](https://github.com/blender/blender) | 3D modelling, rendering and animation | Blender Foundation | Portable (.zip), from download.blender.org |
+| [Avogadro](https://github.com/OpenChemistry/avogadroapp) | Building and viewing molecules in 3D | Open Chemistry | From its download page: installer needs an administrator |
 | [FigMOL](https://github.com/cihebiyql/figmol) | Figures of proteins and medicines | FigMOL contributors | Coming soon: it has no build to install yet |
 | [FigDock](https://github.com/cihebiyql/figdock) | Molecular docking | FigDock contributors | Coming soon: it has no build to install yet |
 | [SeqClone](https://github.com/cihebiyql/seqclone) | DNA and protein sequences, and cloning | SeqClone contributors | Coming soon: it has no build to install yet |
@@ -99,8 +100,8 @@ apps** and **Tools** (smaller utilities). Science apps are grouped in tabs: Mech
 (SolidCraft, Mitcad, InventCraft), Simulation (FieldCraft, DWSIM),
 Manufacturing (CamCraft, FreazyKam, OrcaSlicer, PrusaSlicer, Mitcad),
 Electrical engineering (PCBCraft, OpenECraft, KiCad, KoperCAD), Architecture (IngeTrazo, BIMCraft),
-Maps and GIS (RustGIS), Biology (FigMOL, FigDock, SeqClone, AssayLink), Space (AstroT, Ferrosky), Visualization
-(Blender, Variance) and General (CADCraft, OpenCADStudio, Variance). An app can be in more than one group.
+Maps and GIS (RustGIS), Chemistry (Avogadro, DWSIM), Biology (Avogadro, FigMOL, FigDock, SeqClone, AssayLink), Space (AstroT, Ferrosky), Visualization
+(Blender, Variance) and General (CADCraft, OpenCADStudio, LabCraft, Variance). An app can be in more than one group.
 
 SolidCraft, FieldCraft, PCBCraft, OpenECraft, FreazyKam, RustGIS, OpenCADStudio and Variance also run in a browser: until
 they are installed, a globe button beside **Install** opens that version, and their details page and menu have **Open in browser**. Blender publishes its builds on its own download server instead of GitHub, so ScienceCraft reads

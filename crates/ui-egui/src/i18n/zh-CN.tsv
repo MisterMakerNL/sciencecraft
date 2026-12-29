@@ -1127,6 +1127,7 @@ straincraft	Vinyl, stencil and laser cut studio	贴纸、镂空模板与激光�
 	Looking for developer builds…	Looking for developer builds…
 	No developer builds are available right now.	No developer builds are available right now.
 	Maps and GIS	地图与 GIS
+	Chemistry	化学
 	Biology	生物学
 	Space	太空
 	Visualization	可视化
@@ -1135,6 +1136,7 @@ straincraft	Vinyl, stencil and laser cut studio	贴纸、镂空模板与激光�
 blender	3D modelling, rendering and animation	3D 建模、渲染和动画
 dwsim	Chemical process simulation	化工过程模拟
 labcraft	Graphical programming for lab instruments (early version)	实验仪器图形化编程（早期版本）
+avogadro	Building and viewing molecules in 3D	以 3D 构建和查看分子
 figmol	Figures of proteins and medicines	制作蛋白质和药物的图片
 figdock	Molecular docking	分子对接
 seqclone	DNA and protein sequences, and cloning	DNA 与蛋白质序列及克隆

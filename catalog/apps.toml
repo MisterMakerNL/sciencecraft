@@ -17,7 +17,7 @@
 #                 Without `mac_team` the launcher opens an installed Mac copy but installs none.
 #   desktop_categories, startup_wm_class   Linux menu integration
 #   groups        the tabs it is listed under: mechanical, simulation, manufacturing, electrical,
-#                 architecture, geospatial, biology, space, visualization, general (crates/core/src/catalog.rs GROUPS); one or more
+#                 architecture, geospatial, chemistry, biology, space, visualization, general (crates/core/src/catalog.rs GROUPS); one or more
 #   section       the page it is on: science (the default), office, business or tool
 #   web_app       the https address of its hosted web version, when it has one ("Open in browser")
 #   download_page the publisher's own download page, for an app whose builds aren't GitHub release
@@ -155,7 +155,7 @@ desktop_categories = ["Science", "Engineering", "Education"]
 startup_wm_class = "DWSIM.UI.Desktop.Avalonia"
 remote_icon_url = "https://raw.githubusercontent.com/DanWBR/dwsim11/933713306e8374e68860dec32e16bcc72e1c9eae/packaging/assets/dwsim-256.png"
 remote_icon_sha256 = "9f8b81865e83c18e1154f9cfe42156ddd75e09f6e6eb293064fb807d7a385b70"
-groups = ["simulation"]
+groups = ["simulation", "chemistry"]
 
 [apps.details]
 headline = "Model chemical processes, steady or changing over time."
@@ -689,6 +689,40 @@ text = "Realistic and real-time renders of your models."
 [[apps.details.features]]
 title = "Add-ons"
 text = "Extend it with add-ons such as Bonsai for BIM."
+
+[[apps]]
+id = "avogadro"
+name = "Avogadro"
+tagline = "Building and viewing molecules in 3D"
+color = [44, 108, 176]
+ink_light = [24, 76, 134]
+ink_dark = [138, 194, 248]
+repo = "OpenChemistry/avogadroapp"
+kind = "community"
+publisher = "Open Chemistry"
+site = "https://avogadro.cc"
+# Its Windows installer is for all users and needs an administrator, and there is no portable build.
+download_page = "https://github.com/OpenChemistry/avogadroapp/releases/latest"
+program = "avogadro2"
+desktop_categories = ["Science", "Chemistry", "Physics", "Education"]
+startup_wm_class = "avogadro2"
+remote_icon_url = "https://raw.githubusercontent.com/OpenChemistry/avogadroapp/77e13db9f6263cf86768169298812cb8c3674d1f/avogadro/icons/avogadro2_256.png"
+remote_icon_sha256 = "96788162d9761afdd65f3296b47e0c235c80ef8caf4394184145b8aae7eb193b"
+groups = ["chemistry", "biology"]
+
+[apps.details]
+headline = "Build a molecule, or open one and look at it from every side."
+about = "An open-source molecule editor by the Open Chemistry project. Draw a molecule atom by atom, or fetch a known protein or DNA structure from the Protein Data Bank. Scripts and AI agents can control it while it is open. Its Windows installer needs an administrator, so its button opens the download page and ScienceCraft does not update it. The files with Diagnostic in their name are for finding faults: choose the ordinary one."
+platforms = "macOS, Windows, Linux"
+[[apps.details.features]]
+title = "Build and edit"
+text = "Place atoms and bonds, and measure distances and angles."
+[[apps.details.features]]
+title = "Ways of viewing"
+text = "Balls and sticks, full-size atoms, or ribbons for proteins."
+[[apps.details.features]]
+title = "Images"
+text = "Save the view as a picture for a report or lesson."
 
 [[apps]]
 id = "figmol"
