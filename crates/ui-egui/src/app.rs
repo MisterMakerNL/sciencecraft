@@ -368,6 +368,8 @@ pub struct LauncherUi {
     pub(crate) search_focused: bool,
     pub(crate) search_index: usize,
     pub(crate) origin_filter: Option<sciencecraft_launcher_core::catalog::AppKind>,
+    /// The Installed apps tab is chosen: the page and its group tabs cover only installed apps.
+    pub(crate) installed_only: bool,
     /// The group tab chosen on the Apps or Tools page, by `catalog::GROUPS` id; `None` is all.
     pub(crate) group_filter: Option<&'static str>,
     pub(crate) toasts: Vec<Toast>,
@@ -568,6 +570,7 @@ impl LauncherUi {
             search_focused: false,
             search_index: 0,
             origin_filter: None,
+            installed_only: false,
             group_filter: None,
             toasts: Vec::new(),
             dialog: None,
@@ -1825,6 +1828,9 @@ impl LauncherUi {
             let message = match (empty_section, self.page) {
                 (true, Page::Tools) => tl!("No tools yet"),
                 (true, _) => tl!("No apps here yet"),
+                _ if self.search.is_empty() && !self.entries.iter().any(|e| Some(e.app.section) == section && self.in_installed_tab(e)) => {
+                    tl!("No apps installed yet")
+                }
                 (false, _) => tl!("No apps match"),
             };
             crate::page_parts::empty(ui, message);
@@ -1964,10 +1970,21 @@ impl LauncherUi {
         Some(app.section) == self.page.section() && self.group().is_none_or(|group| app.groups.contains(&group))
     }
 
+    /// Whether `entry` is in the Installed apps or All apps tab in effect. The hidden apps show
+    /// whether installed or not, and a page that can't manage apps has no Installed apps tab.
+    pub(crate) fn in_installed_tab(&self, entry: &AppEntry) -> bool {
+        !(self.installed_only && self.caps.manage_apps) || self.in_filter(entry, Filter::Hidden) || self.in_filter(entry, Filter::Installed)
+    }
+
+    /// Whether the page shown, in its Installed apps or All apps tab, has an app in `group`.
+    pub(crate) fn group_present(&self, group: &str) -> bool {
+        let section = self.page.section();
+        self.entries.iter().any(|e| Some(e.app.section) == section && e.app.groups.contains(&group) && self.in_installed_tab(e))
+    }
+
     /// The group tab in effect: the chosen one while it still has apps on this page, else all.
     pub(crate) fn group(&self) -> Option<&'static str> {
-        let section = self.page.section();
-        self.group_filter.filter(|group| self.entries.iter().any(|e| Some(e.app.section) == section && e.app.groups.contains(group)))
+        self.group_filter.filter(|group| self.group_present(group))
     }
 
     pub(crate) fn searchable(&self, entry: &AppEntry) -> bool {
@@ -2029,6 +2046,7 @@ impl LauncherUi {
                     && !(self.hides_community_apps() && e.app.kind == sciencecraft_launcher_core::catalog::AppKind::Community)
                     && (self.hides_community_apps() || self.origin().is_none_or(|kind| kind == e.app.kind))
                     && self.on_this_page(e.app)
+                    && self.in_installed_tab(e)
                     && self.platform.is_none_or(|p| e.app.runs_on(p.os))
                     && (needle.is_empty()
                         || crate::views::search_rank(e.app.name, &needle).is_some()

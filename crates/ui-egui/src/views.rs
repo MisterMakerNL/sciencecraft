@@ -374,42 +374,31 @@ impl LauncherUi {
             self.third_party_notice(ui, &t);
             ui.add_space(14.0);
         }
-        if self.page.section().is_some() && self.group_row(ui) {
-            ui.add_space(10.0);
-        }
         let updates = self.entries.iter().filter(|entry| self.toolbar_update_candidate(entry)).count();
         let compact = self.toolbar_row(ui, updates);
         if compact || ui.ctx().content_rect().width() < 1200.0 {
             self.toolbar_compact_row(ui, updates, compact);
         }
+        if self.page.section().is_some() {
+            self.group_row(ui);
+        }
     }
 
-    /// The group tabs over the Apps or Tools grid, on a row of their own: all, then every group with
-    /// an app on this page, in `catalog::GROUPS` order; a dropdown instead where the window is too
-    /// narrow for every tab. Returns whether anything was drawn: nothing when the page has no
-    /// groups to tell apart.
-    fn group_row(&mut self, ui: &mut Ui) -> bool {
-        let tools = self.page == Page::Tools;
-        let section = self.page.section();
-        let present: Vec<&'static str> = sciencecraft_launcher_core::catalog::GROUPS
-            .iter()
-            .map(|(id, _)| *id)
-            .filter(|id| self.entries.iter().any(|e| Some(e.app.section) == section && e.app.groups.contains(id)))
-            .collect();
-        if present.len() < 2 {
-            return false;
+    /// The group tabs under the Installed apps and All apps tabs, on a row of their own: all, then
+    /// every group with an app in the chosen one, in `catalog::GROUPS` order; a dropdown instead
+    /// where the window is too narrow for every tab. Nothing when there are no groups to tell apart.
+    fn group_row(&mut self, ui: &mut Ui) {
+        let present: Vec<&'static str> =
+            sciencecraft_launcher_core::catalog::GROUPS.iter().map(|(id, _)| *id).filter(|id| self.group_present(id)).collect();
+        // One group is still worth its tab under Installed apps: it says what kind of apps they are.
+        if present.len() < if self.installed_only { 1 } else { 2 } {
+            return;
         }
         if self.group_filter.is_some_and(|group| !present.contains(&group)) {
             self.group_filter = None;
         }
-        // "All apps" also names the first origin tab when those show (a catalog of both kinds).
-        let all = if tools {
-            tl!("All tools")
-        } else if Self::catalog_mixes_origins() {
-            tl!("All groups")
-        } else {
-            tl!("All apps")
-        };
+        ui.add_space(10.0);
+        let all = tl!("All");
         let options: Vec<(Option<&'static str>, widgets::Cell<'_>)> = std::iter::once((None, widgets::Cell { label: all, tip: all, count: None }))
             .chain(present.iter().map(|id| {
                 let label = group_label(id);
@@ -436,15 +425,28 @@ impl LauncherUi {
                 });
             }
         });
-        true
     }
 
-    fn origin_tabs(&mut self, ui: &mut Ui) {
+    /// Installed apps, then All apps; a catalog of official and community apps adds a tab for each.
+    fn catalog_tabs(&mut self, ui: &mut Ui) {
+        let mut options = Vec::new();
+        if self.caps.manage_apps {
+            options.push(((true, None), tl!("Installed apps"), 118.0));
+        }
+        options.push(((false, None), tl!("All apps"), 96.0));
         if !self.hides_community_apps() && Self::catalog_mixes_origins() {
-            let options = [(None, tl!("All apps")), (Some(AppKind::Official), tl!("ScienceCraft")), (Some(AppKind::Community), tl!("Community"))];
-            let cells = options.map(|(kind, label)| (kind, widgets::Cell { label, tip: label, count: None }));
-            let sizes = if ui.available_width() >= 680.0 { [96.0, 80.0, 136.0] } else { [0.0; 3] }.map(|width| vec2(width, crate::bar::h(ui)));
-            widgets::cells_with_focus(ui, &mut self.origin_filter, &cells, 0.0, false, &sizes);
+            options.push(((false, Some(AppKind::Official)), tl!("ScienceCraft"), 80.0));
+            options.push(((false, Some(AppKind::Community)), tl!("Community"), 136.0));
+        }
+        if options.len() < 2 {
+            return;
+        }
+        let wide = ui.available_width() >= 680.0;
+        let sizes: Vec<_> = options.iter().map(|(_, _, width)| vec2(if wide { *width } else { 0.0 }, crate::bar::h(ui))).collect();
+        let cells: Vec<_> = options.iter().map(|(value, label, _)| (*value, widgets::Cell { label, tip: label, count: None })).collect();
+        let mut chosen = (self.installed_only, if self.installed_only { None } else { self.origin() });
+        if widgets::cells_with_focus(ui, &mut chosen, &cells, 0.0, false, &sizes) {
+            (self.installed_only, self.origin_filter) = chosen;
         }
     }
 
@@ -559,7 +561,7 @@ impl LauncherUi {
             if self.page.section().is_none() {
                 return;
             }
-            self.origin_tabs(ui);
+            self.catalog_tabs(ui);
             if self.settings.view == ViewMode::Grid && ui.ctx().content_rect().width() >= 1200.0 {
                 ui.add_space(12.0);
                 self.sort_picker(ui);
@@ -1157,6 +1159,7 @@ impl LauncherUi {
                 // An app opens on its own section's page; the group tab is cleared so its card is there.
                 let page = self.entry(id).map_or(Page::Apps, |e| Page::of_section(e.app.section));
                 self.set_page(page);
+                self.installed_only = false;
                 self.group_filter = None;
                 self.detail_catalog_navigation = !self.visible_ids().contains(&id);
                 // An app outside the page's filters would leave the query hiding every card.
@@ -2770,6 +2773,7 @@ fn group_label(id: &str) -> &'static str {
         "electrical" => tl!("Electrical engineering"),
         "architecture" => tl!("Architecture"),
         "geospatial" => tl!("Maps and GIS"),
+        "biology" => tl!("Biology"),
         "visualization" => tl!("Visualization"),
         _ => tl!("General"),
     }

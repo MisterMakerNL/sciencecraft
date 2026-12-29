@@ -649,8 +649,6 @@ straincraft	Vinyl, stencil and laser cut studio	Studio winylu, szablonów i cię
 	Tools	Narzędzia
 	Smaller utilities	Mniejsze narzędzia pomocnicze
 	Science and engineering apps	Aplikacje naukowe i inżynierskie
-	All tools	Wszystkie narzędzia
-	All groups	Wszystkie grupy
 	No tools yet	Brak jeszcze narzędzi
 	Science apps	Aplikacje naukowe
 	Office apps	Aplikacje biurowe
@@ -851,7 +849,8 @@ straincraft	Vinyl, stencil and laser cut studio	Studio winylu, szablonów i cię
 	Finish or cancel downloads before clearing the cache	Finish or cancel downloads before clearing the cache
 	Couldn't clear the cache: {e}	Couldn't clear the cache: {e}
 	Storage locations	Storage locations
-	Installed apps	Installed apps
+	Installed apps	Zainstalowane aplikacje
+	No apps installed yet	Nie ma jeszcze zainstalowanych aplikacji
 	Portable apps	Aplikacje przenośne
 	Install apps only from their portable builds, into the Installed apps folder, for example on a USB stick. Apps without a portable build are not installed.	Instaluj aplikacje tylko z ich wersji przenośnych, do folderu Installed apps, na przykład na pendrive. Aplikacje bez wersji przenośnej nie są instalowane.
 	Installer cache	Installer cache
@@ -1162,13 +1161,17 @@ straincraft	Vinyl, stencil and laser cut studio	Studio winylu, szablonów i cię
 	Looking for developer builds…	Looking for developer builds…
 	No developer builds are available right now.	No developer builds are available right now.
 	Maps and GIS	Mapy i GIS
+	Biology	Biologia
 	Visualization	Wizualizacja
 	Download from website	Pobierz ze strony
 	Downloads from its own website	Pobierany z własnej strony
 blender	3D modelling, rendering and animation	Modelowanie 3D, renderowanie i animacja
 dwsim	Chemical process simulation	Symulacja procesów chemicznych
 labcraft	Graphical programming for lab instruments (early version)	Programowanie graficzne przyrządów laboratoryjnych (wczesna wersja)
-molchanica	View, edit and simulate molecules	Przeglądanie, edycja i symulacja cząsteczek
+figmol	Figures of proteins and medicines	Ilustracje białek i leków
+figdock	Molecular docking	Dokowanie molekularne
+seqclone	DNA and protein sequences, and cloning	Sekwencje DNA i białek oraz klonowanie
+assaylink	Analysis of lab measurements	Analiza pomiarów laboratoryjnych
 variance	Statistics and scientific graphs (beta)	Statystyka i wykresy naukowe (beta)
 dutchman	Converts CAD designs between formats (early development)	Konwertuje projekty CAD między formatami (wczesna faza rozwoju)
 ifcconvert	Converts IFC models to other 3D formats (command line)	Konwertuje modele IFC do innych formatów 3D (wiersz poleceń)

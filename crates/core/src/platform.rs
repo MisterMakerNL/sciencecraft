@@ -352,11 +352,7 @@ fn without_windows_triple(base: &str) -> std::borrow::Cow<'_, str> {
 
 fn parse_other_asset_name(name: &str, stems: &[&str]) -> Option<AssetName> {
     let name = appimage_file_name(name);
-    if let Some(found) = setup_exe_name(name, stems)
-        .or_else(|| tauri_asset_name(name, stems))
-        .or_else(|| underscored_name(name, stems))
-        .or_else(|| underscored_version_setup(name, stems))
-    {
+    if let Some(found) = setup_exe_name(name, stems).or_else(|| tauri_asset_name(name, stems)).or_else(|| underscored_name(name, stems)) {
         return Some(found);
     }
     const KINDS: [PackageKind; 8] = [
@@ -488,23 +484,6 @@ fn underscored_name(name: &str, stems: &[&str]) -> Option<AssetName> {
         }
         let token = token.or_else(|| other_token(os, "x86_64").filter(|_| kind == PackageKind::AppImage))?;
         Some(AssetName { stem: (*stem).to_string(), version: version?.to_string(), token, kind })
-    })
-}
-
-/// Molchanica's Windows installer, whose version has underscores for dots:
-/// `<stem>_<major>_<minor>_<patch>_win_setup.exe`. Its smaller variant without the GPU library
-/// (`…_win_nocufft_setup.exe`) has one more word and reads as nothing.
-fn underscored_version_setup(name: &str, stems: &[&str]) -> Option<AssetName> {
-    let base = name.strip_suffix("_win_setup.exe")?;
-    stems.iter().find_map(|stem| {
-        let version = strip_stem_prefix(base, stem, '_')?.replace('_', ".");
-        let numeric = version.split('.').count() == 3 && version.bytes().all(|b| b.is_ascii_digit() || b == b'.');
-        (numeric && crate::version::parse(&version).is_some()).then(|| AssetName {
-            stem: (*stem).to_string(),
-            version,
-            token: "windows-x64".to_string(),
-            kind: PackageKind::SetupExe,
-        })
     })
 }
 
@@ -1236,7 +1215,7 @@ mod tests {
         }
     }
 
-    /// The release files of DWSIM, Molchanica, LabCraft and Variance, as they were on 29 December 2026.
+    /// The release files of DWSIM, LabCraft and Variance, as they were on 29 December 2026.
     #[test]
     fn the_science_apps_builds_are_picked() {
         let pick = |id: &str, names: &[&str], os, arch| {
@@ -1260,21 +1239,6 @@ mod tests {
         assert_eq!(pick("dwsim", &dwsim, Os::Windows, Arch::X64), some(dwsim[5], PackageKind::PortableZip));
         assert_eq!(pick("dwsim", &dwsim, Os::Windows, Arch::Arm64), some(dwsim[3], PackageKind::PortableZip));
         assert_eq!(pick("dwsim", &dwsim, Os::MacOs, Arch::Arm64), None);
-
-        let molchanica = [
-            "molchanica_0_6_2_linux.zip",
-            "molchanica_0_6_2_linux_nocufft.zip",
-            "molchanica_0_6_2_mac_arm64.zip",
-            "molchanica_0_6_2_win_nocufft_setup.exe",
-            "molchanica_0_6_2_win_setup.exe",
-        ];
-        assert_eq!(pick("molchanica", &molchanica, Os::Windows, Arch::X64), some(molchanica[4], PackageKind::SetupExe));
-        assert_eq!(pick("molchanica", &molchanica, Os::Linux, Arch::X64), None);
-        let version = |name| parse_asset_name(name, &["molchanica"]).map(|n| n.version);
-        assert_eq!(version(molchanica[4]).as_deref(), Some("0.6.2"), "bound to the release's version");
-        for other in [molchanica[3], "molchanica_0_6_win_setup.exe", "molchanica_db_6_2_win_setup.exe"] {
-            assert_eq!(version(other), None, "{other}");
-        }
 
         let labcraft = [
             "labcraft-0.8.0-linux-x64.tar.gz",

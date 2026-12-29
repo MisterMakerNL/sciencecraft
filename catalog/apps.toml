@@ -17,7 +17,7 @@
 #                 Without `mac_team` the launcher opens an installed Mac copy but installs none.
 #   desktop_categories, startup_wm_class   Linux menu integration
 #   groups        the tabs it is listed under: mechanical, simulation, manufacturing, electrical,
-#                 architecture, geospatial, visualization, general (crates/core/src/catalog.rs GROUPS); one or more
+#                 architecture, geospatial, biology, visualization, general (crates/core/src/catalog.rs GROUPS); one or more
 #   section       the page it is on: science (the default), office, business or tool
 #   web_app       the https address of its hosted web version, when it has one ("Open in browser")
 #   download_page the publisher's own download page, for an app whose builds aren't GitHub release
@@ -26,6 +26,8 @@
 #   release_index a download server that lists the builds instead of GitHub releases; only
 #                 Blender's, https://download.blender.org/release/, is understood
 #   portable_only on Windows, install only the portable build, never the installer
+#   coming_soon   its releases have nothing the launcher can install yet: the button says "Coming
+#                 soon" until a release does
 #   per_user_setup  its Windows setup.exe (NSIS) installs for all users unless told `/currentuser`:
 #                 tell it so, so it needs no administrator
 #   remote_icon_url, remote_icon_sha256   the app's own icon, shown but not shipped: a PNG of at most
@@ -655,35 +657,128 @@ title = "Add-ons"
 text = "Extend it with add-ons such as Bonsai for BIM."
 
 [[apps]]
-id = "molchanica"
-name = "Molchanica"
-tagline = "View, edit and simulate molecules"
-color = [128, 84, 200]
-ink_light = [88, 50, 154]
-ink_dark = [196, 166, 248]
-repo = "David-OConnor/molchanica"
+id = "figmol"
+name = "FigMOL"
+tagline = "Figures of proteins and medicines"
+color = [40, 128, 184]
+ink_light = [20, 84, 128]
+ink_dark = [132, 204, 246]
+repo = "cihebiyql/figmol"
 kind = "community"
-publisher = "David O'Connor"
-site = "https://www.athanorlab.com/molchanica"
+publisher = "FigMOL contributors"
+site = "https://cihebiyql.github.io/figmol/"
+# Its releases have only a Python package so far.
+coming_soon = true
 desktop_categories = ["Science", "Chemistry", "Biology"]
-startup_wm_class = "molchanica"
-remote_icon_url = "https://raw.githubusercontent.com/David-OConnor/molchanica/472e4ddacf6dfa2327a8955c18f3dd0bb7ce2f29/resources/icon.png"
-remote_icon_sha256 = "a3af78753f642a9983e28a84c4d08170ff7e015d9547901ed1792e6822ec6514"
-groups = ["visualization", "simulation"]
+startup_wm_class = "figmol"
+groups = ["biology"]
 
 [apps.details]
-headline = "See molecules in 3D, change them and watch them move."
-about = "An open-source program by David O'Connor for viewing, building and simulating molecules and proteins. Some calculations use separate tools that you install from inside the program. ScienceCraft installs it on Windows only; for macOS and Linux it links to the releases."
+headline = "Turn a protein structure into a finished figure."
+about = "An open-source program by the FigMOL contributors for viewing proteins and the molecules bound to them, and making figures of them. AI agents can drive it too. It is very new, and so far published only as a Python package, which ScienceCraft can't install. Until there is a build it can install, its website explains how to set it up."
 platforms = "macOS, Windows, Linux"
 [[apps.details.features]]
-title = "Molecules in 3D"
-text = "View proteins and small molecules, and edit their atoms and bonds."
+title = "Ready-made styles"
+text = "Templates for binding pockets, surfaces and illustrated views."
 [[apps.details.features]]
-title = "Molecular dynamics"
-text = "Simulate how a molecule moves."
+title = "3D and 2D together"
+text = "A 3D view beside a flat diagram of the contacts."
 [[apps.details.features]]
-title = "Protein design"
-text = "Work with structure and sequence prediction tools."
+title = "Export"
+text = "Images, and an interactive page that opens in a browser."
+
+[[apps]]
+id = "figdock"
+name = "FigDock"
+tagline = "Molecular docking"
+color = [196, 98, 40]
+ink_light = [140, 62, 18]
+ink_dark = [248, 176, 124]
+repo = "cihebiyql/figdock"
+kind = "community"
+publisher = "FigDock contributors"
+site = "https://cihebiyql.github.io/figdock/"
+# It has no releases yet, only source code.
+coming_soon = true
+desktop_categories = ["Science", "Biology"]
+startup_wm_class = "figdock"
+groups = ["biology"]
+
+[apps.details]
+headline = "See how a small molecule might fit a protein."
+about = "An open-source program for predicting how small molecules bind to a protein, and ranking the results. It comes from the makers of FigMOL and works together with it, and AI agents can drive it too. It is very new, and so far published only as source code. Until there is a build ScienceCraft can install, its website explains how to set it up."
+platforms = "macOS, Windows, Linux"
+[[apps.details.features]]
+title = "Preparation"
+text = "Cleans up the protein and the molecules before docking."
+[[apps.details.features]]
+title = "Docking"
+text = "Runs AutoDock Vina on your computer, and prepares jobs for other engines."
+[[apps.details.features]]
+title = "Checks"
+text = "Tests whether each result is physically plausible."
+
+[[apps]]
+id = "seqclone"
+name = "SeqClone"
+tagline = "DNA and protein sequences, and cloning"
+color = [52, 142, 92]
+ink_light = [24, 98, 58]
+ink_dark = [134, 216, 166]
+repo = "cihebiyql/seqclone"
+kind = "community"
+publisher = "SeqClone contributors"
+site = "https://cihebiyql.github.io/seqclone/"
+# It has no releases yet, only source code.
+coming_soon = true
+desktop_categories = ["Science", "Biology"]
+startup_wm_class = "seqclone"
+groups = ["biology"]
+
+[apps.details]
+headline = "From a set of sequences to a cloning plan."
+about = "An open-source program for comparing DNA and protein sequences, and planning cloning in the lab. It comes from the makers of FigMOL and works together with it, and AI agents can drive it too. It is very new, and so far published only as source code. Until there is a build ScienceCraft can install, its website explains how to set it up."
+platforms = "macOS, Windows, Linux"
+[[apps.details.features]]
+title = "Alignment"
+text = "Compare many sequences side by side, and export the figure."
+[[apps.details.features]]
+title = "Cloning"
+text = "Plans Gibson and Golden Gate cloning, with primers."
+[[apps.details.features]]
+title = "Plates"
+text = "Lays out 96 and 384-well plates for ordering."
+
+[[apps]]
+id = "assaylink"
+name = "AssayLink"
+tagline = "Analysis of lab measurements"
+color = [126, 84, 176]
+ink_light = [86, 50, 132]
+ink_dark = [204, 172, 244]
+repo = "cihebiyql/assaylink"
+kind = "community"
+publisher = "AssayLink contributors"
+site = "https://cihebiyql.github.io/assaylink/"
+# It has no releases yet, only source code.
+coming_soon = true
+desktop_categories = ["Science", "Biology"]
+startup_wm_class = "assaylink"
+groups = ["biology"]
+
+[apps.details]
+headline = "Turn lab measurements into fitted curves."
+about = "An open-source program for fitting curves to measurements of binding, heat stability, dose response and purity. It comes from the makers of FigMOL and works together with it, and AI agents can drive it too. It is very new, and so far published only as source code. Until there is a build ScienceCraft can install, its website explains how to set it up."
+platforms = "macOS, Windows, Linux"
+[[apps.details.features]]
+title = "Binding"
+text = "Fits SPR and BLI measurements."
+[[apps.details.features]]
+title = "Stability and purity"
+text = "Reads nanoDSF melting curves and SEC-HPLC peaks."
+[[apps.details.features]]
+title = "Report"
+text = "Puts the results in one page that opens offline."
 
 [[apps]]
 id = "variance"

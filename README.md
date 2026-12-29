@@ -77,7 +77,10 @@ Every app is reviewed before it is added. Each is made by its own publisher, und
 | [KoperCAD](https://github.com/Herepiggypiggypiggy/KoperCad) | Electrical cabinet design (beta) | KoperCAD | Link to its test build (.zip); Windows only |
 | [RustGIS](https://github.com/opengeos/RustGIS) | Maps and geographic data analysis | Open Geospatial Solutions | Installer (.msi) |
 | [Blender](https://github.com/blender/blender) | 3D modelling, rendering and animation | Blender Foundation | Portable (.zip), from download.blender.org |
-| [Molchanica](https://github.com/David-OConnor/molchanica) | View, edit and simulate molecules | David O'Connor | Installer (.exe), for your account only |
+| [FigMOL](https://github.com/cihebiyql/figmol) | Figures of proteins and medicines | FigMOL contributors | Coming soon: it has no build to install yet |
+| [FigDock](https://github.com/cihebiyql/figdock) | Molecular docking | FigDock contributors | Coming soon: it has no build to install yet |
+| [SeqClone](https://github.com/cihebiyql/seqclone) | DNA and protein sequences, and cloning | SeqClone contributors | Coming soon: it has no build to install yet |
+| [AssayLink](https://github.com/cihebiyql/assaylink) | Analysis of lab measurements | AssayLink contributors | Coming soon: it has no build to install yet |
 | [Variance](https://github.com/maximedeprince/variance) | Statistics and scientific graphs (beta) | Maxime Deprince | Portable (.zip) |
 
 On Windows, an app's own installer (`.msi`, or a `setup.exe` made with Inno Setup or NSIS, run
@@ -87,11 +90,11 @@ for the others it opens an installed copy and links to the releases.
 
 ScienceCraft has four pages: **Science apps** (the table above), **Office apps**, **Business
 apps** and **Tools** (smaller utilities). Science apps are grouped in tabs: Mechanical engineering
-(SolidCraft, Mitcad, InventCraft), Simulation (FieldCraft, DWSIM, Molchanica),
+(SolidCraft, Mitcad, InventCraft), Simulation (FieldCraft, DWSIM),
 Manufacturing (CamCraft, OrcaSlicer, PrusaSlicer, Mitcad),
 Electrical engineering (PCBCraft, OpenECraft, KiCad, LabCraft, KoperCAD), Architecture (IngeTrazo, BIMCraft),
-Maps and GIS (RustGIS), Visualization
-(Blender, Molchanica, Variance) and General (CADCraft, OpenCADStudio, Variance). An app can be in more than one group.
+Maps and GIS (RustGIS), Biology (FigMOL, FigDock, SeqClone, AssayLink), Visualization
+(Blender, Variance) and General (CADCraft, OpenCADStudio, Variance). An app can be in more than one group.
 
 SolidCraft, FieldCraft, PCBCraft, OpenECraft, RustGIS, OpenCADStudio and Variance also run in a browser: until
 they are installed, a globe button beside **Install** opens that version, and their details page and menu have **Open in browser**. Blender publishes its builds on its own download server instead of GitHub, so ScienceCraft reads
@@ -106,7 +109,7 @@ are. On Linux it is an AppImage packed in a `.tar` (64-bit Intel only), which no
 OrcaSlicer and PrusaSlicer install on Windows from their portable builds, so neither needs an
 administrator. PrusaSlicer publishes no Linux build on GitHub; ScienceCraft can't install it there.
 
-DWSIM, LabCraft, Molchanica and Variance install on Windows only: their Linux and macOS builds are
+DWSIM, LabCraft and Variance install on Windows only: their Linux and macOS builds are
 in forms ScienceCraft can't install or check, so there it links to the releases.
 
 IfcConvert (on Tools), from IfcOpenShell, is a command-line program with no window to open: its

@@ -645,8 +645,6 @@ straincraft	Vinyl, stencil and laser cut studio	Studio de vinyle, pochoirs et d�
 	Tools	Outils
 	Smaller utilities	Petits utilitaires
 	Science and engineering apps	Applications de science et d'ingénierie
-	All tools	Tous les outils
-	All groups	Tous les groupes
 	No tools yet	Aucun outil pour l'instant
 	Science apps	Applications scientifiques
 	Office apps	Applications de bureau
@@ -847,7 +845,8 @@ straincraft	Vinyl, stencil and laser cut studio	Studio de vinyle, pochoirs et d�
 	Finish or cancel downloads before clearing the cache	Finish or cancel downloads before clearing the cache
 	Couldn't clear the cache: {e}	Couldn't clear the cache: {e}
 	Storage locations	Storage locations
-	Installed apps	Installed apps
+	Installed apps	Applications installées
+	No apps installed yet	Aucune application installée pour le moment
 	Portable apps	Applications portables
 	Install apps only from their portable builds, into the Installed apps folder, for example on a USB stick. Apps without a portable build are not installed.	Installer les applications uniquement à partir de leurs versions portables, dans le dossier Installed apps, par exemple sur une clé USB. Les applications sans version portable ne sont pas installées.
 	Installer cache	Installer cache
@@ -1159,13 +1158,17 @@ straincraft	Vinyl, stencil and laser cut studio	Studio de vinyle, pochoirs et d�
 	Looking for developer builds…	Looking for developer builds…
 	No developer builds are available right now.	No developer builds are available right now.
 	Maps and GIS	Cartes et SIG
+	Biology	Biologie
 	Visualization	Visualisation
 	Download from website	Télécharger depuis le site
 	Downloads from its own website	Se télécharge depuis son propre site
 blender	3D modelling, rendering and animation	Modélisation 3D, rendu et animation
 dwsim	Chemical process simulation	Simulation de procédés chimiques
 labcraft	Graphical programming for lab instruments (early version)	Programmation graphique pour instruments de laboratoire (version précoce)
-molchanica	View, edit and simulate molecules	Visualiser, modifier et simuler des molécules
+figmol	Figures of proteins and medicines	Figures de protéines et de médicaments
+figdock	Molecular docking	Amarrage moléculaire
+seqclone	DNA and protein sequences, and cloning	Séquences d’ADN et de protéines, et clonage
+assaylink	Analysis of lab measurements	Analyse de mesures de laboratoire
 variance	Statistics and scientific graphs (beta)	Statistiques et graphiques scientifiques (bêta)
 dutchman	Converts CAD designs between formats (early development)	Convertit des conceptions CAO entre formats (développement précoce)
 ifcconvert	Converts IFC models to other 3D formats (command line)	Convertit des modèles IFC vers d'autres formats 3D (ligne de commande)

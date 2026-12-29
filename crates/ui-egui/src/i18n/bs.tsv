@@ -621,8 +621,6 @@ straincraft	Vinyl, stencil and laser cut studio	Studio za vinil, šablone i lase
 	Tools	Alati
 	Smaller utilities	Manji uslužni programi
 	Science and engineering apps	Aplikacije za nauku i inženjerstvo
-	All tools	Svi alati
-	All groups	Sve grupe
 	No tools yet	Još nema alata
 	Science apps	Naučne aplikacije
 	Office apps	Kancelarijske aplikacije
@@ -823,7 +821,8 @@ straincraft	Vinyl, stencil and laser cut studio	Studio za vinil, šablone i lase
 	Finish or cancel downloads before clearing the cache	Finish or cancel downloads before clearing the cache
 	Couldn't clear the cache: {e}	Couldn't clear the cache: {e}
 	Storage locations	Storage locations
-	Installed apps	Installed apps
+	Installed apps	Instalirane aplikacije
+	No apps installed yet	Još nema instaliranih aplikacija
 	Portable apps	Prenosive aplikacije
 	Install apps only from their portable builds, into the Installed apps folder, for example on a USB stick. Apps without a portable build are not installed.	Instaliraj aplikacije samo iz njihovih prenosivih verzija, u mapu Installed apps, na primjer na USB stick. Aplikacije bez prenosive verzije se ne instaliraju.
 	Installer cache	Installer cache
@@ -1134,13 +1133,17 @@ straincraft	Vinyl, stencil and laser cut studio	Studio za vinil, šablone i lase
 	Looking for developer builds…	Looking for developer builds…
 	No developer builds are available right now.	No developer builds are available right now.
 	Maps and GIS	Karte i GIS
+	Biology	Biologija
 	Visualization	Vizualizacija
 	Download from website	Preuzmi s web stranice
 	Downloads from its own website	Preuzima se s vlastite web stranice
 blender	3D modelling, rendering and animation	3D modeliranje, renderiranje i animacija
 dwsim	Chemical process simulation	Simulacija hemijskih procesa
 labcraft	Graphical programming for lab instruments (early version)	Grafičko programiranje laboratorijskih instrumenata (rana verzija)
-molchanica	View, edit and simulate molecules	Pregled, uređivanje i simulacija molekula
+figmol	Figures of proteins and medicines	Slike proteina i lijekova
+figdock	Molecular docking	Molekularno uklapanje
+seqclone	DNA and protein sequences, and cloning	DNK i proteinske sekvence i kloniranje
+assaylink	Analysis of lab measurements	Analiza laboratorijskih mjerenja
 variance	Statistics and scientific graphs (beta)	Statistika i naučni grafikoni (beta)
 dutchman	Converts CAD designs between formats (early development)	Pretvara CAD dizajne između formata (rani razvoj)
 ifcconvert	Converts IFC models to other 3D formats (command line)	Pretvara IFC modele u druge 3D formate (komandna linija)

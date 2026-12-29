@@ -77,6 +77,8 @@ pub struct CraftApp {
     /// On Windows, installs only its portable build, never its installer (Blender's installer is
     /// for all users and needs an administrator).
     pub portable_only: bool,
+    /// Its releases have nothing the launcher can install yet: until one does, it shows "Coming soon".
+    pub coming_soon: bool,
     /// Its Windows `setup.exe` asks who to install for: tell it this account only (`/currentuser`),
     /// which needs no administrator (KiCad's installs for all users unless told).
     pub per_user_setup: bool,
@@ -107,13 +109,14 @@ pub const SECTIONS: [(&str, &str); 4] = [("science", "Science apps"), ("office",
 
 /// The groups the Apps and Tools pages filter by, in tab order: (id, English name; the UI
 /// translates the name). An app names its groups in `catalog/apps.toml`.
-pub const GROUPS: [(&str, &str); 8] = [
+pub const GROUPS: [(&str, &str); 9] = [
     ("mechanical", "Mechanical engineering"),
     ("simulation", "Simulation"),
     ("manufacturing", "Manufacturing"),
     ("electrical", "Electrical engineering"),
     ("architecture", "Architecture"),
     ("geospatial", "Maps and GIS"),
+    ("biology", "Biology"),
     ("visualization", "Visualization"),
     ("general", "General"),
 ];
@@ -237,6 +240,7 @@ const fn app(
         program: None,
         release_index: None,
         portable_only: false,
+        coming_soon: false,
         per_user_setup: false,
         desktop_categories: "",
         startup_wm_class: None,

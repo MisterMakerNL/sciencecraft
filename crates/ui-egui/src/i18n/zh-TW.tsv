@@ -607,8 +607,6 @@ straincraft	Vinyl, stencil and laser cut studio	卡典西德、模板與雷射�
 	Tools	工具
 	Smaller utilities	小型公用程式
 	Science and engineering apps	科學與工程應用程式
-	All tools	所有工具
-	All groups	所有群組
 	No tools yet	尚無工具
 	Science apps	科學應用程式
 	Office apps	辦公應用程式
@@ -809,7 +807,8 @@ straincraft	Vinyl, stencil and laser cut studio	卡典西德、模板與雷射�
 	Finish or cancel downloads before clearing the cache	Finish or cancel downloads before clearing the cache
 	Couldn't clear the cache: {e}	Couldn't clear the cache: {e}
 	Storage locations	Storage locations
-	Installed apps	Installed apps
+	Installed apps	已安裝的應用程式
+	No apps installed yet	尚未安裝任何應用程式
 	Portable apps	免安裝應用程式
 	Install apps only from their portable builds, into the Installed apps folder, for example on a USB stick. Apps without a portable build are not installed.	僅從應用程式的免安裝版安裝到 Installed apps 資料夾，例如隨身碟中。沒有免安裝版的應用程式不會安裝。
 	Installer cache	Installer cache
@@ -1120,13 +1119,17 @@ straincraft	Vinyl, stencil and laser cut studio	卡典西德、模板與雷射�
 	Looking for developer builds…	Looking for developer builds…
 	No developer builds are available right now.	No developer builds are available right now.
 	Maps and GIS	地圖與 GIS
+	Biology	生物學
 	Visualization	視覺化
 	Download from website	從網站下載
 	Downloads from its own website	從其官方網站下載
 blender	3D modelling, rendering and animation	3D 建模、算繪與動畫
 dwsim	Chemical process simulation	化工製程模擬
 labcraft	Graphical programming for lab instruments (early version)	實驗儀器圖形化程式設計（早期版本）
-molchanica	View, edit and simulate molecules	檢視、編輯與模擬分子
+figmol	Figures of proteins and medicines	製作蛋白質與藥物的圖片
+figdock	Molecular docking	分子對接
+seqclone	DNA and protein sequences, and cloning	DNA 與蛋白質序列及選殖
+assaylink	Analysis of lab measurements	實驗室量測資料分析
 variance	Statistics and scientific graphs (beta)	統計分析與科學圖表（測試版）
 dutchman	Converts CAD designs between formats (early development)	在不同格式之間轉換 CAD 設計（早期開發）
 ifcconvert	Converts IFC models to other 3D formats (command line)	將 IFC 模型轉換為其他 3D 格式（命令列）
