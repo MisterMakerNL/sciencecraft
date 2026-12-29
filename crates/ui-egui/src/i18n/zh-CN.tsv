@@ -1128,6 +1128,7 @@ straincraft	Vinyl, stencil and laser cut studio	贴纸、镂空模板与激光�
 	No developer builds are available right now.	No developer builds are available right now.
 	Maps and GIS	地图与 GIS
 	Biology	生物学
+	Space	太空
 	Visualization	可视化
 	Download from website	从网站下载
 	Downloads from its own website	从其官方网站下载
@@ -1138,6 +1139,9 @@ figmol	Figures of proteins and medicines	制作蛋白质和药物的图片
 figdock	Molecular docking	分子对接
 seqclone	DNA and protein sequences, and cloning	DNA 与蛋白质序列及克隆
 assaylink	Analysis of lab measurements	实验室测量数据分析
+astrot	Processing photos of the night sky	夜空照片处理
+ferrosky	Controlling a telescope and camera	望远镜与相机控制
+freazykam	2D design and toolpaths for hobby CNC (test version)	面向业余 CNC 的 2D 设计与刀具路径（测试版）
 variance	Statistics and scientific graphs (beta)	统计分析与科学图表（测试版）
 dutchman	Converts CAD designs between formats (early development)	在不同格式之间转换 CAD 设计（早期开发）
 ifcconvert	Converts IFC models to other 3D formats (command line)	将 IFC 模型转换为其他 3D 格式（命令行）

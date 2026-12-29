@@ -109,7 +109,7 @@ pub const SECTIONS: [(&str, &str); 4] = [("science", "Science apps"), ("office",
 
 /// The groups the Apps and Tools pages filter by, in tab order: (id, English name; the UI
 /// translates the name). An app names its groups in `catalog/apps.toml`.
-pub const GROUPS: [(&str, &str); 9] = [
+pub const GROUPS: [(&str, &str); 10] = [
     ("mechanical", "Mechanical engineering"),
     ("simulation", "Simulation"),
     ("manufacturing", "Manufacturing"),
@@ -117,6 +117,7 @@ pub const GROUPS: [(&str, &str); 9] = [
     ("architecture", "Architecture"),
     ("geospatial", "Maps and GIS"),
     ("biology", "Biology"),
+    ("space", "Space"),
     ("visualization", "Visualization"),
     ("general", "General"),
 ];

@@ -1128,6 +1128,7 @@ straincraft	Vinyl, stencil and laser cut studio	Studio pro vinyl, šablony a las
 	No developer builds are available right now.	No developer builds are available right now.
 	Maps and GIS	Mapy a GIS
 	Biology	Biologie
+	Space	Vesmír
 	Visualization	Vizualizace
 	Download from website	Stáhnout z webu
 	Downloads from its own website	Stahuje se z vlastního webu
@@ -1138,6 +1139,9 @@ figmol	Figures of proteins and medicines	Obrázky proteinů a léčiv
 figdock	Molecular docking	Molekulární dokování
 seqclone	DNA and protein sequences, and cloning	Sekvence DNA a proteinů a klonování
 assaylink	Analysis of lab measurements	Analýza laboratorních měření
+astrot	Processing photos of the night sky	Zpracování fotografií noční oblohy
+ferrosky	Controlling a telescope and camera	Ovládání dalekohledu a kamery
+freazykam	2D design and toolpaths for hobby CNC (test version)	2D návrh a dráhy nástrojů pro hobby CNC (testovací verze)
 variance	Statistics and scientific graphs (beta)	Statistika a vědecké grafy (beta)
 dutchman	Converts CAD designs between formats (early development)	Převádí CAD návrhy mezi formáty (raný vývoj)
 ifcconvert	Converts IFC models to other 3D formats (command line)	Převádí modely IFC do jiných 3D formátů (příkazový řádek)

@@ -1164,6 +1164,7 @@ straincraft	Vinyl, stencil and laser cut studio	ビニール・ステンシル�
 	No developer builds are available right now.	No developer builds are available right now.
 	Maps and GIS	地図と GIS
 	Biology	生物学
+	Space	宇宙
 	Visualization	ビジュアライゼーション
 	Download from website	Web サイトからダウンロード
 	Downloads from its own website	公式サイトからダウンロード
@@ -1174,6 +1175,9 @@ figmol	Figures of proteins and medicines	タンパク質と医薬品の図を作
 figdock	Molecular docking	分子ドッキング
 seqclone	DNA and protein sequences, and cloning	DNA・タンパク質配列とクローニング
 assaylink	Analysis of lab measurements	実験室測定データの解析
+astrot	Processing photos of the night sky	夜空の写真の処理
+ferrosky	Controlling a telescope and camera	望遠鏡とカメラの制御
+freazykam	2D design and toolpaths for hobby CNC (test version)	ホビー CNC 向けの 2D 設計とツールパス（テスト版）
 variance	Statistics and scientific graphs (beta)	統計と科学グラフ（ベータ版）
 dutchman	Converts CAD designs between formats (early development)	CAD 設計を形式間で変換 (初期開発段階)
 ifcconvert	Converts IFC models to other 3D formats (command line)	IFC モデルを他の 3D 形式に変換 (コマンドライン)

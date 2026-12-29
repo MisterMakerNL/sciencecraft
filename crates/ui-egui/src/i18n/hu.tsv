@@ -1162,6 +1162,7 @@ straincraft	Vinyl, stencil and laser cut studio	Vinil-, sablon- és lézervágó
 	No developer builds are available right now.	No developer builds are available right now.
 	Maps and GIS	Térképek és GIS
 	Biology	Biológia
+	Space	Űr
 	Visualization	Vizualizáció
 	Download from website	Letöltés a webhelyről
 	Downloads from its own website	Saját webhelyéről tölthető le
@@ -1172,6 +1173,9 @@ figmol	Figures of proteins and medicines	Ábrák fehérjékről és gyógyszerek
 figdock	Molecular docking	Molekuláris dokkolás
 seqclone	DNA and protein sequences, and cloning	DNS- és fehérjeszekvenciák, klónozás
 assaylink	Analysis of lab measurements	Laboratóriumi mérések elemzése
+astrot	Processing photos of the night sky	Az éjszakai égbolt fotóinak feldolgozása
+ferrosky	Controlling a telescope and camera	Távcső és kamera vezérlése
+freazykam	2D design and toolpaths for hobby CNC (test version)	2D tervezés és szerszámpályák hobbi CNC-hez (tesztverzió)
 variance	Statistics and scientific graphs (beta)	Statisztika és tudományos grafikonok (béta)
 dutchman	Converts CAD designs between formats (early development)	CAD-terveket alakít át formátumok között (korai fejlesztés)
 ifcconvert	Converts IFC models to other 3D formats (command line)	IFC-modelleket alakít át más 3D formátumokba (parancssor)

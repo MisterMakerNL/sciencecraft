@@ -405,12 +405,8 @@ impl LauncherUi {
                 (Some(*id), widgets::Cell { label, tip: label, count: None })
             }))
             .collect();
-        // Each tab is its label plus the cell's padding on both sides.
-        let font = egui::TextStyle::Body.resolve(ui.style());
-        let needed: f32 = options
-            .iter()
-            .map(|(_, cell)| ui.ctx().fonts_mut(|f| f.layout_no_wrap(cell.label.to_owned(), font.clone(), egui::Color32::WHITE).size().x) + 34.0)
-            .sum();
+        // Each tab is its label, at its widest when chosen, plus the 24 px `paint_cell` adds.
+        let needed: f32 = options.iter().map(|(_, cell)| widgets::button_label(ui, cell.label).size().x + 24.0).sum();
         ui.horizontal(|ui| {
             if needed <= ui.available_width() {
                 let sizes = vec![vec2(0.0, crate::bar::h(ui)); options.len()];
@@ -2774,6 +2770,7 @@ fn group_label(id: &str) -> &'static str {
         "architecture" => tl!("Architecture"),
         "geospatial" => tl!("Maps and GIS"),
         "biology" => tl!("Biology"),
+        "space" => tl!("Space"),
         "visualization" => tl!("Visualization"),
         _ => tl!("General"),
     }

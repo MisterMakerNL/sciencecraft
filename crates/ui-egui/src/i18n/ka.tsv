@@ -1161,6 +1161,7 @@ straincraft	Vinyl, stencil and laser cut studio	ვინილის, ტრა
 	No developer builds are available right now.	No developer builds are available right now.
 	Maps and GIS	რუკები და GIS
 	Biology	ბიოლოგია
+	Space	კოსმოსი
 	Visualization	ვიზუალიზაცია
 	Download from website	ჩამოტვირთვა ვებსაიტიდან
 	Downloads from its own website	ჩამოიტვირთება საკუთარი ვებსაიტიდან
@@ -1171,6 +1172,9 @@ figmol	Figures of proteins and medicines	ცილებისა და წა�
 figdock	Molecular docking	მოლეკულური დოკინგი
 seqclone	DNA and protein sequences, and cloning	დნმ-ისა და ცილების თანმიმდევრობები და კლონირება
 assaylink	Analysis of lab measurements	ლაბორატორიული გაზომვების ანალიზი
+astrot	Processing photos of the night sky	ღამის ცის ფოტოების დამუშავება
+ferrosky	Controlling a telescope and camera	ტელესკოპისა და კამერის მართვა
+freazykam	2D design and toolpaths for hobby CNC (test version)	2D დიზაინი და ხელსაწყოს ტრაექტორიები სამოყვარულო CNC-სთვის (სატესტო ვერსია)
 variance	Statistics and scientific graphs (beta)	სტატისტიკა და სამეცნიერო გრაფიკები (ბეტა)
 dutchman	Converts CAD designs between formats (early development)	გარდაქმნის CAD დიზაინებს ფორმატებს შორის (ადრეული განვითარება)
 ifcconvert	Converts IFC models to other 3D formats (command line)	გარდაქმნის IFC მოდელებს სხვა 3D ფორმატებში (ბრძანების ხაზი)

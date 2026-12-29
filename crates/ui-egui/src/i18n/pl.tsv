@@ -1162,6 +1162,7 @@ straincraft	Vinyl, stencil and laser cut studio	Studio winylu, szablonów i cię
 	No developer builds are available right now.	No developer builds are available right now.
 	Maps and GIS	Mapy i GIS
 	Biology	Biologia
+	Space	Kosmos
 	Visualization	Wizualizacja
 	Download from website	Pobierz ze strony
 	Downloads from its own website	Pobierany z własnej strony
@@ -1172,6 +1173,9 @@ figmol	Figures of proteins and medicines	Ilustracje białek i leków
 figdock	Molecular docking	Dokowanie molekularne
 seqclone	DNA and protein sequences, and cloning	Sekwencje DNA i białek oraz klonowanie
 assaylink	Analysis of lab measurements	Analiza pomiarów laboratoryjnych
+astrot	Processing photos of the night sky	Obróbka zdjęć nocnego nieba
+ferrosky	Controlling a telescope and camera	Sterowanie teleskopem i kamerą
+freazykam	2D design and toolpaths for hobby CNC (test version)	Projektowanie 2D i ścieżki narzędzi dla hobbystycznych CNC (wersja testowa)
 variance	Statistics and scientific graphs (beta)	Statystyka i wykresy naukowe (beta)
 dutchman	Converts CAD designs between formats (early development)	Konwertuje projekty CAD między formatami (wczesna faza rozwoju)
 ifcconvert	Converts IFC models to other 3D formats (command line)	Konwertuje modele IFC do innych formatów 3D (wiersz poleceń)

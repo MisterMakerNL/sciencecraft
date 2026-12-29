@@ -7230,7 +7230,7 @@ fn the_third_party_notice_shows_until_it_is_acknowledged() {
 }
 
 /// The group tabs over the grid: toggles too, lying under the search popup, but not its buttons.
-const GROUP_TABS: [&str; 11] = [
+const GROUP_TABS: [&str; 12] = [
     "All apps",
     "Installed apps",
     "Mechanical engineering",
@@ -7240,6 +7240,7 @@ const GROUP_TABS: [&str; 11] = [
     "Architecture",
     "Maps and GIS",
     "Biology",
+    "Space",
     "Visualization",
     "General",
 ];
@@ -10387,8 +10388,10 @@ fn choosing_another_theme_with_unsaved_changes_asks_first() {
 }
 
 /// KoperCAD publishes only for Windows: elsewhere its button says so, on Windows it downloads.
+/// Every other app with its own download page links to it on each system.
 #[test]
 fn a_windows_only_app_says_so_on_other_systems() {
+    let linked = SUITE.iter().filter(|a| a.download_page.is_some() && a.section == "science").count();
     for (os, blocked) in [(Os::Linux, 1), (Os::MacOs, 1), (Os::Windows, 0)] {
         let platform = Some(Platform { os, arch: Arch::X64 });
         let bar = sciencecraft_launcher_ui_egui::TitleBar::Native;
@@ -10396,7 +10399,7 @@ fn a_windows_only_app_says_so_on_other_systems() {
         h.set_size(egui::vec2(1500.0, 3000.0));
         h.run_steps(6);
         assert_eq!(h.query_all_by_label("Windows only").count(), blocked, "{os:?}");
-        assert_eq!(h.query_all_by_label("Download from website").count(), 1 - blocked, "{os:?}");
+        assert_eq!(h.query_all_by_label("Download from website").count(), linked - blocked, "{os:?}");
     }
 }
 
@@ -10475,4 +10478,9 @@ fn the_installed_apps_tab_lists_only_installed_apps_by_group() {
     let mut biology = visible(&h);
     biology.sort_unstable();
     assert_eq!(biology, ["assaylink", "figdock", "figmol", "seqclone"]);
+    h.get_by_role_and_label(button, "Space").click();
+    h.run_steps(4);
+    let mut space = visible(&h);
+    space.sort_unstable();
+    assert_eq!(space, ["astrot", "ferrosky"]);
 }

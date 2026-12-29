@@ -1374,7 +1374,7 @@ text = "A sample feature of NotebookCraft."
 #                 Without `mac_team` the launcher opens an installed Mac copy but installs none.
 #   desktop_categories, startup_wm_class   Linux menu integration
 #   groups        the tabs it is listed under: mechanical, simulation, manufacturing, electrical,
-#                 architecture, geospatial, biology, visualization, general (crates/core/src/catalog.rs GROUPS); one or more
+#                 architecture, geospatial, biology, space, visualization, general (crates/core/src/catalog.rs GROUPS); one or more
 #   section       the page it is on: science (the default), office, business or tool
 #   web_app       the https address of its hosted web version, when it has one ("Open in browser")
 #   download_page the publisher's own download page, for an app whose builds aren't GitHub release
@@ -1568,6 +1568,42 @@ text = "Check toolpaths before cutting."
 [[apps.details.features]]
 title = "Post-processors"
 text = "Write G-code for your machine."
+
+[[apps]]
+id = "freazykam"
+icon_url = "https://sciencecraft.invalid/launcher-app-icons/freazykam-ed4c5ac412db398e8641408cff2ae42dff603b873fa90249048097ab5976557e.png"
+icon_sha256 = "ed4c5ac412db398e8641408cff2ae42dff603b873fa90249048097ab5976557e"
+name = "FreazyKam"
+tagline = "2D design and toolpaths for hobby CNC (test version)"
+color = [196, 98, 40]
+ink_light = [138, 62, 16]
+ink_dark = [250, 184, 140]
+repo = "RickMcConney/FreazyKam2"
+kind = "community"
+publisher = "Rick McConney"
+site = "https://freazykam.com"
+web_app = "https://freazykam.com/app/"
+# Its desktop builds are only pre-releases so far, tagged desktop-v0.3.0.
+download_page = "https://github.com/RickMcConney/FreazyKam2/releases"
+desktop_categories = ["Graphics", "Engineering"]
+startup_wm_class = "FreazyKam"
+remote_icon_url = "https://raw.githubusercontent.com/RickMcConney/FreazyKam2/b389806e587f19b6d226e135e06151d6d8c9a083/public/icons/icon-512.png"
+remote_icon_sha256 = "cf9a66c7adbacd695e015d13e362ecf6906a88a867f6c0d27aa45b875496d7dc"
+groups = ["manufacturing"]
+
+[apps.details]
+headline = "Draw a part, plan the cuts and write the G-code."
+about = "A program by Rick McConney for makers with a CNC router. It runs in the browser or as a desktop app, and AI agents can work on the open project. Its source is public, but its licence is not open source: you may sell what you make with it, not the program itself. The desktop app is a test version, so its button opens the download page."
+platforms = "macOS, Windows, Linux"
+[[apps.details.features]]
+title = "Draw or import"
+text = "Shapes, text, gears and box joints, or SVG, DXF, STL and images."
+[[apps.details.features]]
+title = "Toolpaths"
+text = "Profiles, pockets, V-carving and reliefs, with holding tabs."
+[[apps.details.features]]
+title = "3D simulation"
+text = "Watch the material being removed before you cut."
 
 [[apps]]
 id = "orcaslicer"
@@ -2147,6 +2183,76 @@ text = "Reads nanoDSF melting curves and SEC-HPLC peaks."
 [[apps.details.features]]
 title = "Report"
 text = "Puts the results in one page that opens offline."
+
+[[apps]]
+id = "astrot"
+icon_url = "https://sciencecraft.invalid/launcher-app-icons/astrot-a48e973c4421fe50a5c9ae477f889b75b52d23b29eed11edf665a0de6f8bd822.png"
+icon_sha256 = "a48e973c4421fe50a5c9ae477f889b75b52d23b29eed11edf665a0de6f8bd822"
+name = "AstroT"
+tagline = "Processing photos of the night sky"
+color = [58, 74, 150]
+ink_light = [44, 58, 128]
+ink_dark = [168, 184, 248]
+repo = "Ft2801/AstroT"
+kind = "community"
+publisher = "Fabio Tempera"
+site = "https://ft2801.github.io/AstroT-website"
+# Its Windows installer is for all users and needs an administrator.
+portable_only = true
+desktop_categories = ["Science", "Astronomy", "Graphics", "Photography"]
+startup_wm_class = "astrot"
+remote_icon_url = "https://raw.githubusercontent.com/Ft2801/AstroT/9db487d57d16b258f4ce15dd4a00d9dd1044c336/assets/icons/app/logo_256.png"
+remote_icon_sha256 = "8f869ee9e7adc81b0c618c46f73acf7ab7de23629b1df4ff584c4cb3902de87f"
+groups = ["space"]
+
+[apps.details]
+headline = "From raw telescope exposures to a finished photo."
+about = "An open-source program by Fabio Tempera for processing photos of the night sky. It aligns and combines exposures, brings out faint detail and measures the brightness of stars. Its commands also run without a window, for scripts and AI agents. It is very new, and a large download of about 380 MB on Windows."
+platforms = "macOS, Windows, Linux"
+[[apps.details.features]]
+title = "Align and stack"
+text = "Line up a series of exposures and combine them into one."
+[[apps.details.features]]
+title = "Bring out detail"
+text = "Stretch, sharpen, reduce noise and combine colour filters."
+[[apps.details.features]]
+title = "Measure"
+text = "Follow the brightness of a star through a series."
+
+[[apps]]
+id = "ferrosky"
+icon_url = "https://sciencecraft.invalid/launcher-app-icons/ferrosky-248f4263325bda4afb6e04b9f88fdd2a5ed142c1da01b8f4f5532617004ecb2c.png"
+icon_sha256 = "248f4263325bda4afb6e04b9f88fdd2a5ed142c1da01b8f4f5532617004ecb2c"
+name = "Ferrosky"
+tagline = "Controlling a telescope and camera"
+color = [176, 74, 44]
+ink_light = [134, 50, 26]
+ink_dark = [250, 172, 144]
+repo = "acocalypso/ferrosky"
+kind = "community"
+publisher = "Christian Wöhrle"
+# Only pre-releases so far, and its Windows installer is for all users and needs an administrator.
+download_page = "https://github.com/acocalypso/ferrosky/releases"
+program = "ferrosky-gui"
+desktop_categories = ["Science", "Astronomy"]
+startup_wm_class = "ferrosky-gui"
+remote_icon_url = "https://raw.githubusercontent.com/acocalypso/ferrosky/3faee02bb95bd2ae68fc9542c0ee8cd2ca97fed0/assets/icons/png/full-color/256.png"
+remote_icon_sha256 = "8a9e7e3d2cee42f08e2d41bf24a7832a63de5796c54064fa0401e943d377f8b7"
+groups = ["space"]
+
+[apps.details]
+headline = "Point the telescope, follow the sky and take the pictures."
+about = "An open-source program by Christian Wöhrle that controls a motorised telescope with its camera, focuser and other equipment through a night of astrophotography. It needs that equipment, but has a simulator to practise without it. AI agents can drive it too. It is very new and published only as test versions, so its button opens the download page."
+platforms = "Windows, Linux"
+[[apps.details.features]]
+title = "Point and track"
+text = "Pick an object, move the telescope to it and keep it in view."
+[[apps.details.features]]
+title = "Plan the night"
+text = "See what is well placed and line up a series of exposures."
+[[apps.details.features]]
+title = "Simulator"
+text = "Practise with a simulated telescope and camera."
 
 [[apps]]
 id = "variance"

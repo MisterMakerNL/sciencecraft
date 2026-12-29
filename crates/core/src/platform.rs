@@ -1215,7 +1215,7 @@ mod tests {
         }
     }
 
-    /// The release files of DWSIM, LabCraft and Variance, as they were on 29 December 2026.
+    /// The release files of DWSIM, LabCraft, Variance and AstroT, as they were on 29 December 2026.
     #[test]
     fn the_science_apps_builds_are_picked() {
         let pick = |id: &str, names: &[&str], os, arch| {
@@ -1254,6 +1254,24 @@ mod tests {
             ["Variance-0.5.0-linux-x64.tar.gz", "Variance-0.5.0-macos-arm64.dmg", "Variance-0.5.0-windows-x64.exe", "Variance-0.5.0-windows-x64.zip"];
         assert_eq!(pick("variance", &variance, Os::Windows, Arch::X64), some(variance[3], PackageKind::PortableZip));
         assert_eq!(pick("variance", &variance, Os::MacOs, Arch::Arm64), None);
+
+        // AstroT's .msi is for all users, so the portable build is taken although the .msi comes first.
+        let astrot = [
+            "AstroT-1.3.0-aarch64.AppImage",
+            "AstroT-1.3.0-linux-arm64.deb",
+            "AstroT-1.3.0-linux-x86_64.deb",
+            "AstroT-1.3.0-macos-arm64-portable.zip",
+            "AstroT-1.3.0-macos-arm64.dmg",
+            "AstroT-1.3.0-windows-arm64-portable.zip",
+            "AstroT-1.3.0-windows-arm64.msi",
+            "AstroT-1.3.0-windows-x86_64-portable.zip",
+            "AstroT-1.3.0-windows-x86_64.msi",
+            "AstroT-1.3.0-x86_64.AppImage",
+        ];
+        assert_eq!(pick("astrot", &astrot, Os::Windows, Arch::X64), some(astrot[7], PackageKind::PortableZip));
+        assert_eq!(pick("astrot", &astrot, Os::Windows, Arch::Arm64), some(astrot[5], PackageKind::PortableZip));
+        assert_eq!(pick("astrot", &astrot, Os::Linux, Arch::X64), some(astrot[9], PackageKind::AppImage));
+        assert_eq!(pick("astrot", &astrot, Os::MacOs, Arch::Arm64), None);
     }
 
     /// RustGIS publishes its command line tool, agent bundles, Python wheels and phone apps beside the app.

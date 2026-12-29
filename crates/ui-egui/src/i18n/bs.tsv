@@ -1134,6 +1134,7 @@ straincraft	Vinyl, stencil and laser cut studio	Studio za vinil, šablone i lase
 	No developer builds are available right now.	No developer builds are available right now.
 	Maps and GIS	Karte i GIS
 	Biology	Biologija
+	Space	Svemir
 	Visualization	Vizualizacija
 	Download from website	Preuzmi s web stranice
 	Downloads from its own website	Preuzima se s vlastite web stranice
@@ -1144,6 +1145,9 @@ figmol	Figures of proteins and medicines	Slike proteina i lijekova
 figdock	Molecular docking	Molekularno uklapanje
 seqclone	DNA and protein sequences, and cloning	DNK i proteinske sekvence i kloniranje
 assaylink	Analysis of lab measurements	Analiza laboratorijskih mjerenja
+astrot	Processing photos of the night sky	Obrada fotografija noćnog neba
+ferrosky	Controlling a telescope and camera	Upravljanje teleskopom i kamerom
+freazykam	2D design and toolpaths for hobby CNC (test version)	2D dizajn i putanje alata za hobi CNC (testna verzija)
 variance	Statistics and scientific graphs (beta)	Statistika i naučni grafikoni (beta)
 dutchman	Converts CAD designs between formats (early development)	Pretvara CAD dizajne između formata (rani razvoj)
 ifcconvert	Converts IFC models to other 3D formats (command line)	Pretvara IFC modele u druge 3D formate (komandna linija)
