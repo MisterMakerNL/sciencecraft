@@ -2053,6 +2053,41 @@ title = "Add-ons"
 text = "Extend it with add-ons such as Bonsai for BIM."
 
 [[apps]]
+id = "meshroom"
+icon_url = "https://sciencecraft.invalid/launcher-app-icons/meshroom-8ec92e565af30e917e7c2c1100cabc42f5273f025245bf4dc66519b95c591923.png"
+icon_sha256 = "8ec92e565af30e917e7c2c1100cabc42f5273f025245bf4dc66519b95c591923"
+name = "Meshroom"
+tagline = "3D models from photos"
+color = [0, 114, 198]
+ink_light = [0, 80, 142]
+ink_dark = [124, 198, 248]
+repo = "alicevision/Meshroom"
+kind = "community"
+publisher = "AliceVision"
+site = "https://alicevision.org"
+# Its Windows builds are zips only. The one ending in `-windows-full` is complete; the other leaves out AliceVision, which does the computing.
+portable_only = true
+desktop_categories = ["Graphics", "3DGraphics", "Photography", "Science"]
+startup_wm_class = "Meshroom"
+remote_icon_url = "https://raw.githubusercontent.com/alicevision/Meshroom/200b4dba5694c5e3f73f5a6e03cd5629230ae75d/docs/logo/logo-meshroom-128.png"
+remote_icon_sha256 = "4f7e8dd97c7c6b2cfad520147df732d14cce687709bb7c55ef90edb9de8046ec"
+groups = ["mechanical", "visualization"]
+
+[apps.details]
+headline = "Photograph an object from all sides and get a 3D model."
+about = "An open-source photogrammetry program by the AliceVision project. It works out where each photo was taken and builds a textured mesh. Detailed models need an NVIDIA graphics card. The mesh has no real size until you scale it. It can also run from the command line. It is a large download, about 800 MB, and takes 2.3 GB once installed. ScienceCraft installs it on Windows only; for Linux it links to the releases."
+platforms = "Windows, Linux"
+[[apps.details.features]]
+title = "From photos to mesh"
+text = "Load your photos, press Start and follow each step."
+[[apps.details.features]]
+title = "Adjustable steps"
+text = "Every step is a block you can change, replace or run again."
+[[apps.details.features]]
+title = "Usable elsewhere"
+text = "Save the model as an OBJ file for Blender and other 3D programs."
+
+[[apps]]
 id = "avogadro"
 icon_url = "https://sciencecraft.invalid/launcher-app-icons/avogadro-9274ec6fabd2bf49c68dc13bf553948c10d0cfa7c6474e74e78715160964b262.png"
 icon_sha256 = "9274ec6fabd2bf49c68dc13bf553948c10d0cfa7c6474e74e78715160964b262"

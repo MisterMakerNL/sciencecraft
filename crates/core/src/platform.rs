@@ -339,13 +339,15 @@ fn parse_craft_asset_name(name: &str, stems: &[&str]) -> Option<AssetName> {
 /// [`pick_asset`] ranks it like any other. Installers (`setup.exe`), CLI and web bundles and
 /// unversioned copies still read as `None`.
 /// A name ending in a Rust target triple for Windows (`dutchman-0.6.2-x86_64-pc-windows-msvc`),
-/// read as `<version>-windows-<arch>`.
+/// read as `<version>-windows-<arch>`. So is Meshroom's complete build (`Meshroom-2026.1.0-windows-full.zip`),
+/// which is 64-bit Intel; its plain `-windows.zip` lacks the part that computes, and reads as nothing.
 fn without_windows_triple(base: &str) -> std::borrow::Cow<'_, str> {
-    const TRIPLES: [(&str, &str); 4] = [
+    const TRIPLES: [(&str, &str); 5] = [
         ("-x86_64-pc-windows-msvc", "-windows-x64"),
         ("-x86_64-pc-windows-gnu", "-windows-x64"),
         ("-aarch64-pc-windows-msvc", "-windows-arm64"),
         ("-i686-pc-windows-msvc", "-windows-x86"),
+        ("-windows-full", "-windows-x64"),
     ];
     TRIPLES.iter().find_map(|(triple, plain)| base.strip_suffix(triple).map(|head| format!("{head}{plain}").into())).unwrap_or(base.into())
 }
@@ -1328,6 +1330,26 @@ mod tests {
         // Examples, other systems' zips and installers stay out.
         assert_eq!(pick_asset(&release(&["IngeTrazo-ejemplos.zip"]), &["ingetrazo"], win, &kinds), None);
         assert_eq!(unversioned_asset("cadrs-x86_64-macos.zip", &["cadrs"]), None);
+    }
+
+    /// Meshroom publishes a complete build and one without AliceVision: only the complete one is
+    /// installed, also when it is missing from a release or listed last.
+    #[test]
+    fn only_meshrooms_complete_windows_build_is_picked() {
+        let names = [
+            "Meshroom-2026.1.0-linux-full.tar.gz",
+            "Meshroom-2026.1.0-linux.tar.gz",
+            "Meshroom-2026.1.0-windows.zip",
+            "Meshroom-2026.1.0-windows-full.zip",
+        ];
+        let pick = |names: &[&str], os, arch| {
+            let platform = Platform { os, arch };
+            pick_asset(&release(names), &["meshroom"], platform, platform.default_kinds()).map(|(a, kind)| (a.name.clone(), kind))
+        };
+        assert_eq!(pick(&names, Os::Windows, Arch::X64), Some((names[3].to_string(), PackageKind::PortableZip)));
+        assert_eq!(pick(&names[..3], Os::Windows, Arch::X64), None);
+        assert_eq!(pick(&names, Os::Linux, Arch::X64), None);
+        assert_eq!(parse_asset_name(names[3], &["meshroom"]).map(|n| n.version), Some("2026.1.0".to_string()));
     }
 
     /// The apps' real `setup.exe` names read as Windows installers, with their versions; a
