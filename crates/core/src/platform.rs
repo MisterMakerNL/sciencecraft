@@ -1236,7 +1236,7 @@ mod tests {
         }
     }
 
-    /// The release files of MeshLab, DWSIM, Molchanica, LabCraft and Variance, as they were on 29 December 2026.
+    /// The release files of DWSIM, Molchanica, LabCraft and Variance, as they were on 29 December 2026.
     #[test]
     fn the_science_apps_builds_are_picked() {
         let pick = |id: &str, names: &[&str], os, arch| {
@@ -1246,19 +1246,6 @@ mod tests {
             pick_asset(&release(names), &app.stems().collect::<Vec<_>>(), platform, &kinds).map(|(asset, kind)| (asset.name.clone(), kind))
         };
         let some = |name: &str, kind| Some((name.to_string(), kind));
-
-        let meshlab = [
-            "MeshLab-2026.12.1-linux-x86_64.AppImage",
-            "MeshLab-2026.12.1-macos-arm64.dmg",
-            "MeshLab-2026.12.1-windows-x86_64.zip",
-            "pymeshlab2-2026.12.1-cp312-abi3-win_amd64.whl",
-        ];
-        assert_eq!(pick("meshlab", &meshlab, Os::Windows, Arch::X64), some(meshlab[2], PackageKind::PortableZip));
-        assert_eq!(pick("meshlab", &meshlab, Os::Linux, Arch::X64), some(meshlab[0], PackageKind::AppImage));
-        assert_eq!(pick("meshlab", &meshlab, Os::MacOs, Arch::Arm64), some(meshlab[1], PackageKind::Dmg));
-        assert_eq!(pick("meshlab", &meshlab, Os::MacOs, Arch::X64), None, "an Intel Mac can't run it");
-        let january = parse_asset_name("MeshLab-2027.01-windows-x86_64.zip", &["meshlab"]).unwrap();
-        assert_eq!(january.version, "2027.01");
 
         let dwsim = [
             "DWSIM-11.1.0-arm64.dmg",

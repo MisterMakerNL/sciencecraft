@@ -21,23 +21,16 @@ pub fn parse(text: &str) -> Option<Version> {
     if let Ok(v) = Version::parse(&t) {
         return Some(v);
     }
-    // `0.5` → `0.5.0`, and `2027.01` or `2027.01.1` → `2027.1.0`, `2027.1.1`: SemVer allows no
-    // leading zero, but a project that numbers by month (MeshLab) writes one.
+    // `0.5` → `0.5.0`
     let (core, rest) = match t.find(['-', '+']) {
         Some(i) => t.split_at(i),
         None => (t.as_str(), ""),
     };
     let parts: Vec<&str> = core.split('.').collect();
-    if !parts.iter().all(|p| !p.is_empty() && p.bytes().all(|b| b.is_ascii_digit())) {
-        return None;
+    if parts.len() == 2 && parts.iter().all(|p| !p.is_empty() && p.bytes().all(|b| b.is_ascii_digit())) {
+        return Version::parse(&format!("{core}.0{rest}")).ok();
     }
-    let numbers = parts.iter().map(|p| p.parse::<u64>().ok()).collect::<Option<Vec<_>>>()?;
-    let (major, minor, patch) = match numbers.as_slice() {
-        [major, minor] => (major, minor, &0),
-        [major, minor, patch] => (major, minor, patch),
-        _ => return None,
-    };
-    Version::parse(&format!("{major}.{minor}.{patch}{rest}")).ok()
+    None
 }
 
 /// Reads a version as a system package manager reports it, dropping what the packaging adds:
@@ -229,11 +222,6 @@ mod tests {
         assert_eq!(v("0.5"), Version::new(0, 5, 0));
         assert_eq!(v("0.2.0~rc.1-1").to_string(), "0.2.0-rc.1");
         assert_eq!(v("0.2.0-rc.1").to_string(), "0.2.0-rc.1");
-        // MeshLab numbers its releases by month; January to September start with a zero.
-        assert_eq!(v("2026.12.1"), Version::new(2026, 12, 1));
-        assert_eq!(v("2027.01"), Version::new(2027, 1, 0));
-        assert_eq!(v("2027.01.1"), Version::new(2027, 1, 1));
-        assert!(is_newer(&v("2027.01"), &v("2026.12.1")));
         for bad in ["", "v", "latest", "1", "1.x.0", "0.5.", "1.2.3.4", "content-11.0", "molecule-db-v1", &"9".repeat(80)] {
             assert_eq!(parse(bad), None, "{bad}");
         }

@@ -655,39 +655,6 @@ title = "Add-ons"
 text = "Extend it with add-ons such as Bonsai for BIM."
 
 [[apps]]
-id = "meshlab"
-name = "MeshLab"
-tagline = "Clean up, repair and edit 3D meshes"
-color = [60, 140, 190]
-ink_light = [28, 92, 134]
-ink_dark = [140, 204, 240]
-repo = "cnr-isti-vclab/meshlab2"
-kind = "community"
-publisher = "Visual Computing Lab, ISTI-CNR"
-site = "https://cnr-isti-vclab.github.io/meshlab2/"
-bundle = "net.meshlab.MeshLab"
-mac_team = "UD5NTZR656"
-desktop_categories = ["Graphics", "3DGraphics", "Viewer"]
-startup_wm_class = "MeshLab"
-remote_icon_url = "https://raw.githubusercontent.com/cnr-isti-vclab/meshlab2/1030eb47da8e566a4c555db780c751e181e65e46/img/MeshLab_Icon_512x512.png"
-remote_icon_sha256 = "b778c1ff5e6bfc798de359de258b085629e4c4379a542a6cfde937f2691fd50e"
-groups = ["visualization", "manufacturing"]
-
-[apps.details]
-headline = "Clean, repair and measure 3D scans and meshes."
-about = "The new MeshLab, rewritten from the ground up by the makers of the original at ISTI-CNR in Italy. It opens 3D scans, meshes and point clouds to clean, repair, simplify and measure them. Its interface is still changing."
-platforms = "macOS, Windows, Linux"
-[[apps.details.features]]
-title = "Repair"
-text = "Close holes, remove errors and simplify heavy meshes."
-[[apps.details.features]]
-title = "Scans and point clouds"
-text = "Turn points into a surface and transfer colours."
-[[apps.details.features]]
-title = "Undo as a tree"
-text = "Go back, try something else and keep both versions."
-
-[[apps]]
 id = "molchanica"
 name = "Molchanica"
 tagline = "View, edit and simulate molecules"

@@ -77,22 +77,21 @@ Every app is reviewed before it is added. Each is made by its own publisher, und
 | [KoperCAD](https://github.com/Herepiggypiggypiggy/KoperCad) | Electrical cabinet design (beta) | KoperCAD | Link to its test build (.zip); Windows only |
 | [RustGIS](https://github.com/opengeos/RustGIS) | Maps and geographic data analysis | Open Geospatial Solutions | Installer (.msi) |
 | [Blender](https://github.com/blender/blender) | 3D modelling, rendering and animation | Blender Foundation | Portable (.zip), from download.blender.org |
-| [MeshLab](https://github.com/cnr-isti-vclab/meshlab2) | Clean up, repair and edit 3D meshes | Visual Computing Lab, ISTI-CNR | Portable (.zip) |
 | [Molchanica](https://github.com/David-OConnor/molchanica) | View, edit and simulate molecules | David O'Connor | Installer (.exe), for your account only |
 | [Variance](https://github.com/maximedeprince/variance) | Statistics and scientific graphs (beta) | Maxime Deprince | Portable (.zip) |
 
 On Windows, an app's own installer (`.msi`, or a `setup.exe` made with Inno Setup or NSIS, run
 silently) comes first, then its portable build. On Linux, ScienceCraft installs the apps' AppImages, `.deb` or `.rpm` packages where they publish
-them. On macOS it installs only builds whose signature it can check, which for now means SolidCraft, RustGIS and MeshLab;
+them. On macOS it installs only builds whose signature it can check, which for now means SolidCraft and RustGIS;
 for the others it opens an installed copy and links to the releases.
 
 ScienceCraft has four pages: **Science apps** (the table above), **Office apps**, **Business
 apps** and **Tools** (smaller utilities). Science apps are grouped in tabs: Mechanical engineering
 (SolidCraft, Mitcad, InventCraft), Simulation (FieldCraft, DWSIM, Molchanica),
-Manufacturing (CamCraft, OrcaSlicer, PrusaSlicer, Mitcad, MeshLab),
+Manufacturing (CamCraft, OrcaSlicer, PrusaSlicer, Mitcad),
 Electrical engineering (PCBCraft, OpenECraft, KiCad, LabCraft, KoperCAD), Architecture (IngeTrazo, BIMCraft),
 Maps and GIS (RustGIS), Visualization
-(Blender, MeshLab, Molchanica, Variance) and General (CADCraft, OpenCADStudio, Variance). An app can be in more than one group.
+(Blender, Molchanica, Variance) and General (CADCraft, OpenCADStudio, Variance). An app can be in more than one group.
 
 SolidCraft, FieldCraft, PCBCraft, OpenECraft, RustGIS, OpenCADStudio and Variance also run in a browser: until
 they are installed, a globe button beside **Install** opens that version, and their details page and menu have **Open in browser**. Blender publishes its builds on its own download server instead of GitHub, so ScienceCraft reads
@@ -107,7 +106,6 @@ are. On Linux it is an AppImage packed in a `.tar` (64-bit Intel only), which no
 OrcaSlicer and PrusaSlicer install on Windows from their portable builds, so neither needs an
 administrator. PrusaSlicer publishes no Linux build on GitHub; ScienceCraft can't install it there.
 
-MeshLab here is the new version its makers are rewriting (`meshlab2`), not the older 2025.07.
 DWSIM, LabCraft, Molchanica and Variance install on Windows only: their Linux and macOS builds are
 in forms ScienceCraft can't install or check, so there it links to the releases.
 
@@ -155,7 +153,7 @@ portable build isn't installed. Apps already installed keep their format.
 
 | | Portable builds |
 |---|---|
-| Windows | `.zip`, `.tar.xz` or a single `.exe`: SolidCraft, FieldCraft, PCBCraft, OpenECraft, CamCraft, OrcaSlicer, PrusaSlicer, Mitcad, IngeTrazo, BIMCraft, RustGIS, InventCraft, OpenCADStudio, MeshLab, DWSIM, LabCraft and Variance |
+| Windows | `.zip`, `.tar.xz` or a single `.exe`: SolidCraft, FieldCraft, PCBCraft, OpenECraft, CamCraft, OrcaSlicer, PrusaSlicer, Mitcad, IngeTrazo, BIMCraft, RustGIS, InventCraft, OpenCADStudio, DWSIM, LabCraft and Variance |
 | Linux | AppImages, from every app that publishes one |
 | macOS, FreeBSD | not yet: the switch is hidden there |
 
