@@ -35,7 +35,6 @@ impl Default for Scenario {
 /// A synthetic PhotonCraft Linux x64 Developer Build release, with its package, detached signature
 /// and checksum-bound `NIGHTLY.json` asset. Metadata only: no body of it is ever served.
 fn synthetic_release(app: &CraftApp, tag: &str) -> Result<Release, String> {
-    use sha2::Digest as _;
     let version = version::parse(tag).ok_or("The fixture tag is not a version.")?;
     let name = format!("photoncraft-{version}-linux-x86_64-nightly.tar.gz");
     let prefix = format!("https://github.com/{}/releases/download/{tag}/", app.repo);
@@ -44,7 +43,7 @@ fn synthetic_release(app: &CraftApp, tag: &str) -> Result<Release, String> {
         {"name":name,"browser_download_url":format!("{prefix}{name}"),"size":123,"digest":format!("sha256:{}","a".repeat(64))},
         {"name":format!("{name}.asc"),"browser_download_url":format!("{prefix}{name}.asc"),"size":123,"digest":format!("sha256:{}","b".repeat(64))},
         {"name":"NIGHTLY.json","browser_download_url":format!("{prefix}NIGHTLY.json"),"size":descriptor.len(),
-            "digest":format!("sha256:{:x}", sha2::Sha256::digest(descriptor.as_bytes()))}]});
+            "digest":format!("sha256:{}", sciencecraft_launcher_core::sha256_hex(descriptor.as_bytes()))}]});
     sciencecraft_launcher_core::release::parse_github_release(&item.to_string(), app.repo)
 }
 

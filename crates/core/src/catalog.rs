@@ -400,8 +400,7 @@ mod tests {
             let commit = path.split('/').next().unwrap();
             assert!(commit.len() == 40 && commit.bytes().all(|c| c.is_ascii_hexdigit()), "pinned to a commit: {url}");
             assert!(sha.len() == 64 && sha.bytes().all(|c| c.is_ascii_hexdigit()));
-            use sha2::Digest as _;
-            let bundled = format!("{:x}", sha2::Sha256::digest(app_icon_png(app.id).unwrap()));
+            let bundled = crate::sha256_hex(app_icon_png(app.id).unwrap());
             assert_ne!(bundled, sha, "{}'s own icon must not be built in", app.id);
         }
     }

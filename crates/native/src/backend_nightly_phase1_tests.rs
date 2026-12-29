@@ -729,7 +729,6 @@ fn deferred_sweep_restores_installability_without_bypassing_signed_source_or_for
 #[test]
 fn nightly_install_plan_and_planned_download_honor_settings_and_flatpak_first_default() {
     use serde_json::json;
-    use sha2::{Digest, Sha256};
 
     let (_temp, shared, paths, platform) = fixture();
     let tag = "v1.0.0-nightly.20261120.42.1.gabcdefabcdef";
@@ -773,7 +772,7 @@ fn nightly_install_plan_and_planned_download_honor_settings_and_flatpak_first_de
         name: "NIGHTLY.json".into(),
         url: format!("{prefix}NIGHTLY.json"),
         size: body.len() as u64,
-        sha256: Some(format!("{:x}", Sha256::digest(&body))),
+        sha256: Some(sciencecraft_launcher_core::sha256_hex(&body)),
     });
     let release = Release { tag: tag.into(), version: Some(ver), prerelease: true, published_at: Some(1795190400), assets, ..Default::default() };
     let verified = crate::nightly::verified_descriptor(app(), release, &body, platform).unwrap().unwrap();

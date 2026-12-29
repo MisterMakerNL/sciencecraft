@@ -2,7 +2,6 @@ use super::*;
 use sciencecraft_launcher_core::release::Priority;
 use sciencecraft_launcher_core::{Arch, Os};
 use serde_json::{Value, json};
-use sha2::{Digest, Sha256};
 use std::cell::Cell;
 
 const NOW: i64 = 1_795_190_400;
@@ -249,7 +248,7 @@ pub(crate) fn candidate(tag: &str, linux: bool) -> (Value, String, Vec<u8>) {
     let url = format!("{prefix}NIGHTLY.json");
     let mut item = json!({"draft":false,"prerelease":true,"tag_name":tag,"published_at":"2026-11-20T16:00:00Z","assets":[
         {"name":name,"browser_download_url":format!("{prefix}{name}"),"size":123,"digest":format!("sha256:{}","a".repeat(64))},
-        {"name":"NIGHTLY.json","browser_download_url":url,"size":body.len(),"digest":format!("sha256:{:x}",Sha256::digest(&body))}]});
+        {"name":"NIGHTLY.json","browser_download_url":url,"size":body.len(),"digest":format!("sha256:{}", sciencecraft_launcher_core::sha256_hex(&body))}]});
     if linux {
         item["assets"].as_array_mut().unwrap().push(json!({"name":signature_name,"browser_download_url":format!("{prefix}{signature_name}"),"size":123,"digest":format!("sha256:{}","b".repeat(64))}));
     }
@@ -933,7 +932,12 @@ fn catalog_uses_each_admitted_app_and_platform_row() {
             }
             let descriptor = serde_json::to_vec(&json!({"schema":"craft-nightly/v2","channel":"nightly","app":app.id,"repository":app.repo,"tag":tag,"source_commit":"abcdefabcdefabcdefabcdefabcdefabcdefabcd","published_at":NOW,"artifacts":[artifact]})).unwrap();
             let descriptor_url = format!("{prefix}NIGHTLY.json");
-            assets.push(("NIGHTLY.json".into(), descriptor.len() as u64, descriptor_url.clone(), Some(format!("{:x}", Sha256::digest(&descriptor)))));
+            assets.push((
+                "NIGHTLY.json".into(),
+                descriptor.len() as u64,
+                descriptor_url.clone(),
+                Some(sciencecraft_launcher_core::sha256_hex(&descriptor)),
+            ));
             let feed = Feed {
                 channel_aware: true,
                 last_fetched: Some(NOW),

@@ -220,7 +220,6 @@ mod linux {
         signer: &LinuxSigner<'_>,
         program: &str,
     ) -> Result<VerifiedArchive, PrepareError> {
-        use sha2::{Digest, Sha256};
         if !fingerprint(signer.primary_fingerprint) {
             return Err(unavailable("The pinned Linux Nightly primary fingerprint is unavailable or malformed."));
         }
@@ -234,7 +233,7 @@ mod linux {
         } else {
             armor(bytes, "SIGNATURE", MAX_SIGNATURE_BYTES).map_err(unavailable)?;
         }
-        if bytes.len() as u64 != signature.size || !format!("{:x}", Sha256::digest(bytes)).eq_ignore_ascii_case(&signature.sha256) {
+        if bytes.len() as u64 != signature.size || !sciencecraft_launcher_core::sha256_hex(bytes).eq_ignore_ascii_case(&signature.sha256) {
             return Err(unavailable("The Nightly detached signature does not match its published size and checksum."));
         }
         crate::nightly_profile::validate_paths(paths).map_err(unavailable)?;

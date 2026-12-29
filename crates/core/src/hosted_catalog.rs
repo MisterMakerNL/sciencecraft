@@ -10,7 +10,6 @@ use std::sync::{OnceLock, PoisonError, RwLock};
 use base64::{Engine, engine::general_purpose::STANDARD};
 use ed25519_dalek::{Signature, VerifyingKey, pkcs8::DecodePublicKey};
 use serde::Deserialize;
-use sha2::{Digest, Sha256};
 
 use crate::catalog::{ARTCRAFT_TEAM_ID, AppKind, CraftApp, SUITE};
 use crate::details::{AppDetails, Feature, Shot};
@@ -343,7 +342,7 @@ pub fn nightly_icon(id: &str) -> Option<&'static [u8]> {
 
 /// Bound decoded allocation before handing an authenticated PNG to an image loader.
 pub fn valid_icon(bytes: &[u8], digest: &str) -> bool {
-    png_fits(bytes) && format!("{:x}", Sha256::digest(bytes)) == digest
+    png_fits(bytes) && crate::sha256_hex(bytes) == digest
 }
 
 /// Whether `bytes` are a PNG of a size an icon may have, by its header.
@@ -610,13 +609,13 @@ mod tests {
     #[test]
     fn icon_hashes_and_decode_dimensions_are_checked() {
         let bytes = crate::catalog::app_icon_png("photoncraft").unwrap();
-        let digest = format!("{:x}", Sha256::digest(bytes));
+        let digest = crate::sha256_hex(bytes);
         assert!(valid_icon(bytes, &digest));
         assert!(!valid_icon(bytes, &"0".repeat(64)));
         assert!(!valid_icon(&bytes[..20], &digest));
         let mut huge = bytes.to_vec();
         huge[16..20].copy_from_slice(&u32::MAX.to_be_bytes());
-        assert!(!valid_icon(&huge, &format!("{:x}", Sha256::digest(&huge))));
+        assert!(!valid_icon(&huge, &crate::sha256_hex(&huge)));
     }
     #[test]
     fn runtime_snapshot_adds_apps_details_icons_and_retains_omitted_bundled_apps() {
@@ -629,7 +628,7 @@ mod tests {
             shots: vec![],
         });
         let icon = crate::catalog::app_icon_png("photoncraft").unwrap().to_vec();
-        let nightly_digest = format!("{:x}", Sha256::digest(&icon));
+        let nightly_digest = crate::sha256_hex(&icon);
         let expected_url = format!("{NIGHTLY_ICON_BASE_URL}/examplecraft-{nightly_digest}.png");
         record.nightly_icon_url = Some(expected_url.clone());
         record.nightly_icon_sha256 = Some(nightly_digest.clone());

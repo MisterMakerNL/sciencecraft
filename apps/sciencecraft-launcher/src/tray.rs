@@ -93,7 +93,7 @@ impl Tray {
             let tx = tx.clone();
             let wake = wake.clone();
             let ids = (show_id.clone(), check_id.clone(), quit_id.clone(), discord_id);
-            MenuEvent::set_event_handler(Some(move |e: MenuEvent| {
+            let handler = move |e: MenuEvent| {
                 let action = if e.id == ids.0 {
                     TrayAction::Show
                 } else if e.id == ids.1 {
@@ -114,7 +114,11 @@ impl Tray {
                 }
                 let _ = tx.send(action);
                 wake();
-            }));
+            };
+            // tray-icon 0.29 takes a shared handler; the 0.26 that Linux and the BSDs use takes the closure.
+            #[cfg(any(target_os = "macos", target_os = "windows"))]
+            let handler = std::sync::Arc::new(handler);
+            MenuEvent::set_event_handler(Some(handler));
         }
         TrayIconEvent::set_event_handler(Some(move |e: TrayIconEvent| {
             if let TrayIconEvent::Click { button: MouseButton::Left, button_state: MouseButtonState::Up, .. } = e {

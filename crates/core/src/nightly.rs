@@ -7,7 +7,6 @@
 use std::collections::BTreeSet;
 
 use serde::Deserialize;
-use sha2::{Digest, Sha256};
 
 use crate::catalog::{AppKind, CraftApp};
 use crate::release::{self, Release};
@@ -99,7 +98,7 @@ pub fn parse(body: &[u8], app: &CraftApp, release: &Release) -> Result<Descripto
         return Err("the nightly descriptor's published size does not match".into());
     }
     let expected = manifest.sha256.as_deref().filter(|s| hex(s, 64)).ok_or("the nightly descriptor has no published SHA-256")?;
-    if !expected.eq_ignore_ascii_case(&format!("{:x}", Sha256::digest(body))) {
+    if !expected.eq_ignore_ascii_case(&crate::sha256_hex(body)) {
         return Err("the nightly descriptor does not match its published SHA-256".into());
     }
     if !exact_asset_url(app.repo, &release.tag, MANIFEST_NAME, &manifest.url) {
@@ -263,7 +262,7 @@ mod tests {
             name: MANIFEST_NAME.into(),
             size: body.len() as u64,
             url: format!("https://github.com/storytold/photoncraft/releases/download/{}/NIGHTLY.json", release.tag),
-            sha256: Some(format!("{:x}", Sha256::digest(&body))),
+            sha256: Some(crate::sha256_hex(&body)),
         });
         body
     }

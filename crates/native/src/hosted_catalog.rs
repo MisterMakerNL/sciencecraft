@@ -121,10 +121,7 @@ mod tests {
         let dir = tempfile::tempdir().unwrap();
         let cache = dir.path().join("launcher-catalog.json");
         let png = sciencecraft_launcher_core::catalog::app_icon_png("photoncraft").unwrap();
-        let digest = {
-            use sha2::{Digest, Sha256};
-            format!("{:x}", Sha256::digest(png))
-        };
+        let digest = sciencecraft_launcher_core::sha256_hex(png);
         let saved = cache.with_file_name(format!("catalog-nightly-icon-{digest}.png"));
         std::fs::write(&saved, png).unwrap();
 

@@ -2,7 +2,6 @@
 // release file checked against the configured production signer. No test key is reachable
 // through a runtime trust override.
 use sciencecraft_launcher_core::nightly::InstallChannel;
-use sha2::{Digest, Sha256};
 
 struct DisposableKey {
     home: tempfile::TempDir,
@@ -77,7 +76,7 @@ fn signed_archive(root: &Path, signer: &DisposableKey, old: bool, content: &[u8]
         name: "synthetic.tar.gz.asc".into(),
         url: "unused exact synthetic fixture".into(),
         size: bytes.len() as u64,
-        sha256: format!("{:x}", Sha256::digest(&bytes)),
+        sha256: sciencecraft_launcher_core::sha256_hex(&bytes),
     };
     (asset, signature, bytes, file)
 }
@@ -143,19 +142,19 @@ fn signed_archive_test_key_passes_exact_bytes_and_bad_missing_wrong_key_tool_fai
             3 => candidate = b"not an armored signature".to_vec(),
             4 => {
                 candidate[80] ^= 1;
-                declared.sha256 = format!("{:x}", Sha256::digest(&candidate));
+                declared.sha256 = sciencecraft_launcher_core::sha256_hex(&candidate);
             }
             5 => declared.size += 1,
             6 => declared.sha256 = "0".repeat(64),
             8 => {
                 candidate.extend_from_slice(&bytes);
                 declared.size = candidate.len() as u64;
-                declared.sha256 = format!("{:x}", Sha256::digest(&candidate));
+                declared.sha256 = sciencecraft_launcher_core::sha256_hex(&candidate);
             }
             9 => {
                 candidate = vec![b'x'; MAX_SIGNATURE_BYTES + 1];
                 declared.size = candidate.len() as u64;
-                declared.sha256 = format!("{:x}", Sha256::digest(&candidate));
+                declared.sha256 = sciencecraft_launcher_core::sha256_hex(&candidate);
             }
             _ => {}
         }
@@ -309,7 +308,7 @@ fn release_fixture(root: &Path, name: &str, content: &[u8]) -> (Asset, Download,
         name: format!("{name}.asc"),
         url: "unused exact release fixture".into(),
         size: RELEASE_SIGNATURE.len() as u64,
-        sha256: format!("{:x}", Sha256::digest(RELEASE_SIGNATURE)),
+        sha256: sciencecraft_launcher_core::sha256_hex(RELEASE_SIGNATURE),
     };
     (asset, signature, file)
 }
@@ -383,7 +382,7 @@ fn snapshot_names_preserve_real_linux_package_extensions_and_binary_arch_sig_ver
         name: "photoncraft-1.0.0-nightly-linux-x86_64-nightly.pkg.tar.zst.sig".into(),
         url: "unused".into(),
         size: sig_bytes.len() as u64,
-        sha256: format!("{:x}", Sha256::digest(&sig_bytes)),
+        sha256: sciencecraft_launcher_core::sha256_hex(&sig_bytes),
     };
     let verified = prepare_with(&pkg_file, &asset, &signature, &sig_bytes, &paths, &trusted, GPG).unwrap();
     assert_eq!(verified.file.file_name().and_then(|n| n.to_str()), Some("package.pkg.tar.zst"));

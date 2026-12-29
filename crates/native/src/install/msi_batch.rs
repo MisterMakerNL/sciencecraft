@@ -52,8 +52,6 @@ pub(super) struct Held {
 pub(super) fn hold(msi: &Path, sha256: &str) -> Result<Held, String> {
     use std::os::windows::fs::OpenOptionsExt;
 
-    use sha2::{Digest, Sha256};
-
     /// Others may read the file, but not write, rename or delete it.
     const FILE_SHARE_READ: u32 = 0x1;
     /// Opens a link itself instead of the file it points at.
@@ -67,9 +65,7 @@ pub(super) fn hold(msi: &Path, sha256: &str) -> Result<Held, String> {
     if file.metadata().map_err(|e| format!("couldn't read {} ({e})", msi.display()))?.file_type().is_symlink() {
         return Err(format!("{} is a link, so it wasn't installed.", msi.display()));
     }
-    let mut hasher = Sha256::new();
-    std::io::copy(&mut file, &mut hasher).map_err(|e| format!("couldn't read {} ({e})", msi.display()))?;
-    let digest: String = hasher.finalize().iter().map(|byte| format!("{byte:02x}")).collect();
+    let digest = crate::http::sha256_reader(&mut file).map_err(|e| format!("couldn't read {} ({e})", msi.display()))?;
     if !digest.eq_ignore_ascii_case(sha256.trim()) {
         return Err(format!("{} changed after it was checked, so it wasn't installed. Try again.", msi.display()));
     }

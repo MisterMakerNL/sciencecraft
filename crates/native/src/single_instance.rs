@@ -270,7 +270,7 @@ fn compute_proof(role: &str, token: &str, client_nonce: &str, server_nonce: &str
     hasher.update(b":");
     hasher.update(server_nonce.as_bytes());
     let hash = hasher.finalize();
-    format!("{hash:x}")
+    crate::http::hex(&hash)
 }
 
 fn constant_time_eq(a: &str, b: &str) -> bool {

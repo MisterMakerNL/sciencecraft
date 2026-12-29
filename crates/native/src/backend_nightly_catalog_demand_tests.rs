@@ -364,7 +364,6 @@ repo = "storytold/photoncraft"
 
 #[cfg(target_os = "linux")]
 fn multi_format_selection(backend: &NativeBackend) -> (String, Vec<u8>) {
-    use sha2::{Digest, Sha256};
     let (url, body, mut release) = selection(backend, 20);
     let mut descriptor: serde_json::Value = serde_json::from_slice(&body).unwrap();
     let tar = descriptor["artifacts"].as_array().unwrap().iter().find(|artifact| artifact["target"]["os"] == "linux").unwrap().clone();
@@ -388,7 +387,7 @@ fn multi_format_selection(backend: &NativeBackend) -> (String, Vec<u8>) {
     let body = serde_json::to_vec(&descriptor).unwrap();
     let metadata = release.assets.iter_mut().find(|asset| asset.name == "NIGHTLY.json").unwrap();
     metadata.size = body.len() as u64;
-    metadata.sha256 = Some(format!("{:x}", Sha256::digest(&body)));
+    metadata.sha256 = Some(sciencecraft_launcher_core::sha256_hex(&body));
     *backend.shared.system.lock().unwrap() =
         Some((Instant::now(), install::SystemKinds { available: vec![PackageKind::Flatpak, PackageKind::AppImage], can_pacman: false }));
     finish_nightly_result(
