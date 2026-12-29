@@ -766,7 +766,6 @@ mod tests {
         use super::*;
         use sciencecraft_launcher_core::Arch;
         use serde_json::json;
-        use sha2::{Digest, Sha256};
 
         let app = CraftApp::by_id("photoncraft").unwrap();
         let platform = Platform { os: Os::Linux, arch: Arch::X64 };
@@ -813,7 +812,7 @@ mod tests {
             name: "NIGHTLY.json".into(),
             url: format!("{prefix}NIGHTLY.json"),
             size: body.len() as u64,
-            sha256: Some(format!("{:x}", Sha256::digest(&body))),
+            sha256: Some(sciencecraft_launcher_core::sha256_hex(&body)),
         });
         let release = Release { tag: tag.into(), version: Some(ver), prerelease: true, published_at: Some(1795190400), assets, ..Default::default() };
         let verified = verified_descriptor(app, release, &body, platform).unwrap().unwrap();

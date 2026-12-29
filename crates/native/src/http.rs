@@ -1003,9 +1003,25 @@ pub fn hex(bytes: &[u8]) -> String {
 /// SHA-256 of a file on disk.
 pub fn sha256_file(path: &Path) -> Result<String, String> {
     let mut file = std::fs::File::open(path).map_err(|e| format!("couldn't read {} ({e})", path.display()))?;
-    let mut hasher = Sha256::new();
-    std::io::copy(&mut file, &mut hasher).map_err(|e| format!("couldn't read {} ({e})", path.display()))?;
-    Ok(hex(&hasher.finalize()))
+    sha256_reader(&mut file).map_err(|e| format!("couldn't read {} ({e})", path.display()))
+}
+
+/// SHA-256 of everything left to read in `source`.
+pub fn sha256_reader(source: &mut impl std::io::Read) -> std::io::Result<String> {
+    /// Feeds what is written to it to the hash.
+    struct Hashing(Sha256);
+    impl std::io::Write for Hashing {
+        fn write(&mut self, bytes: &[u8]) -> std::io::Result<usize> {
+            self.0.update(bytes);
+            Ok(bytes.len())
+        }
+        fn flush(&mut self) -> std::io::Result<()> {
+            Ok(())
+        }
+    }
+    let mut hashing = Hashing(Sha256::new());
+    std::io::copy(source, &mut hashing)?;
+    Ok(hex(&hashing.0.finalize()))
 }
 
 /// Whether a 403 or 429 from GitHub's API means "slow down", and until when (Unix seconds, when

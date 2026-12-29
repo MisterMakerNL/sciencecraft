@@ -117,8 +117,7 @@ impl Paths {
     /// Where the Extensions thumbnail fetched from `url` is kept. The name is the address's
     /// SHA-256, so nothing a catalog sends becomes part of a path.
     pub fn extension_thumbnail(&self, url: &str) -> PathBuf {
-        use sha2::{Digest, Sha256};
-        self.cache.join("extension-thumbs").join(format!("{:x}", Sha256::digest(url.as_bytes())))
+        self.cache.join("extension-thumbs").join(sciencecraft_launcher_core::sha256_hex(url.as_bytes()))
     }
 
     /// Nightly-only bounded scheduling/result metadata, never release or descriptor bodies.
