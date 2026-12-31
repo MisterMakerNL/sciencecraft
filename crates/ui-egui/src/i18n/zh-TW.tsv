@@ -280,6 +280,7 @@ mitcad	Parametric 3D CAD with wide file import	支援多種檔案匯入的參數
 inventcraft	Parametric parts and assemblies	參數化零件與組合件
 ingetrazo	3D modelling for architecture and engineering	適用於建築與工程的 3D 建模
 bimcraft	Building models, drawings and schedules	建築模型、圖面與明細表
+constructcraft	Architecture, structure and building services in one model	在同一模型中設計建築、結構與機電設備
 rustgis	Maps and geographic data analysis	地圖與地理資料分析
 opencadstudio	2D and 3D drafting with DWG and DXF	支援 DWG 與 DXF 的 2D 與 3D 繪圖
 kicad	Schematics and circuit board layout	電路圖與電路板佈局

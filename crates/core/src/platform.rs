@@ -1289,6 +1289,45 @@ mod tests {
         assert_eq!(pick("astrot", &astrot, Os::MacOs, Arch::Arm64), None);
     }
 
+    /// ConstructCraft v0.18.1's release files. Its .msi is for all users, so the portable build is taken,
+    /// and the copies without a version are passed over.
+    #[test]
+    fn constructcrafts_builds_are_picked() {
+        let app = crate::CraftApp::by_id("constructcraft").unwrap();
+        let files = release(&[
+            "constructcraft-aarch64-apple-darwin.dmg",
+            "constructcraft-aarch64.AppImage",
+            "constructcraft-v0.18.1-aarch64-apple-darwin.dmg",
+            "constructcraft-v0.18.1-aarch64-apple-darwin.tar.gz",
+            "constructcraft-v0.18.1-aarch64-unknown-linux-gnu.tar.gz",
+            "constructcraft-v0.18.1-aarch64.AppImage",
+            "constructcraft-v0.18.1-x86_64-apple-darwin.dmg",
+            "constructcraft-v0.18.1-x86_64-apple-darwin.tar.gz",
+            "constructcraft-v0.18.1-x86_64-pc-windows-msvc.zip",
+            "constructcraft-v0.18.1-x86_64-unknown-linux-gnu.tar.gz",
+            "constructcraft-v0.18.1-x86_64.AppImage",
+            "constructcraft-v0.18.1-x86_64.msi",
+            "constructcraft-v0.18.1-x86_64.msixupload",
+            "constructcraft-x86_64-apple-darwin.dmg",
+            "constructcraft-x86_64.AppImage",
+            "constructcraft-x86_64.msi",
+            "constructcraft_0.18.1_amd64.deb",
+            "constructcraft_0.18.1_arm64.deb",
+            "constructcraft_amd64.deb",
+            "constructcraft_arm64.deb",
+            "SHA256SUMS.txt",
+        ]);
+        let pick = |os, arch| {
+            let platform = Platform { os, arch };
+            let kinds: Vec<PackageKind> = platform.default_kinds().iter().copied().filter(|k| app.installs(*k)).collect();
+            pick_asset(&files, &app.stems().collect::<Vec<_>>(), platform, &kinds).map(|(asset, kind)| (asset.name.as_str(), kind))
+        };
+        let zip = Some(("constructcraft-v0.18.1-x86_64-pc-windows-msvc.zip", PackageKind::PortableZip));
+        assert_eq!(pick(Os::Windows, Arch::X64), zip);
+        assert_eq!(pick(Os::Linux, Arch::X64), Some(("constructcraft-v0.18.1-x86_64.AppImage", PackageKind::AppImage)));
+        assert_eq!(pick(Os::Linux, Arch::Arm64), Some(("constructcraft-v0.18.1-aarch64.AppImage", PackageKind::AppImage)));
+    }
+
     /// RustGIS publishes its command line tool, agent bundles, Python wheels and phone apps beside the app.
     #[test]
     fn only_rustgis_itself_is_picked_from_its_mixed_release() {

@@ -72,6 +72,7 @@ Every app is reviewed before it is added. Each is made by its own publisher, und
 | [InventCraft](https://github.com/Artis-98/inventcraft) | Parametric parts and assemblies | Artis-98 | Installer (.exe) |
 | [IngeTrazo](https://github.com/ingelibre/ingetrazo) | 3D modelling for architecture and engineering | IngeLibre | Installer (.exe) |
 | [BIMCraft](https://github.com/IPedrax/BIMCraft) | Building models, drawings and schedules | IPedrax | Installer (.msi) |
+| [ConstructCraft](https://github.com/francisreboucas/constructcraft) | Architecture, structure and building services in one model (early version) | Francis Rebouças | Portable (.zip) |
 | [OpenECraft](https://github.com/nilres/OpenECraft) | Electrical schematics and control panels | OpenECraft contributors | Installer (.exe) |
 | [KiCad](https://github.com/KiCad/kicad-source-mirror) | Schematics and circuit board layout | KiCad | Installer (.exe), for your account only |
 | [LabCraft](https://github.com/corail-labs/labcraft) | Graphical programming for lab instruments (early version) | LabCraft contributors | Portable (.zip) |
@@ -101,7 +102,7 @@ ScienceCraft has four pages: **Science apps** (the table above), **Office apps**
 apps** and **Tools** (smaller utilities). Science apps are grouped in tabs: Mechanical engineering
 (SolidCraft, Mitcad, InventCraft, Meshroom), Simulation (FieldCraft, DWSIM),
 Manufacturing (CamCraft, FreazyKam, OrcaSlicer, PrusaSlicer, Mitcad),
-Electrical engineering (PCBCraft, OpenECraft, KiCad, KoperCAD), Architecture (IngeTrazo, BIMCraft),
+Electrical engineering (PCBCraft, OpenECraft, KiCad, KoperCAD), Architecture (IngeTrazo, BIMCraft, ConstructCraft),
 Maps and GIS (RustGIS), Chemistry (Avogadro, DWSIM), Biology (Avogadro, OpenRadView, FigMOL, FigDock, SeqClone, AssayLink), Space (AstroT, Ferrosky), Visualization
 (Blender, Meshroom, OpenRadView, Variance) and General (CADCraft, OpenCADStudio, LabCraft, Variance). An app can be in more than one group.
 
@@ -166,7 +167,7 @@ portable build isn't installed. Apps already installed keep their format.
 
 | | Portable builds |
 |---|---|
-| Windows | `.zip`, `.tar.xz` or a single `.exe`: SolidCraft, FieldCraft, PCBCraft, OpenECraft, CamCraft, OrcaSlicer, PrusaSlicer, Mitcad, IngeTrazo, BIMCraft, RustGIS, InventCraft, OpenCADStudio, DWSIM, LabCraft, Variance, AstroT, Meshroom and OpenRadView |
+| Windows | `.zip`, `.tar.xz` or a single `.exe`: SolidCraft, FieldCraft, PCBCraft, OpenECraft, CamCraft, OrcaSlicer, PrusaSlicer, Mitcad, IngeTrazo, BIMCraft, ConstructCraft, RustGIS, InventCraft, OpenCADStudio, DWSIM, LabCraft, Variance, AstroT, Meshroom and OpenRadView |
 | Linux | AppImages, from every app that publishes one |
 | macOS, FreeBSD | not yet: the switch is hidden there |
 

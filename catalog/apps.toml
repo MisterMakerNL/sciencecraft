@@ -462,6 +462,40 @@ title = "IFC in and out"
 text = "Exchange models with other building software in the open IFC format."
 
 [[apps]]
+id = "constructcraft"
+name = "ConstructCraft"
+tagline = "Architecture, structure and building services in one model"
+color = [84, 82, 214]
+ink_light = [58, 56, 168]
+ink_dark = [172, 170, 250]
+repo = "francisreboucas/constructcraft"
+kind = "community"
+publisher = "Francis Rebouças"
+site = "https://constructcraft.net"
+bundle = "io.github.francisreboucas.constructcad"
+msi_publisher = "ConstructCraft"
+desktop_categories = ["Graphics", "Engineering"]
+startup_wm_class = "constructcraft"
+portable_only = true
+remote_icon_url = "https://raw.githubusercontent.com/francisreboucas/constructcraft/be32616f99ffc28aade0bc05667029f62cfa3563/assets/icons/app-icon-256.png"
+remote_icon_sha256 = "1d014b63e2d7ddb814483672cfcce4459f5756e268f9a891d7e8d572a8700c68"
+groups = ["architecture"]
+
+[apps.details]
+headline = "Architecture, structure and building services in one model."
+about = "Open-source building information modelling by Francis Rebouças, written in Rust. Plans, sections, 3D views, schedules and sheets all come from one model and follow every change. It is an early version that is developed quickly. Scripts and AI agents can drive it too."
+platforms = "macOS, Windows, Linux"
+[[apps.details.features]]
+title = "The whole building"
+text = "Walls, roofs and stairs, reinforced concrete and steel, plumbing and electrical circuits."
+[[apps.details.features]]
+title = "Drawings and schedules"
+text = "Plans, sections, sheets and quantities stay up to date with the model."
+[[apps.details.features]]
+title = "IFC, DWG and DXF"
+text = "Opens and exports IFC models, and places DWG and DXF drawings to trace over."
+
+[[apps]]
 id = "opencadstudio"
 name = "OpenCADStudio"
 tagline = "2D and 3D drafting with DWG and DXF"
