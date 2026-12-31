@@ -13,6 +13,9 @@ pub enum InstallSource {
     MacApp,
     /// A Windows Installer (MSI) install.
     Msi,
+    /// A copy the app's own `setup.exe` (Inno Setup or NSIS) made outside the launcher, found in
+    /// Windows' list of installed apps. One the launcher ran itself is [`Self::Launcher`].
+    SetupExe,
     /// A Debian package.
     Deb,
     /// An RPM package.
@@ -36,6 +39,7 @@ impl InstallSource {
             Self::Launcher => "ScienceCraft",
             Self::MacApp => "Applications folder",
             Self::Msi => "Windows Installer",
+            Self::SetupExe => "Installer (.exe)",
             Self::Deb => "Debian package",
             Self::Rpm => "RPM package",
             Self::Pacman => "Arch package",
@@ -49,7 +53,7 @@ impl InstallSource {
     /// Whether the launcher may replace or remove this copy itself. Packages owned by a system
     /// package manager (deb, rpm, Flatpak) are updated through that manager instead.
     pub fn launcher_can_update(self) -> bool {
-        matches!(self, Self::Launcher | Self::MacApp | Self::Msi | Self::AppImage | Self::FreeBsdPkg)
+        matches!(self, Self::Launcher | Self::MacApp | Self::Msi | Self::SetupExe | Self::AppImage | Self::FreeBsdPkg)
     }
 }
 

@@ -57,6 +57,7 @@ fn fresh_kinds(app: &CraftApp, os: Os, preferred: &[PackageKind]) -> Vec<Package
 fn installed_kind(os: Os, source: InstallSource) -> Option<PackageKind> {
     match (os, source) {
         (Os::Windows, InstallSource::Msi) => Some(PackageKind::Msi),
+        (Os::Windows, InstallSource::SetupExe) => Some(PackageKind::SetupExe),
         (Os::Windows, InstallSource::Launcher) => Some(PackageKind::PortableZip),
         (Os::MacOs, InstallSource::MacApp | InstallSource::Launcher) => Some(PackageKind::Dmg),
         (Os::FreeBsd, InstallSource::FreeBsdPkg) => Some(PackageKind::FreeBsdPkg),
@@ -170,6 +171,8 @@ mod tests {
         assert_eq!(kinds(Os::Windows, Some(InstallSource::Launcher), &[Msi]), [PortableZip]);
         // An MSI install updates as an MSI, even with the portable ZIP preferred.
         assert_eq!(kinds(Os::Windows, Some(InstallSource::Msi), &[PortableZip]), [Msi]);
+        // So does a copy the app's own setup.exe made.
+        assert_eq!(kinds(Os::Windows, Some(InstallSource::SetupExe), &[PortableZip, Msi]), [PackageKind::SetupExe]);
         // Nothing installed: the preference, then the rest.
         assert_eq!(kinds(Os::Windows, None, &[PortableZip]), [PortableZip, Msi, PackageKind::SetupExe]);
         assert_eq!(kinds(Os::MacOs, Some(InstallSource::MacApp), &[]), [Dmg]);

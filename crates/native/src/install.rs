@@ -551,7 +551,8 @@ fn install_at_with_profile(
         // Windows' list of installed apps, and the record points at its program.
         #[cfg(windows)]
         PackageKind::SetupExe => {
-            crate::setup_exe::install(app, &file, &version).map(|program| Some(record(&version, kind, program, Vec::new(), false)))
+            let replaced = existing.map(|installed| Path::new(&installed.location));
+            crate::setup_exe::install(app, &file, &version, replaced).map(|program| Some(record(&version, kind, program, Vec::new(), false)))
         }
         other => Err(format!("{} isn't supported on this system", other.label())),
     };
@@ -879,11 +880,17 @@ pub(crate) fn choose_kinds_with(
     if available.contains(&PackageKind::FreeBsdPkg) {
         return available.to_vec();
     }
+    // Only its own kind of installer replaces a setup.exe copy: any other format would leave it there
+    // and add a second copy beside it.
+    if existing.is_some_and(|i| i.source == InstallSource::SetupExe) {
+        return available.iter().copied().filter(|k| *k == PackageKind::SetupExe).collect();
+    }
     if let Some(inst) = existing {
         let kind = match inst.source {
             InstallSource::Launcher => record.map(|r| r.kind),
             InstallSource::MacApp => Some(PackageKind::Dmg),
             InstallSource::Msi => Some(PackageKind::Msi),
+            InstallSource::SetupExe => Some(PackageKind::SetupExe),
             InstallSource::FreeBsdPkg => Some(PackageKind::FreeBsdPkg),
             InstallSource::Deb => Some(PackageKind::Deb),
             InstallSource::Rpm => Some(PackageKind::Rpm),
@@ -1086,6 +1093,10 @@ fn managed_elsewhere_with(app: &CraftApp, installed: &Installed, uninstall: bool
             let scope = crate::packages::flatpak_scope(installed.installation.as_deref());
             Some(format!("{} was installed from a Flatpak repository. Update it with flatpak update {scope} {pkg}", app.name))
         }
+        // The launcher never runs this app's installer (`portable_only`), so it can't update the copy one made.
+        InstallSource::SetupExe if !uninstall && !app.installs(PackageKind::SetupExe) => {
+            Some(format!("{} was installed with its own installer. Update it with a new installer from its website.", app.name))
+        }
         InstallSource::Binary => Some(format!("{} was installed outside the launcher. Update or remove it the way it was installed.", app.name)),
         _ => None,
     }
@@ -1149,7 +1160,12 @@ pub fn uninstall(
     }
     if matches!(
         installed.source,
-        InstallSource::MacApp | InstallSource::Msi | InstallSource::AppImage | InstallSource::Launcher | InstallSource::FreeBsdPkg
+        InstallSource::MacApp
+            | InstallSource::Msi
+            | InstallSource::SetupExe
+            | InstallSource::AppImage
+            | InstallSource::Launcher
+            | InstallSource::FreeBsdPkg
     ) && process::is_running(&path)
     {
         return Err(crate::process::still_running(app));
@@ -1161,6 +1177,8 @@ pub fn uninstall(
         InstallSource::Launcher if record.is_some_and(|r| r.kind == PackageKind::PortableZip) => {
             crate::portable::remove(app, record.ok_or("the launcher has no record of these files")?)
         }
+        #[cfg(windows)]
+        InstallSource::SetupExe => crate::setup_exe::uninstall(app, &path),
         #[cfg(windows)]
         InstallSource::Msi => windows::uninstall_msi(app, stop, phase),
         #[cfg(target_os = "macos")]
@@ -4971,6 +4989,33 @@ mod tests {
         #[cfg(target_os = "linux")]
         assert_eq!(choose_kinds(app, Some(&inst(InstallSource::AppImage)), None, &[]), [PackageKind::AppImage]);
         let _ = inst;
+    }
+
+    /// A copy its own setup.exe made is updated only by a setup.exe: a portable build or an MSI would
+    /// be a second copy. An app whose installer the launcher never runs is left to that installer.
+    #[test]
+    fn a_setup_exe_copy_is_updated_only_by_a_setup_exe() {
+        let copy = |app: &CraftApp| Installed {
+            version: None,
+            source: InstallSource::SetupExe,
+            location: format!("C:/Apps/{0}/{0}.exe", app.id),
+            package: None,
+            externally_managed: false,
+            origin: None,
+            installation: None,
+        };
+        let windows = [PackageKind::Msi, PackageKind::SetupExe, PackageKind::PortableZip];
+        let mitcad = CraftApp::by_id("mitcad").unwrap();
+        let kinds =
+            |app: &CraftApp, available: &[PackageKind]| choose_kinds_with(app, Some(&copy(app)), None, &[PackageKind::PortableZip], available, false);
+        assert_eq!(kinds(mitcad, &windows), [PackageKind::SetupExe]);
+        assert!(kinds(mitcad, &[PackageKind::Msi, PackageKind::PortableZip]).is_empty());
+        assert!(!is_managed_elsewhere(mitcad, &copy(mitcad)));
+
+        let orca = CraftApp::by_id("orcaslicer").unwrap();
+        assert!(kinds(orca, &windows).is_empty());
+        assert!(is_managed_elsewhere(orca, &copy(orca)));
+        assert_eq!(managed_elsewhere(orca, &copy(orca), true), None, "it can still be removed");
     }
 
     #[test]
