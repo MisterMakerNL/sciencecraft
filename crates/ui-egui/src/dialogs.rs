@@ -292,7 +292,7 @@ impl LauncherUi {
         Self::title(ui, crate::icons::app(id), &fmt(tl!("Uninstall {name}?"), &[("name", entry.app.name)]), "");
         let how = match entry.installed.as_ref().map(|i| i.source) {
             Some(sciencecraft_launcher_core::InstallSource::MacApp) => tl!("The app will be moved to the Trash. Your documents and settings stay."),
-            Some(sciencecraft_launcher_core::InstallSource::Msi) => {
+            Some(sciencecraft_launcher_core::InstallSource::Msi | sciencecraft_launcher_core::InstallSource::SetupExe) => {
                 tl!("Windows will remove it like any installed program. Your documents and settings stay.")
             }
             Some(

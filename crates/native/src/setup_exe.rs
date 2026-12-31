@@ -45,9 +45,13 @@ pub fn framework(file: &Path) -> Result<Framework, String> {
 }
 
 /// The switches that install without questions, for this account only when the app's installer
-/// offers that choice ([`CraftApp::per_user_setup`]).
-pub fn install_args(framework: Framework, per_user: bool) -> &'static [&'static str] {
+/// offers that choice ([`CraftApp::per_user_setup`]). `all_users`: the copy it updates is installed
+/// for all users. An NSIS installer that offers both would, run silently and not told, put a second
+/// copy in the account's own folder; one that doesn't ignores the switch. Inno Setup keeps the
+/// earlier copy's choice by itself.
+pub fn install_args(framework: Framework, per_user: bool, all_users: bool) -> &'static [&'static str] {
     match framework {
+        Framework::Nsis if all_users => &["/S", "/AllUsers"],
         Framework::Nsis if per_user => &["/S", "/currentuser"],
         Framework::Inno => &["/VERYSILENT", "/SUPPRESSMSGBOXES", "/NORESTART", "/SP-"],
         Framework::Nsis => &["/S"],
@@ -72,6 +76,28 @@ pub fn names_app(display: &str, app: &CraftApp) -> bool {
     })
 }
 
+/// Whether an installed-apps entry named `display` is a copy of `app` itself, for one the launcher
+/// didn't install: one of its names alone, or with a version or a note in brackets ("MitCad 0.99.0",
+/// "InventCraft version 0.6.4", "OrcaSlicer (x64)"), not another product that starts with it
+/// ("KiCad Library Tools").
+fn names_copy(display: &str, app: &CraftApp) -> bool {
+    let display = display.trim();
+    app.names().any(|name| {
+        let Some((start, rest)) = display.split_at_checked(name.len()) else { return false };
+        let after = rest.trim_start().to_ascii_lowercase();
+        let version = after.strip_prefix("version").map_or(after.as_str(), str::trim_start);
+        let version = version.strip_prefix('v').unwrap_or(version);
+        start.eq_ignore_ascii_case(name)
+            && (after.is_empty()
+                || (rest.starts_with(char::is_whitespace) && (after.starts_with('(') || version.starts_with(|c: char| c.is_ascii_digit()))))
+    })
+}
+
+/// The names the program of `app` may have, without `.exe`.
+fn program_names(app: &CraftApp) -> impl Iterator<Item = &'static str> + '_ {
+    app.exe_stems().chain(std::iter::once(app.name))
+}
+
 /// An uninstall command line split into its program (quoted, or up to `.exe`) and arguments.
 pub fn split_command(command: &str) -> Option<(PathBuf, Vec<String>)> {
     let command = command.trim();
@@ -90,7 +116,7 @@ pub fn split_command(command: &str) -> Option<(PathBuf, Vec<String>)> {
 /// that folder's `bin`), else the program its icon names when that is the app's or lies in the
 /// install folder itself: Tauri's installers name the app's own program there, under any name.
 pub fn program_in(app: &CraftApp, location: Option<&str>, icon: Option<&str>) -> Option<PathBuf> {
-    let names: Vec<String> = app.stems().map(str::to_owned).chain(std::iter::once(app.name.to_owned())).collect();
+    let names: Vec<&str> = program_names(app).collect();
     if let Some(dir) = location.map(|l| l.trim().trim_matches('"')).filter(|l| !l.is_empty()) {
         let dir = Path::new(dir);
         for folder in [dir.to_path_buf(), dir.join("bin")] {
@@ -118,6 +144,10 @@ pub fn program_in(app: &CraftApp, location: Option<&str>, icon: Option<&str>) ->
 /// What Windows' list of installed apps says about a copy a `setup.exe` installed.
 #[derive(Clone, Debug, PartialEq, Eq)]
 pub struct Entry {
+    /// Its name there (`DisplayName`).
+    pub display: String,
+    /// Whether it is in the machine's list: installed for all users.
+    pub all_users: bool,
     pub program: Option<PathBuf>,
     pub version: Option<String>,
     pub uninstall: Option<String>,
@@ -130,16 +160,46 @@ pub struct Entry {
 /// newest. Several versions of an app can be installed side by side (KiCad 9 and 10).
 #[cfg_attr(not(windows), allow(dead_code))]
 fn installed_entry(entries: Vec<Entry>, wanted: &str) -> Option<Entry> {
-    let of = |entry: &Entry| entry.version.as_deref().and_then(version::parse);
     let wanted = version::parse(wanted);
-    if let Some(exact) = entries.iter().find(|entry| wanted.is_some() && of(entry) == wanted) {
+    if let Some(exact) = entries.iter().find(|entry| wanted.is_some() && version_of(entry) == wanted) {
         return Some(exact.clone());
     }
+    newest(entries)
+}
+
+fn version_of(entry: &Entry) -> Option<version::Version> {
+    entry.version.as_deref().and_then(version::parse)
+}
+
+/// The entry with the highest version, the account's own before the machine's.
+fn newest(entries: Vec<Entry>) -> Option<Entry> {
     // `max_by` keeps the last of equals; the account's own entries come first, so go backwards.
-    entries.into_iter().rev().max_by(|a, b| match (of(a), of(b)) {
+    entries.into_iter().rev().max_by(|a, b| match (version_of(a), version_of(b)) {
         (Some(a), Some(b)) => version::compare(&a, &b),
         (a, b) => a.is_some().cmp(&b.is_some()),
     })
+}
+
+/// The copy of `app` among `entries` to show as installed when the launcher has no record of one: the
+/// newest whose name and program are both the app's. An entry whose program is gone is a leftover,
+/// not an installed app.
+#[cfg_attr(not(windows), allow(dead_code))]
+fn found_copy(app: &CraftApp, entries: Vec<Entry>) -> Option<Entry> {
+    // The person named an added app themselves, and nobody checked that name: only a recorded copy is its.
+    if app.user_added {
+        return None;
+    }
+    let own_program = |entry: &Entry| {
+        let stem = entry.program.as_ref().and_then(|p| p.file_stem()).and_then(|s| s.to_str());
+        stem.is_some_and(|stem| program_names(app).any(|name| name.eq_ignore_ascii_case(stem)))
+    };
+    newest(entries.into_iter().filter(|entry| names_copy(&entry.display, app) && own_program(entry)).collect())
+}
+
+/// Whether the copy whose program is `program` is installed for all users, as `entries` say.
+#[cfg_attr(not(windows), allow(dead_code))]
+fn is_for_all_users(entries: &[Entry], program: &Path) -> bool {
+    entries.iter().any(|e| e.all_users && e.program.as_ref().is_some_and(|p| p.as_os_str().eq_ignore_ascii_case(program.as_os_str())))
 }
 
 /// The entry to remove for the copy whose program is `program`. When none names that program, the
@@ -176,25 +236,53 @@ pub fn find_all(app: &CraftApp) -> Vec<Entry> {
             let location: Option<String> = key.get_value("InstallLocation").ok();
             let icon: Option<String> = key.get_value("DisplayIcon").ok();
             found.push(Entry {
+                all_users: hive == HKEY_LOCAL_MACHINE,
                 program: program_in(app, location.as_deref(), icon.as_deref()),
                 version: key.get_value("DisplayVersion").ok(),
                 uninstall: key.get_value("UninstallString").ok(),
                 quiet_uninstall: key.get_value("QuietUninstallString").ok(),
                 inno: name.ends_with("_is1"),
+                display,
             });
         }
     }
     found
 }
 
-/// Runs the installer of `version` at `file` silently and returns the program it installed.
+/// The copy of `app` its own `setup.exe` installed outside the launcher, from Windows' list of
+/// installed apps.
 #[cfg(windows)]
-pub fn install(app: &CraftApp, file: &Path, version: &str) -> Result<PathBuf, String> {
+pub fn detect(app: &CraftApp) -> Option<sciencecraft_launcher_core::Installed> {
+    let entry = found_copy(app, find_all(app))?;
+    let version = version_of(&entry);
+    let program = entry.program?;
+    Some(sciencecraft_launcher_core::Installed {
+        version: version.or_else(|| crate::detect::windows::executable_version(&program)),
+        source: sciencecraft_launcher_core::InstallSource::SetupExe,
+        location: program.display().to_string(),
+        package: None,
+        externally_managed: false,
+        origin: None,
+        installation: None,
+    })
+}
+
+/// Runs the installer of `version` at `file` silently and returns the program it installed.
+/// `replaced` is the program of the copy it updates, which stays for all users when it is now.
+#[cfg(windows)]
+pub fn install(app: &CraftApp, file: &Path, version: &str, replaced: Option<&Path>) -> Result<PathBuf, String> {
     let framework = framework(file)?;
+    let all_users = replaced.is_some_and(|program| is_for_all_users(&find_all(app), program));
     let status = std::process::Command::new(file)
-        .args(install_args(framework, app.per_user_setup))
+        .args(install_args(framework, app.per_user_setup, all_users))
         .status()
         .map_err(|e| format!("couldn't start {}'s installer ({e})", app.name))?;
+    if !status.success() && all_users {
+        return Err(format!(
+            "{}'s installer stopped without finishing the update. This copy is installed for all users, so updating it needs an administrator. You can also run the app's own installer from its website.",
+            app.name
+        ));
+    }
     if !status.success() {
         return Err(format!(
             "{}'s installer stopped without installing (exit code {}).",
@@ -251,6 +339,8 @@ mod tests {
     #[test]
     fn a_side_by_side_version_is_neither_opened_nor_removed() {
         let entry = |version: &str| Entry {
+            display: format!("KiCad {version}"),
+            all_users: false,
             program: Some(PathBuf::from(format!("KiCad/{version}/bin/kicad.exe"))),
             version: Some(version.into()),
             uninstall: None,
@@ -275,6 +365,63 @@ mod tests {
         assert!(names_app("inventcraft version 0.6.4", invent));
         assert!(!names_app("InventCraftHelper", invent));
         assert!(!names_app("Invent", invent));
+    }
+
+    fn listed(display: &str, program: &str, version: &str, all_users: bool) -> Entry {
+        Entry {
+            display: display.into(),
+            all_users,
+            program: Some(PathBuf::from(program)),
+            version: Some(version.into()),
+            uninstall: None,
+            quiet_uninstall: None,
+            inno: false,
+        }
+    }
+
+    /// The names and programs the apps' own installers register (issue #4: a Mitcad installed
+    /// from its website was not shown).
+    #[test]
+    fn a_copy_installed_outside_the_launcher_is_found() {
+        for (id, display, program) in [
+            ("mitcad", "MitCad 0.99.0", "Programs/Mitcad/bin/mitcad.exe"),
+            ("inventcraft", "InventCraft 0.6.4", "Programs/InventCraft/InventCraft.exe"),
+            ("ingetrazo", "IngeTrazo version 0.6.4", "IngeTrazo/IngeTrazo.exe"),
+            ("camcraft", "CamCraft 0.32.0", "Programs/CamCraft/camcraft-ui.exe"),
+            ("rustgis", "RustGIS", "Programs/RustGIS/rustgis.exe"),
+        ] {
+            let entry = listed(display, program, "0.6.4", false);
+            assert_eq!(found_copy(app(id), vec![entry.clone()]), Some(entry), "{id}");
+        }
+    }
+
+    #[test]
+    fn another_product_or_a_leftover_entry_is_not_the_app() {
+        let kicad = app("kicad");
+        let found = |display: &str, program: &str| found_copy(kicad, vec![listed(display, program, "1.0", false)]).is_some();
+        assert!(found("KiCad 10.0.9", "KiCad/10.0/bin/kicad.exe"));
+        assert!(found("KiCad (x64)", "KiCad/10.0/bin/kicad.exe"));
+        assert!(!found("KiCad Library Tools", "KiCad/10.0/bin/kicad.exe"));
+        assert!(!found("KiCad-Viewer 2", "KiCad/10.0/bin/kicad.exe"));
+        assert!(!found("KiCad 10.0.9", "Elsewhere/viewer.exe"));
+        let gone = Entry { program: None, ..listed("KiCad 10.0.9", "", "10.0.9", false) };
+        assert_eq!(found_copy(kicad, vec![gone]), None);
+        let added = CraftApp { user_added: true, ..*kicad };
+        assert_eq!(found_copy(&added, vec![listed("KiCad 10.0.9", "kicad.exe", "10.0.9", false)]), None);
+    }
+
+    #[test]
+    fn the_newest_copy_is_shown_and_an_update_keeps_who_it_is_for() {
+        let mine = listed("MitCad 0.98.0", "mine/mitcad.exe", "0.98.0", false);
+        let everyones = listed("MitCad 0.99.0", "all/mitcad.exe", "0.99.0", true);
+        let both = [mine, everyones.clone()];
+        assert_eq!(found_copy(app("mitcad"), both.to_vec()), Some(everyones));
+        assert!(is_for_all_users(&both, Path::new("ALL/mitcad.exe")));
+        assert!(!is_for_all_users(&both, Path::new("mine/mitcad.exe")));
+        assert_eq!(install_args(Framework::Nsis, false, true), ["/S", "/AllUsers"]);
+        assert_eq!(install_args(Framework::Nsis, true, true), ["/S", "/AllUsers"]);
+        assert_eq!(install_args(Framework::Nsis, true, false), ["/S", "/currentuser"]);
+        assert_eq!(install_args(Framework::Nsis, false, false), ["/S"]);
     }
 
     #[test]

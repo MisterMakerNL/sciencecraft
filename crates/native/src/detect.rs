@@ -1,8 +1,8 @@
 //! Finding Craft Apps that are already installed, however they got there.
 //!
 //! - macOS: `<App>.app` in `/Applications` or `~/Applications`, read from its `Info.plist`.
-//! - Windows: the Windows Installer's uninstall entries (`Learning Machines LLC`), and portable
-//!   copies the launcher unpacked.
+//! - Windows: the Windows Installer's uninstall entries (by name and publisher), the entries of
+//!   the apps' own `setup.exe` installers, and portable copies the launcher unpacked.
 //! - Linux: AppImages in `~/Applications` (where the launcher and AppImageLauncher put them),
 //!   `~/AppImages` (Gear Lever) and `~/.local/bin`, Debian/RPM packages, Flatpaks, and tarball
 //!   installs.
@@ -47,7 +47,7 @@ pub fn detect(app: &CraftApp, manifest: &Manifest, snapshot: &Snapshot) -> Optio
     #[cfg(target_os = "macos")]
     return macos::detect(app);
     #[cfg(windows)]
-    return windows::detect(app).map(|found| with_recorded_release(found, manifest.releases.get(app.id)));
+    return windows::detect(app).map(|found| with_recorded_release(found, manifest.releases.get(app.id))).or_else(|| crate::setup_exe::detect(app));
     #[cfg(target_os = "linux")]
     return linux::detect(app, snapshot);
     #[cfg(target_os = "freebsd")]
@@ -1295,6 +1295,17 @@ mod tests {
             }
         }
         assert_eq!(exe_candidates(pdf, Some(&location), &roots), want);
+    }
+
+    /// Its installer registers "Open CAD Studio" by Hakan Seven, in a folder of that name, not the
+    /// app's name as its repository and files write it.
+    #[test]
+    fn opencadstudio_is_found_under_the_name_its_installer_registers() {
+        let app = CraftApp::by_id("opencadstudio").unwrap();
+        assert!(is_installer_entry(app, "Open CAD Studio", "Hakan Seven"));
+        assert!(!is_installer_entry(app, "Open CAD Studio", LEARNING_MACHINES));
+        let folder = roots()[0].join("Open CAD Studio").join("opencadstudio.exe");
+        assert!(exe_candidates(app, None, &roots()).contains(&folder));
     }
 
     #[test]
