@@ -390,7 +390,7 @@ impl LauncherUi {
     fn go_back_fallback_dialog(&mut self, ui: &mut egui::Ui, id: &str, installed: &str, chosen: &str, fallback: &WayBack) -> bool {
         let Some(app) = self.entry(id).map(|e| e.app) else { return true };
         let t = Tokens::get(ui.ctx());
-        let shown = |tag: &str| sciencecraft_launcher_core::version::parse(tag).map_or_else(|| tag.to_string(), |v| v.to_string());
+        let shown = |tag: &str| app.tag_version(tag).map_or_else(|| tag.to_string(), |v| v.to_string());
         ui.set_width(440.0f32.min(ui.ctx().content_rect().width() - 80.0));
         Self::title(ui, crate::icons::app(id), &fmt(tl!("Go back to {version}?"), &[("version", &shown(chosen))]), "");
         let text = match fallback {

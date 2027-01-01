@@ -64,6 +64,7 @@ Every app is reviewed before it is added. Each is made by its own publisher, und
 | [DWSIM](https://github.com/DanWBR/dwsim11) | Chemical process simulation | Daniel Medeiros | Portable (.zip), about 900 MB |
 | [PCBCraft](https://github.com/tangency-labs/pcbcraft) | Electronics and circuit board design | Tangency Labs | Portable (.zip) |
 | [CamCraft](https://github.com/NeoTech/Camcraft) | Toolpaths and G-code for CNC machines | NeoTech | Installer (.exe) |
+| [CNC Craft](https://github.com/Andys-3D-World/cnc-craft) | Design, toolpaths and machine control for CNC, laser and plasma (beta) | Andys 3D World | Installer (.exe), for your account only |
 | [FreazyKam](https://github.com/RickMcConney/FreazyKam2) | 2D design and toolpaths for hobby CNC | Rick McConney | From its download page, or in the browser: test versions, non-commercial licence |
 | [OrcaSlicer](https://github.com/OrcaSlicer/OrcaSlicer) | 3D print slicer with built-in calibration | SoftFever | Portable (.zip) |
 | [PrusaSlicer](https://github.com/prusa3d/PrusaSlicer) | 3D print slicer for filament and resin printers | Prusa Research | Portable (.zip) |
@@ -101,7 +102,7 @@ for the others it opens an installed copy and links to the releases.
 ScienceCraft has four pages: **Science apps** (the table above), **Office apps**, **Business
 apps** and **Tools** (smaller utilities). Science apps are grouped in tabs: Mechanical engineering
 (SolidCraft, Mitcad, InventCraft, Meshroom), Simulation (FieldCraft, DWSIM),
-Manufacturing (CamCraft, FreazyKam, OrcaSlicer, PrusaSlicer, Mitcad),
+Manufacturing (CamCraft, CNC Craft, FreazyKam, OrcaSlicer, PrusaSlicer, Mitcad),
 Electrical engineering (PCBCraft, OpenECraft, KiCad, KoperCAD), Architecture (IngeTrazo, BIMCraft, ConstructCraft),
 Maps and GIS (RustGIS), Chemistry (Avogadro, DWSIM), Biology (Avogadro, OpenRadView, FigMOL, FigDock, SeqClone, AssayLink), Space (AstroT, Ferrosky), Visualization
 (Blender, Meshroom, OpenRadView, Variance) and General (CADCraft, OpenCADStudio, LabCraft, Variance). An app can be in more than one group.

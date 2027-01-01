@@ -206,6 +206,7 @@ solidcraft	Parametric 3D CAD	CAD 3D paramétrico
 fieldcraft	Structural, heat and fluid simulation	Simulação estrutural, térmica e de fluidos
 pcbcraft	Electronics and circuit board design	Projeto de eletrônica e placas de circuito
 camcraft	Toolpaths and G-code for CNC machines	Percursos de ferramenta e código G para máquinas CNC
+cnc-craft	Design, toolpaths and machine control for CNC, laser and plasma (beta)	Desenho, percursos de ferramenta e controle de máquina para CNC, laser e plasma (beta)
 orcaslicer	3D print slicer with built-in calibration	Fatiador para impressão 3D com calibração integrada
 prusaslicer	3D print slicer for filament and resin printers	Fatiador para impressoras 3D de filamento e resina
 mitcad	Parametric 3D CAD with wide file import	CAD 3D paramétrico com ampla importação de arquivos

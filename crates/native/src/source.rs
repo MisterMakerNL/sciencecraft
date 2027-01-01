@@ -18,7 +18,7 @@ use std::sync::{Mutex, PoisonError};
 
 use sciencecraft_launcher_core::protocol::{LatestRelease, Source};
 use sciencecraft_launcher_core::release::{self, Release, ReleaseQuery};
-use sciencecraft_launcher_core::{release_index, version};
+use sciencecraft_launcher_core::{catalog, release_index, version};
 use serde::{Deserialize, Serialize};
 
 use crate::http::{Fetched, Http};
@@ -443,7 +443,7 @@ impl GitHubSource {
             // The redirect can name a pre-release, and nothing here lists the others: a finished
             // release the API found earlier still stands.
             && let Some(r) = e.release.as_ref().filter(|r| {
-                r.tag == tag || (version::parse(&tag).is_some_and(|v| !version::is_stable(&v)) && !release::version_is_prerelease(r))
+                r.tag == tag || (catalog::tag_version(repo, &tag).is_some_and(|v| !version::is_stable(&v)) && !release::version_is_prerelease(r))
             })
         {
             return Ok(Answer { latest: LatestRelease::Found(r.clone()), source: Source::GitHubPages });

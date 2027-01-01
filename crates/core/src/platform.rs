@@ -1328,6 +1328,37 @@ mod tests {
         assert_eq!(pick(Os::Linux, Arch::Arm64), Some(("constructcraft-v0.18.1-aarch64.AppImage", PackageKind::AppImage)));
     }
 
+    /// CNC Craft v0.7.3-beta's release files. Its setup.exe is for this account and its .msi for all
+    /// users, so the setup.exe is taken, though an .msi otherwise comes first.
+    #[test]
+    fn cnc_crafts_per_user_installer_and_appimage_are_picked() {
+        let app = crate::CraftApp::by_id("cnc-craft").unwrap();
+        let files = release(&[
+            "CNC.Craft-0.7.3-1.x86_64.rpm",
+            "CNC.Craft-0.7.3-1.x86_64.rpm.sig",
+            "CNC.Craft_0.7.3_aarch64.app.tar.gz",
+            "CNC.Craft_0.7.3_aarch64.dmg",
+            "CNC.Craft_0.7.3_amd64.AppImage",
+            "CNC.Craft_0.7.3_amd64.AppImage.sig",
+            "CNC.Craft_0.7.3_amd64.deb",
+            "CNC.Craft_0.7.3_x64-setup.exe",
+            "CNC.Craft_0.7.3_x64-setup.exe.sig",
+            "CNC.Craft_0.7.3_x64.app.tar.gz",
+            "CNC.Craft_0.7.3_x64.dmg",
+            "CNC.Craft_0.7.3_x64_en-US.msi",
+            "CNC.Craft_0.7.3_x64_en-US.msi.sig",
+            "latest.json",
+        ]);
+        let pick = |os, arch| {
+            let platform = Platform { os, arch };
+            let kinds: Vec<PackageKind> = platform.default_kinds().iter().copied().filter(|k| app.installs(*k)).collect();
+            pick_asset(&files, &app.stems().collect::<Vec<_>>(), platform, &kinds).map(|(asset, kind)| (asset.name.as_str(), kind))
+        };
+        assert_eq!(pick(Os::Windows, Arch::X64), Some(("CNC.Craft_0.7.3_x64-setup.exe", PackageKind::SetupExe)));
+        assert_eq!(pick(Os::Linux, Arch::X64), Some(("CNC.Craft_0.7.3_amd64.AppImage", PackageKind::AppImage)));
+        assert_eq!(pick(Os::MacOs, Arch::Arm64), None);
+    }
+
     /// RustGIS publishes its command line tool, agent bundles, Python wheels and phone apps beside the app.
     #[test]
     fn only_rustgis_itself_is_picked_from_its_mixed_release() {
