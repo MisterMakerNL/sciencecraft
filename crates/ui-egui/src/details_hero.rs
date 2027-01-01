@@ -103,7 +103,7 @@ impl LauncherUi {
     /// it goes back to a latest release older than the installed copy.
     pub(crate) fn hero_chosen_install(&mut self, ui: &mut Ui, entry: &AppEntry, tag: &str, ready: bool, by_name: bool) {
         let id = entry.app.id;
-        let version = sciencecraft_launcher_core::version::parse(tag).map_or_else(|| tag.to_owned(), |v| v.to_string());
+        let version = entry.app.tag_version(tag).map_or_else(|| tag.to_owned(), |v| v.to_string());
         let label = crate::i18n::fmt(tl!("Install version {version}"), &[("version", &version)]);
         let resp = ui.add_enabled_ui(ready, |ui| widgets::button(ui, &label, Kind::Primary, 128.0)).inner;
         let why = self.version_refusal(entry, tag).unwrap_or_else(|| tl!("Checking…").to_string());

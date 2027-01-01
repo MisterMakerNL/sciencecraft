@@ -169,7 +169,7 @@ impl LauncherUi {
             None => return None,
         };
         let installed = entry.installed.as_ref().and_then(|i| i.version.as_ref());
-        if installed.is_some() && installed == version::parse(&tag).as_ref() {
+        if installed.is_some() && installed == entry.app.tag_version(&tag).as_ref() {
             return Some((tl!("Installed").to_string(), false, None));
         }
         let why = self.version_refusal(entry, &tag);
@@ -211,7 +211,7 @@ impl LauncherUi {
         let entry = self.entry(id)?;
         let installed = entry.installed.as_ref()?.version.as_ref()?;
         let tag = self.chosen_tag(entry)?;
-        version::parse(&tag).is_some_and(|chosen| version::is_newer(installed, &chosen)).then_some(tag)
+        entry.app.tag_version(&tag).is_some_and(|chosen| version::is_newer(installed, &chosen)).then_some(tag)
     }
 
     /// Whether version `tag` of `entry` can be installed now: `None` until the release on screen
@@ -240,9 +240,9 @@ impl LauncherUi {
         use sciencecraft_launcher_core::InstallSource::{Deb, Pacman, Rpm};
         let installed = entry.installed.as_ref()?;
         let have = installed.version.as_ref()?;
-        (matches!(installed.source, Deb | Rpm | Pacman) && version::parse(tag).is_some_and(|chosen| version::is_newer(have, &chosen))).then(|| {
-            crate::fmt(tl!("Going back to an older version of {app} isn't available for this kind of install yet."), &[("app", entry.app.name)])
-        })
+        (matches!(installed.source, Deb | Rpm | Pacman) && entry.app.tag_version(tag).is_some_and(|chosen| version::is_newer(have, &chosen))).then(
+            || crate::fmt(tl!("Going back to an older version of {app} isn't available for this kind of install yet."), &[("app", entry.app.name)]),
+        )
     }
 
     pub(crate) fn version_combo(&mut self, ui: &mut Ui, id: &str, app: &CraftApp, width: f32, label: egui::Id) -> bool {
@@ -284,10 +284,10 @@ impl LauncherUi {
         let latest_label = |tag: &str| crate::fmt(tl!("{version} (latest release)"), &[("version", tag)]);
         let compact = width.is_none();
         let summary = match &choice {
-            VersionTrack::Stable if compact => latest.as_deref().map_or_else(|| tl!("Latest release").to_string(), bare_version),
+            VersionTrack::Stable if compact => latest.as_deref().map_or_else(|| tl!("Latest release").to_string(), |tag| bare_version(app, tag)),
             VersionTrack::Stable => latest.as_deref().map_or_else(|| tl!("Latest release").to_string(), latest_label),
             VersionTrack::Nightly => tl!("Nightly").to_string(),
-            VersionTrack::Pinned(tag) if compact => bare_version(tag),
+            VersionTrack::Pinned(tag) if compact => bare_version(app, tag),
             VersionTrack::Pinned(tag) => tag.clone(),
         };
         // The combo already scrolls its entire menu. Keep every ordinary choice
@@ -508,8 +508,8 @@ fn version_facts(date: Option<String>, size: Option<u64>) -> String {
 
 /// "0.5.0" for the tag "v0.5.0": what the compact dropdown shows, like its rows. A tag that is
 /// not a version stays as it is.
-fn bare_version(tag: &str) -> String {
-    version::parse(tag).map_or_else(|| tag.to_owned(), |v| v.to_string())
+fn bare_version(app: &CraftApp, tag: &str) -> String {
+    app.tag_version(tag).map_or_else(|| tag.to_owned(), |v| v.to_string())
 }
 
 /// The newest stable release in `releases`, when `track` keeps an exact version and that release is

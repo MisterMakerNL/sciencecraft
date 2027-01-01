@@ -108,6 +108,7 @@ struct Record {
     coming_soon: bool,
     #[serde(default)]
     per_user_setup: bool,
+    tag_suffix: Option<String>,
     remote_icon_url: Option<String>,
     remote_icon_sha256: Option<String>,
     details: Option<Page>,
@@ -292,6 +293,7 @@ impl VerifiedCatalog {
                 portable_only: record.portable_only,
                 coming_soon: record.coming_soon,
                 per_user_setup: record.per_user_setup,
+                tag_suffix: record.tag_suffix.map(intern),
                 desktop_categories: intern(record.desktop_categories.iter().map(|c| format!("{c};")).collect()),
                 startup_wm_class: Some(intern(record.startup_wm_class.clone())),
                 remote_icon: record

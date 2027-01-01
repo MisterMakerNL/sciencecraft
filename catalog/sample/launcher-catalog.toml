@@ -1386,8 +1386,10 @@ text = "A sample feature of NotebookCraft."
 #   portable_only on Windows, install only the portable build, never the installer
 #   coming_soon   its releases have nothing the launcher can install yet: the button says "Coming
 #                 soon" until a release does
-#   per_user_setup  its Windows setup.exe (NSIS) installs for all users unless told `/currentuser`:
-#                 tell it so, so it needs no administrator
+#   per_user_setup  its Windows setup.exe (NSIS) installs for this account only, or does when told
+#                 `/currentuser`: it is told so and needs no administrator. An .msi is not installed
+#   tag_suffix    a label every release tag ends with that is no part of the version ("-beta" for
+#                 CNC Craft's v0.7.3-beta, whose files say 0.7.3)
 #   remote_icon_url, remote_icon_sha256   the app's own icon, shown but not shipped: a PNG of at most
 #                 1024 px and 256 KiB at a raw.githubusercontent.com address with a pinned commit, and
 #                 its SHA-256. The launcher downloads it once; until then it shows icons/<id>.png
@@ -1569,6 +1571,49 @@ text = "Check toolpaths before cutting."
 [[apps.details.features]]
 title = "Post-processors"
 text = "Write G-code for your machine."
+
+[[apps]]
+id = "cnc-craft"
+icon_url = "https://sciencecraft.invalid/launcher-app-icons/cnc-craft-ead579e3a2e8568b38bbf648c1fe08dfe45fcce1bffd46308687270a60b02220.png"
+icon_sha256 = "ead579e3a2e8568b38bbf648c1fe08dfe45fcce1bffd46308687270a60b02220"
+name = "CNC Craft"
+tagline = "Design, toolpaths and machine control for CNC, laser and plasma (beta)"
+color = [108, 72, 240]
+ink_light = [78, 46, 184]
+ink_dark = [188, 170, 255]
+repo = "Andys-3D-World/cnc-craft"
+kind = "community"
+publisher = "Andys 3D World"
+site = "https://andys-3d-world.github.io/cnc-craft/"
+# Its release files start with "CNC.Craft".
+former_ids = ["cnc.craft"]
+bundle = "com.andys3dworld.cnc-craft"
+# The id of its Flatpak, which comes from the publisher's own repository.
+former_bundles = ["io.github.andys_3d_world.cnc-craft"]
+msi_publisher = "Andys 3D World"
+# Its setup.exe installs for this account; its .msi is for all users.
+per_user_setup = true
+# Every release is tagged like v0.7.3-beta, for version 0.7.3.
+tag_suffix = "-beta"
+desktop_categories = ["Graphics", "Engineering"]
+startup_wm_class = "cnc-craft"
+remote_icon_url = "https://raw.githubusercontent.com/Andys-3D-World/cnc-craft/84de19e1df593e56151a60ce24424e77c1147531/native/icons/128x128%402x.png"
+remote_icon_sha256 = "0c6ebc2d84a87610dfd5dcf69d200638e1c3d3efed7e2079711bb21c9eefc1cd"
+groups = ["manufacturing"]
+
+[apps.details]
+headline = "Draw a part, plan the cuts and run the machine in one app."
+about = "Open-source software by Andys 3D World for CNC routers, laser engravers and plasma cutters, written in Rust. It covers the whole job, from drawing to controlling the machine, for controllers such as GRBL, FluidNC, Marlin and Ruida. It is a beta: try a new job without material or at low power first. ScienceCraft installs it on Windows and Linux; for macOS it links to the releases."
+platforms = "macOS, Windows, Linux"
+[[apps.details.features]]
+title = "Draw or import"
+text = "Shapes, text and ready-made generators, or SVG, DXF, PDF, STL and STEP files."
+[[apps.details.features]]
+title = "Toolpaths and simulation"
+text = "Pockets, V-carving, 3D milling, engraving and cutting, with a 3D preview of the result."
+[[apps.details.features]]
+title = "Machine control"
+text = "Connect over USB or Wi-Fi, jog, set the zero point and follow the job."
 
 [[apps]]
 id = "freazykam"

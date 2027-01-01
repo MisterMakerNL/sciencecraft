@@ -1093,8 +1093,11 @@ fn managed_elsewhere_with(app: &CraftApp, installed: &Installed, uninstall: bool
             let scope = crate::packages::flatpak_scope(installed.installation.as_deref());
             Some(format!("{} was installed from a Flatpak repository. Update it with flatpak update {scope} {pkg}", app.name))
         }
-        // The launcher never runs this app's installer (`portable_only`), so it can't update the copy one made.
-        InstallSource::SetupExe if !uninstall && !app.installs(PackageKind::SetupExe) => {
+        // The launcher never runs this installer (`portable_only`, or the `.msi` of a `per_user_setup`
+        // app), so it can't update the copy it made; another format would add a second copy beside it.
+        InstallSource::SetupExe | InstallSource::Msi
+            if !uninstall && !app.installs(if installed.source == InstallSource::Msi { PackageKind::Msi } else { PackageKind::SetupExe }) =>
+        {
             Some(format!("{} was installed with its own installer. Update it with a new installer from its website.", app.name))
         }
         InstallSource::Binary => Some(format!("{} was installed outside the launcher. Update or remove it the way it was installed.", app.name)),
@@ -5351,6 +5354,48 @@ mod tests {
             ..Asset::default()
         };
         assert!(bind_artifact_version(app, &release, &bad_tag).is_err());
+    }
+
+    /// CNC Craft's latest release is tagged `v0.7.3-beta` and its files say 0.7.3: it is offered with
+    /// pre-releases off, and its files match it. A file of another version still doesn't.
+    #[test]
+    fn a_release_whose_tag_carries_the_apps_label_matches_its_files() {
+        let app = CraftApp::by_id("cnc-craft").unwrap();
+        let release = |file: &str| {
+            let url = format!("https://github.com/{}/releases/download/v0.7.3-beta/{file}", app.repo);
+            let json = serde_json::json!({"tag_name": "v0.7.3-beta", "prerelease": false, "assets": [{"name": file, "browser_download_url": url}]});
+            sciencecraft_launcher_core::release::parse_github_release(&json.to_string(), app.repo).unwrap()
+        };
+        let good = release("CNC.Craft_0.7.3_x64-setup.exe");
+        assert!(!sciencecraft_launcher_core::release::version_is_prerelease(&good));
+        assert_eq!(good.version_label(), "0.7.3");
+        assert!(bind_artifact_version(app, &good, &good.assets[0]).is_ok());
+        let other = release("CNC.Craft_0.7.2_x64-setup.exe");
+        assert!(bind_artifact_version(app, &other, &other.assets[0]).is_err());
+    }
+
+    /// An `.msi` copy of an app the launcher installs from its per-user setup.exe is left alone: an
+    /// update would put a second copy beside it.
+    #[test]
+    fn an_msi_copy_of_a_per_user_app_is_not_updated() {
+        let app = CraftApp::by_id("cnc-craft").unwrap();
+        let copy = |source| Installed { source, ..installed_msi_sample() };
+        assert!(managed_elsewhere(app, &copy(InstallSource::Msi), false).is_some());
+        assert!(managed_elsewhere(app, &copy(InstallSource::Msi), true).is_none(), "it can be removed");
+        assert!(managed_elsewhere(app, &copy(InstallSource::SetupExe), false).is_none());
+        assert!(managed_elsewhere(CraftApp::by_id("solidcraft").unwrap(), &copy(InstallSource::Msi), false).is_none());
+    }
+
+    fn installed_msi_sample() -> Installed {
+        Installed {
+            version: version::parse("0.7.2"),
+            source: InstallSource::Msi,
+            location: String::new(),
+            package: None,
+            externally_managed: false,
+            origin: None,
+            installation: None,
+        }
     }
 
     #[cfg(target_os = "linux")]

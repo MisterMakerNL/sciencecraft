@@ -79,9 +79,13 @@ pub struct CraftApp {
     pub portable_only: bool,
     /// Its releases have nothing the launcher can install yet: until one does, it shows "Coming soon".
     pub coming_soon: bool,
-    /// Its Windows `setup.exe` asks who to install for: tell it this account only (`/currentuser`),
-    /// which needs no administrator (KiCad's installs for all users unless told).
+    /// Its Windows `setup.exe` installs for this account only, told so with `/currentuser` when it
+    /// offers the choice (KiCad's installs for all users unless told). That needs no administrator,
+    /// so an `.msi` published beside it is never installed.
     pub per_user_setup: bool,
+    /// A label its publisher ends every release tag with, which is no part of the version: CNC Craft
+    /// tags `v0.7.3-beta`, and its files and program say `0.7.3`. See [`Self::tag_version`].
+    pub tag_suffix: Option<&'static str>,
     /// Its Linux menu categories as a `.desktop` file writes them (`Graphics;Engineering;`), or
     /// empty when the catalog lists none.
     pub desktop_categories: &'static str,
@@ -161,6 +165,12 @@ impl CraftApp {
         }
         (kind != crate::PackageKind::Dmg || self.mac_team.is_some())
             && !(self.portable_only && matches!(kind, crate::PackageKind::Msi | crate::PackageKind::SetupExe))
+            && !(self.per_user_setup && kind == crate::PackageKind::Msi)
+    }
+
+    /// The version a release tag of this app names, without its [`tag_suffix`](Self::tag_suffix).
+    pub fn tag_version(&self, tag: &str) -> Option<crate::version::Version> {
+        crate::version::parse(self.tag_suffix.and_then(|suffix| tag.strip_suffix(suffix)).unwrap_or(tag))
     }
 
     /// Whether this app runs on the given operating system.
@@ -209,6 +219,15 @@ impl CraftApp {
     }
 }
 
+/// The version the release tag `tag` of `repo` names, read as the app from that repository tags its
+/// releases ([`CraftApp::tag_version`]).
+pub fn tag_version(repo: &str, tag: &str) -> Option<crate::version::Version> {
+    match crate::hosted_catalog::apps().iter().find(|a| a.repo == repo) {
+        Some(app) => app.tag_version(tag),
+        None => crate::version::parse(tag),
+    }
+}
+
 const fn app(
     id: &'static str,
     name: &'static str,
@@ -244,6 +263,7 @@ const fn app(
         portable_only: false,
         coming_soon: false,
         per_user_setup: false,
+        tag_suffix: None,
         desktop_categories: "",
         startup_wm_class: None,
         remote_icon: None,
@@ -392,6 +412,19 @@ mod tests {
         assert!(app.mac_team.is_none());
         assert!(!app.installs(crate::PackageKind::Dmg));
         assert!(app.installs(crate::PackageKind::PortableZip) && app.installs(crate::PackageKind::AppImage));
+    }
+
+    /// CNC Craft ends every tag with `-beta`, which its files and program leave out. Only that label
+    /// is dropped, and only for the app whose catalog entry names it.
+    #[test]
+    fn a_label_on_every_tag_is_not_part_of_the_version() {
+        let cnc = CraftApp::by_id("cnc-craft").unwrap();
+        let version = |v: &str| crate::version::parse(v);
+        assert_eq!(cnc.tag_version("v0.7.3-beta"), version("0.7.3"));
+        assert_eq!(cnc.tag_version("v0.8.0"), version("0.8.0"), "the day the label is dropped");
+        assert_eq!(cnc.tag_version("v0.8.0-rc.1"), version("0.8.0-rc.1"));
+        assert_eq!(tag_version(cnc.repo, "v0.7.3-beta"), version("0.7.3"));
+        assert_eq!(tag_version("NeoTech/Camcraft", "v0.7.3-beta"), version("0.7.3-beta"));
     }
 
     /// The apps' own icons, SolidCraft's under its brand licence among them, are fetched from their
